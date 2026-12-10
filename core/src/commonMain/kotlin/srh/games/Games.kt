@@ -1,0 +1,254 @@
+package srh.games
+
+import srh.core.Lang
+import kotlin.random.Random
+
+enum class Family { PICK, ORDER, PAIRS, SCAN }
+enum class Currency { HKD, GBP }
+
+/** Every activity. [domain] is for the carer's progress view only; the patient sees a picture and a short title. */
+enum class Game(val emoji: String, val title: T, val domain: String, val family: Family, val blurb: String) {
+    SCAN("🔍", T("搵嘢", "Find them"), "Attention", Family.SCAN, "Find every one of a picture among others, across the whole screen (left and right balanced)."),
+    PAIRS("🃏", T("記憶配對", "Memory pairs"), "Memory", Family.PAIRS, "Turn cards over and find the matching pairs."),
+    PATTERN("🔷", T("跟住係乜", "What fits"), "Patterns and reasoning", Family.PICK, "Complete a repeating pattern."),
+    ODD("🧩", T("邊個唔同", "Odd one out"), "Patterns and reasoning", Family.PICK, "Find the one that is different."),
+    CATEGORY("🗂️", T("邊個係", "Which one is"), "Semantic links", Family.PICK, "Pick the picture that belongs to a named group."),
+    LINK("🔗", T("邊個啱", "What goes with it"), "Semantic links", Family.PICK, "Pick what goes with a picture: use, place, pair or part."),
+    WEB("🕸️", T("詞語網", "Word web"), "Semantic links", Family.PICK, "Build links around a word: what it is for, where it is, what goes with it."),
+    ACTION("🏃", T("動作", "Actions"), "Language beyond nouns", Family.PICK, "Hear an action word and pick its picture."),
+    YESNO("👍", T("係定唔係", "Yes or no"), "Language beyond nouns", Family.PICK, "Answer yes/no questions, from pictures to everyday facts."),
+    FOLLOW("👆", T("跟指示", "Follow instructions"), "Language beyond nouns", Family.PICK, "Touch things in the order you are told: one, two or three steps."),
+    SENTENCE("🧱", T("砌句子", "Build a sentence"), "Language beyond nouns", Family.ORDER, "Put word tiles in order to make a sentence."),
+    SCRIPT("🎭", T("日常對話", "Everyday talk"), "Language beyond nouns", Family.PICK, "Choose what to say back in dim sum, shop, phone and clinic role-plays."),
+    STEPS("📋", T("排步驟", "Put in order"), "Daily-life sequencing", Family.ORDER, "Put the steps of a daily routine in order (tea, bus, phone call)."),
+    CLOCK("🕒", T("睇鐘", "Read the clock"), "Number, money, time", Family.PICK, "Read an analogue clock."),
+    MONEY("💰", T("數銀紙", "Count money"), "Number, money, time", Family.PICK, "Add up coins and notes (HKD or GBP, set by the carer).");
+    val maxLevel get() = 4
+}
+
+sealed interface Stim {
+    object None : Stim
+    /** A row of pictures; null is the gap. */
+    class Row(val cells: List<Cell?>) : Stim
+    class Big(val cell: Cell) : Stim
+    class Clock(val h: Int, val m: Int) : Stim
+    /** A word web: the centre and the links the person has already made. */
+    class Web(val center: Cell, val linked: List<Cell>) : Stim
+    /** Someone says something. */
+    class Bubble(val hero: String, val text: T) : Stim
+}
+
+/** One question. [answer] lists the option indexes to tap, in order (usually one). */
+class PickQ(
+    val game: Game, val level: Int, val prompt: T, val stim: Stim, val options: List<Cell>, val answer: List<Int>,
+    val say: T = prompt, val labels: Boolean = true,
+)
+
+fun <X> List<X>.pick(rng: Random): X = this[rng.nextInt(size)]
+private fun lv(level: Int, a: Int, b: Int, c: Int, d: Int) = when (level) { 1 -> a; 2 -> b; 3 -> c; else -> d }
+
+/** A pattern question in plain form, so tests can check it. */
+class PatternSpec(val full: List<Cell>, val gap: Int, val unit: Int, val options: List<Cell>, val answerIndex: Int)
+
+object Gen {
+    private val shapes = listOf("🔵", "⭐", "🔶", "🔷", "⚫", "🔺").map { Cell(it) }
+    private fun options(correct: List<Cell>, others: List<Cell>, rng: Random): Pair<List<Cell>, List<Int>> {
+        val opts = (correct + others).shuffled(rng)
+        return opts to correct.map { opts.indexOf(it) }
+    }
+
+    fun pattern(level: Int, rng: Random): PatternSpec {
+        val pool = shapes.shuffled(rng)
+        val unit: List<Cell> = when (level) {
+            1 -> listOf(pool[0], pool[1])
+            2 -> if (rng.nextBoolean()) listOf(pool[0], pool[0], pool[1]) else listOf(pool[0], pool[1], pool[1])
+            3 -> listOf(pool[0], pool[1], pool[2])
+            else -> if (rng.nextBoolean()) listOf(pool[0], pool[1], pool[2], pool[3]) else listOf(pool[0], pool[0], pool[1], pool[1])
+        }
+        val len = when (level) { 1 -> 6; 2 -> 7; 3 -> 8; else -> 9 }
+        val full = List(len) { unit[it % unit.size] }
+        val gap = when (level) { 1 -> len - 1; 2 -> if (rng.nextBoolean()) len - 1 else unit.size + rng.nextInt(len - unit.size); else -> rng.nextInt(len) }
+        val correct = full[gap]
+        val near = unit.filter { it != correct }.distinct().shuffled(rng)
+        val far = shapes.filter { it !in unit }.shuffled(rng)
+        val n = lv(level, 2, 3, 3, 4)
+        val wrong = (near + far).take(n - 1)
+        val (opts, ans) = options(listOf(correct), wrong, rng)
+        return PatternSpec(full, gap, unit.size, opts, ans[0])
+    }
+
+    private fun far(rng: Random, not: Set<String>, n: Int) = Content.words.values.filter { it.key !in not && !it.key.startsWith("a_") && !it.key.startsWith("p_") }.shuffled(rng).take(n)
+
+    fun make(game: Game, level: Int, rng: Random, cur: Currency, web: WebState): PickQ = when (game) {
+        Game.PATTERN -> {
+            val p = pattern(level, rng)
+            PickQ(game, level, T("乜嘢啱放喺空位？", "What fits in the gap?"), Stim.Row(p.full.mapIndexed { i, c -> if (i == p.gap) null else c }), p.options, listOf(p.answerIndex), labels = false)
+        }
+        Game.ODD -> odd(level, rng)
+        Game.CATEGORY -> category(level, rng)
+        Game.LINK -> link(level, rng)
+        Game.WEB -> webQ(level, rng, web)
+        Game.ACTION -> action(level, rng)
+        Game.YESNO -> yesno(level, rng)
+        Game.FOLLOW -> follow(level, rng)
+        Game.SCRIPT -> script(level, rng)
+        Game.CLOCK -> clock(level, rng)
+        Game.MONEY -> money(level, rng, cur)
+        else -> error("not a pick game: $game")
+    }
+
+    private val oddPrompt = T("邊個唔同？", "Which one is different?")
+    private fun odd(level: Int, rng: Random): PickQ {
+        val same: List<Cell>; val odd: Cell
+        when (level) {
+            1 -> { val s = shapes.shuffled(rng); same = List(3) { s[0] }; odd = Content.w(listOf("apple", "dog", "car", "key", "bed", "cup").pick(rng)) }
+            2 -> { val (a, b) = listOf("🔵" to "⚫", "🔶" to "🔷", "⭐" to "🔺", "⚫" to "🔵").pick(rng); same = List(3) { Cell(a) }; odd = Cell(b) }
+            else -> {
+                val near = listOf("kitchen" to "house", "house" to "kitchen", "clothes" to "body", "body" to "clothes", "vehicle" to "tool", "tool" to "vehicle", "animal" to "fruit", "fruit" to "animal")
+                val (c1, c2) = if (level == 3) Content.categories.shuffled(rng).let { it[0].key to it[1].key } else near.pick(rng)
+                same = Content.categories.first { it.key == c1 }.members.shuffled(rng).take(if (level == 3) 3 else 4).map { Content.w(it) }
+                odd = Content.w(Content.categories.first { it.key == c2 }.members.pick(rng))
+            }
+        }
+        val all = same + odd; val order = all.indices.shuffled(rng)   // by position, because the repeated pictures are equal
+        return PickQ(Game.ODD, level, oddPrompt, Stim.None, order.map { all[it] }, listOf(order.indexOf(all.size - 1)), labels = level >= 3)
+    }
+
+    private fun category(level: Int, rng: Random): PickQ {
+        val cat = Content.categories.pick(rng)
+        val target = cat.members.pick(rng)
+        val n = lv(level, 2, 3, 4, 4)
+        val others = Content.categories.filter { it !== cat }
+        val wrong = if (level >= 3) {
+            val near = listOf(cat.key to when (cat.key) { "kitchen" -> "house"; "house" -> "kitchen"; "clothes" -> "body"; "body" -> "clothes"; "vehicle" -> "tool"; "tool" -> "vehicle"; "animal" -> "fruit"; else -> "animal" })
+            val nc = Content.categories.first { it.key == near.first().second }
+            (nc.members.shuffled(rng).take(2) + others.filter { it !== nc }.map { it.members.pick(rng) }.shuffled(rng)).take(n - 1)
+        } else others.shuffled(rng).map { it.members.pick(rng) }.take(n - 1)
+        val (opts, ans) = options(listOf(Content.w(target)), wrong.map { Content.w(it) }, rng)
+        return PickQ(Game.CATEGORY, level, T("邊個係${cat.name.yue}？", "Touch the one that is ${cat.name.en}"), Stim.None, opts, ans)
+    }
+
+    private fun link(level: Int, rng: Random): PickQ {
+        val l = Content.links.pick(rng)
+        val used = setOf(l.cue, l.answer, l.near)
+        val wrongFar = Content.links.filter { it.answer !in used }.map { it.answer }.distinct().shuffled(rng)
+        val wrong = when (level) { 1 -> wrongFar.take(1); 2 -> listOf(l.near); 3 -> listOf(l.near) + wrongFar.take(1); else -> listOf(l.near) + wrongFar.take(2) }
+        val prompt = when (l.kind) {
+            "where" -> T("佢喺邊度出現？", "Where would you find it?")
+            "part of" -> T("邊樣係佢嘅一部分？", "What is part of it?")
+            "function" -> T("佢用嚟做咩？", "What is it used with or for?")
+            else -> T("邊個同佢最啱一齊？", "Which one goes with it best?")
+        }
+        val (opts, ans) = options(listOf(Content.w(l.answer)), wrong.map { Content.w(it) }, rng)
+        return PickQ(Game.LINK, level, prompt, Stim.Big(Content.w(l.cue)), opts, ans)
+    }
+
+    /** Word webs go through three links per word. */
+    class WebState { var item: Content.Web? = null; var step = 0; val linked = mutableListOf<Cell>() }
+    private fun webQ(level: Int, rng: Random, st: WebState): PickQ {
+        if (st.item == null || st.step >= 3) { st.item = Content.webs.pick(rng); st.step = 0; st.linked.clear() }
+        val w = st.item!!
+        val (key, prompt, pool) = when (st.step) {
+            0 -> Triple(w.use, T("佢用嚟做咩？", "What do you do with it?"), Content.webs.map { it.use })
+            1 -> Triple(w.where, T("佢喺邊度？", "Where is it?"), Content.webs.map { it.where })
+            else -> Triple(w.goes, T("邊個同佢一齊？", "What goes with it?"), Content.webs.map { it.goes })
+        }
+        val n = lv(level, 2, 2, 3, 4)
+        val wrong = pool.distinct().filter { it != key }.shuffled(rng).take(n - 1)
+        val (opts, ans) = options(listOf(Content.w(key)), wrong.map { Content.w(it) }, rng)
+        val q = PickQ(Game.WEB, level, prompt, Stim.Web(Content.w(w.item), st.linked.toList()), opts, ans)
+        st.linked += Content.w(key); st.step++
+        return q
+    }
+
+    private fun action(level: Int, rng: Random): PickQ {
+        val t = Content.actions.pick(rng)
+        val n = lv(level, 2, 3, 4, 4)
+        val wrong = Content.actions.filter { it != t }.shuffled(rng).take(n - 1)
+        val c = Content.w(t)
+        val (opts, ans) = options(listOf(c), wrong.map { Content.w(it) }, rng)
+        return PickQ(Game.ACTION, level, T("邊個係「${c.yue}」？", "Which one is “${c.en}”?"), Stim.None, opts, ans, labels = false)
+    }
+
+    val YES = Cell("👍", "yes", "係", "yes"); val NO = Cell("👎", "no", "唔係", "no")
+    private fun an(w: String) = if (w.first() in "aeiou") "an $w" else "a $w"
+    private fun yesno(level: Int, rng: Random): PickQ {
+        val yes = rng.nextBoolean()
+        val q: Triple<Cell, T, Boolean> = when (level) {
+            1 -> {
+                val things = Content.words.values.filter { !it.key.startsWith("a_") && !it.key.startsWith("p_") }
+                val t = things.pick(rng); val x = if (yes) t else things.filter { it != t }.pick(rng)
+                Triple(t, T("呢個係${x.yue}？", "Is this ${an(x.en)}?"), yes)
+            }
+            2 -> {
+                val cat = Content.categories.pick(rng); val t = Content.w(cat.members.pick(rng))
+                val c = if (yes) cat else Content.categories.filter { it !== cat }.pick(rng)
+                Triple(t, T("${t.yue}係${c.name.yue}？", "Is ${an(t.en)} ${c.name.en}?"), yes)
+            }
+            else -> { val f = Content.facts.filter { it.level == level || (level == 4 && it.level == 3) }.pick(rng); Triple(Cell(f.glyph), f.q, f.yes) }
+        }
+        return PickQ(Game.YESNO, level, q.second, Stim.Big(q.first), listOf(YES, NO), listOf(if (q.third) 0 else 1))
+    }
+
+    private fun follow(level: Int, rng: Random): PickQ {
+        val steps = lv(level, 1, 2, 3, 3); val n = lv(level, 4, 5, 6, 6)
+        val pool: List<String> = if (level == 4) Content.categories.pick(rng).members.shuffled(rng) else
+            Content.categories.shuffled(rng).flatMap { it.members.shuffled(rng).take(2) }
+        val chosen = pool.distinct().take(n).map { Content.w(it) }
+        val seq = chosen.shuffled(rng).take(steps)
+        val order = chosen.indices.shuffled(rng); val opts = order.map { chosen[it] }
+        val ans = seq.map { opts.indexOf(it) }
+        val en = "Touch " + seq.joinToString(", then ") { "the ${it.en}" }
+        val yue = seq.joinToString("，跟住") { "摸${it.yue}" }
+        return PickQ(Game.FOLLOW, level, T(yue, en), Stim.None, opts, ans, labels = level < 4)
+    }
+
+    private fun script(level: Int, rng: Random): PickQ {
+        val e = Content.exchanges.pick(rng)
+        val far = Content.exchanges.filter { it !== e }.map { it.ok }.shuffled(rng)
+        val wrong = when (level) { 1 -> far.take(1); 2 -> listOf(e.near); 3 -> listOf(e.near) + far.take(1); else -> listOf(e.near) + far.take(2) }
+        val all = (listOf(e.ok) + wrong).map { Cell("", it.en, it.yue) }
+        val order = all.indices.shuffled(rng)
+        return PickQ(Game.SCRIPT, level, T("你點樣答佢？", "What would you say back?"), Stim.Bubble(e.hero, e.they), order.map { all[it] }, listOf(order.indexOf(0)), say = e.they)
+    }
+
+    private fun fmtTime(h: Int, m: Int) = "$h:${m.toString().padStart(2, '0')}"
+    private fun clock(level: Int, rng: Random): PickQ {
+        val h = 1 + rng.nextInt(12)
+        val m = when (level) { 1 -> 0; 2 -> listOf(0, 30).pick(rng); 3 -> listOf(0, 15, 30, 45).pick(rng); else -> 5 * rng.nextInt(12) }
+        val right = fmtTime(h, m)
+        val cands = linkedSetOf<String>()
+        fun add(hh: Int, mm: Int) { cands += fmtTime(((hh + 11) % 12) + 1, mm) }
+        add(h + 1, m); add(h - 1, m)
+        if (level >= 2) { add(h, if (m == 30) 0 else 30) }
+        if (level >= 3) { add(m / 5 + if (m == 0) 12 else 0, h * 5 % 60) }   // hands swapped: the classic confusion
+        if (level >= 4) { add(h, (m + 5) % 60); add(h, (m + 55) % 60) }
+        cands.remove(right)
+        val n = lv(level, 3, 3, 4, 4)
+        val wrong = cands.toList().take(n - 1).map { Cell(it, it, it) }
+        val (opts, ans) = options(listOf(Cell(right, right, right)), wrong, rng)
+        return PickQ(Game.CLOCK, level, T("幾點鐘？", "What time is it?"), Stim.Clock(h, m), opts, ans)
+    }
+
+    fun denominations(c: Currency) = if (c == Currency.HKD) listOf(100, 200, 500, 1000, 2000, 5000) else listOf(10, 20, 50, 100, 200, 500, 1000)
+    fun fmt(c: Currency, v: Int): String = if (c == Currency.HKD) "$${v / 100}" else if (v < 100) "${v}p" else if (v % 100 == 0) "£${v / 100}" else "£${v / 100}.${(v % 100).toString().padStart(2, '0')}"
+    /** The coins shown and the right total, for tests. */
+    fun moneySum(coins: List<Int>) = coins.sum()
+    private fun money(level: Int, rng: Random, cur: Currency): PickQ {
+        val d = denominations(cur)
+        val count = level
+        val small = if (level <= 2) d.take(4) else d
+        val coins = List(count) { small.pick(rng) }.sortedDescending()
+        val sum = coins.sum()
+        val cands = linkedSetOf<Int>()
+        coins.forEach { if (sum - it > 0) cands += sum - it }
+        cands += sum + d.first(); cands += sum + coins.first(); if (sum > d.first()) cands += sum - d.first()
+        cands.remove(sum)
+        val n = lv(level, 3, 3, 4, 4)
+        val wrong = cands.toList().filter { it > 0 }.shuffled(rng).take(n - 1).toMutableList()
+        var k = 1; while (wrong.size < n - 1) { val v = sum + k * d.first(); if (v != sum && v !in wrong) wrong += v; k++ }
+        val (opts, ans) = options(listOf(Cell(fmt(cur, sum), fmt(cur, sum), fmt(cur, sum))), wrong.map { Cell(fmt(cur, it), fmt(cur, it), fmt(cur, it)) }, rng)
+        val prompt = if (count == 1) T("呢個值幾多錢？", "What is this worth?") else T("一共幾多錢？", "How much is it altogether?")
+        return PickQ(Game.MONEY, level, prompt, Stim.Row(coins.map { Cell(fmt(cur, it), fmt(cur, it), fmt(cur, it)) }), opts, ans)
+    }
+}

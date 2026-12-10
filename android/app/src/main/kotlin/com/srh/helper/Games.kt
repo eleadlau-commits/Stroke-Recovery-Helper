@@ -1,0 +1,400 @@
+package com.srh.helper
+
+import android.content.Context
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.coerceAtMost
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import srh.core.Lang
+import srh.games.*
+import java.util.UUID
+import kotlin.math.cos
+import kotlin.math.sin
+
+/*
+ * Games module. Self-contained so the shell only needs three hooks:
+ *   GamesHome(c, lang, onExit)  patient side: the hub and every game (one task per screen, no scores, no failure screens)
+ *   GamesCarerPane(c)           carer side: per-game on/off, currency, left-side cue, progress
+ *   Kind.GAMES                  the tile on the patient home
+ * Game logic lives in core/srh/games (JVM-tested). Pictures are emoji for now; Pic()/the content pack can replace them later.
+ */
+
+/** Carer's choices for the games. Kept in its own preferences file so it never touches the shell's store. */
+class GameSettings(ctx: Context) {
+    private val prefs = ctx.getSharedPreferences("srh_games", Context.MODE_PRIVATE)
+    var disabled: Set<Game>
+        get() = (prefs.getStringSet("off", emptySet()) ?: emptySet()).mapNotNull { runCatching { Game.valueOf(it) }.getOrNull() }.toSet()
+        set(v) { prefs.edit().putStringSet("off", v.map { it.name }.toSet()).apply() }
+    var currency: Currency
+        get() = runCatching { Currency.valueOf(prefs.getString("currency", "HKD")!!) }.getOrDefault(Currency.HKD)
+        set(v) { prefs.edit().putString("currency", v.name).apply() }
+    /** A bold bar down the left edge of the scanning game, to draw the eye to the left (for neglect). */
+    var leftCue: Boolean
+        get() = prefs.getBoolean("leftCue", true)
+        set(v) { prefs.edit().putBoolean("leftCue", v).apply() }
+    fun enabled(): Set<Game> = Game.values().toSet() - disabled
+}
+
+private fun startLevel(c: Ctx, g: Game) = GameLog.levels(c.log)[g] ?: 1
+private fun seed() = (System.nanoTime() % 1_000_000).toInt()
+
+// ---------------------------------------------------------------- hub
+
+@Composable fun GamesHome(c: Ctx, lang: Lang, onExit: () -> Unit) {
+    val gs = remember { GameSettings(c.appContext) }
+    var playing by remember { mutableStateOf<Game?>(null) }
+    var round by remember { mutableIntStateOf(0) }
+    BackHandler { if (playing == null) onExit() else { playing = null; round++ } }
+    val g = playing
+    if (g != null) { GamePlay(c, g, lang, gs) { playing = null; round++ }; return }
+    val order = remember(round) { GameLog.suggestOrder(c.log, gs.enabled()) }
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        TopBar(c.uiText("back", lang), onExit)
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            order.chunked(2).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    row.forEach { game ->
+                        Surface(onClick = { playing = game }, shape = RoundedCornerShape(24.dp), color = Sand, modifier = Modifier.weight(1f).heightIn(min = 124.dp)) {
+                            Column(Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                                Text(game.emoji, fontSize = 44.sp)
+                                Text(game.title.of(lang), fontSize = 22.sp, textAlign = TextAlign.Center)
+                            }
+                        }
+                    }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable private fun GamePlay(c: Ctx, g: Game, lang: Lang, gs: GameSettings, onExit: () -> Unit) {
+    when (g.family) {
+        Family.PICK -> PickScreen(c, g, lang, gs, onExit)
+        Family.ORDER -> OrderScreen(c, g, lang, onExit)
+        Family.PAIRS -> PairsScreen(c, lang, onExit)
+        Family.SCAN -> ScanScreen(c, lang, gs, onExit)
+    }
+}
+
+// ---------------------------------------------------------------- shared pieces
+
+@Composable fun CellTile(cell: Cell, lang: Lang, size: Dp, label: Boolean, bg: Color = Color.White, onClick: (() -> Unit)? = null, enabled: Boolean = true) {
+    val isText = cell.glyph.any { it.isLetterOrDigit() || it == '$' || it == '£' }
+    val shape = RoundedCornerShape(22.dp)
+    val mod = Modifier.width(size).heightIn(min = size)
+    val body: @Composable () -> Unit = {
+        Column(Modifier.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            if (cell.glyph.isNotEmpty()) Text(cell.glyph, fontSize = (if (isText) size.value * 0.3f else size.value * 0.5f).sp, textAlign = TextAlign.Center)
+            val l = cell.label(lang)
+            if (label && l.isNotEmpty() && l != cell.glyph) Text(l, fontSize = 18.sp, textAlign = TextAlign.Center)
+        }
+    }
+    if (onClick != null) Surface(onClick = onClick, enabled = enabled, shape = shape, color = bg, modifier = mod) { Box(contentAlignment = Alignment.Center) { body() } }
+    else Surface(shape = shape, color = bg, modifier = mod) { Box(contentAlignment = Alignment.Center) { body() } }
+}
+
+@Composable private fun Praise(c: Ctx, lang: Lang) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("🌟", fontSize = 40.sp); Text(c.uiText("praise", lang), fontSize = 30.sp)
+    }
+}
+
+@Composable fun ClockFace(h: Int, m: Int, dp: Dp) {
+    Canvas(Modifier.size(dp)) {
+        val r = this.size.minDimension / 2f; val ctr = center
+        drawCircle(Color.White, r); drawCircle(Ink, r, style = Stroke(6f))
+        val paint = android.graphics.Paint().apply { color = 0xFF22303C.toInt(); textSize = r * 0.24f; textAlign = android.graphics.Paint.Align.CENTER; isAntiAlias = true }
+        for (n in 1..12) {
+            val a = Math.toRadians(n * 30.0)
+            drawContext.canvas.nativeCanvas.drawText("$n", ctr.x + (r * 0.78f * sin(a)).toFloat(), ctr.y - (r * 0.78f * cos(a)).toFloat() + paint.textSize / 3f, paint)
+        }
+        fun hand(deg: Double, len: Float, w: Float) {
+            val a = Math.toRadians(deg)
+            drawLine(Ink, ctr, Offset(ctr.x + (len * sin(a)).toFloat(), ctr.y - (len * cos(a)).toFloat()), strokeWidth = w, cap = StrokeCap.Round)
+        }
+        hand(((h % 12) + m / 60.0) * 30.0, r * 0.5f, 14f); hand(m * 6.0, r * 0.75f, 9f)
+        drawCircle(Ink, 9f, ctr)
+    }
+}
+
+@Composable private fun StimView(s: Stim, lang: Lang) {
+    when (s) {
+        Stim.None -> {}
+        is Stim.Row -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            s.cells.chunked(5).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    row.forEach { cell ->
+                        if (cell == null) Surface(shape = RoundedCornerShape(16.dp), color = Gold.copy(alpha = 0.35f), modifier = Modifier.size(58.dp)) { Box(contentAlignment = Alignment.Center) { Text("?", fontSize = 32.sp) } }
+                        else CellTile(cell, lang, 58.dp, false)
+                    }
+                }
+            }
+        }
+        is Stim.Big -> CellTile(s.cell, lang, 150.dp, true)
+        is Stim.Clock -> ClockFace(s.h, s.m, 230.dp)
+        is Stim.Web -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            CellTile(s.center, lang, 130.dp, true, BlueSoft)
+            if (s.linked.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                s.linked.forEach { Text("↔", fontSize = 26.sp); CellTile(it, lang, 84.dp, true, BlueSoft) }
+            }
+        }
+        is Stim.Bubble -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(s.hero, fontSize = 64.sp)
+            Surface(shape = RoundedCornerShape(22.dp), color = Color.White) { Text(s.text.of(lang), fontSize = 28.sp, modifier = Modifier.padding(16.dp)) }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- pick games
+
+@Composable fun PickScreen(c: Ctx, g: Game, lang: Lang, gs: GameSettings, onExit: () -> Unit) {
+    val e = remember { PickEngine(g, lang, startLevel(c, g), 10, seed(), { c.now() }, UUID.randomUUID().toString(), gs.currency) }
+    var tick by remember { mutableIntStateOf(0) }
+    fun save() = c.store.append(e.drainLog())
+    val leave = { e.stop(); e.close(); save(); onExit() }
+    BackHandler { leave() }
+    if (e.finished) { LaunchedEffect(Unit) { e.close(); save() }; DoneScreen(c, lang, onExit); return }
+    val q = e.current()!!
+    key(tick) {
+        LaunchedEffect(q) { c.audio.play(null, q.say.of(lang), lang) }
+        if (e.answeredRight) LaunchedEffect(Unit) { delay(1000); e.next(); save(); tick++ }
+        Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            TopBar(c.uiText("stop", lang), leave, c.uiText("tired", lang), leave)
+            Dots(e.asked, e.total)
+            if (q.stim !is Stim.Bubble) Text(q.prompt.of(lang), fontSize = 28.sp, textAlign = TextAlign.Center)
+            BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.audio.play(null, q.say.of(lang), lang) }
+            StimView(q.stim, lang)
+            val locked = e.reveal != null || e.answeredRight
+            OptionGrid(q, lang, e, !locked) { i -> e.answer(i); save(); tick++ }
+            when {
+                e.answeredRight -> Praise(c, lang)
+                e.reveal != null -> {
+                    Text(c.uiText("together", lang), fontSize = 26.sp)
+                    BigButton(c.uiText("next", lang), modifier = Modifier.fillMaxWidth()) { e.next(); save(); tick++ }
+                }
+            }
+        }
+    }
+}
+
+@Composable private fun OptionGrid(q: PickQ, lang: Lang, e: PickEngine, enabled: Boolean, onTap: (Int) -> Unit) {
+    fun bg(i: Int): Color = when { e.reveal?.contains(i) == true -> Gold; i in e.done -> BlueSoft; else -> Color.White }
+    val n = q.options.size
+    if (q.options.all { it.glyph.isEmpty() }) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            q.options.forEachIndexed { i, o ->
+                Surface(onClick = { onTap(i) }, enabled = enabled, shape = RoundedCornerShape(22.dp), color = bg(i), modifier = Modifier.fillMaxWidth().heightIn(min = 76.dp)) {
+                    Box(Modifier.padding(16.dp), contentAlignment = Alignment.CenterStart) { Text(o.label(lang), fontSize = 26.sp) }
+                }
+            }
+        }
+        return
+    }
+    val per = if (n <= 4) 2 else 3
+    val size = if (per == 2) 150.dp else 104.dp
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        q.options.withIndex().toList().chunked(per).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                row.forEach { (i, o) -> CellTile(o, lang, size, q.labels, bg(i), { onTap(i) }, enabled) }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- order games
+
+@Composable fun OrderScreen(c: Ctx, g: Game, lang: Lang, onExit: () -> Unit) {
+    val e = remember { OrderEngine(g, lang, startLevel(c, g), 5, seed(), { c.now() }, UUID.randomUUID().toString()) }
+    var tick by remember { mutableIntStateOf(0) }
+    var hint by remember { mutableStateOf<Int?>(null) }
+    fun save() = c.store.append(e.drainLog())
+    val leave = { e.stop(); e.close(); save(); onExit() }
+    BackHandler { leave() }
+    if (e.finished) { LaunchedEffect(Unit) { e.close(); save() }; DoneScreen(c, lang, onExit); return }
+    val q = e.current()!!
+    key(tick) {
+        LaunchedEffect(q) { c.audio.play(null, q.title.of(lang), lang) }
+        if (e.complete) LaunchedEffect(Unit) { c.audio.play(null, q.say.of(lang), lang); delay(2000); e.next(); save(); hint = null; tick++ }
+        Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            TopBar(c.uiText("stop", lang), leave, c.uiText("tired", lang), leave)
+            Dots(e.asked, e.total)
+            Text(q.hero, fontSize = 56.sp)
+            Text(q.title.of(lang), fontSize = 26.sp, textAlign = TextAlign.Center)
+            Surface(color = Sand, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 84.dp)) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(10.dp)) {
+                    val shown = e.placed.map { q.tokens[it] }
+                    val text = if (shown.isEmpty()) "＿ ".repeat(q.tokens.size.coerceAtMost(6))
+                    else shown.joinToString(if (g == Game.STEPS) "  ➜  " else if (lang == Lang.YUE) "" else " ") { it.glyph.ifEmpty { it.label(lang) } }
+                    Text(text, fontSize = 34.sp, textAlign = TextAlign.Center)
+                }
+            }
+            if (e.complete) Praise(c, lang)
+            else {
+                val per = if (g == Game.STEPS) 1 else 2
+                e.tiles.withIndex().toList().chunked(per).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                        row.forEach { (pos, tok) ->
+                            val used = tok in e.placed
+                            val cell = q.tokens[tok]
+                            Surface(
+                                onClick = { if (e.tap(pos)) hint = null; save(); tick++ }, enabled = !used,
+                                shape = RoundedCornerShape(18.dp), color = if (hint == pos) Gold else if (used) Sand else Color.White,
+                                modifier = Modifier.weight(1f).heightIn(min = 66.dp),
+                            ) {
+                                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    if (cell.glyph.isNotEmpty()) Text(cell.glyph, fontSize = 34.sp)
+                                    Text(cell.label(lang), fontSize = if (g == Game.STEPS) 22.sp else 28.sp)
+                                }
+                            }
+                        }
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BigButton(c.uiText("undo", lang), "↩️", Modifier.weight(1f), soft = true) { e.undo(); tick++ }
+                    BigButton(c.uiText("hint", lang), "💡", Modifier.weight(1f), soft = true) { hint = e.hint(); tick++ }
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- memory pairs
+
+@Composable fun PairsScreen(c: Ctx, lang: Lang, onExit: () -> Unit) {
+    val e = remember { PairsEngine(lang, startLevel(c, Game.PAIRS), 2, seed(), { c.now() }, UUID.randomUUID().toString()) }
+    var tick by remember { mutableIntStateOf(0) }
+    var peekDone by remember { mutableIntStateOf(-1) }
+    fun save() = c.store.append(e.drainLog())
+    val leave = { e.stop(); e.close(); save(); onExit() }
+    BackHandler { leave() }
+    if (e.finished) { LaunchedEffect(Unit) { e.close(); save() }; DoneScreen(c, lang, onExit); return }
+    val peeking = e.peekFirst && peekDone != e.asked
+    LaunchedEffect(e.asked) { if (e.peekFirst) { delay(2500); peekDone = e.asked } }
+    key(tick) {
+        if (e.needsTurnBack) LaunchedEffect(Unit) { delay(1200); e.turnBack(); tick++ }
+        if (e.roundComplete) LaunchedEffect(Unit) { delay(1600); e.nextRound(); save(); tick++ }
+        Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            TopBar(c.uiText("stop", lang), leave, c.uiText("tired", lang), leave)
+            Dots(e.asked, e.rounds)
+            Text(if (peeking) (if (lang == Lang.YUE) "記住佢哋" else "Remember them") else (if (lang == Lang.YUE) "搵一對" else "Find the pairs"), fontSize = 28.sp)
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val cols = e.cols
+                val w = ((maxWidth - 12.dp * (cols - 1)) / cols).coerceAtMost(104.dp)
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                    e.cards.withIndex().toList().chunked(cols).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            row.forEach { (i, cell) ->
+                                val up = peeking || i in e.faceUp || i in e.matched
+                                val done = i in e.matched
+                                Surface(
+                                    onClick = { if (!peeking) { e.flip(i); tick++ } }, enabled = !up && !e.roundComplete,
+                                    shape = RoundedCornerShape(18.dp), color = if (done) BlueSoft else if (up) Color.White else Blue, modifier = Modifier.size(w),
+                                ) { Box(contentAlignment = Alignment.Center) { Text(if (up) cell.glyph else "?", fontSize = (w.value * 0.5f).sp, color = if (up) Ink else Color.White) } }
+                            }
+                        }
+                    }
+                }
+            }
+            if (e.roundComplete) Praise(c, lang)
+        }
+    }
+}
+
+// ---------------------------------------------------------------- scanning
+
+@Composable fun ScanScreen(c: Ctx, lang: Lang, gs: GameSettings, onExit: () -> Unit) {
+    val e = remember { ScanEngine(lang, startLevel(c, Game.SCAN), 3, seed(), { c.now() }, UUID.randomUUID().toString()) }
+    var tick by remember { mutableIntStateOf(0) }
+    fun save() = c.store.append(e.drainLog())
+    val leave = { e.stop(); e.close(); save(); onExit() }
+    BackHandler { leave() }
+    if (e.finished) { LaunchedEffect(Unit) { e.close(); save() }; DoneScreen(c, lang, onExit); return }
+    key(tick) {
+        if (e.roundComplete) LaunchedEffect(Unit) { delay(1600); e.nextRound(); save(); tick++ }
+        Column(Modifier.fillMaxSize().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            TopBar(c.uiText("stop", lang), leave, c.uiText("tired", lang), leave)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(if (lang == Lang.YUE) "搵晒呢啲：" else "Find all of these:", fontSize = 22.sp)
+                Text(e.targetGlyph, fontSize = 48.sp)
+                Text("${e.found.size}/${e.targetCount}", fontSize = 24.sp)
+            }
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                val cols = e.cols
+                val bar = if (gs.leftCue) 10.dp else 0.dp
+                val w = ((maxWidth - bar - 6.dp * (cols + 1)) / cols).coerceAtMost((maxHeight - 6.dp * (e.rows + 1)) / e.rows).coerceAtMost(72.dp)
+                Row(Modifier.fillMaxSize()) {
+                    if (gs.leftCue) Box(Modifier.width(bar).fillMaxHeight().background(Blue))
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(start = 6.dp)) {
+                        e.glyphs.withIndex().toList().chunked(cols).forEach { row ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                row.forEach { (i, gl) ->
+                                    Surface(onClick = { e.tap(i); save(); tick++ }, shape = RoundedCornerShape(14.dp), color = if (i in e.found) BlueSoft else Color.White, modifier = Modifier.size(w)) {
+                                        Box(contentAlignment = Alignment.Center) { Text(gl, fontSize = (w.value * 0.55f).sp) }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (e.roundComplete) Praise(c, lang)
+        }
+    }
+}
+
+// ---------------------------------------------------------------- carer side
+
+/** Carer: switch games on or off, choose currency and the left cue, and see how each game is going. */
+@Composable fun GamesCarerPane(c: Ctx) {
+    val gs = remember { GameSettings(c.appContext) }
+    var off by remember { mutableStateOf(gs.disabled) }
+    var cur by remember { mutableStateOf(gs.currency) }
+    var cue by remember { mutableStateOf(gs.leftCue) }
+    val summary = remember { GameLog.summary(c.log).associateBy { it.game } }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Games. Switch off any that are not suitable. Levels adapt by themselves and are remembered per game. These are practice tasks; do not expect them to improve daily-life ability unless they resemble what the person needs to do.", fontSize = 15.sp)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Money in:", fontSize = 16.sp)
+            Currency.values().forEach { k ->
+                if (k == cur) Button(onClick = {}) { Text(k.name) } else OutlinedButton(onClick = { cur = k; gs.currency = k }) { Text(k.name) }
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+            Text("Bold bar down the left edge in Find them (helps with left-side neglect)", fontSize = 16.sp, modifier = Modifier.weight(1f))
+            Switch(checked = cue, onCheckedChange = { cue = it; gs.leftCue = it })
+        }
+        HorizontalDivider()
+        Game.values().forEach { g ->
+            val s = summary[g]
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                Text(g.emoji, fontSize = 28.sp)
+                Column(Modifier.weight(1f)) {
+                    Text("${g.title.en}  ·  ${g.domain}", fontSize = 16.sp)
+                    Text(g.blurb, fontSize = 13.sp)
+                    if (s != null && s.questions > 0) Text("Level ${s.level} of 4 · ${s.sessions} sessions · last 20: ${s.recentPercent}% · ${s.note}", fontSize = 13.sp)
+                    if (s?.leftSec != null && s.rightSec != null) Text("Scanning time to clear: left %.1f s, right %.1f s".format(s.leftSec, s.rightSec), fontSize = 13.sp)
+                }
+                Switch(checked = g !in off, onCheckedChange = { on -> off = if (on) off - g else off + g; gs.disabled = off })
+            }
+        }
+    }
+}

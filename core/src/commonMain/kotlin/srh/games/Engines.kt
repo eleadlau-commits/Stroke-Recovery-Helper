@@ -1,0 +1,254 @@
+package srh.games
+
+import srh.core.Lang
+import kotlin.random.Random
+
+/** What a tap did. Nothing here is ever shown as "wrong": a MISS reveals the answer and moves on. */
+enum class Tap { STEP, RIGHT, MISS }
+
+private fun esc(s: String) = s.replace("\\", " ").replace("\"", " ")
+
+/** Shared bookkeeping: level, streaks, JSON-lines events in the app's append-only log. */
+abstract class GameBase(val game: Game, val lang: Lang, startLevel: Int, protected val clock: () -> Long, val sessionId: String) {
+    var level = startLevel.coerceIn(1, game.maxLevel); protected set
+    private var right = 0; private var miss = 0
+    protected val events = mutableListOf<String>()
+    private var drained = 0
+    private var closed = false
+    var stopped = false; private set
+    var asked = 0; protected set
+    var correct = 0; protected set
+    open val finished get() = stopped
+    fun stop() { stopped = true }
+    /** Record one result and adapt: three in a row goes up a level, two misses in a row goes down one. */
+    protected fun result(ok: Boolean, latencyMs: Long, extra: String = "") {
+        events += "{\"type\":\"game\",\"session\":\"${esc(sessionId)}\",\"at\":${clock()},\"concept\":\"${game.name}\",\"lang\":\"$lang\",\"game\":\"${game.name}\",\"level\":$level,\"correct\":$ok,\"latencyMs\":$latencyMs$extra}"
+        asked++; if (ok) correct++
+        if (ok) { right++; miss = 0; if (right >= 3 && level < game.maxLevel) { level++; right = 0 } }
+        else { miss++; right = 0; if (miss >= 2 && level > 1) { level--; miss = 0 } }
+    }
+    /** Called when leaving: records the level to resume from. Safe to call twice. */
+    fun close() {
+        if (closed) return; closed = true
+        if (asked > 0) events += "{\"type\":\"gamelevel\",\"session\":\"${esc(sessionId)}\",\"at\":${clock()},\"concept\":\"${game.name}\",\"lang\":\"$lang\",\"game\":\"${game.name}\",\"level\":$level,\"asked\":$asked,\"correct\":$correct}"
+    }
+    fun drainLog(): List<String> = events.drop(drained).also { drained = events.size }
+}
+
+/** Pick-the-right-picture games: pattern, odd one out, categories, links, webs, actions, yes/no, instructions, role-plays, clock, money. */
+class PickEngine(
+    game: Game, lang: Lang, startLevel: Int, val total: Int = 10, seed: Int = 1, clock: () -> Long = { 0L }, sessionId: String = "pick",
+    private val currency: Currency = Currency.HKD,
+) : GameBase(game, lang, startLevel, clock, sessionId) {
+    init { require(game.family == Family.PICK) }
+    private val rng = Random(seed)
+    private val web = Gen.WebState()
+    private var cur: PickQ? = null
+    private var shownAt = clock()
+    private var step = 0
+    private val recent = ArrayDeque<String>()
+    /** Option indexes tapped correctly so far in a multi-step question. */
+    val done = mutableListOf<Int>()
+    /** After a miss: the option indexes to show as the answer. Cleared by [next]. */
+    var reveal: List<Int>? = null; private set
+    override val finished get() = stopped || (asked >= total && cur == null && reveal == null)
+
+    fun current(): PickQ? {
+        if (finished) return null
+        cur?.let { return it }
+        var q = Gen.make(game, level, rng, currency, web); var tries = 0
+        while (tries++ < 6 && sig(q) in recent) q = Gen.make(game, level, rng, currency, web)
+        recent.addLast(sig(q)); if (recent.size > 4) recent.removeFirst()
+        cur = q; step = 0; done.clear(); shownAt = clock()
+        return q
+    }
+    private fun sig(q: PickQ) = q.prompt.en + "|" + q.options.joinToString("") { it.glyph + it.en }
+
+    fun answer(i: Int): Tap {
+        val q = current() ?: return Tap.MISS
+        if (reveal != null || i in done) return Tap.STEP
+        if (i == q.answer[step]) {
+            done += i; step++
+            if (step == q.answer.size) { result(true, clock() - shownAt, ",\"steps\":${q.answer.size}"); return Tap.RIGHT }
+            return Tap.STEP
+        }
+        result(false, clock() - shownAt, ",\"steps\":${q.answer.size}")
+        reveal = q.answer; return Tap.MISS
+    }
+    /** True when the question was answered correctly and the screen can move on. */
+    val answeredRight get() = cur != null && done.size == cur!!.answer.size
+    fun next() { cur = null; reveal = null; step = 0; done.clear() }
+}
+
+class OrderQ(val title: T, val hero: String, val tokens: List<Cell>, val say: T = title)
+
+/** Put tiles in order: daily routines and sentences. A wrong tile just springs back; "show me" lights the next one. */
+class OrderEngine(
+    game: Game, lang: Lang, startLevel: Int, val total: Int = 5, seed: Int = 1, clock: () -> Long = { 0L }, sessionId: String = "order",
+) : GameBase(game, lang, startLevel, clock, sessionId) {
+    init { require(game.family == Family.ORDER) }
+    private val rng = Random(seed)
+    private var cur: OrderQ? = null
+    private var shown = emptyList<Int>()
+    private var shownAt = clock()
+    private var slips = 0
+    private var last: String? = null
+    val placed = mutableListOf<Int>()
+    override val finished get() = stopped || (asked >= total && cur == null)
+
+    fun current(): OrderQ? {
+        if (finished) return null
+        cur?.let { return it }
+        val q = make()
+        cur = q; placed.clear(); slips = 0; shownAt = clock()
+        var order = q.tokens.indices.shuffled(rng); var t = 0
+        while (t++ < 20 && order == q.tokens.indices.toList()) order = q.tokens.indices.shuffled(rng)
+        shown = order
+        return q
+    }
+    /** Tiles in the order they appear on screen; each entry is an index into the question's tokens. */
+    val tiles: List<Int> get() { current(); return shown }
+
+    private fun make(): OrderQ {
+        if (game == Game.STEPS) {
+            val want = when (level) { 1 -> 3; 2 -> 4; else -> 5 }
+            val pool = Content.routines.filter { it.key != last }
+            val r = (pool.filter { it.steps.size == want }.ifEmpty { pool.filter { it.steps.size <= want }.ifEmpty { pool } }).pick(rng)
+            last = r.key
+            return OrderQ(T("${r.title.yue}：排好步驟", "${r.title.en}: put the steps in order"), r.hero, r.steps)
+        }
+        val pool = Content.sentences.filter { it.level == level }.ifEmpty { Content.sentences.filter { it.level <= level } }.filter { it.hero != last }.ifEmpty { Content.sentences }
+        val s = pool.pick(rng); last = s.hero
+        val toks = (if (lang == Lang.YUE) s.yue else s.en).map { Cell("", it, it) }
+        return OrderQ(T("砌好個句子", "Build the sentence"), s.hero, toks, T(s.yue.joinToString(""), s.en.joinToString(" ")))
+    }
+
+    val complete get() = cur != null && placed.size == cur!!.tokens.size
+    /** Tap the tile at screen position [pos]. Returns true if it was the next right one (and is now placed). */
+    fun tap(pos: Int): Boolean {
+        val q = current() ?: return false
+        if (complete) return false
+        val tok = shown[pos]
+        if (tok in placed) return false
+        if (tok == placed.size) {
+            placed += tok
+            if (complete) { result(slips <= 1, clock() - shownAt, ",\"slips\":$slips"); }
+            return true
+        }
+        slips++
+        return false
+    }
+    fun undo() { if (placed.isNotEmpty() && !complete) placed.removeLast() }
+    /** Screen position of the tile that goes next. */
+    fun hint(): Int? { current(); if (complete) return null; slips++; return shown.indexOf(placed.size) }
+    fun next() { cur = null; placed.clear() }
+}
+
+/** Memory pairs: turn over two cards at a time. Mismatches turn back; the count of turns only steers the level. */
+class PairsEngine(
+    lang: Lang, startLevel: Int, val rounds: Int = 2, seed: Int = 1, clock: () -> Long = { 0L }, sessionId: String = "pairs",
+) : GameBase(Game.PAIRS, lang, startLevel, clock, sessionId) {
+    private val rng = Random(seed)
+    var cards: List<Cell> = emptyList(); private set
+    val faceUp = mutableSetOf<Int>()
+    val matched = mutableSetOf<Int>()
+    private var first = -1
+    private var turns = 0
+    private var startedAt = clock()
+    val pairs get() = when (level) { 1 -> 3; 2 -> 4; 3 -> 6; else -> 8 }
+    val cols get() = if (cards.size <= 6) 3 else 4
+    /** At the lowest level the cards are shown for a moment first, so the first minute is a win. */
+    val peekFirst get() = level == 1
+    private var roundsDone = 0
+    override val finished get() = stopped || (roundsDone >= rounds)
+    init { deal() }
+
+    private fun deal() {
+        val pool = Content.words.values.filter { !it.key.startsWith("a_") && !it.key.startsWith("p_") }.shuffled(rng).take(pairs)
+        cards = (pool + pool).shuffled(rng); faceUp.clear(); matched.clear(); first = -1; turns = 0; startedAt = clock()
+    }
+    val roundComplete get() = matched.size == cards.size
+
+    /** Returns MATCH when a pair was made, MISMATCH when two cards need turning back (call [turnBack]), otherwise FIRST/IGNORED. */
+    enum class Flip { FIRST, MATCH, MISMATCH, IGNORED }
+    fun flip(i: Int): Flip {
+        if (finished || roundComplete || i in matched || i in faceUp) return Flip.IGNORED
+        if (pendingBack.isNotEmpty()) return Flip.IGNORED
+        faceUp += i
+        if (first < 0) { first = i; return Flip.FIRST }
+        turns++
+        val a = first; first = -1
+        return if (cards[a] == cards[i]) { matched += a; matched += i; Flip.MATCH } else { pendingBack = listOf(a, i); Flip.MISMATCH }
+    }
+    private var pendingBack: List<Int> = emptyList()
+    val needsTurnBack get() = pendingBack.isNotEmpty()
+    fun turnBack() { pendingBack.forEach { faceUp -= it }; pendingBack = emptyList() }
+    /** Call when the round is complete: logs it, adapts, and deals the next round. */
+    fun nextRound() {
+        if (!roundComplete) return
+        val ok = turns <= pairs * 2
+        result(ok, clock() - startedAt, ",\"pairs\":$pairs,\"turns\":$turns")
+        roundsDone++
+        if (!finished) deal()
+    }
+}
+
+/** Find every one of a picture among others. Targets are spread evenly over the left and right halves, always including both edge columns. */
+class ScanEngine(
+    lang: Lang, startLevel: Int, val rounds: Int = 3, seed: Int = 1, clock: () -> Long = { 0L }, sessionId: String = "scan",
+) : GameBase(Game.SCAN, lang, startLevel, clock, sessionId) {
+    private val rng = Random(seed)
+    class Kit(val target: String, val easy: List<String>, val similar: List<String>)
+    private val sets = listOf(
+        Kit("🍎", listOf("🐟", "🚗", "⭐", "🔑", "🐱"), listOf("🍅", "🍒", "🍓", "🌶️")),
+        Kit("⭐", listOf("🐱", "🍞", "🚌", "🔑"), listOf("🌙", "☀️", "🔶", "✨")),
+        Kit("🐱", listOf("🍎", "🚗", "🔑", "🍞"), listOf("🐶", "🐰", "🐭", "🐷")),
+        Kit("🔑", listOf("🍎", "🐟", "🚌", "🐱"), listOf("🔨", "🔒", "🔧", "✂️")),
+    )
+    var cols = 3; var rows = 4; private set
+    var glyphs: List<String> = emptyList(); private set
+    var isTarget: List<Boolean> = emptyList(); private set
+    var targetGlyph = ""; private set
+    val found = mutableSetOf<Int>()
+    private val foundAt = mutableMapOf<Int, Long>()
+    private var slips = 0
+    private var startedAt = clock()
+    private var roundsDone = 0
+    val targetCount get() = isTarget.count { it }
+    val roundComplete get() = found.size == targetCount
+    override val finished get() = stopped || roundsDone >= rounds
+    init { deal() }
+    fun colOf(i: Int) = i % cols
+
+    private fun deal() {
+        val (c, r, n) = when (level) { 1 -> Triple(3, 4, 3); 2 -> Triple(4, 5, 4); 3 -> Triple(5, 6, 5); else -> Triple(6, 7, 6) }
+        cols = c; rows = r
+        val s = sets.pick(rng); targetGlyph = s.target
+        val pool = if (level >= 3) s.similar else s.easy
+        val total = c * r
+        val hits = mutableSetOf<Int>()
+        // both edge columns first, then alternate halves (the first of an odd count alternates by round parity)
+        val left = (0 until total).filter { it % c < c / 2 }; val right = (0 until total).filter { it % c >= (c + 1) / 2 }
+        hits += (0 until total).filter { it % c == 0 }.pick(rng); hits += (0 until total).filter { it % c == c - 1 }.pick(rng)
+        var side = roundsDone % 2
+        while (hits.size < n) { val cand = (if (side == 0) left else right).filter { it !in hits }; if (cand.isNotEmpty()) hits += cand.pick(rng); side = 1 - side }
+        isTarget = List(total) { it in hits }
+        glyphs = List(total) { if (it in hits) s.target else pool.pick(rng) }
+        found.clear(); foundAt.clear(); slips = 0; startedAt = clock()
+    }
+    /** HIT for a new target, MISS otherwise (a gentle nudge on screen, no penalty). */
+    fun tap(i: Int): Tap {
+        if (finished || roundComplete) return Tap.STEP
+        if (i in found) return Tap.STEP
+        return if (isTarget[i]) { found += i; foundAt[i] = clock() - startedAt; Tap.RIGHT } else { slips++; Tap.MISS }
+    }
+    fun nextRound() {
+        if (!roundComplete) return
+        // Neglect shows as the left side taking much longer than the right: log when the last target on each side was found.
+        val lIdx = isTarget.indices.filter { isTarget[it] && colOf(it) < cols / 2 }; val rIdx = isTarget.indices.filter { isTarget[it] && colOf(it) >= (cols + 1) / 2 }
+        val lMs = lIdx.maxOfOrNull { foundAt[it] ?: 0L } ?: 0L; val rMs = rIdx.maxOfOrNull { foundAt[it] ?: 0L } ?: 0L
+        result(slips <= targetCount, clock() - startedAt, ",\"targets\":$targetCount,\"slips\":$slips,\"left\":${lIdx.size},\"right\":${rIdx.size},\"leftMs\":$lMs,\"rightMs\":$rMs")
+        roundsDone++
+        if (!finished) deal()
+    }
+}
