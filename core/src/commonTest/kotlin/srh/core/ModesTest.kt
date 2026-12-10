@@ -147,3 +147,25 @@ class ChoiceMaxTest {
         while (!e.finished && g++ < 30) { val q = e.current()!!; assertTrue(q.options.size <= 2); e.answer(q.target); if (e.reveal != null) e.next() }
     }
 }
+
+class ScheduleTest {
+    private fun att(id: String, at: Long, full: Boolean) = "{\"type\":\"attempt\",\"session\":\"s\",\"id\":1,\"concept\":\"$id\",\"lang\":\"YUE\",\"at\":$at,\"stage\":\"CUED\",\"mode\":\"TRAIN\",\"source\":\"CARER\",\"credit\":\"${if (full) "FULL" else "NONE"}\"}"
+    private val day = 86_400_000L
+    @Test fun missComesBackFirstThenDueThenNew() {
+        val lines = listOf(att("apple", 0, true), att("apple", day, true), att("dog", 0, false), att("cup", 0, true))
+        val now = 2 * day
+        // apple: streak 2 -> gap 3 days -> not due yet; dog: missed; cup: streak 1 -> gap 1 day -> due; fish: never seen
+        val o = Progress.order(listOf("apple", "cup", "dog", "fish"), Lang.YUE, lines, now)
+        assertEquals(listOf("dog", "cup", "fish", "apple"), o)
+    }
+    @Test fun checkInsDoNotSchedule() {
+        val l = att("apple", 0, true).replace("\"TRAIN\"", "\"BASELINE\"")
+        assertTrue(Progress.schedule(listOf(l)).isEmpty())
+    }
+    @Test fun streakResetsOnMissAndGrows() {
+        val l = listOf(att("a", 0, true), att("a", 1, true), att("a", 2, false), att("a", 3, true))
+        assertEquals(1, Progress.schedule(l).single().streak)
+        val m = listOf(att("a", 0, true), att("a", 1, true), att("a", 2, true))
+        assertEquals(3, Progress.schedule(m).single().streak)
+    }
+}

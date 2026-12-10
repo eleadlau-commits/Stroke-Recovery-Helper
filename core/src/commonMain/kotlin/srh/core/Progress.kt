@@ -72,4 +72,41 @@ object Progress {
         ReadStat(k.first, k.second, v.minOf { it.at }, v.size, meas.size, v.count { it.rated && !it.skipped }, v.count { it.skipped },
             meas.takeIf { it.isNotEmpty() }?.map { it.acc!! }?.average(), speed.getOrNull(speed.size / 2), pz.takeIf { it.isNotEmpty() }?.average())
     }.sortedBy { it.at }
+
+    /** Spaced-review state for one word in one language. `streak` = recent successes in a row; due when now >= dueAt. */
+    class Sched(val conceptId: String, val lang: Lang, val streak: Int, val lastAt: Long, val dueAt: Long, val lastWasMiss: Boolean)
+
+    /** Gaps between reviews, in days, by success streak: missed words come back at once, secure words rarely. */
+    val intervalDays = listOf(0.0, 1.0, 3.0, 7.0, 14.0, 30.0)
+
+    /**
+     * Spaced review across every word activity. Naming attempts (practice stage, TRAIN mode), picture-matching answers and tile builds all count.
+     * A miss resets the streak; each success lengthens the gap (0, 1, 3, 7, 14, 30 days). Check-ins and probe sessions never count: they are measurement, not practice.
+     */
+    fun schedule(lines: List<String>, dayMs: Long = 86_400_000L): List<Sched> {
+        val ev = rows(lines).mapNotNull { r ->
+            val ok: Boolean = when (r.kind) {
+                "attempt" -> if (r.stage == "ERRORLESS" || r.mode != "TRAIN") return@mapNotNull null else r.credit == "FULL"
+                "choice" -> r.correct ?: return@mapNotNull null
+                "tiles" -> true
+                else -> return@mapNotNull null
+            }
+            Triple(r, ok, r.at)
+        }.sortedBy { it.third }
+        return ev.groupBy { it.first.concept to it.first.lang }.map { (k, v) ->
+            var streak = 0
+            v.forEach { (_, ok, _) -> streak = if (ok) streak + 1 else 0 }
+            val last = v.last()
+            val gap = intervalDays[minOf(streak, intervalDays.lastIndex)]
+            Sched(k.first, k.second, streak, last.third, last.third + (gap * dayMs).toLong(), !last.second)
+        }
+    }
+
+    /** Order candidate words for a session: missed lately, then due for review, then never seen, then the rest (not yet due, longest-waiting first). */
+    fun order(ids: List<String>, lang: Lang, lines: List<String>, now: Long, favourites: Set<String> = emptySet()): List<String> {
+        val sch = schedule(lines).filter { it.lang == lang }.associateBy { it.conceptId }
+        fun rank(id: String): Int { val s = sch[id] ?: return 2
+            return when { s.lastWasMiss -> 0; now >= s.dueAt -> 1; else -> 3 } }
+        return ids.sortedWith(compareBy({ rank(it) }, { if (it in favourites) 0 else 1 }, { sch[it]?.dueAt ?: 0L }))
+    }
 }

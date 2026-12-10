@@ -85,13 +85,9 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
     fun now() = System.currentTimeMillis()
     val log get() = store.readLog()
 
-    /** Words for one session: words that went badly lately first, then a fair spread of the rest. */
-    fun pick(n: Int, lang: Lang, ids: List<String> = practiceIds()): List<String> {
-        val weak = Progress.words(log).filter { it.lang == lang && it.needsPractice && it.conceptId in ids }.map { it.conceptId }.shuffled().take(n / 2)
-        val favs = ids.filter { it in store.favourites && it !in weak }.shuffled().take(n / 3)
-        val rest = (ids - weak.toSet() - favs.toSet()).shuffled().take(n - weak.size - favs.size)
-        return (weak + favs + rest).shuffled()
-    }
+    /** Words for one session, by spaced review: missed lately first, then due, then never seen, then the rest. Shuffled so the order is not predictable. */
+    fun pick(n: Int, lang: Lang, ids: List<String> = practiceIds()): List<String> =
+        Progress.order(ids.shuffled(), lang, log, now(), store.favourites).take(n).shuffled()
     fun uiText(key: String, lang: Lang) = TextBank.ui(key, lang)
     fun wordOf(id: String, lang: Lang) = lex.lexemeFor(id, lang)?.canonical ?: id
     fun jyutpingOf(id: String) = lex.lexemeFor(id, Lang.YUE)?.forms?.firstNotNullOfOrNull { it.jyutping }

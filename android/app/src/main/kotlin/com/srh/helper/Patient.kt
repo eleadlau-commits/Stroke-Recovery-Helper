@@ -19,6 +19,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -311,28 +312,59 @@ import java.util.UUID
 /** Warm message for the key the engine returns (praise / encourage / together). Never says wrong. */
 private fun fb(key: String, lang: Lang) = TextBank.ui(key, lang)
 
-/** Talk board: tap a phrase or a favourite word and the phone says it, large on screen. For asking for things now, not for practice. */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+/**
+ * Talk board: tap and the phone says it, large on screen. Grouped: Needs, Feelings, Chat, People, Places, My words.
+ * A Yes / No bar stays at the bottom the whole time so a person with very little speech can always answer. Large-tile setting gives one tile per row.
+ */
 @Composable fun BoardScreen(c: Ctx, lang: Lang, onExit: () -> Unit) {
     BackHandler { onExit() }
     var shown by remember { mutableStateOf<String?>(null) }
-    val favs = remember(c.version) { c.bank.words.filter { it.id in c.store.favourites && c.hasGoodPicture(it.id) } }
-    val entries = c.bank.phrases + favs
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        TopBar(c.uiText("back", lang), onExit)
-        Surface(color = Sand, shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 110.dp)) {
-            Box(Modifier.padding(12.dp), contentAlignment = Alignment.Center) { Text(shown?.let { c.wordOf(it, lang) } ?: "", fontSize = 40.sp, textAlign = TextAlign.Center) }
+    var group by remember { mutableStateOf("needs") }
+    val one = LocalAccess.current.tileScale >= 1.25f
+    val groups = listOf("needs" to "🙋", "feelings" to "🙂", "chat" to "💬", "people" to "👪", "places" to "🏠", "mine" to "⭐")
+    fun title(g: String) = when (g) {
+        "needs" -> if (lang == Lang.YUE) "我要" else "I need"; "feelings" -> if (lang == Lang.YUE) "感覺" else "Feelings"; "chat" -> if (lang == Lang.YUE) "傾偈" else "Chat"
+        "people" -> if (lang == Lang.YUE) "人" else "People"; "places" -> if (lang == Lang.YUE) "地方" else "Places"; else -> if (lang == Lang.YUE) "我嘅字" else "My words"
+    }
+    val ph = c.bank.phrases.associateBy { it.id }
+    fun phrases(vararg ids: String) = ids.mapNotNull { ph[it] }
+    val entries: List<BankItem> = remember(group, c.version) {
+        when (group) {
+            "needs" -> phrases("p_water", "p_eat", "p_toilet", "p_sleep", "p_help", "p_tv", "p_walk", "p_pain")
+            "feelings" -> phrases("p_tired", "p_unwell", "p_pain", "p_love", "p_sorry") + c.bank.words.filter { it.category == "feeling" && c.hasGoodPicture(it.id) }
+            "chat" -> phrases("p_hello", "p_morning", "p_thanks", "p_please", "p_bye", "p_wait", "p_notunderstand", "p_slower", "p_eaten")
+            "people" -> c.bank.words.filter { it.category == "people" && c.hasGoodPicture(it.id) }
+            "places" -> c.bank.words.filter { it.category == "place" && c.hasGoodPicture(it.id) }
+            else -> c.bank.words.filter { (it.id in c.store.favourites || it.id.startsWith("c_")) && c.hasGoodPicture(it.id) }
         }
-        Spacer(Modifier.height(10.dp))
-        androidx.compose.foundation.lazy.LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(entries.chunked(2).size) { i ->
+    }
+    fun speak(id: String) { shown = id; c.say(id, lang) }
+    Column(Modifier.fillMaxSize().padding(12.dp)) {
+        TopBar(c.uiText("back", lang), onExit)
+        Surface(color = Sand, shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp)) {
+            Box(Modifier.padding(12.dp), contentAlignment = Alignment.Center) { Text(shown?.let { c.wordOf(it, lang) } ?: "", fontSize = 36.sp, textAlign = TextAlign.Center) }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            groups.forEach { (g, icon) -> BigButton(title(g), icon, soft = g != group) { group = g } }
+        }
+        Spacer(Modifier.height(8.dp))
+        androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val rows = entries.chunked(if (one) 1 else 2)
+            items(rows.size) { i ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    entries.chunked(2)[i].forEach { b ->
-                        BigButton(c.wordOf(b.id, lang), TextBank.picture(b.id).takeIf { it != "❓" } ?: b.emoji, Modifier.weight(1f).heightIn(min = 96.dp), soft = true) { shown = b.id; c.say(b.id, lang) }
+                    rows[i].forEach { b ->
+                        BigButton(c.wordOf(b.id, lang), TextBank.picture(b.id).takeIf { it != "❓" } ?: b.emoji.takeIf { it != "❓" }, Modifier.weight(1f).heightIn(min = 96.dp), soft = true) { speak(b.id) }
                     }
-                    if (entries.chunked(2)[i].size == 1) Spacer(Modifier.weight(1f))
+                    if (rows[i].size == 1 && !one) Spacer(Modifier.weight(1f))
                 }
             }
+            if (entries.isEmpty()) item { Text(if (group == "mine") "Stars and words you add appear here." else "", fontSize = 18.sp) }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            ph["p_yes"]?.let { y -> BigButton(c.wordOf(y.id, lang), "👍", Modifier.weight(1f).heightIn(min = 100.dp)) { speak(y.id) } }
+            ph["p_no"]?.let { n -> BigButton(c.wordOf(n.id, lang), "👎", Modifier.weight(1f).heightIn(min = 100.dp), soft = true) { speak(n.id) } }
         }
     }
 }
