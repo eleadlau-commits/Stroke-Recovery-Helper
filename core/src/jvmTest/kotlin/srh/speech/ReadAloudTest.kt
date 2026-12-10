@@ -95,7 +95,31 @@ class ReadAloudTest {
         val e = ReadEngine(pool(), Lang.YUE, maxItems = 3, sessionId = "s9", clock = { 1000L })
         repeat(3) { e.current(); e.record(scored(0.8)) }
         val st = Progress.reading(e.drainLog())
-        assertEquals(1, st.size); assertEquals(3, st[0].items); assertEquals(0.8, st[0].accuracy, 0.001); assertEquals(1.0, st[0].pausesPerItem)
+        assertEquals(1, st.size); assertEquals(3, st[0].items); assertEquals(0.8, st[0].accuracy!!, 0.001); assertEquals(1.0, st[0].pausesPerItem)
         assertTrue(Progress.practiceDays(e.drainLog()).isEmpty())
+    }
+
+    @Test fun ratedReadingsAreNeverAveragedWithMeasuredAccuracy() {
+        val e = ReadEngine(pool(), Lang.YUE, maxItems = 4, sessionId = "m1", clock = { 5L })
+        e.current(); e.record(scored(0.8))
+        e.current(); e.recordRated(scored(0.8), SelfRating.EASY, InputSource.CARER)
+        e.current(); e.recordRated(null, SelfRating.HARD)
+        val lines = e.drainLog()
+        assertTrue(lines[1].contains("\"accuracy\":null") && lines[1].contains("\"rating\":\"EASY\"") && lines[1].contains("\"credit\":\"FULL\""))
+        val st = Progress.reading(lines).single()
+        assertEquals(1, st.measured); assertEquals(2, st.rated); assertEquals(0.8, st.accuracy!!, 0.001)   // not (0.8 + 0.95 + 0.3) / 3
+    }
+    @Test fun onlyRatedMeansNoAccuracy() {
+        val e = ReadEngine(pool(), Lang.YUE, maxItems = 2, sessionId = "m2")
+        e.current(); e.recordRated(null, SelfRating.OK); e.current(); e.recordRated(null, SelfRating.OK)
+        assertNull(Progress.reading(e.drainLog()).single().accuracy)
+    }
+    @Test fun skippingAnUnusableReadingLogsNoRatingAndKeepsTheLevel() {
+        val e = ReadEngine(pool(), Lang.YUE, startLevel = 1, maxItems = 3, sessionId = "k1")
+        e.current(); e.skip(); e.current(); e.skip()
+        val lines = e.drainLog()
+        assertEquals(2, lines.size); assertEquals(1, e.level)
+        lines.forEach { assertTrue(it.contains("\"skipped\":true") && it.contains("\"rating\":null") && it.contains("\"accuracy\":null") && it.contains("\"credit\":\"\"") && it.contains("\"pauses\":null")) }
+        val st = Progress.reading(lines).single(); assertEquals(2, st.skipped); assertEquals(0, st.measured); assertEquals(0, st.rated); assertNull(st.accuracy); assertNull(st.pausesPerItem)
     }
 }

@@ -172,16 +172,25 @@ class ReadEngine(
         val item = cur ?: return
         val s = o.score
         val acc = s?.accuracy
-        log(item, o, acc, source, null)
+        log(item, o, acc, source, null, false)
         finish(acc)
     }
 
-    /** Record a reading that was rated by the person or the carer instead (route SELF_RATE or a carer-led session). */
+    /**
+     * Record a reading that was rated by the person or the carer instead (route SELF_RATE, no speech model, or a carer-led session).
+     * Logged with accuracy null: a rating is not a measurement and must never be averaged with measured accuracy. Only [rating] and [credit] are kept.
+     */
     fun recordRated(o: ReadOutcome?, rating: SelfRating, source: InputSource = InputSource.SELF) {
         val item = cur ?: return
-        val acc = when (rating) { SelfRating.EASY -> 0.95; SelfRating.OK -> 0.7; SelfRating.HARD -> 0.3 }
-        log(item, o, acc, source, rating)
-        finish(acc)
+        log(item, o, null, source, rating, false)
+        finish(when (rating) { SelfRating.EASY -> 0.95; SelfRating.OK -> 0.7; SelfRating.HARD -> 0.3 })
+    }
+
+    /** The person moved on after an unusable recording. Logged as skipped (no accuracy, no rating, no fluency) and does not change the level. */
+    fun skip() {
+        val item = cur ?: return
+        log(item, null, null, InputSource.ASR, null, true)
+        finish(null)
     }
 
     private fun finish(acc: Double?) {
@@ -193,12 +202,12 @@ class ReadEngine(
 
     private fun esc(s: String) = s.replace("\\", "\\\\").replace("\"", "\\\"")
     private fun f(d: Double?) = d?.let { (kotlin.math.round(it * 100) / 100.0).toString() } ?: "null"
-    private fun log(item: ReadItem, o: ReadOutcome?, acc: Double?, source: InputSource, rating: SelfRating?) {
+    private fun log(item: ReadItem, o: ReadOutcome?, acc: Double?, source: InputSource, rating: SelfRating?, skipped: Boolean) {
         val s = o?.score; val fl = o?.fluency
-        val credit = when { acc == null -> ""; acc >= 0.9 -> "FULL"; acc >= 0.6 -> "NEAR"; else -> "NONE" }
+        val credit = when { rating != null -> when (rating) { SelfRating.EASY -> "FULL"; SelfRating.OK -> "NEAR"; SelfRating.HARD -> "NONE" }; acc == null -> ""; acc >= 0.9 -> "FULL"; acc >= 0.6 -> "NEAR"; else -> "NONE" }
         events += "{\"type\":\"read\",\"session\":\"$sessionId\",\"at\":${clock()},\"concept\":\"${esc(item.id)}\",\"lang\":\"$lang\",\"text\":\"${esc(item.text)}\"," +
             "\"units\":${s?.n ?: ReadAligner.targetUnits(item, CharPron.EMPTY).size},\"ok\":${s?.ok ?: "null"},\"slip\":${s?.slip ?: "null"},\"sub\":${s?.sub ?: "null"},\"omit\":${s?.omitted ?: "null"},\"ins\":${s?.insertions ?: "null"}," +
-            "\"accuracy\":${f(acc)},\"credit\":\"$credit\",\"source\":\"$source\",\"rating\":${rating?.let { "\"$it\"" } ?: "null"},\"confidence\":${f(o?.confidence)}," +
+            "\"accuracy\":${f(acc)},\"credit\":\"$credit\",\"source\":\"$source\",\"rating\":${rating?.let { "\"$it\"" } ?: "null"},\"skipped\":$skipped,\"confidence\":${f(o?.confidence)}," +
             "\"unitsPerMin\":${f(o?.unitsPerMin)},\"pauses\":${fl?.pauses ?: "null"},\"pauseMs\":${fl?.pausedMs ?: "null"},\"longestPauseMs\":${fl?.longestPauseMs ?: "null"},\"onsetMs\":${fl?.onsetMs ?: "null"}," +
             "\"level\":$level,\"latencyMs\":${clock() - shownAt}}"
     }

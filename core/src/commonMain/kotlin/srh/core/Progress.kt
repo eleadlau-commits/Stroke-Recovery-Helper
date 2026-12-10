@@ -51,18 +51,25 @@ object Progress {
     /** Distinct days (by 24-hour bucket of the timestamp) with any practice, for a streak view. */
     fun practiceDays(lines: List<String>, dayMs: Long = 86_400_000L): List<Long> = rows(lines).map { it.at / dayMs }.distinct().sorted()
 
-    /** One read-aloud session: mean accuracy, typical speed and hesitations per item. Speed is units (characters or words) per minute. */
-    class ReadStat(val session: String, val lang: Lang, val at: Long, val items: Int, val accuracy: Double, val unitsPerMin: Double?, val pausesPerItem: Double?)
+    /**
+     * One read-aloud session. [accuracy] is the mean over [measured] readings only (judged by the phone from speech); readings the person or
+     * carer rated ([rated]) and skipped ones ([skipped]) are counted but never mixed into it. Speed and pauses come from the audio, so rated
+     * readings with audio contribute to them; skipped ones do not.
+     */
+    class ReadStat(val session: String, val lang: Lang, val at: Long, val items: Int, val measured: Int, val rated: Int, val skipped: Int,
+                   val accuracy: Double?, val unitsPerMin: Double?, val pausesPerItem: Double?)
 
-    fun reading(lines: List<String>): List<ReadStat> = run {
-        lines.filter { field(it, "type") == "read" }.mapNotNull { l ->
-            runCatching {
-                val acc = field(l, "accuracy")?.toDoubleOrNull() ?: return@runCatching null
-                Triple(field(l, "session") ?: "", Lang.valueOf(field(l, "lang")!!), listOf(field(l, "at")!!.toDouble(), acc, field(l, "unitsPerMin")?.toDoubleOrNull() ?: Double.NaN, field(l, "pauses")?.toDoubleOrNull() ?: Double.NaN))
-            }.getOrNull()
-        }.groupBy { it.first to it.second }.map { (k, v) ->
-            val speed = v.map { it.third[2] }.filter { !it.isNaN() }.sorted(); val pz = v.map { it.third[3] }.filter { !it.isNaN() }
-            ReadStat(k.first, k.second, v.minOf { it.third[0] }.toLong(), v.size, v.map { it.third[1] }.average(), speed.getOrNull(speed.size / 2), pz.takeIf { it.isNotEmpty() }?.average())
-        }.sortedBy { it.at }
-    }
+    private class ReadRow(val session: String, val lang: Lang, val at: Long, val acc: Double?, val rated: Boolean, val skipped: Boolean, val speed: Double?, val pauses: Double?)
+
+    fun reading(lines: List<String>): List<ReadStat> = lines.filter { field(it, "type") == "read" }.mapNotNull { l ->
+        runCatching {
+            ReadRow(field(l, "session") ?: "", Lang.valueOf(field(l, "lang")!!), field(l, "at")!!.toLong(), field(l, "accuracy")?.toDoubleOrNull(),
+                field(l, "rating") != null, field(l, "skipped") == "true", field(l, "unitsPerMin")?.toDoubleOrNull(), field(l, "pauses")?.toDoubleOrNull())
+        }.getOrNull()
+    }.groupBy { it.session to it.lang }.map { (k, v) ->
+        val meas = v.filter { it.acc != null && !it.rated && !it.skipped }
+        val speed = v.filter { !it.skipped }.mapNotNull { it.speed }.sorted(); val pz = v.filter { !it.skipped }.mapNotNull { it.pauses }
+        ReadStat(k.first, k.second, v.minOf { it.at }, v.size, meas.size, v.count { it.rated && !it.skipped }, v.count { it.skipped },
+            meas.takeIf { it.isNotEmpty() }?.map { it.acc!! }?.average(), speed.getOrNull(speed.size / 2), pz.takeIf { it.isNotEmpty() }?.average())
+    }.sortedBy { it.at }
 }
