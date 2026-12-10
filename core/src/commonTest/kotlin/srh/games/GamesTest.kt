@@ -18,6 +18,22 @@ class GamesTest {
         assertEquals((1..4).toSet(), Content.sentences.map { it.level }.toSet())
     }
 
+    @Test fun factsAgreeInBothLanguages() {
+        Content.facts.forEach { f -> assertTrue(f.kwEn in f.q.en, "${f.kwEn} missing in ${f.q.en}"); assertTrue(f.kwYue in f.q.yue, "${f.kwYue} missing in ${f.q.yue}") }
+        // the eye fact must say see, not hear, in English
+        assertTrue(Content.facts.none { it.q.en.contains("hear") && it.q.en.contains("eyes") })
+    }
+
+    @Test fun linkDistractorsAreNeverValidPartners() {
+        // a near distractor must not itself be an answer for the same cue, in either direction
+        Content.links.forEach { l ->
+            assertTrue(Content.links.none { (it.cue == l.cue && it.answer == l.near) || (it.cue == l.near && it.answer == l.cue) }, "${l.cue} near ${l.near}")
+            assertNotEquals(l.answer, l.near)
+        }
+        val banned = setOf("moon" to "sun", "umbrella" to "sun", "chicken" to "part of")
+        assertTrue(Content.links.none { (it.cue to it.near) in banned }); assertEquals("goes with", Content.links.first { it.cue == "chicken" }.kind)
+    }
+
     @Test fun everyPickQuestionIsWellFormed() {
         for (g in pickGames) for (level in 1..4) for (seed in 1..60) {
             val rng = Random(seed); val web = Gen.WebState()

@@ -140,14 +140,14 @@ p_tree|🌳|in a tree|樹上
     /** Semantic links (Pyramids-and-Palm-Trees style): cue, right answer, a near (same area, wrong) answer, and the kind of link. */
     class Link(val cue: String, val answer: String, val near: String, val kind: String)
     val links = listOf(
-        Link("key", "door", "bed", "function"), Link("umbrella", "rain", "sun", "function"), Link("shoe", "sock", "hat", "goes with"),
-        Link("fork", "knife", "bowl", "goes with"), Link("fish", "sea", "tree", "where"), Link("bird", "tree", "sea", "where"),
+        Link("key", "door", "bed", "function"), Link("umbrella", "rain", "bed", "function"), Link("shoe", "sock", "spoon", "goes with"),
+        Link("fork", "knife", "key", "goes with"), Link("fish", "sea", "tree", "where"), Link("bird", "tree", "bus", "where"),
         Link("dog", "bone", "carrot", "goes with"), Link("carrot", "rabbit", "cat", "goes with"), Link("bed", "a_sleep", "a_run", "function"),
         Link("car", "road", "sea", "where"), Link("train", "station", "hospital", "where"), Link("scissors", "paper", "apple", "function"),
-        Link("moon", "star", "sun", "goes with"), Link("fire", "firetruck", "ambulance", "goes with"), Link("syringe", "hospital", "school", "where"),
-        Link("bee", "flower", "tree", "goes with"), Link("eye", "glasses", "hat", "goes with"), Link("ear", "headphones", "glasses", "goes with"),
+        Link("moon", "star", "rain", "goes with"), Link("fire", "firetruck", "bicycle", "goes with"), Link("syringe", "hospital", "school", "where"),
+        Link("bee", "flower", "car", "goes with"), Link("eye", "glasses", "hat", "goes with"), Link("ear", "headphones", "shoe", "goes with"),
         Link("soap", "bath", "bed", "function"), Link("spoon", "bowl", "key", "function"), Link("broom", "dustbin", "lamp", "goes with"),
-        Link("tree", "leaf", "flower", "part of"), Link("chicken", "egg", "bone", "part of"), Link("house", "door", "car", "part of"),
+        Link("tree", "leaf", "bus", "part of"), Link("chicken", "egg", "bone", "goes with"), Link("house", "door", "car", "part of"),
         Link("cup", "a_drink", "a_run", "function"), Link("book", "a_read", "a_sleep", "function"), Link("phone", "a_call", "a_cook", "function"),
     )
 
@@ -163,25 +163,25 @@ p_tree|🌳|in a tree|樹上
     val actions = listOf("a_drink", "a_eat", "a_sleep", "a_walk", "a_read", "a_wash", "a_run", "a_write", "a_buy", "a_call", "a_cook", "a_sing")
 
     /** Yes/no facts: level 3 and 4. glyph|english|cantonese|1 yes or 0 no */
-    class Fact(val glyph: String, val q: T, val yes: Boolean, val level: Int)
+    class Fact(val glyph: String, val q: T, val yes: Boolean, val level: Int, val kwEn: String, val kwYue: String)
     val facts: List<Fact> = """
-✂️|Do you cut paper with scissors?|用剪刀剪紙，係咪？|1|3
-🧢|Do you wear a hat on your feet?|帽係戴喺腳度，係咪？|0|3
-🥄|Do you eat soup with a spoon?|用匙羹飲湯，係咪？|1|3
-🔑|Do you open a door with a key?|用鎖匙開門，係咪？|1|3
-☂️|Do you use an umbrella when it is sunny and dry?|天晴嘅時候要用遮擋雨，係咪？|0|3
-🛏️|Do you sleep in a bed?|喺床上面瞓覺，係咪？|1|3
-📞|Do you talk to someone on the phone?|用電話同人傾偈，係咪？|1|3
-🍽️|Do you wash a plate in a bin?|喺垃圾桶入面洗碟，係咪？|0|3
-🐟|Can a fish fly across the sky?|魚可以喺天空飛，係咪？|0|4
-🚌|Is a bus bigger than a bicycle?|巴士大過單車，係咪？|1|4
-🌙|Can you see the sun at midnight?|半夜可以見到太陽，係咪？|0|4
-❄️|Is ice colder than tea that has just boiled?|冰凍過啱煲滾嘅茶，係咪？|1|4
-🏥|Do doctors work in a hospital?|醫生喺醫院工作，係咪？|1|4
-🍎|Is an apple a vegetable?|蘋果係蔬菜，係咪？|0|4
-👁️|Do you hear with your eyes?|用眼睇嘢，係咪？|1|4
-🔥|Is a fire cold?|火係凍嘅，係咪？|0|4
-""".lines().filter { it.isNotBlank() }.map { l -> l.split("|").let { Fact(it[0], T(it[2], it[1]), it[3] == "1", it[4].toInt()) } }
+✂️|Do you cut paper with scissors?|用剪刀剪紙，係咪？|1|3|scissors|剪刀
+🧢|Do you wear a hat on your feet?|帽係戴喺腳度，係咪？|0|3|hat|帽
+🥄|Do you eat soup with a spoon?|用匙羹飲湯，係咪？|1|3|spoon|匙羹
+🔑|Do you open a door with a key?|用鎖匙開門，係咪？|1|3|key|鎖匙
+☂️|Do you use an umbrella when it is sunny and dry?|天晴嘅時候要用遮擋雨，係咪？|0|3|umbrella|遮
+🛏️|Do you sleep in a bed?|喺床上面瞓覺，係咪？|1|3|bed|床
+📞|Do you talk to someone on the phone?|用電話同人傾偈，係咪？|1|3|phone|電話
+🍽️|Do you wash a plate in a bin?|喺垃圾桶入面洗碟，係咪？|0|3|bin|垃圾桶
+🐟|Can a fish fly across the sky?|魚可以喺天空飛，係咪？|0|4|fish|魚
+🚌|Is a bus bigger than a bicycle?|巴士大過單車，係咪？|1|4|bus|巴士
+🌙|Can you see the sun at midnight?|半夜可以見到太陽，係咪？|0|4|sun|太陽
+❄️|Is ice colder than tea that has just boiled?|冰凍過啱煲滾嘅茶，係咪？|1|4|ice|冰
+🏥|Do doctors work in a hospital?|醫生喺醫院工作，係咪？|1|4|doctors|醫生
+🍎|Is an apple a vegetable?|蘋果係蔬菜，係咪？|0|4|apple|蘋果
+👁️|Do you see with your eyes?|用眼睇嘢，係咪？|1|4|eyes|眼
+🔥|Is a fire cold?|火係凍嘅，係咪？|0|4|fire|火
+""".lines().filter { it.isNotBlank() }.map { l -> l.split("|").let { Fact(it[0], T(it[2], it[1]), it[3] == "1", it[4].toInt(), it[5], it[6]) } }
 
     /** Everyday routines to put in order. */
     class Routine(val key: String, val title: T, val hero: String, val steps: List<Cell>)
