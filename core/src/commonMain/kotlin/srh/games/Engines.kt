@@ -38,7 +38,7 @@ abstract class GameBase(val game: Game, val lang: Lang, startLevel: Int, protect
 /** Pick-the-right-picture games: pattern, odd one out, categories, links, webs, actions, yes/no, instructions, role-plays, clock, money. */
 class PickEngine(
     game: Game, lang: Lang, startLevel: Int, val total: Int = 10, seed: Int = 1, clock: () -> Long = { 0L }, sessionId: String = "pick",
-    private val currency: Currency = Currency.HKD, private val people: List<Cell> = emptyList(),
+    private val currency: Currency = Currency.HKD, private val people: List<Cell> = emptyList(), private val today: Today = Today.DEFAULT, private val gentle: Boolean = false,
 ) : GameBase(game, lang, startLevel, clock, sessionId) {
     init { require(game.family == Family.PICK) }
     private val rng = Random(seed)
@@ -56,8 +56,8 @@ class PickEngine(
     fun current(): PickQ? {
         if (finished) return null
         cur?.let { return it }
-        var q = Gen.make(game, level, rng, currency, web, people); var tries = 0
-        while (tries++ < 6 && sig(q) in recent) q = Gen.make(game, level, rng, currency, web, people)
+        var q = Gen.make(game, level, rng, currency, web, people, today).let { if (gentle) Gen.gentle(it, rng) else it }; var tries = 0
+        while (tries++ < 6 && sig(q) in recent) q = Gen.make(game, level, rng, currency, web, people, today).let { if (gentle) Gen.gentle(it, rng) else it }
         recent.addLast(sig(q)); if (recent.size > 4) recent.removeFirst()
         cur = q; step = 0; done.clear(); shownAt = clock()
         return q
@@ -156,7 +156,7 @@ class PairsEngine(
     private var first = -1
     private var turns = 0
     private var startedAt = clock()
-    val pairs get() = when (level) { 1 -> 3; 2 -> 4; 3 -> 6; else -> 8 }
+    val pairs get() = when (level) { 1 -> 3; 2 -> 4; 3 -> 6; 4 -> 8; 5 -> 10; else -> 12 }
     val cols get() = if (cards.size <= 6) 3 else 4
     /** At the lowest level the cards are shown for a moment first, so the first minute is a win. */
     val peekFirst get() = level == 1
@@ -222,7 +222,7 @@ class ScanEngine(
     fun colOf(i: Int) = i % cols
 
     private fun deal() {
-        val (c, r, n) = when (level) { 1 -> Triple(3, 4, 3); 2 -> Triple(4, 5, 4); 3 -> Triple(5, 6, 5); else -> Triple(6, 7, 6) }
+        val (c, r, n) = when (level) { 1 -> Triple(3, 4, 3); 2 -> Triple(4, 5, 4); 3 -> Triple(5, 6, 5); 4 -> Triple(6, 7, 6); 5 -> Triple(6, 8, 8); else -> Triple(7, 9, 10) }
         cols = c; rows = r
         val s = sets.pick(rng); targetGlyph = s.target
         val pool = if (level >= 3) s.similar else s.easy
@@ -263,9 +263,9 @@ class SequenceEngine(
     var pos = 0; private set
     var retry = false; private set
     private var shownAt = clock()
-    val cols get() = if (level <= 2) 2 else 3
+    val cols get() = if (level <= 2) 2 else if (level <= 5) 3 else 4
     val cells get() = cols * cols
-    private val length get() = when (level) { 1 -> 2; 2 -> 3; 3 -> 4; else -> 5 }
+    private val length get() = when (level) { 1 -> 2; 2 -> 3; 3 -> 4; 4 -> 5; 5 -> 6; else -> 7 }
     val complete get() = pattern.isNotEmpty() && pos == pattern.size
     override val finished get() = stopped || (asked >= rounds && pattern.isEmpty())
     init { deal() }

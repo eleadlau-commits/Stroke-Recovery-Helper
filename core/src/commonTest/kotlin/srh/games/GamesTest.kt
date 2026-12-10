@@ -36,7 +36,7 @@ class GamesTest {
     }
 
     @Test fun everyPickQuestionIsWellFormed() {
-        for (g in pickGames) for (level in 1..4) for (seed in 1..60) {
+        for (g in pickGames) for (level in 1..g.maxLevel) for (seed in 1..60) {
             val rng = Random(seed); val web = Gen.WebState()
             for (cur in Currency.values()) {
                 val q = Gen.make(g, level, rng, cur, web, people)
@@ -295,5 +295,107 @@ class GamesTest {
         val pick = GameLog.todayPick(log, setOf(Game.PATTERN, Game.ODD, Game.CLOCK))!!
         assertEquals(Game.CLOCK, pick)   // patterns were just played; clock is another domain and never played
         assertEquals(Game.ODD, GameLog.todayPick(log, setOf(Game.PATTERN, Game.ODD))!!)   // same domain: the unplayed one
+    }
+
+    private val dayNames = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+    private val monthNames = listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+
+    @Test fun dateMathKnownDates() {
+        assertEquals(3, Today.DEFAULT.dow)   // 10 Dec 2026 is a Thursday
+        assertEquals(0, DateMath.dow(DateMath.toDays(2024, 1, 1)))   // 1 Jan 2024 was a Monday
+        val t = DateMath.addDays(Today.DEFAULT, 21); assertEquals(Triple(2026, 12, 31), Triple(t.year, t.month, t.day))
+        val n = DateMath.addDays(t, 1); assertEquals(Triple(2027, 1, 1), Triple(n.year, n.month, n.day)); assertEquals(4, n.dow)
+        val leap = DateMath.addDays(Today(2028, 2, 28), 1); assertEquals(Triple(2028, 2, 29), Triple(leap.year, leap.month, leap.day))
+        val nf = DateMath.nextWeekday(Today.DEFAULT, 3); assertEquals(17, nf.day)    // next Thursday is a week on
+        val nm = DateMath.nextWeekday(Today.DEFAULT, 4); assertEquals(11, nm.day)
+        assertEquals(0, DateMath.season(12)); assertEquals(2, DateMath.season(7))
+        for (d in 0 until 3000 step 7) { val x = DateMath.fromDays(d.toLong() * 3); assertEquals(x.days, DateMath.toDays(x.year, x.month, x.day)) }
+    }
+
+    @Test fun orientationAnswersAreRightForAnyToday() {
+        val rng = Random(9)
+        repeat(400) { i ->
+            val t = DateMath.addDays(Today(2025, 3, 1), rng.nextInt(1200)); val level = 1 + i % 6
+            val q = Gen.make(Game.ORIENT, level, rng, Currency.HKD, Gen.WebState(), emptyList(), t)
+            val a = q.options[q.answer[0]].en; val p = q.prompt.en
+            assertEquals(q.options.size, q.options.toSet().size)
+            when {
+                p == "What day is it today?" -> assertEquals(dayNames[t.dow], a)
+                p == "What month is it?" -> assertEquals(monthNames[t.month - 1], a)
+                p == "What day was yesterday?" -> assertEquals(dayNames[(t.dow + 6) % 7], a)
+                p == "What day is tomorrow?" -> assertEquals(dayNames[(t.dow + 1) % 7], a)
+                p == "What year is it?" -> assertEquals("${t.year}", a)
+                p == "What is today's date?" -> assertEquals("${t.day} ${monthNames[t.month - 1]}", a)
+                p == "What season is it?" -> assertEquals(listOf("winter", "spring", "summer", "autumn")[DateMath.season(t.month)], a)
+                Regex("What day comes after (\\w+)\\?").matches(p) -> assertEquals(dayNames[(dayNames.indexOf(Regex("after (\\w+)").find(p)!!.groupValues[1]) + 1) % 7], a)
+                Regex("What day comes before (\\w+)\\?").matches(p) -> assertEquals(dayNames[(dayNames.indexOf(Regex("before (\\w+)").find(p)!!.groupValues[1]) + 6) % 7], a)
+                p.startsWith("What is the date of next ") -> { val d = dayNames.indexOf(p.removePrefix("What is the date of next ").removeSuffix("?")); val x = DateMath.nextWeekday(t, d); assertEquals("${x.day} ${monthNames[x.month - 1]}", a) }
+                p.startsWith("How many days until ") -> { val d = dayNames.indexOf(p.removePrefix("How many days until ").removeSuffix("?")); assertEquals("${DateMath.nextWeekday(t, d).days - t.days}", a) }
+                p.startsWith("What will the date be in ") -> { val k = Regex("in (\\d+) days").find(p)!!.groupValues[1].toInt(); val x = DateMath.addDays(t, k); assertEquals("${x.day} ${monthNames[x.month - 1]}", a) }
+                p.startsWith("What day will it be in ") -> { val k = Regex("in (\\d+) days").find(p)!!.groupValues[1].toInt(); assertEquals(dayNames[DateMath.addDays(t, k).dow], a) }
+                p.startsWith("What was the date ") -> { val k = Regex("date (\\d+) days").find(p)!!.groupValues[1].toInt(); val x = DateMath.addDays(t, -k); assertEquals("${x.day} ${monthNames[x.month - 1]}", a) }
+                else -> fail("unknown orientation question: $p")
+            }
+        }
+    }
+
+    @Test fun calculationAnswersAreRight() {
+        val rng = Random(4)
+        repeat(600) { i ->
+            val level = 1 + i % 6; val q = Gen.make(Game.CALC, level, rng, Currency.HKD, Gen.WebState())
+            val a = q.options[q.answer[0]].glyph.toInt(); assertEquals(q.options.size, q.options.toSet().size); assertTrue(q.options.all { it.glyph.toInt() >= 0 })
+            val s = q.stim
+            if (s is Stim.Big) {
+                val m = Regex("(\\d+) ([+−×]) (\\d+)").matchEntire(s.cell.glyph)!!; val x = m.groupValues[1].toInt(); val y = m.groupValues[3].toInt()
+                assertEquals(when (m.groupValues[2]) { "+" -> x + y; "−" -> x - y; else -> x * y }, a)
+            } else if (s is Stim.Row) {
+                assertEquals(s.cells.count { it!!.glyph != "+" }, a)
+            } else {
+                val nums = Regex("\\d+").findAll(q.prompt.en).map { it.value.toInt() }.toList(); val p = q.prompt.en
+                assertEquals(when { "more" in p -> nums[0] + nums[1]; "change" in p -> nums[0] - nums[1]; "bags" in p -> nums[0] * nums[1]; "shared" in p -> nums[0] / nums[1]; else -> fail(p) }, a)
+            }
+        }
+    }
+
+    @Test fun storyAnswersMatchThePassage() {
+        val rng = Random(2)
+        repeat(600) { i ->
+            val level = 1 + i % 6; val q = Gen.make(Game.STORY, level, rng, Currency.HKD, Gen.WebState())
+            val passage = q.passage!!.en; val p = q.prompt.en; val a = q.options[q.answer[0]]
+            assertEquals(level >= 4, q.hidePassage)
+            when {
+                p.startsWith("What did the") && !p.contains("do first") -> assertTrue(passage.contains(a.en), "$p / $passage / ${a.en}")
+                p.startsWith("Where") -> assertTrue(passage.contains("in the ${a.en}"), "$p / $passage")
+                p.startsWith("Who") -> assertTrue(passage.contains("The ${a.en} ") || passage.contains("then the ${a.en} ") || passage.contains("Then the ${a.en} "), "$p / $passage")
+                p.contains("do first") -> assertTrue(passage.substringBefore(".").contains(a.en), "$p / $passage")
+                p.startsWith("Did") -> {
+                    val m = Regex("Did the (\\w+) (\\w+) (.+) in the (\\w+)\\?").matchEntire(p)!!
+                    val past = mapOf("eat" to "ate", "drink" to "drank", "read" to "read", "buy" to "bought", "cook" to "cooked", "wash" to "washed")[m.groupValues[2]]!!
+                    val said = passage.contains("The ${m.groupValues[1]} $past ${m.groupValues[3]} in the ${m.groupValues[4]}.") || passage.contains("the ${m.groupValues[1]} $past ${m.groupValues[3]} in the ${m.groupValues[4]}.")
+                    assertEquals(if (said) "yes" else "no", a.en, "$p / $passage") }
+            }
+            assertTrue(q.options.size >= 2)
+        }
+    }
+
+    @Test fun gentleModeLeavesTwoChoices() {
+        val e = PickEngine(Game.CATEGORY, Lang.EN, 4, seed = 1, gentle = true)
+        repeat(10) { val q = e.current()!!; assertEquals(2, q.options.size); assertEquals(Tap.RIGHT, e.answer(q.answer[0])); e.next() }
+    }
+
+    @Test fun describeEngineRatesAndEases() {
+        val e = DescribeEngine(Lang.EN, 1, total = 4, seed = 3)
+        repeat(4) { assertTrue(e.scenes.isNotEmpty()); e.rate(DescribeEngine.Rating.NOT_YET) }
+        assertTrue(e.finished); assertEquals(0, e.correct)
+        val e2 = DescribeEngine(Lang.EN, 1, total = 3, seed = 3); repeat(3) { e2.hint(); e2.rate(DescribeEngine.Rating.GOT_IT) }
+        assertEquals(3, e2.correct); assertTrue(e2.level >= 2)
+    }
+
+    @Test fun higherLevelsGetGenuinelyHarder() {
+        for (g in listOf(Game.SCAN, Game.PAIRS, Game.SEQUENCE)) {
+            val sizes = (1..6).map { l -> when (g) { Game.SCAN -> ScanEngine(Lang.EN, l, seed = 1).glyphs.size; Game.PAIRS -> PairsEngine(Lang.EN, l, seed = 1).cards.size; else -> SequenceEngine(Lang.EN, l, seed = 1).pattern.size } }
+            assertEquals(sizes.sorted(), sizes, "$g should not get easier"); assertTrue(sizes.last() > sizes[3], "$g has real steps beyond level 4")
+        }
+        for (level in 5..6) { val p = Gen.pattern(level, Random(1)); assertTrue(p.unit >= 5) }
     }
 }

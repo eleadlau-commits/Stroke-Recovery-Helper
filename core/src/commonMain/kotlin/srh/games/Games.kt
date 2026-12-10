@@ -3,7 +3,7 @@ package srh.games
 import srh.core.Lang
 import kotlin.random.Random
 
-enum class Family { PICK, ORDER, PAIRS, SCAN, SEQ, WRITE }
+enum class Family { PICK, ORDER, PAIRS, SCAN, SEQ, WRITE, RATE }
 enum class Currency { HKD, GBP }
 
 /** Every activity. [domain] is for the carer's progress view only; the patient sees a picture and a short title. */
@@ -25,17 +25,22 @@ enum class Game(val emoji: String, val title: T, val domain: String, val family:
     SCRIPT("🎭", T("日常對話", "Everyday talk"), "Language beyond nouns", Family.PICK, "Choose what to say back in dim sum, shop, phone and clinic role-plays."),
     STEPS("📋", T("排步驟", "Put in order"), "Daily-life sequencing", Family.ORDER, "Put the steps of a daily routine in order (tea, bus, phone call)."),
     WRITE("✍️", T("寫字", "Writing"), "Writing", Family.WRITE, "Write words with a finger: trace, copy, then write from memory. Traditional Chinese (stroke by stroke) and English letters."),
+    ORIENT("📅", T("今日幾號", "Day and date"), "Orientation", Family.PICK, "Today's day, month, season and date, then calendar questions (yesterday, next Friday, in 10 days)."),
+    CALC("🔢", T("數數", "Numbers"), "Number, money, time", Family.PICK, "Counting, adding and taking away, times tables and everyday number problems, generated without end."),
+    STORY("📰", T("短故仔", "Read and answer"), "Reading and conversation", Family.PICK, "Short generated stories (one sentence up to a few) with who, what, where and what-came-first questions."),
+    DESCRIBE("🗣️", T("講吓發生咩事", "Say what is happening"), "Reading and conversation", Family.RATE, "Look at a scene and say what is happening. The carer (or the person) rates it; hints reveal who, what, where."),
     CLOCK("🕒", T("睇鐘", "Read the clock"), "Number, money, time", Family.PICK, "Read an analogue clock."),
     MATCHCLOCK("⏰", T("邊個鐘", "Which clock"), "Number, money, time", Family.PICK, "Given a time in numbers, pick the clock that shows it."),
     MONEY("💰", T("數銀紙", "Count money"), "Number, money, time", Family.PICK, "Add up coins and notes (HKD or GBP, set by the carer).");
-    val maxLevel get() = if (this == WRITE) 6 else 4
+    val maxLevel get() = when (this) { WRITE, ORIENT, CALC, STORY, PATTERN, ODD, CATEGORY, FOLLOW, CLOCK, MONEY, SCAN, PAIRS, SEQUENCE -> 6; else -> 4 }
     /** Section on the patient's games screen. */
     val section: Section get() = when (domain) {
         "Attention" -> Section.ATTENTION
         "Memory", "Memory (people)" -> Section.MEMORY
         "Patterns and reasoning" -> Section.PATTERNS
         "Semantic links" -> Section.WORDS
-        "Language beyond nouns", "Writing" -> Section.LANGUAGE
+        "Language beyond nouns", "Writing", "Reading and conversation" -> Section.LANGUAGE
+        "Orientation" -> Section.DAILY
         "Daily-life sequencing" -> Section.DAILY
         else -> Section.NUMBERS
     }
@@ -68,16 +73,18 @@ class PickQ(
     val ordered: Boolean = true,
     /** Shown first with a Ready button, then hidden (shopping list). */
     val study: List<Cell>? = null,
+    /** A short text to read (stories). Hidden after Ready when [hidePassage]. */
+    val passage: T? = null, val hidePassage: Boolean = false,
 )
 
 fun <X> List<X>.pick(rng: Random): X = this[rng.nextInt(size)]
-private fun lv(level: Int, a: Int, b: Int, c: Int, d: Int) = when (level) { 1 -> a; 2 -> b; 3 -> c; else -> d }
+private fun lv(level: Int, a: Int, b: Int, c: Int, d: Int, e: Int = d, f: Int = e) = when (level) { 1 -> a; 2 -> b; 3 -> c; 4 -> d; 5 -> e; else -> f }
 
 /** A pattern question in plain form, so tests can check it. */
 class PatternSpec(val full: List<Cell>, val gap: Int, val unit: Int, val options: List<Cell>, val answerIndex: Int)
 
 object Gen {
-    private val shapes = listOf("🔵", "⭐", "🔶", "🔷", "⚫", "🔺").map { Cell(it) }
+    private val shapes = listOf("🔵", "⭐", "🔶", "🔷", "⚫", "🔺", "🔻", "💠", "🔸", "⬛").map { Cell(it) }
     private fun options(correct: List<Cell>, others: List<Cell>, rng: Random): Pair<List<Cell>, List<Int>> {
         val opts = (correct + others).shuffled(rng)
         return opts to correct.map { opts.indexOf(it) }
@@ -89,15 +96,17 @@ object Gen {
             1 -> listOf(pool[0], pool[1])
             2 -> if (rng.nextBoolean()) listOf(pool[0], pool[0], pool[1]) else listOf(pool[0], pool[1], pool[1])
             3 -> listOf(pool[0], pool[1], pool[2])
-            else -> if (rng.nextBoolean()) listOf(pool[0], pool[1], pool[2], pool[3]) else listOf(pool[0], pool[0], pool[1], pool[1])
+            4 -> if (rng.nextBoolean()) listOf(pool[0], pool[1], pool[2], pool[3]) else listOf(pool[0], pool[0], pool[1], pool[1])
+            5 -> listOf(pool[0], pool[1], pool[2], pool[3], pool[4])
+            else -> if (rng.nextBoolean()) listOf(pool[0], pool[1], pool[2], pool[1], pool[3], pool[4]) else listOf(pool[0], pool[0], pool[1], pool[2], pool[2], pool[3])
         }
-        val len = when (level) { 1 -> 6; 2 -> 7; 3 -> 8; else -> 9 }
+        val len = when (level) { 1 -> 6; 2 -> 7; 3 -> 8; 4 -> 9; 5 -> 11; else -> 13 }
         val full = List(len) { unit[it % unit.size] }
         val gap = when (level) { 1 -> len - 1; 2 -> if (rng.nextBoolean()) len - 1 else unit.size + rng.nextInt(len - unit.size); else -> rng.nextInt(len) }
         val correct = full[gap]
         val near = unit.filter { it != correct }.distinct().shuffled(rng)
         val far = shapes.filter { it !in unit }.shuffled(rng)
-        val n = lv(level, 2, 3, 3, 4)
+        val n = lv(level, 2, 3, 3, 4, 5, 6)
         val wrong = (near + far).take(n - 1)
         val (opts, ans) = options(listOf(correct), wrong, rng)
         return PatternSpec(full, gap, unit.size, opts, ans[0])
@@ -105,7 +114,7 @@ object Gen {
 
     private fun far(rng: Random, not: Set<String>, n: Int) = Content.words.values.filter { it.key !in not && !it.key.startsWith("a_") && !it.key.startsWith("p_") }.shuffled(rng).take(n)
 
-    fun make(game: Game, level: Int, rng: Random, cur: Currency, web: WebState, people: List<Cell> = emptyList()): PickQ = when (game) {
+    fun make(game: Game, level: Int, rng: Random, cur: Currency, web: WebState, people: List<Cell> = emptyList(), today: Today = Today.DEFAULT): PickQ = when (game) {
         Game.PATTERN -> {
             val p = pattern(level, rng)
             PickQ(game, level, T("乜嘢啱放喺空位？", "What fits in the gap?"), Stim.Row(p.full.mapIndexed { i, c -> if (i == p.gap) null else c }), p.options, listOf(p.answerIndex), labels = false)
@@ -120,10 +129,21 @@ object Gen {
         Game.SCRIPT -> script(level, rng)
         Game.CLOCK -> clock(level, rng)
         Game.MATCHCLOCK -> matchClock(level, rng)
+        Game.ORIENT -> Gen2.orient(level, rng, today)
+        Game.CALC -> Gen2.calc(level, rng)
+        Game.STORY -> Gen2.story(level, rng)
         Game.FAMILY -> family(level, rng, people)
         Game.SHOPPING -> shopping(level, rng)
         Game.MONEY -> money(level, rng, cur)
         else -> error("not a pick game: $game")
+    }
+
+    /** Severe-impairment variant: one right answer and one other, nothing more to look at. Multi-step and any-order questions are left as they are. */
+    fun gentle(q: PickQ, rng: Random): PickQ {
+        if (q.answer.size != 1 || q.options.size <= 2 || q.study != null) return q
+        val right = q.answer[0]; val other = q.options.indices.filter { it != right && q.options[it] != q.options[right] }.ifEmpty { return q }.pick(rng)
+        val keep = listOf(right, other).shuffled(rng)
+        return PickQ(q.game, q.level, q.prompt, q.stim, keep.map { q.options[it] }, listOf(keep.indexOf(right)), q.say, q.labels, q.ordered, null, q.passage, q.hidePassage)
     }
 
     private val oddPrompt = T("邊個唔同？", "Which one is different?")
@@ -135,7 +155,7 @@ object Gen {
             else -> {
                 val near = listOf("kitchen" to "house", "house" to "kitchen", "clothes" to "body", "body" to "clothes", "vehicle" to "tool", "tool" to "vehicle", "animal" to "fruit", "fruit" to "animal")
                 val (c1, c2) = if (level == 3) Content.categories.shuffled(rng).let { it[0].key to it[1].key } else near.pick(rng)
-                same = Content.categories.first { it.key == c1 }.members.shuffled(rng).take(if (level == 3) 3 else 4).map { Content.w(it) }
+                same = Content.categories.first { it.key == c1 }.members.shuffled(rng).take(if (level == 3) 3 else level.coerceAtMost(6)).map { Content.w(it) }
                 odd = Content.w(Content.categories.first { it.key == c2 }.members.pick(rng))
             }
         }
@@ -146,7 +166,7 @@ object Gen {
     private fun category(level: Int, rng: Random): PickQ {
         val cat = Content.categories.pick(rng)
         val target = cat.members.pick(rng)
-        val n = lv(level, 2, 3, 4, 4)
+        val n = lv(level, 2, 3, 4, 4, 5, 6)
         val others = Content.categories.filter { it !== cat }
         val wrong = if (level >= 3) {
             val near = listOf(cat.key to when (cat.key) { "kitchen" -> "house"; "house" -> "kitchen"; "clothes" -> "body"; "body" -> "clothes"; "vehicle" -> "tool"; "tool" -> "vehicle"; "animal" -> "fruit"; else -> "animal" })
@@ -220,7 +240,7 @@ object Gen {
     }
 
     private fun follow(level: Int, rng: Random): PickQ {
-        val steps = lv(level, 1, 2, 3, 3); val n = lv(level, 4, 5, 6, 6)
+        val steps = lv(level, 1, 2, 3, 3, 4, 5); val n = lv(level, 4, 5, 6, 6, 8, 9)
         val pool: List<String> = if (level == 4) Content.categories.pick(rng).members.shuffled(rng) else
             Content.categories.shuffled(rng).flatMap { it.members.shuffled(rng).take(2) }
         val chosen = pool.distinct().take(n).map { Content.w(it) }
@@ -245,7 +265,7 @@ object Gen {
     private class ClockSpec(val h: Int, val m: Int, val right: String, val wrong: List<String>)
     private fun clockSpec(level: Int, rng: Random): ClockSpec {
         val h = 1 + rng.nextInt(12)
-        val m = when (level) { 1 -> 0; 2 -> listOf(0, 30).pick(rng); 3 -> listOf(0, 15, 30, 45).pick(rng); else -> 5 * rng.nextInt(12) }
+        val m = when (level) { 1 -> 0; 2 -> listOf(0, 30).pick(rng); 3 -> listOf(0, 15, 30, 45).pick(rng); 5 -> 5 * rng.nextInt(12); else -> rng.nextInt(60) }
         val right = fmtTime(h, m)
         val cands = linkedSetOf<String>()
         fun add(hh: Int, mm: Int) { cands += fmtTime(((hh + 11) % 12) + 1, mm) }
@@ -253,8 +273,9 @@ object Gen {
         if (level >= 2) { add(h, if (m == 30) 0 else 30) }
         if (level >= 3) { add(m / 5 + if (m == 0) 12 else 0, h * 5 % 60) }   // hands swapped: the classic confusion
         if (level >= 4) { add(h, (m + 5) % 60); add(h, (m + 55) % 60) }
+        if (level >= 6) { add(h, (m + 1) % 60); add(h, (m + 59) % 60); add(h, (m + 2) % 60) }
         cands.remove(right)
-        return ClockSpec(h, m, right, cands.toList().take(lv(level, 3, 3, 4, 4) - 1))
+        return ClockSpec(h, m, right, cands.toList().take(lv(level, 3, 3, 4, 4, 4, 5) - 1))
     }
     private fun clock(level: Int, rng: Random): PickQ {
         val c = clockSpec(level, rng)
@@ -308,7 +329,7 @@ object Gen {
         coins.forEach { if (sum - it > 0) cands += sum - it }
         cands += sum + d.first(); cands += sum + coins.first(); if (sum > d.first()) cands += sum - d.first()
         cands.remove(sum)
-        val n = lv(level, 3, 3, 4, 4)
+        val n = lv(level, 3, 3, 4, 4, 5, 5)
         val wrong = cands.toList().filter { it > 0 }.shuffled(rng).take(n - 1).toMutableList()
         var k = 1; while (wrong.size < n - 1) { val v = sum + k * d.first(); if (v != sum && v !in wrong) wrong += v; k++ }
         val (opts, ans) = options(listOf(Cell(fmt(cur, sum), fmt(cur, sum), fmt(cur, sum))), wrong.map { Cell(fmt(cur, it), fmt(cur, it), fmt(cur, it)) }, rng)
