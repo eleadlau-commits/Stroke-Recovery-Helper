@@ -20,7 +20,7 @@ import androidx.core.content.FileProvider
 import srh.core.*
 import java.util.UUID
 
-enum class CarerRoute { HOME, SETTINGS, WORDS, ADD, CHECKIN, PROGRESS, BACKUP, CREDITS, HELP }
+enum class CarerRoute { HOME, SETTINGS, WORDS, ADD, CHECKIN, PROGRESS, GAMES, BACKUP, CREDITS, HELP }
 
 /** Carer area: efficient lists and plain controls. Separate colours so it is obvious whose side you are on. */
 @Composable fun CarerArea(c: Ctx, onExit: () -> Unit, pickPhoto: (String, Boolean, () -> Unit) -> Unit, requestMic: ((Boolean) -> Unit) -> Unit, startCheck: (SessionMode, List<String>, Lang) -> Unit) {
@@ -36,7 +36,7 @@ enum class CarerRoute { HOME, SETTINGS, WORDS, ADD, CHECKIN, PROGRESS, BACKUP, C
         Spacer(Modifier.height(8.dp))
         when (route) {
             CarerRoute.HOME -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                listOf("Settings" to CarerRoute.SETTINGS, "Word library (search, photos, voices, on/off)" to CarerRoute.WORDS, "Add a word" to CarerRoute.ADD, "Check-in (measure, no hints)" to CarerRoute.CHECKIN, "Progress" to CarerRoute.PROGRESS, "Backup and restore" to CarerRoute.BACKUP, "Credits and licences" to CarerRoute.CREDITS, "How to use" to CarerRoute.HELP)
+                listOf("Settings" to CarerRoute.SETTINGS, "Word library (search, photos, voices, on/off)" to CarerRoute.WORDS, "Add a word" to CarerRoute.ADD, "Check-in (measure, no hints)" to CarerRoute.CHECKIN, "Progress" to CarerRoute.PROGRESS, "Games (on/off, progress)" to CarerRoute.GAMES, "Backup and restore" to CarerRoute.BACKUP, "Credits and licences" to CarerRoute.CREDITS, "How to use" to CarerRoute.HELP)
                     .forEach { (t, r) -> Button(onClick = { editId = null; route = r }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(t, fontSize = 18.sp) } }
                 OutlinedButton(onClick = { shareLog(c) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Share practice log", fontSize = 18.sp) }
             }
@@ -52,6 +52,7 @@ enum class CarerRoute { HOME, SETTINGS, WORDS, ADD, CHECKIN, PROGRESS, BACKUP, C
             }
             CarerRoute.CHECKIN -> CheckInPane(c, startCheck)
             CarerRoute.PROGRESS -> ProgressPane(c)
+            CarerRoute.GAMES -> GamesCarerPane(c)
             CarerRoute.HELP -> Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("The patient side has five activities: Match (hear a word, tap the picture, scored automatically), Say it (name a picture; they use Show me and rate themselves, or switch on Carer present and you judge), Repeat, Build (word tiles) and Phrases.", fontSize = 16.sp)
                 Text("Use My words to put real photos and your own voice on the words that matter (family, favourite food). A recorded voice always beats the phone's voice.", fontSize = 16.sp)

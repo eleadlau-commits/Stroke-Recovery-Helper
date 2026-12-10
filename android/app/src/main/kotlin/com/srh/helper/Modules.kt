@@ -36,6 +36,7 @@ object Modules {
         Simple("together", "🤝", "m.together") { e, l, x -> SayScreen(e.ctx, l, x, together = true) },
         Simple("chat", "📷", "m.chat") { e, l, x -> ChatScreen(e.ctx, l, x) },
         Simple("board", "📣", "m.board") { e, l, x -> BoardScreen(e.ctx, l, x) },
+        Simple("games", "🎮", "m.games") { e, l, x -> GamesHome(e.ctx, l, x) },
     )
     fun byId(id: String) = all.first { it.id == id }
 }

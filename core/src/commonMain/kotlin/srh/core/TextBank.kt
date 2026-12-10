@@ -28,6 +28,7 @@ object TextBank {
         "m.repeat" to ("跟我讀" to "Repeat"),
         "m.build" to ("砌字" to "Build"),
         "m.phrases" to ("日常用語" to "Phrases"),
+        "m.games" to ("遊戲" to "Games"),
         "m.together" to ("一齊練" to "Together"),
         "m.chat" to ("睇相傾偈" to "Photo chat"),
         "m.board" to ("我想講" to "Say something"),
