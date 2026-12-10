@@ -31,6 +31,7 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun CarerArea(c: Ctx, onExit: () -> Unit, pickPhoto: (String, Boolean, () -> Unit) -> Unit, requestMic: ((Boolean) -> Unit) -> Unit, startCheck: (SessionMode, List<String>, Lang) -> Unit) {
+    CarerText.lang = c.store.carerLang
     var tab by remember { mutableStateOf(Tab.HOME) }
     var sub by remember { mutableStateOf<CarerRoute?>(null) }
     var editId by remember { mutableStateOf<String?>(null) }
@@ -42,13 +43,13 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
     }
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text(title) },
+            TopAppBar(title = { Text(CarerText.tr(title)) },
                 navigationIcon = { if (sub != null) TextButton(onClick = { sub = null; editId = null }) { Text("←", fontSize = 24.sp) } },
-                actions = { TextButton(onClick = onExit) { Text("Patient view") } })
+                actions = { TextButton(onClick = onExit) { Text(CarerText.tr("Patient view")) } })
         },
         bottomBar = {
             if (sub == null) NavigationBar {
-                Tab.values().forEach { t -> NavigationBarItem(selected = tab == t, onClick = { tab = t }, icon = { Text(t.icon, fontSize = 22.sp) }, label = { Text(t.label) }) }
+                Tab.values().forEach { t -> NavigationBarItem(selected = tab == t, onClick = { tab = t }, icon = { Text(t.icon, fontSize = 22.sp) }, label = { Text(CarerText.tr(t.label)) }) }
             }
         },
     ) { pad ->
@@ -79,12 +80,12 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
     }
 }
 
-@Composable private fun SectionHeader(text: String) = Text(text.uppercase(), fontSize = 12.sp, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 4.dp))
+@Composable private fun SectionHeader(text: String) = Text(CarerText.tr(text).let { if (CarerText.lang == Lang.YUE) it else it.uppercase() }, fontSize = 12.sp, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 4.dp))
 
 @Composable private fun SettingRow(icon: String, title: String, subtitle: String? = null, onClick: (() -> Unit)? = null, trailing: (@Composable () -> Unit)? = null) {
     ListItem(
-        headlineContent = { Text(title, fontSize = 17.sp) },
-        supportingContent = subtitle?.let { { Text(it, fontSize = 13.sp) } },
+        headlineContent = { Text(CarerText.tr(title), fontSize = 17.sp) },
+        supportingContent = subtitle?.let { { Text(CarerText.tr(it), fontSize = 13.sp) } },
         leadingContent = { Text(icon, fontSize = 22.sp) },
         trailingContent = trailing ?: if (onClick != null) ({ Text("›", fontSize = 22.sp) }) else null,
         modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
@@ -126,7 +127,7 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
 }
 
 @Composable private fun StatCard(label: String, value: String, modifier: Modifier) {
-    Card(modifier) { Column(Modifier.padding(12.dp)) { Text(value, fontSize = 24.sp); Text(label, fontSize = 13.sp) } }
+    Card(modifier) { Column(Modifier.padding(12.dp)) { Text(value, fontSize = 24.sp); Text(CarerText.tr(label), fontSize = 13.sp) } }
 }
 
 /** Standard grouped settings page. */
@@ -141,6 +142,12 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         SectionHeader("Account")
         SettingRow("🙂", c.store.patientName.ifBlank { "Patient profile" }, "Name, photo, handedness, carer", { open(CarerRoute.PROFILE) })
+        var cl by remember { mutableStateOf(c.store.carerLang) }
+        SettingRow("🌐", "Carer language", "This screen and the carer menus", trailing = {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChip(cl == Lang.EN, { cl = Lang.EN; c.store.carerLang = cl; CarerText.lang = cl }, { Text("EN") }); FilterChip(cl == Lang.YUE, { cl = Lang.YUE; c.store.carerLang = cl; CarerText.lang = cl }, { Text("粵") })
+            }
+        })
         SectionHeader("Practice")
         SettingRow("🗣️", "Main language", if (lang == Lang.YUE) "Cantonese" else "English", trailing = {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

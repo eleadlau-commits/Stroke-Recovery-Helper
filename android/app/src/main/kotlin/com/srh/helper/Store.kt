@@ -72,6 +72,10 @@ class Store(private val ctx: Context) {
     var matchMax: Int
         get() = prefs.getInt("matchmax", 4).coerceIn(2, 4)
         set(v) { prefs.edit().putInt("matchmax", v.coerceIn(2, 4)).apply() }
+    /** Language of the carer screens (menus and settings). */
+    var carerLang: Lang
+        get() = runCatching { Lang.valueOf(prefs.getString("carerlang", "EN")!!) }.getOrDefault(Lang.EN)
+        set(v) { prefs.edit().putString("carerlang", v.name).apply() }
     var carerPresent: Boolean
         get() = prefs.getBoolean("carer", false)
         set(v) { prefs.edit().putBoolean("carer", v).apply() }
