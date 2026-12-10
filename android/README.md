@@ -8,4 +8,4 @@ The attempt log is written to the app's private storage (`attempts.jsonl`) and l
 If the build fails, copy the first error into the project thread.
 
 ## Photos
-Placeholder emoji are shown until real photos exist. Put one JPEG per word, named after the concept id (`apple.jpg`, `kettle.jpg`, `cup.jpg`, ...), in the app's photo folder: Android Studio, View, Tool Windows, Device Explorer, `/sdcard/Android/data/com.srh.helper/files/photos/`. Use the patient's own kettle, cup and fork where possible.
+Placeholder emoji are shown until real photos exist. On the start screen, tap "Add photo" next to each word and pick a photo from the phone (use the patient's own kettle, cup, fork and so on). Photos are shrunk and kept in the app's private folder. No computer needed.

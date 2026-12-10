@@ -1,10 +1,14 @@
 package com.srh.helper
 
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -20,6 +24,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import srh.core.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
 
@@ -37,6 +43,15 @@ class MainActivity : ComponentActivity() {
 
 private enum class Screen { HOME, SESSION, SUMMARY }
 
+/** Decode a photo no larger than ~1024 px on its longest side, so a 12 MP photo cannot exhaust memory. */
+private fun decodeScaled(open: () -> java.io.InputStream?): Bitmap? {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    open()?.use { BitmapFactory.decodeStream(it, null, bounds) }
+    var sample = 1
+    while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 1024) sample *= 2
+    return open()?.use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample }) }
+}
+
 private val DEFAULT_ITEMS = listOf("apple", "dog", "cat", "bus", "cup", "fork", "kettle", "rice")
 
 @Composable
@@ -52,14 +67,28 @@ private fun App(activity: ComponentActivity) {
     // Append-only log in private storage; history from earlier sessions is never overwritten. Stays on the device.
     fun save() { engine?.drainLog()?.takeIf { it.isNotEmpty() }?.let { File(activity.filesDir, "attempts.jsonl").appendText(it.joinToString("\n", postfix = "\n")) } }
     val photoDir = activity.getExternalFilesDir("photos")
+    var photoTick by remember { mutableIntStateOf(0) }
+    var pickFor by remember { mutableStateOf<String?>(null) }
+    var carerShown by remember { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        val id = pickFor
+        if (uri != null && id != null && photoDir != null) {
+            photoDir.mkdirs()
+            decodeScaled { activity.contentResolver.openInputStream(uri) }?.let { bmp ->
+                File(photoDir, "$id.jpg").outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+                photoTick++
+            }
+        }
+        pickFor = null
+    }
     // After every tap: save, and move to the summary when the session has ended (never write state during composition).
     fun after() { save(); tick++; if (engine?.finished == true) screen = Screen.SUMMARY }
 
     Surface(Modifier.fillMaxSize()) {
         when (screen) {
-            Screen.HOME -> HomeScreen(settings, { settings = it }) {
+            Screen.HOME -> HomeScreen(settings, { settings = it }, photoTick, { id -> File(photoDir, "$id.jpg").exists() }, { id -> pickFor = id; picker.launch("image/*") }) {
                 engine = SessionEngine(clf, lex, DEFAULT_ITEMS, settings, { System.currentTimeMillis() }, UUID.randomUUID().toString())
-                feedback = null; screen = Screen.SESSION
+                feedback = null; carerShown = false; screen = Screen.SESSION
             }
             Screen.SESSION -> engine?.let { e ->
                 SessionScreen(e, settings, feedback, tick, photoDir,
@@ -70,7 +99,7 @@ private fun App(activity: ComponentActivity) {
                     onStop = { e.stop(); after() })
             }
             Screen.SUMMARY -> engine?.let { e ->
-                SummaryScreen(e, settings, tick, onChange = { id, c -> e.override(id, c, Policy.creditFor(c)); save(); tick++ },
+                SummaryScreen(e, settings, tick, carerShown, { carerShown = true }, onChange = { id, c -> e.override(id, c, Policy.creditFor(c)); save(); tick++ },
                     onShare = {
                         val send = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, e.exportJsonLines()) }
                         activity.startActivity(Intent.createChooser(send, null))
@@ -87,7 +116,7 @@ private fun BigButton(text: String, onClick: () -> Unit, modifier: Modifier = Mo
 }
 
 @Composable
-private fun HomeScreen(s: Settings, onChange: (Settings) -> Unit, onStart: () -> Unit) {
+private fun HomeScreen(s: Settings, onChange: (Settings) -> Unit, @Suppress("UNUSED_PARAMETER") photoTick: Int, hasPhoto: (String) -> Boolean, onPick: (String) -> Unit, onStart: () -> Unit) {
     val ui = s.uiLang
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Text(TextBank.ui("title", ui), fontSize = 36.sp)
@@ -104,6 +133,11 @@ private fun HomeScreen(s: Settings, onChange: (Settings) -> Unit, onStart: () ->
         Text("Session length: ${s.sessionMinutes} minutes", fontSize = 18.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             for (m in listOf(5, 10, 15, 20)) BigButton("$m", { onChange(Settings(s.targetLang, s.cueLang, s.uiLang, s.hand, m, s.strictLanguage)) }, Modifier.weight(1f), s.sessionMinutes != m)
+        }
+        Text("Photos (use the person's own things where possible)", fontSize = 18.sp)
+        for (id in DEFAULT_ITEMS) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("${TextBank.picture(id)}  $id" + if (hasPhoto(id)) "  ✓ photo" else "  (placeholder)", fontSize = 18.sp, modifier = Modifier.weight(1f))
+            TextButton({ onPick(id) }, Modifier.heightIn(min = 48.dp)) { Text(if (hasPhoto(id)) "Replace photo" else "Add photo") }
         }
         BigButton(TextBank.ui("start", ui), onStart, Modifier.fillMaxWidth())
     }
@@ -127,8 +161,12 @@ private fun SessionScreen(
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             feedback?.let { Text(TextBank.ui(it, ui), fontSize = 28.sp, textAlign = TextAlign.Center) }
             // A real photo (ideally the patient's own) at <app files>/photos/<concept>.jpg replaces the placeholder emoji.
-            val photo = remember(p.conceptId) { photoDir?.let { File(it, "${p.conceptId}.jpg") }?.takeIf { it.exists() }?.let { BitmapFactory.decodeFile(it.path)?.asImageBitmap() } }
-            if (photo != null) Image(photo, p.conceptId, Modifier.height(240.dp).fillMaxWidth())
+            val photo by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, p.conceptId) {
+                val f = photoDir?.let { File(it, "${p.conceptId}.jpg") }
+                value = if (f != null && f.exists()) withContext(Dispatchers.IO) { decodeScaled { f.inputStream() }?.asImageBitmap() } else null
+            }
+            val shownPhoto = photo
+            if (shownPhoto != null) Image(shownPhoto, p.conceptId, Modifier.height(240.dp).fillMaxWidth())
             else Text(p.picture, fontSize = 110.sp, modifier = Modifier.semantics { contentDescription = p.conceptId })
             Text(p.title, fontSize = 30.sp, textAlign = TextAlign.Center)
             for (line in p.lines) Text(line, fontSize = 44.sp, textAlign = TextAlign.Center)
@@ -163,11 +201,33 @@ private fun SessionScreen(
 }
 
 @Composable
-private fun SummaryScreen(e: SessionEngine, s: Settings, @Suppress("UNUSED_PARAMETER") tick: Int, onChange: (Int, ErrorClass) -> Unit, onShare: () -> Unit, onHome: () -> Unit) {
-    val sum = e.summary()
+private fun SummaryScreen(
+    e: SessionEngine, s: Settings, @Suppress("UNUSED_PARAMETER") tick: Int, carerShown: Boolean, onShowCarer: () -> Unit,
+    onChange: (Int, ErrorClass) -> Unit, onShare: () -> Unit, onHome: () -> Unit,
+) {
+    var confirm by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Attempt?>(null) }
+    if (!carerShown) {
+        // The patient only ever sees this neutral screen: no counts, no labels.
+        Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
+            Spacer(Modifier.height(1.dp))
+            Text(if (s.uiLang == Lang.YUE) "完成\n多謝你" else "Finished\nThank you", fontSize = 44.sp, textAlign = TextAlign.Center)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                BigButton(TextBank.ui("start", s.uiLang), onHome, Modifier.fillMaxWidth())
+                TextButton({ confirm = true }, Modifier.heightIn(min = 48.dp).align(Alignment.CenterHorizontally)) { Text("Carer summary", fontSize = 16.sp) }
+            }
+        }
+        if (confirm) AlertDialog(
+            onDismissRequest = { confirm = false },
+            title = { Text("Carer only") }, text = { Text("The results and labels are for the carer and therapist. Show them now?") },
+            confirmButton = { TextButton({ confirm = false; onShowCarer() }) { Text("Show") } },
+            dismissButton = { TextButton({ confirm = false }) { Text("Not now") } },
+        )
+        return
+    }
+    val sum = e.summary()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text(TextBank.ui("done", s.uiLang), fontSize = 36.sp)
+        Text("Carer summary", fontSize = 32.sp)
         Text("Words practised: ${sum.total}. Named well: ${sum.full}. Nearly: ${sum.near}.", fontSize = 20.sp)
         if (sum.tiredPressed) Text("Stopped when tired. That is fine.", fontSize = 18.sp)
         Text("For the therapist and carer. The carer can change any label.", fontSize = 16.sp)
