@@ -21,7 +21,7 @@ interface ActivityModule {
     @Composable fun Run(env: Env, lang: Lang, onExit: () -> Unit)
 }
 
-private class Simple(override val id: String, override val icon: String, override val titleKey: String, val body: @Composable (Env, Lang, () -> Unit) -> Unit) : ActivityModule {
+private class Simple(override val id: String, override val icon: String, override val titleKey: String, override val onHome: Boolean = true, val body: @Composable (Env, Lang, () -> Unit) -> Unit) : ActivityModule {
     @Composable override fun Run(env: Env, lang: Lang, onExit: () -> Unit) = body(env, lang, onExit)
 }
 
@@ -36,12 +36,13 @@ object Modules {
         Simple("together", "🤝", "m.together") { e, l, x -> SayScreen(e.ctx, l, x, together = true) },
         Simple("chat", "📷", "m.chat") { e, l, x -> ChatScreen(e.ctx, l, x) },
         Simple("board", "📣", "m.board") { e, l, x -> BoardScreen(e.ctx, l, x) },
+        Simple("gamestoday", "🎮", "m.games", onHome = false) { e, l, x -> GamesToday(e.ctx, l, x) },
         Simple("games", "🎮", "m.games") { e, l, x -> GamesHome(e.ctx, l, x) },
     )
     /** Groups on the patient home. Games and the talk board have their own cards. */
     private val groups = mapOf("words" to listOf("match", "say", "repeat", "phrases", "build"), "people" to listOf("together", "chat", "board"))
     fun group(name: String): List<ActivityModule> = (groups[name] ?: emptyList()).map { byId(it) }
     /** Today: a short mixed plan, run one after another. */
-    val today = listOf("match", "say", "repeat")
+    val today = listOf("match", "say", "gamestoday", "repeat")
     fun byId(id: String) = all.first { it.id == id }
 }
