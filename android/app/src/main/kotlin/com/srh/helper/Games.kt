@@ -143,7 +143,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
 
 @Composable private fun Praise(c: Ctx, lang: Lang) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("🌟", fontSize = 40.sp); Text(c.uiText("praise", lang), fontSize = 30.sp)
+        CalmCheck(44.dp); Spacer(Modifier.width(12.dp)); Text(c.uiText("praise", lang), fontSize = 30.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
     }
 }
 

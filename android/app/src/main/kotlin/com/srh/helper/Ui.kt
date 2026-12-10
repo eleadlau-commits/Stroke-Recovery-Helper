@@ -1,6 +1,18 @@
 package com.srh.helper
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -22,13 +34,19 @@ import androidx.compose.ui.unit.sp
 import srh.core.*
 
 /** Calm palette: soft cream and blue, no red or green anywhere, so nothing reads as right or wrong. */
-val Cream = Color(0xFFFAF6EE); val Ink = Color(0xFF22303C); val Blue = Color(0xFF2F6690); val BlueSoft = Color(0xFFDCE8F2)
-val Sand = Color(0xFFEFE6D5); val Gold = Color(0xFFE6B422); val CarerBg = Color(0xFFE9ECEF); val CarerInk = Color(0xFF3B4650)
+val Cream = Pal.Paper; val Ink = Pal.Ink; val Blue = Pal.Teal; val BlueSoft = Pal.TealSoft
+val Sand = Color(0xFFE8E0D0); val Gold = Color(0xFFE6B422); val CarerBg = Color(0xFFE9ECEF); val CarerInk = Color(0xFF3B4650)
 
+private val PatientType = Typography().let { t ->
+    fun st(x: androidx.compose.ui.text.TextStyle) = x.copy(fontFamily = AtkinsonFamily)
+    t.copy(displayLarge = st(t.displayLarge), displayMedium = st(t.displayMedium), displaySmall = st(t.displaySmall), headlineLarge = st(t.headlineLarge), headlineMedium = st(t.headlineMedium),
+        headlineSmall = st(t.headlineSmall), titleLarge = st(t.titleLarge), titleMedium = st(t.titleMedium), titleSmall = st(t.titleSmall), bodyLarge = st(t.bodyLarge), bodyMedium = st(t.bodyMedium),
+        bodySmall = st(t.bodySmall), labelLarge = st(t.labelLarge), labelMedium = st(t.labelMedium), labelSmall = st(t.labelSmall))
+}
 @Composable fun PatientTheme(content: @Composable () -> Unit) = MaterialTheme(
-    colorScheme = lightColorScheme(primary = Blue, onPrimary = Color.White, background = Cream, surface = Cream, onBackground = Ink, onSurface = Ink, secondaryContainer = BlueSoft, onSecondaryContainer = Ink),
-    content = content,
-)
+    colorScheme = lightColorScheme(primary = Pal.Teal, onPrimary = Color.White, background = Pal.Paper, surface = Pal.Paper, onBackground = Pal.Ink, onSurface = Pal.Ink, secondaryContainer = Pal.TealSoft, onSecondaryContainer = Pal.Ink),
+    typography = PatientType,
+) { ProvideTextStyle(androidx.compose.ui.text.TextStyle(fontFamily = AtkinsonFamily, color = Pal.Ink, letterSpacing = 0.2.sp)) { content() } }
 @Composable fun CarerTheme(content: @Composable () -> Unit) = MaterialTheme(
     colorScheme = lightColorScheme(primary = Color(0xFF4A5A68), onPrimary = Color.White, background = CarerBg, surface = CarerBg, onBackground = CarerInk, onSurface = CarerInk, secondaryContainer = Color(0xFFD5DAE0)),
     content = content,
@@ -76,47 +94,69 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
     fun hasVoice(id: String, lang: Lang) = store.audioFile(id, lang).let { it.exists() && it.length() > 0 } || store.assetAudioPath(id, lang) != null || audio.ttsHas(lang)
 }
 
-/** A picture: the carer's photo if there is one, otherwise the emoji. Always on a plain background. */
+/** A picture: the carer's photo if there is one, otherwise the pack picture or emoji. Every picture sits on the same tile (warm card, hairline border, same radius), so photos and illustrations never clash. */
 @Composable fun Pic(c: Ctx, id: String, size: Dp, modifier: Modifier = Modifier) {
     val bmp = remember(id, c.version) { c.store.photo(id) }
-    Box(modifier.size(size).clip(RoundedCornerShape(24.dp)).background(Color.White), contentAlignment = Alignment.Center) {
-        if (bmp != null) Image(bmp.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
-        else Text(TextBank.picture(id), fontSize = (size.value * 0.55f).sp, modifier = Modifier.semantics { contentDescription = id })
+    Box(modifier.size(size).clip(RoundedCornerShape(26.dp)).background(Color.White).border(1.5.dp, Pal.Line, RoundedCornerShape(26.dp)), contentAlignment = Alignment.Center) {
+        if (bmp != null) Image(bmp.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(size * 0.05f))
+        else Text(TextBank.picture(id), fontSize = (size.value * 0.5f).sp, modifier = Modifier.semantics { contentDescription = id })
     }
 }
 
-/** Big button: icon + word, fixed position, easy to hit. */
+/** Big button: line icon + word, fixed position, soft press with a light haptic tick. `icon` is an emoji key from the registry; it is drawn as a line icon when one exists. */
 @Composable fun BigButton(label: String, icon: String? = null, modifier: Modifier = Modifier, soft: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
-    Button(
-        onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = 76.dp), shape = RoundedCornerShape(22.dp),
-        colors = if (soft) ButtonDefaults.buttonColors(containerColor = BlueSoft, contentColor = Ink) else ButtonDefaults.buttonColors(),
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.97f else 1f, tween(90), label = "press")
+    val haptic = LocalHapticFeedback.current
+    val bg = when { !enabled -> Pal.Track; soft -> Pal.TealSoft; else -> Pal.Teal }
+    val fg = when { !enabled -> Pal.Mute; soft -> Pal.TealDeep; else -> Color.White }
+    val shape = RoundedCornerShape(22.dp)
+    Box(
+        modifier.heightIn(min = 76.dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(shape).background(bg)
+            .clickable(interactionSource = src, indication = null, enabled = enabled, role = Role.Button) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }
+            .padding(horizontal = 20.dp, vertical = 14.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        if (icon != null) Text(icon, fontSize = 30.sp)
-        if (icon != null) Spacer(Modifier.width(10.dp))
-        Text(label, fontSize = 26.sp, textAlign = TextAlign.Center)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            if (icon != null) {
+                if (hasLineIcon(icon)) LineIcon(icon, 30.dp, fg) else Text(icon, fontSize = 28.sp)
+                Spacer(Modifier.width(12.dp))
+            }
+            Text(label, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = fg, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+/** Calm confirmation: a soft sage ring with a check that eases in. Replaces star bursts. */
+@Composable fun CalmCheck(size: Dp = 96.dp) {
+    val s = remember { Animatable(0.85f) }
+    LaunchedEffect(Unit) { s.animateTo(1f, tween(320)) }
+    Box(Modifier.size(size).graphicsLayer { scaleX = s.value; scaleY = s.value }.clip(CircleShape).background(Pal.Sage), contentAlignment = Alignment.Center) {
+        LineIcon("✓", size * 0.5f, Pal.SageDeep, 2.2f)
     }
 }
 
 /** Progress as dots, never a score. */
 @Composable fun Dots(done: Int, total: Int) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        for (i in 0 until total) Box(Modifier.size(12.dp).clip(RoundedCornerShape(50)).background(if (i < done) Blue else Sand))
+        for (i in 0 until total) Box(Modifier.weight(1f).height(7.dp).clip(RoundedCornerShape(50)).background(if (i < done) Pal.Teal else Pal.Track))
     }
 }
 
 @Composable fun TopBar(left: String, onLeft: () -> Unit, right: String? = null, onRight: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        TextButton(onClick = onLeft) { Text(left, fontSize = 20.sp) }
-        if (right != null && onRight != null) TextButton(onClick = onRight) { Text(right, fontSize = 20.sp) }
+        TextButton(onClick = onLeft, colors = ButtonDefaults.textButtonColors(contentColor = Pal.Mute)) { LineIcon("‹", 22.dp, Pal.Mute); Spacer(Modifier.width(4.dp)); Text(left, fontSize = 20.sp, fontWeight = FontWeight.SemiBold) }
+        if (right != null && onRight != null) TextButton(onClick = onRight, colors = ButtonDefaults.textButtonColors(contentColor = Pal.Mute)) { Text(right, fontSize = 20.sp, fontWeight = FontWeight.SemiBold) }
     }
 }
 
 /** Neutral finish screen: no score, no label. */
 @Composable fun DoneScreen(c: Ctx, lang: Lang, onExit: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Text("🌟", fontSize = 96.sp)
+        CalmCheck(140.dp)
         Spacer(Modifier.height(16.dp))
-        Text(c.uiText("rest", lang), fontSize = 34.sp, textAlign = TextAlign.Center)
+        Text(c.uiText("rest", lang), fontSize = 34.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Spacer(Modifier.height(32.dp))
         BigButton(c.uiText("done", lang), modifier = Modifier.fillMaxWidth(), onClick = onExit)
     }

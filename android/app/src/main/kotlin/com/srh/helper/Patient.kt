@@ -2,7 +2,22 @@ package com.srh.helper
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -19,49 +34,62 @@ import srh.core.*
 import java.util.UUID
 
 
-/** The patient's home: language toggle and carer lock stay at the top (never scroll away); one big Today button; four category cards. */
+/** The patient's home: language switch and carer lock stay at the top (never scroll away); a greeting, one big Today card, four calm tiles. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable fun PatientHome(c: Ctx, onStart: (String, Lang) -> Unit, onGroup: (String, Lang) -> Unit, onToday: (Lang) -> Unit, onCarer: () -> Unit) {
     var lang by remember { mutableStateOf(c.store.lang) }
     val ctxt = androidx.compose.ui.platform.LocalContext.current
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    val hour = remember { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) }
+    val greeting = if (lang == Lang.YUE) (if (hour < 12) "早晨" else if (hour < 18) "午安" else "晚安") else (if (hour < 12) "Good morning" else if (hour < 18) "Good afternoon" else "Good evening")
+    Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { lang = Lang.YUE; c.store.lang = lang }, shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), modifier = Modifier.heightIn(min = 48.dp),
-                    colors = if (lang == Lang.YUE) ButtonDefaults.buttonColors() else ButtonDefaults.buttonColors(containerColor = BlueSoft, contentColor = Ink)) { Text("廣東話", fontSize = 18.sp) }
-                Button(onClick = { lang = Lang.EN; c.store.lang = lang }, shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), modifier = Modifier.heightIn(min = 48.dp),
-                    colors = if (lang == Lang.EN) ButtonDefaults.buttonColors() else ButtonDefaults.buttonColors(containerColor = BlueSoft, contentColor = Ink)) { Text("English", fontSize = 18.sp) }
+            // Language switch: one pill with two halves.
+            Row(Modifier.clip(RoundedCornerShape(50)).background(Sand).padding(4.dp)) {
+                listOf(Lang.YUE to "廣東話", Lang.EN to "English").forEach { (l, name) ->
+                    val on = lang == l
+                    Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(50)).background(if (on) Pal.Card else Color.Transparent)
+                        .clickable(role = androidx.compose.ui.semantics.Role.Tab) { lang = l; c.store.lang = l }.padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
+                        Text(name, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = if (on) Pal.Ink else Pal.Mute)
+                    }
+                }
             }
-            // Carer entrance: visible, but needs a deliberate long press so it is not hit by accident.
-            Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), color = Sand, modifier = Modifier.heightIn(min = 48.dp).combinedClickable(onClick = { android.widget.Toast.makeText(ctxt, "Hold to open", android.widget.Toast.LENGTH_SHORT).show() }, onLongClick = onCarer)) {
-                Box(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), contentAlignment = Alignment.Center) { Text("🔒 " + c.uiText("g.carer", lang), fontSize = 16.sp) }
-            }
+            // Carer entrance: visible but quiet; needs a deliberate long press so it is not hit by accident.
+            Box(Modifier.size(52.dp).clip(CircleShape).border(1.5.dp, Pal.Line, CircleShape)
+                .combinedClickable(onClick = { android.widget.Toast.makeText(ctxt, "Hold to open", android.widget.Toast.LENGTH_SHORT).show() }, onLongClick = onCarer),
+                contentAlignment = Alignment.Center) { LineIcon("🔒", 24.dp, Pal.Mute) }
         }
         var hint by remember { mutableStateOf(!c.store.hintSeen) }
-        if (hint) Surface(color = CarerBg, shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+        if (hint) Surface(color = CarerBg, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
             Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Carer: press and hold 🔒 to set up words, photos and voices.", fontSize = 15.sp, color = CarerInk, modifier = Modifier.weight(1f))
+                Text("Carer: press and hold the lock to set up words, photos and voices.", fontSize = 15.sp, color = CarerInk, modifier = Modifier.weight(1f))
                 TextButton(onClick = { hint = false; c.store.hintSeen = true }) { Text("OK") }
             }
         }
-        BigButton(c.uiText("m.today", lang), "▶️", Modifier.fillMaxWidth().heightIn(min = 140.dp)) { onToday(lang) }
-        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CategoryCard(c.uiText("g.words", lang), "🔤", Modifier.weight(1f).fillMaxHeight(), androidx.compose.ui.graphics.Color(0xFFDCE8F2)) { onGroup("words", lang) }
-            CategoryCard(c.uiText("g.games", lang), "🧩", Modifier.weight(1f).fillMaxHeight(), androidx.compose.ui.graphics.Color(0xFFE8E0F0)) { onStart("games", lang) }
+        Text(greeting, fontSize = 34.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp))
+        BigButton(c.uiText("m.today", lang), "▶️", Modifier.fillMaxWidth().heightIn(min = 124.dp)) { onToday(lang) }
+        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            CategoryCard(c.uiText("g.words", lang), "🔤", Modifier.weight(1f).fillMaxHeight(), Pal.TealSoft, Pal.TealDeep) { onGroup("words", lang) }
+            CategoryCard(c.uiText("g.games", lang), "🧩", Modifier.weight(1f).fillMaxHeight(), Pal.ClaySoft, Pal.Clay) { onStart("games", lang) }
         }
-        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CategoryCard(c.uiText("g.people", lang), "👪", Modifier.weight(1f).fillMaxHeight(), androidx.compose.ui.graphics.Color(0xFFF3E6D3)) { onGroup("people", lang) }
-            CategoryCard(c.uiText("m.board", lang), "📣", Modifier.weight(1f).fillMaxHeight(), androidx.compose.ui.graphics.Color(0xFFDDEBE4)) { onStart("board", lang) }
+        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            CategoryCard(c.uiText("g.people", lang), "👪", Modifier.weight(1f).fillMaxHeight(), Pal.Sage, Pal.SageDeep) { onGroup("people", lang) }
+            CategoryCard(c.uiText("m.board", lang), "📣", Modifier.weight(1f).fillMaxHeight(), Pal.Plum, Pal.PlumDeep) { onStart("board", lang) }
         }
     }
 }
 
-@Composable private fun CategoryCard(label: String, icon: String, modifier: Modifier, tint: androidx.compose.ui.graphics.Color = BlueSoft, onClick: () -> Unit) {
-    Button(onClick = onClick, modifier = modifier, shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = tint, contentColor = Ink)) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Text(icon, fontSize = 44.sp); Spacer(Modifier.height(6.dp)); Text(label, fontSize = 26.sp, textAlign = TextAlign.Center)
-        }
+/** A home tile: warm card, hairline border, a tinted square holding one line icon, the label below. */
+@Composable private fun CategoryCard(label: String, icon: String, modifier: Modifier, tint: Color, tintInk: Color, onClick: () -> Unit) {
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.97f else 1f, tween(90), label = "press")
+    val haptic = LocalHapticFeedback.current
+    Column(modifier.graphicsLayer { scaleX = scale; scaleY = scale }.clip(RoundedCornerShape(28.dp)).background(Pal.Card).border(1.5.dp, Pal.Line, RoundedCornerShape(28.dp))
+        .clickable(interactionSource = src, indication = null, role = androidx.compose.ui.semantics.Role.Button) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }.padding(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Box(Modifier.size(76.dp).clip(RoundedCornerShape(24.dp)).background(tint), contentAlignment = Alignment.Center) { LineIcon(icon, 40.dp, tintInk, 1.7f) }
+        Spacer(Modifier.height(12.dp))
+        Text(label, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
     }
 }
 
@@ -77,7 +105,7 @@ import java.util.UUID
 /** Between steps of Today: continue or finish. One big button each, no pressure. */
 @Composable fun BetweenScreen(c: Ctx, lang: Lang, hasMore: Boolean, onContinue: () -> Unit, onFinish: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)) {
-        Text("⭐", fontSize = 80.sp)
+        CalmCheck(120.dp)
         if (hasMore) BigButton(c.uiText("next", lang), "▶️", Modifier.fillMaxWidth().heightIn(min = 110.dp), onClick = onContinue)
         BigButton(c.uiText("done", lang), null, Modifier.fillMaxWidth(), soft = true, onClick = onFinish)
     }
@@ -103,13 +131,13 @@ import java.util.UUID
             Dots(e.total, total)
             Spacer(Modifier.height(12.dp))
             // At the highest level the word is only heard, not shown (listen-only).
-            if (e.choices < 4 || shownReveal != null) { Text(q.word, fontSize = 52.sp, textAlign = TextAlign.Center); if (q.jyutping != null) Text(q.jyutping!!, fontSize = 22.sp) }
-            else Text("🔊", fontSize = 52.sp)
+            if (e.choices < 4 || shownReveal != null) { Text(q.word, fontSize = 54.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center); if (q.jyutping != null) Text(q.jyutping!!, fontSize = 22.sp, color = Pal.Mute) }
+            else LineIcon("🔊", 56.dp, Pal.Teal)
             Spacer(Modifier.height(6.dp))
             BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.say(q.target, lang) }
             Spacer(Modifier.height(14.dp))
             if (flash != null) {
-                Pic(c, flash!!, 240.dp); Spacer(Modifier.height(10.dp)); Text("⭐ " + c.uiText("praise", lang), fontSize = 36.sp)
+                Pic(c, flash!!, 240.dp); Spacer(Modifier.height(10.dp)); Row(verticalAlignment = Alignment.CenterVertically) { CalmCheck(44.dp); Spacer(Modifier.width(12.dp)); Text(c.uiText("praise", lang), fontSize = 34.sp, fontWeight = FontWeight.Bold) }
             } else if (shownReveal != null) {
                 Pic(c, shownReveal, 240.dp)
                 Spacer(Modifier.height(16.dp))
@@ -128,7 +156,7 @@ import java.util.UUID
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable private fun PicButton(c: Ctx, id: String, size: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
-    Surface(onClick = onClick, shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp), color = Sand, modifier = Modifier.padding(2.dp)) {
+    Surface(onClick = onClick, shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp), color = Pal.Card, border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), shadowElevation = 2.dp, modifier = Modifier.padding(2.dp)) {
         Box(Modifier.padding(8.dp)) { Pic(c, id, size) }
     }
 }
@@ -281,7 +309,7 @@ import java.util.UUID
 }
 
 /** Warm message for the key the engine returns (praise / encourage / together). Never says wrong. */
-private fun fb(key: String, lang: Lang) = "⭐ " + TextBank.ui(key, lang)
+private fun fb(key: String, lang: Lang) = TextBank.ui(key, lang)
 
 /** Talk board: tap a phrase or a favourite word and the phone says it, large on screen. For asking for things now, not for practice. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
