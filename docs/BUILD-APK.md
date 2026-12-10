@@ -7,3 +7,5 @@
 5. Put it on the phone. Easiest: plug the phone in with a USB cable, on the phone turn on **Developer options > USB debugging**, and press the green Run button in Android Studio. Or copy `app-debug.apk` to the phone (USB, Drive, email to yourself), open it there, and allow "install unknown apps" when asked.
 6. First run: the app opens in patient mode. Long-press the small lock at the bottom right to reach the carer area. Voice recording asks for the microphone once.
 7. Speech recognition is off until the optional sherpa-onnx file is added (see docs/speech.md); everything else works without it.
+
+8. If Gradle fails with a Java version error (for example on JDK 25), use JDK 21: in Android Studio the bundled JDK (jbr-21) works; set JAVA_HOME to it, or choose it under Settings > Build > Gradle > Gradle JDK.
