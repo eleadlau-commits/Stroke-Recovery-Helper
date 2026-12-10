@@ -83,7 +83,7 @@ private sealed interface Screen {
                         { l -> screen = Screen.Play(Modules.today.first(), l, Modules.today.drop(1)) }, { if (c.store.pin.length == 4) pinAsk = true else confirm = true })
                     is Screen.Group -> GroupScreen(c, s.name, s.lang, { k, l -> screen = Screen.Play(k, l, emptyList()) }, exit)
                     is Screen.Between -> BetweenScreen(c, s.lang, s.rest.isNotEmpty(), { screen = Screen.Play(s.rest.first(), s.lang, s.rest.drop(1)) }, exit)
-                    is Screen.Play -> Modules.byId(s.module).Run(Env(c, requestMic), s.lang) { screen = if (s.rest.isNotEmpty()) Screen.Between(s.rest, s.lang) else if (s.module in listOf("match", "say", "repeat", "phrases", "build")) Screen.Group("words", s.lang) else Screen.Home }
+                    is Screen.Play -> { SessionMark(c, s.module, s.lang); Modules.byId(s.module).Run(Env(c, requestMic), s.lang) { screen = if (s.rest.isNotEmpty()) Screen.Between(s.rest, s.lang) else if (s.module in listOf("match", "say", "repeat", "phrases", "build")) Screen.Group("words", s.lang) else Screen.Home } }
                     Screen.Carer -> CarerArea(c, exit, pickPhoto, requestMic) { m, items, l -> screen = Screen.Check(m, items, l) }
                     is Screen.Check -> CheckSession(c, s.mode, s.items, s.lang) { screen = Screen.Carer }
                 }
@@ -98,4 +98,13 @@ private sealed interface Screen {
     if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text("Carer area") }, text = { Text("Open the carer area?") },
         confirmButton = { TextButton(onClick = { confirm = false; screen = Screen.Carer }) { Text("Open") } },
         dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } })
+}
+
+/** Writes a start and an end line to the log around every activity, so time on task can be shown. Format: {"type":"sessionmark","event":"start|end","id":..,"module":..,"lang":..,"at":..,"durationMs":..} */
+@Composable private fun SessionMark(c: Ctx, module: String, lang: Lang) {
+    DisposableEffect(module) {
+        val id = java.util.UUID.randomUUID().toString().take(8); val t0 = c.now()
+        c.store.append(listOf("{\"type\":\"sessionmark\",\"event\":\"start\",\"id\":\"$id\",\"module\":\"$module\",\"lang\":\"$lang\",\"at\":$t0}"))
+        onDispose { val t1 = c.now(); c.store.append(listOf("{\"type\":\"sessionmark\",\"event\":\"end\",\"id\":\"$id\",\"module\":\"$module\",\"lang\":\"$lang\",\"at\":$t1,\"durationMs\":${t1 - t0}}")) }
+    }
 }
