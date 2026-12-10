@@ -31,6 +31,8 @@ object Modules {
         Simple("match", "🖼️", "m.match") { e, l, x -> MatchScreen(e.ctx, l, x) },
         Simple("say", "🗣️", "m.say") { e, l, x -> SayScreen(e.ctx, l, x) },
         Simple("repeat", "🔁", "m.repeat") { e, l, x -> RepeatScreen(e.ctx, l, false, x, e.requestMic) },
+        Simple("read", "📖", "m.read") { e, l, x -> ReadScreen(e.ctx, l, false, x, e.requestMic) },
+        Simple("readtogether", "📖", "m.read", onHome = false) { e, l, x -> ReadScreen(e.ctx, l, true, x, e.requestMic) },
         Simple("build", "🔤", "m.build") { e, l, x -> BuildScreen(e.ctx, l, x) },
         Simple("phrases", "💬", "m.phrases") { e, l, x -> RepeatScreen(e.ctx, l, true, x, e.requestMic) },
         Simple("together", "🤝", "m.together") { e, l, x -> SayScreen(e.ctx, l, x, together = true) },
@@ -40,7 +42,7 @@ object Modules {
         Simple("games", "🎮", "m.games") { e, l, x -> GamesHome(e.ctx, l, x) },
     )
     /** Groups on the patient home. Games and the talk board have their own cards. */
-    private val groups = mapOf("words" to listOf("match", "say", "repeat", "phrases", "build"), "people" to listOf("together", "chat"), "together" to listOf("together", "chat", "say", "match", "board"))
+    private val groups = mapOf("words" to listOf("match", "say", "repeat", "phrases", "read", "build"), "people" to listOf("together", "chat"), "together" to listOf("together", "chat", "say", "match", "readtogether", "board"))
     fun group(name: String): List<ActivityModule> = (groups[name] ?: emptyList()).map { byId(it) }
     /** Today: a short mixed plan, run one after another. */
     val today = listOf("match", "say", "gamestoday", "repeat")
