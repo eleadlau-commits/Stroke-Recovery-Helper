@@ -276,11 +276,24 @@ class GamesTest {
                 if (p.size >= 3) assertTrue(p.any { it % e.cols == 0 } && p.any { it % e.cols == e.cols - 1 })
                 val wrong = (0 until e.cells).first { it != p[0] }
                 assertEquals(Tap.MISS, e.tap(wrong)); assertTrue(e.retry)
-                assertEquals(Tap.STEP, e.tap(wrong))                  // after the replay a slip is ignored, not counted
+                assertEquals(Tap.MISS, e.tap(wrong))                  // another slip replays again, but is not logged twice
+                assertEquals(1, e.drainLog().count { it.contains("\"correct\":false") })
                 p.forEachIndexed { i, c -> assertEquals(if (i == p.size - 1) Tap.RIGHT else Tap.STEP, e.tap(c)) }
                 assertTrue(e.complete); e.next()
             }
             assertTrue(e.finished); assertEquals(2, e.asked); assertEquals(0, e.correct)
         }
+    }
+
+    @Test fun todayPicksLeastRecentDomain() {
+        assertNotNull(GameLog.todayPick(emptyList(), Game.values().toSet()))
+        assertNull(GameLog.todayPick(emptyList(), emptySet()))
+        var t = 1000L
+        val a = PickEngine(Game.PATTERN, Lang.EN, 1, total = 3, seed = 1, clock = { t += 100; t }, sessionId = "a")
+        while (!a.finished) { val q = a.current()!!; a.answer(q.answer[0]); a.next() }; a.close()
+        val log = a.drainLog()
+        val pick = GameLog.todayPick(log, setOf(Game.PATTERN, Game.ODD, Game.CLOCK))!!
+        assertEquals(Game.CLOCK, pick)   // patterns were just played; clock is another domain and never played
+        assertEquals(Game.ODD, GameLog.todayPick(log, setOf(Game.PATTERN, Game.ODD))!!)   // same domain: the unplayed one
     }
 }
