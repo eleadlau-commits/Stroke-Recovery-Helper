@@ -246,7 +246,7 @@ private fun fb(key: String, lang: Lang) = "⭐ " + TextBank.ui(key, lang)
 @Composable fun BoardScreen(c: Ctx, lang: Lang, onExit: () -> Unit) {
     BackHandler { onExit() }
     var shown by remember { mutableStateOf<String?>(null) }
-    val favs = remember(c.version) { c.bank.words.filter { it.id in c.store.favourites } }
+    val favs = remember(c.version) { c.bank.words.filter { it.id in c.store.favourites && c.hasGoodPicture(it.id) } }
     val entries = c.bank.phrases + favs
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         TopBar(c.uiText("back", lang), onExit)

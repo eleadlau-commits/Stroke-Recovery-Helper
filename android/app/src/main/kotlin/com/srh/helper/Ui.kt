@@ -44,8 +44,9 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
     /** Words in practice: switched on, category on, and with a real picture or emoji (no blank pictures in picture exercises). */
     /** Items whose picture is misleading or near-identical to another item's: never used as Match targets or options until a better picture is added. */
     val weakPictures = setOf("fridge", "pot", "cup", "tea", "vegetable", "mug", "cola", "drink_v", "wok", "cook_v", "shower", "wash", "eat", "restaurant", "open", "close")
-    fun matchPool(): List<String> = practiceIds().filter { it !in weakPictures || store.photoFile(it).exists() }
-    fun practiceIds(): List<String> = bank.trainable.filter { id -> id !in store.disabled && bank.find(id)?.category !in store.disabledCats && store.hasRealPicture(id).or(TextBank.picture(id) != "❓") }
+    fun hasGoodPicture(id: String) = id !in weakPictures || store.photoFile(id).exists()
+    fun matchPool(): List<String> = practiceIds()
+    fun practiceIds(): List<String> = bank.trainable.filter { id -> id !in store.disabled && bank.find(id)?.category !in store.disabledCats && store.hasRealPicture(id).or(TextBank.picture(id) != "❓") && hasGoodPicture(id) }
     val charPron: srh.speech.CharPron? by lazy { runCatching { srh.speech.CharPron.parse(appContext.assets.open("chars_jyutping.tsv").bufferedReader().use { it.readText() }) }.getOrNull() }
     /** Jyutping suggestion for Cantonese characters, one reading per character: the carer should check it. */
     fun suggestJyutping(text: String): String = charPron?.pronounce(text.filter { isHan(it) })?.joinToString(" ") { it.sound + it.tone } ?: ""
