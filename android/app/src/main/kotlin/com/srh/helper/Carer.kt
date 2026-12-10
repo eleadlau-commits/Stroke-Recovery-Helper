@@ -20,78 +20,8 @@ import androidx.core.content.FileProvider
 import srh.core.*
 import java.util.UUID
 
-enum class CarerRoute { HOME, SETTINGS, WORDS, ADD, CHECKIN, PROGRESS, GAMES, BACKUP, CREDITS, HELP }
-
-/** Carer area: efficient lists and plain controls. Separate colours so it is obvious whose side you are on. */
-@Composable fun CarerArea(c: Ctx, onExit: () -> Unit, pickPhoto: (String, Boolean, () -> Unit) -> Unit, requestMic: ((Boolean) -> Unit) -> Unit, startCheck: (SessionMode, List<String>, Lang) -> Unit) {
-    var route by remember { mutableStateOf(CarerRoute.HOME) }
-    var editId by remember { mutableStateOf<String?>(null) }
-    BackHandler { if (route == CarerRoute.HOME) onExit() else route = CarerRoute.HOME }
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("Carer area", fontSize = 26.sp)
-            TextButton(onClick = { if (route == CarerRoute.HOME) onExit() else route = CarerRoute.HOME }) { Text(if (route == CarerRoute.HOME) "Back to patient" else "Carer home", fontSize = 18.sp) }
-        }
-        HorizontalDivider()
-        Spacer(Modifier.height(8.dp))
-        when (route) {
-            CarerRoute.HOME -> Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                fun section(title: String, vararg rows: Pair<String, CarerRoute>) {
-                    Text(title, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
-                    rows.forEach { (t, r) -> Button(onClick = { editId = null; route = r }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(t, fontSize = 18.sp) } }
-                }
-                section("SET UP", "Word library (search, photos, voices, on/off)" to CarerRoute.WORDS, "Add a word or name" to CarerRoute.ADD, "Games (on/off)" to CarerRoute.GAMES)
-                section("CHECK AND PROGRESS", "Check-in (measure, no hints)" to CarerRoute.CHECKIN, "Progress" to CarerRoute.PROGRESS)
-                section("SETTINGS", "Settings and PIN" to CarerRoute.SETTINGS, "Backup and restore" to CarerRoute.BACKUP, "Credits and licences" to CarerRoute.CREDITS, "How to use" to CarerRoute.HELP)
-                OutlinedButton(onClick = { shareLog(c) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Share practice log", fontSize = 18.sp) }
-            }
-            CarerRoute.SETTINGS -> SettingsPane(c)
-            CarerRoute.WORDS -> WordsPane(c, pickPhoto, requestMic) { editId = it; route = CarerRoute.ADD }
-            CarerRoute.ADD -> AddPane(c, editId) { editId = null; route = CarerRoute.WORDS }
-            CarerRoute.BACKUP -> BackupPane(c)
-            CarerRoute.CREDITS -> Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Pictures: OpenMoji (CC BY-SA 4.0, openmoji.org). Some pictures may be ARASAAC pictograms (CC BY-NC-SA, non-commercial use only, by Gobierno de Aragón / Sergio Palao). Jyutping: ToJyutping, pycantonese, HKCanCor (CC BY 4.0). English sounds: CMU Pronouncing Dictionary. Placeholder voices: eSpeak NG (GPL). Full list: content/LICENSES.tsv in the project.", fontSize = 15.sp)
-                Text("This is a personal, non-commercial prototype. If it is ever sold, the non-commercial pictures must be replaced.", fontSize = 15.sp)
-                val ctx = LocalContext.current
-                OutlinedButton(onClick = { ctx.startActivity(Intent(ctx, com.srh.helper.speech.SpeechCheckActivity::class.java)) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Speech check (setup and test)", fontSize = 18.sp) }
-            }
-            CarerRoute.CHECKIN -> CheckInPane(c, startCheck)
-            CarerRoute.PROGRESS -> ProgressPane(c)
-            CarerRoute.GAMES -> GamesCarerPane(c)
-            CarerRoute.HELP -> Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("The patient side has five activities: Match (hear a word, tap the picture, scored automatically), Say it (name a picture; they use Show me and rate themselves, or switch on Carer present and you judge), Repeat, Build (word tiles) and Phrases.", fontSize = 16.sp)
-                Text("Use My words to put real photos and your own voice on the words that matter (family, favourite food). A recorded voice always beats the phone's voice.", fontSize = 16.sp)
-                Text("Check-in tests 20 words at a time with no hints and no teaching. Do one now and again every couple of weeks; Progress compares them. Probe words are never practised, so a rise there shows real carry-over.", fontSize = 16.sp)
-                Text("Everything stays on this phone. Share practice log sends the log only when you choose.", fontSize = 16.sp)
-            }
-        }
-    }
-}
-
-@Composable private fun SettingsPane(c: Ctx) {
-    var present by remember { mutableStateOf(c.store.carerPresent) }
-    var minutes by remember { mutableIntStateOf(c.store.minutes) }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Switch(present, { present = it; c.store.carerPresent = it }); Spacer(Modifier.width(12.dp))
-            Column { Text("Carer present", fontSize = 18.sp); Text("On: you tap Right / Close / Not yet in Say it. Off: the patient uses Show me and rates themselves.", fontSize = 14.sp) }
-        }
-        Text("Session length: $minutes minutes", fontSize = 18.sp)
-        Slider(minutes.toFloat(), { minutes = it.toInt(); c.store.minutes = minutes }, valueRange = 5f..30f, steps = 4)
-        var locked by remember { mutableStateOf(c.store.lockPatient) }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Switch(locked, { locked = it; c.store.lockPatient = it }); Spacer(Modifier.width(12.dp))
-            Column { Text("Lock to Patient mode", fontSize = 18.sp); Text("On: the app opens straight to the patient's home and skips \"Who is using it?\". You still get in by holding the lock (and the PIN, if set).", fontSize = 14.sp) }
-        }
-        var pin by remember { mutableStateOf(c.store.pin) }
-        OutlinedTextField(pin, { v -> pin = v.filter { it.isDigit() }.take(4); c.store.pin = if (pin.length == 4) pin else "" }, label = { Text("Carer PIN (4 digits, optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-            supportingText = { Text(if (c.store.pin.length == 4) "PIN is on. The patient cannot open this area without it." else "Leave empty for no PIN. Clear the box to switch it off.") })
-        Text("Cantonese text in this app is a draft; please tell us anything that sounds wrong.", fontSize = 14.sp)
-    }
-}
-
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-@Composable private fun WordsPane(c: Ctx, pickPhoto: (String, Boolean, () -> Unit) -> Unit, requestMic: ((Boolean) -> Unit) -> Unit, edit: (String) -> Unit) {
+@Composable internal fun WordsPane(c: Ctx, pickPhoto: (String, Boolean, () -> Unit) -> Unit, requestMic: ((Boolean) -> Unit) -> Unit, edit: (String) -> Unit) {
     var recordingFor by remember { mutableStateOf<String?>(null) }
     var off by remember { mutableStateOf(c.store.disabled) }
     var offCats by remember { mutableStateOf(c.store.disabledCats) }
@@ -165,7 +95,7 @@ enum class CarerRoute { HOME, SETTINGS, WORDS, ADD, CHECKIN, PROGRESS, GAMES, BA
 
 /** Add a word, or edit one the carer added. Jyutping can be suggested from the characters. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-@Composable private fun AddPane(c: Ctx, editId: String?, done: () -> Unit) {
+@Composable internal fun AddPane(c: Ctx, editId: String?, done: () -> Unit) {
     val existing = remember(editId) { editId?.let { id -> c.store.custom.firstOrNull { it.id == id } } }
     var eng by remember { mutableStateOf(existing?.english ?: "") }; var yue by remember { mutableStateOf(existing?.yue ?: "") }; var jp by remember { mutableStateOf(existing?.jyutping ?: "") }
     var emoji by remember { mutableStateOf(existing?.emoji ?: "⭐") }; var cat by remember { mutableStateOf(existing?.category ?: "people") }
@@ -190,7 +120,7 @@ enum class CarerRoute { HOME, SETTINGS, WORDS, ADD, CHECKIN, PROGRESS, GAMES, BA
 }
 
 /** Back up or restore everything: own words, photos, voices, settings and the practice log. */
-@Composable private fun BackupPane(c: Ctx) {
+@Composable internal fun BackupPane(c: Ctx) {
     var msg by remember { mutableStateOf("") }
     val ctx = c.appContext
     val export = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/zip")) { uri ->
@@ -207,7 +137,7 @@ enum class CarerRoute { HOME, SETTINGS, WORDS, ADD, CHECKIN, PROGRESS, GAMES, BA
     }
 }
 
-@Composable private fun CheckInPane(c: Ctx, start: (SessionMode, List<String>, Lang) -> Unit) {
+@Composable internal fun CheckInPane(c: Ctx, start: (SessionMode, List<String>, Lang) -> Unit) {
     var lang by remember { mutableStateOf(c.store.lang) }
     val base = c.bank.baseline; val probes = c.bank.probes
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -222,7 +152,7 @@ enum class CarerRoute { HOME, SETTINGS, WORDS, ADD, CHECKIN, PROGRESS, GAMES, BA
     }
 }
 
-@Composable private fun ProgressPane(c: Ctx) {
+@Composable internal fun ProgressPane(c: Ctx) {
     val log = remember { c.log }
     val checks = remember { Progress.checkIns(log) }
     val words = remember { Progress.words(log) }
@@ -245,7 +175,7 @@ enum class CarerRoute { HOME, SETTINGS, WORDS, ADD, CHECKIN, PROGRESS, GAMES, BA
     }
 }
 
-private fun shareLog(c: Ctx) {
+internal fun shareLog(c: Ctx) {
     val ctx = c.appContext
     val f = c.store.logFile()
     if (!f.exists()) return

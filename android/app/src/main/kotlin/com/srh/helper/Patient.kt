@@ -23,6 +23,7 @@ import java.util.UUID
 @OptIn(ExperimentalFoundationApi::class)
 @Composable fun PatientHome(c: Ctx, onStart: (String, Lang) -> Unit, onGroup: (String, Lang) -> Unit, onToday: (Lang) -> Unit, onCarer: () -> Unit) {
     var lang by remember { mutableStateOf(c.store.lang) }
+    val ctxt = androidx.compose.ui.platform.LocalContext.current
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -32,15 +33,8 @@ import java.util.UUID
                     colors = if (lang == Lang.EN) ButtonDefaults.buttonColors() else ButtonDefaults.buttonColors(containerColor = BlueSoft, contentColor = Ink)) { Text("English", fontSize = 18.sp) }
             }
             // Carer entrance: visible, but needs a deliberate long press so it is not hit by accident.
-            Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), color = Sand, modifier = Modifier.heightIn(min = 48.dp).combinedClickable(onClick = {}, onLongClick = onCarer)) {
+            Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), color = Sand, modifier = Modifier.heightIn(min = 48.dp).combinedClickable(onClick = { android.widget.Toast.makeText(ctxt, "Hold to open", android.widget.Toast.LENGTH_SHORT).show() }, onLongClick = onCarer)) {
                 Box(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), contentAlignment = Alignment.Center) { Text("🔒 " + c.uiText("g.carer", lang), fontSize = 16.sp) }
-            }
-        }
-        var hint by remember { mutableStateOf(!c.store.hintSeen) }
-        if (hint) Surface(color = CarerBg, shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
-            Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Carer: press and hold 🔒 to set up words, photos and voices.", fontSize = 15.sp, color = CarerInk, modifier = Modifier.weight(1f))
-                TextButton(onClick = { hint = false; c.store.hintSeen = true }) { Text("OK") }
             }
         }
         var hint by remember { mutableStateOf(!c.store.hintSeen) }

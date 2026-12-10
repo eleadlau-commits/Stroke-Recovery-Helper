@@ -33,6 +33,15 @@ class Store(private val ctx: Context) {
     var lockPatient: Boolean
         get() = prefs.getBoolean("lockpatient", false)
         set(v) { prefs.edit().putBoolean("lockpatient", v).apply() }
+    var patientName: String
+        get() = prefs.getString("pname", "") ?: ""
+        set(v) { prefs.edit().putString("pname", v).apply() }
+    var carerName: String
+        get() = prefs.getString("cname", "") ?: ""
+        set(v) { prefs.edit().putString("cname", v).apply() }
+    var hand: Hand
+        get() = runCatching { Hand.valueOf(prefs.getString("hand", "EITHER")!!) }.getOrDefault(Hand.EITHER)
+        set(v) { prefs.edit().putString("hand", v.name).apply() }
     var carerPresent: Boolean
         get() = prefs.getBoolean("carer", false)
         set(v) { prefs.edit().putBoolean("carer", v).apply() }
