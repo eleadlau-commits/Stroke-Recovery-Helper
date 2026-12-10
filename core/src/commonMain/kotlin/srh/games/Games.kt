@@ -3,7 +3,7 @@ package srh.games
 import srh.core.Lang
 import kotlin.random.Random
 
-enum class Family { PICK, ORDER, PAIRS, SCAN, SEQ }
+enum class Family { PICK, ORDER, PAIRS, SCAN, SEQ, WRITE }
 enum class Currency { HKD, GBP }
 
 /** Every activity. [domain] is for the carer's progress view only; the patient sees a picture and a short title. */
@@ -24,17 +24,18 @@ enum class Game(val emoji: String, val title: T, val domain: String, val family:
     SENTENCE("🧱", T("砌句子", "Build a sentence"), "Language beyond nouns", Family.ORDER, "Put word tiles in order to make a sentence."),
     SCRIPT("🎭", T("日常對話", "Everyday talk"), "Language beyond nouns", Family.PICK, "Choose what to say back in dim sum, shop, phone and clinic role-plays."),
     STEPS("📋", T("排步驟", "Put in order"), "Daily-life sequencing", Family.ORDER, "Put the steps of a daily routine in order (tea, bus, phone call)."),
+    WRITE("✍️", T("寫字", "Writing"), "Writing", Family.WRITE, "Write words with a finger: trace, copy, then write from memory. Traditional Chinese (stroke by stroke) and English letters."),
     CLOCK("🕒", T("睇鐘", "Read the clock"), "Number, money, time", Family.PICK, "Read an analogue clock."),
     MATCHCLOCK("⏰", T("邊個鐘", "Which clock"), "Number, money, time", Family.PICK, "Given a time in numbers, pick the clock that shows it."),
     MONEY("💰", T("數銀紙", "Count money"), "Number, money, time", Family.PICK, "Add up coins and notes (HKD or GBP, set by the carer).");
-    val maxLevel get() = 4
+    val maxLevel get() = if (this == WRITE) 6 else 4
     /** Section on the patient's games screen. */
     val section: Section get() = when (domain) {
         "Attention" -> Section.ATTENTION
         "Memory", "Memory (people)" -> Section.MEMORY
         "Patterns and reasoning" -> Section.PATTERNS
         "Semantic links" -> Section.WORDS
-        "Language beyond nouns" -> Section.LANGUAGE
+        "Language beyond nouns", "Writing" -> Section.LANGUAGE
         "Daily-life sequencing" -> Section.DAILY
         else -> Section.NUMBERS
     }
