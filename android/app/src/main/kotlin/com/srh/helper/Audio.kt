@@ -34,6 +34,17 @@ class Audio(private val ctx: Context) {
         }
         if (fallbackText != null && ttsHas(l)) { tts?.language = locale(l); tts?.speak(fallbackText, TextToSpeech.QUEUE_FLUSH, null, "u") }
     }
+    /** Play a voice bundled inside the app (assets). Returns false if it could not be played. */
+    fun playAsset(path: String): Boolean {
+        stopPlayer()
+        return try {
+            val afd = ctx.assets.openFd(path)
+            val p = MediaPlayer(); player = p
+            p.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length); afd.close(); p.prepare()
+            p.setOnCompletionListener { it.release(); if (player === it) player = null }
+            p.start(); true
+        } catch (e: Exception) { stopPlayer(); false }
+    }
     /** True if something will be heard for this word. */
     fun canSpeak(file: File, l: Lang) = (file.exists() && file.length() > 0) || ttsHas(l)
 

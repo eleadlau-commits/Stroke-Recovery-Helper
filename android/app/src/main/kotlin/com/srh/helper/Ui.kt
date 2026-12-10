@@ -41,20 +41,33 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
     var lex: Lexicon = bank.lexicon(); private set
     var clf: Classifier = Classifier(lex); private set
     fun reload() { bank = store.bank(); lex = bank.lexicon(); clf = Classifier(lex); version++ }
-    fun practiceIds(): List<String> = bank.trainable.filter { it !in store.disabled }
+    /** Words in practice: switched on, category on, and with a real picture or emoji (no blank pictures in picture exercises). */
+    fun practiceIds(): List<String> = bank.trainable.filter { id -> id !in store.disabled && bank.find(id)?.category !in store.disabledCats && store.hasRealPicture(id).or(TextBank.picture(id) != "❓") }
+    val charPron: srh.speech.CharPron? by lazy { runCatching { srh.speech.CharPron.parse(appContext.assets.open("chars_jyutping.tsv").bufferedReader().use { it.readText() }) }.getOrNull() }
+    /** Jyutping suggestion for Cantonese characters, one reading per character: the carer should check it. */
+    fun suggestJyutping(text: String): String = charPron?.pronounce(text.filter { isHan(it) })?.joinToString(" ") { it.sound + it.tone } ?: 
     fun now() = System.currentTimeMillis()
     val log get() = store.readLog()
 
     /** Words for one session: words that went badly lately first, then a fair spread of the rest. */
     fun pick(n: Int, lang: Lang, ids: List<String> = practiceIds()): List<String> {
         val weak = Progress.words(log).filter { it.lang == lang && it.needsPractice && it.conceptId in ids }.map { it.conceptId }.shuffled().take(n / 2)
-        val rest = (ids - weak.toSet()).shuffled().take(n - weak.size)
-        return (weak + rest).shuffled()
+        val favs = ids.filter { it in store.favourites && it !in weak }.shuffled().take(n / 3)
+        val rest = (ids - weak.toSet() - favs.toSet()).shuffled().take(n - weak.size - favs.size)
+        return (weak + favs + rest).shuffled()
     }
     fun uiText(key: String, lang: Lang) = TextBank.ui(key, lang)
     fun wordOf(id: String, lang: Lang) = lex.lexemeFor(id, lang)?.canonical ?: id
     fun jyutpingOf(id: String) = lex.lexemeFor(id, Lang.YUE)?.forms?.firstNotNullOfOrNull { it.jyutping }
-    fun say(id: String, lang: Lang) = audio.play(store.audioFile(id, lang), wordOf(id, lang), lang)
+    /** Own recording first, then the voice bundled in the app, then the phone's own voice. */
+    fun say(id: String, lang: Lang) {
+        val own = store.audioFile(id, lang)
+        if (own.exists() && own.length() > 0) { audio.play(own, null, lang); return }
+        val asset = store.assetAudioPath(id, lang)
+        if (asset != null && audio.playAsset(asset)) return
+        audio.play(null, wordOf(id, lang), lang)
+    }
+    fun hasVoice(id: String, lang: Lang) = store.audioFile(id, lang).let { it.exists() && it.length() > 0 } || store.assetAudioPath(id, lang) != null || audio.ttsHas(lang)
 }
 
 /** A picture: the carer's photo if there is one, otherwise the emoji. Always on a plain background. */

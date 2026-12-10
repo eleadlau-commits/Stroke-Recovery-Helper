@@ -10,6 +10,15 @@ val sherpaAar: File? = file("libs").listFiles { f -> f.name.startsWith("sherpa-o
 val copySpeechAssets = tasks.register<Copy>("copySpeechAssets") {
     from("../../content/chars_jyutping.tsv"); into(layout.buildDirectory.dir("generated/speechAssets"))
 }
+// The 325-item content pack ships inside the app: words, pictures and recorded voices, all offline.
+val copyPack = tasks.register<Copy>("copyPack") {
+    from("../../content/pack/bank_ext.tsv") { rename { "bank.tsv" } }
+    from("../../content/phrases.tsv")
+    from("../../content/pack/pack.json")
+    from("../../content/img") { into("img") }
+    from("../../content/audio") { into("audio") }
+    into(layout.buildDirectory.dir("generated/packAssets"))
+}
 android {
     namespace = "com.srh.helper"
     compileSdk = 35
@@ -19,6 +28,7 @@ android {
     sourceSets["main"].java.srcDir("../../core/src/commonMain/kotlin")
     sourceSets["main"].java.srcDir(if (sherpaAar != null) "src/sherpa/kotlin" else "src/nosherpa/kotlin")
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/speechAssets"))
+    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/packAssets"))
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 }
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
@@ -33,4 +43,4 @@ dependencies {
     if (sherpaAar != null) implementation(files(sherpaAar))
 }
 
-tasks.configureEach { if (name.startsWith("merge") && name.endsWith("Assets")) dependsOn(copySpeechAssets) }
+tasks.configureEach { if (name.startsWith("merge") && name.endsWith("Assets")) dependsOn(copySpeechAssets, copyPack) }

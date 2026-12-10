@@ -41,3 +41,13 @@ class BankTest {
         assertNotNull(b.lexicon().lexemeFor("custom_wife", Lang.YUE))
     }
 }
+
+class BankExtTest {
+    @Test fun parsesPackFormat() {
+        val tsv = "apple|food|apple|蘋果|ping4 gwo2||🍎||||2|104|banana,grapes|img/apple.jpg|CC\nbanana|food|banana|香蕉|hoeng1 ziu1||🍌||||1|90|apple|img/banana.jpg|CC\ngrapes|food|grapes|提子|tai4 zi2||🍇||||3|50||img/grapes.jpg|CC"
+        val b = Bank.default(emptyList(), tsv, "", true, probeIds = listOf("grapes"), baselineIds = listOf("apple", "grapes"))
+        assertEquals(listOf("grapes"), b.probes); assertEquals(listOf("apple"), b.baseline)
+        assertEquals(listOf("banana", "grapes"), b.item("apple").distractors); assertEquals(3, b.item("grapes").difficulty)
+        assertEquals(listOf("apple", "banana"), b.trainable)
+    }
+}

@@ -3,6 +3,7 @@ package com.srh.helper
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -18,11 +19,12 @@ import androidx.core.content.FileProvider
 import srh.core.*
 import java.util.UUID
 
-enum class CarerRoute { HOME, SETTINGS, WORDS, ADD, CHECKIN, PROGRESS, HELP }
+enum class CarerRoute { HOME, SETTINGS, WORDS, ADD, CHECKIN, PROGRESS, BACKUP, HELP }
 
 /** Carer area: efficient lists and plain controls. Separate colours so it is obvious whose side you are on. */
-@Composable fun CarerArea(c: Ctx, onExit: () -> Unit, pickPhoto: (String, () -> Unit) -> Unit, requestMic: ((Boolean) -> Unit) -> Unit, startCheck: (SessionMode, List<String>, Lang) -> Unit) {
+@Composable fun CarerArea(c: Ctx, onExit: () -> Unit, pickPhoto: (String, Boolean, () -> Unit) -> Unit, requestMic: ((Boolean) -> Unit) -> Unit, startCheck: (SessionMode, List<String>, Lang) -> Unit) {
     var route by remember { mutableStateOf(CarerRoute.HOME) }
+    var editId by remember { mutableStateOf<String?>(null) }
     BackHandler { if (route == CarerRoute.HOME) onExit() else route = CarerRoute.HOME }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -33,13 +35,14 @@ enum class CarerRoute { HOME, SETTINGS, WORDS, ADD, CHECKIN, PROGRESS, HELP }
         Spacer(Modifier.height(8.dp))
         when (route) {
             CarerRoute.HOME -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                listOf("Settings" to CarerRoute.SETTINGS, "My words (photos, voices, on/off)" to CarerRoute.WORDS, "Add a word" to CarerRoute.ADD, "Check-in (measure, no hints)" to CarerRoute.CHECKIN, "Progress" to CarerRoute.PROGRESS, "How to use" to CarerRoute.HELP)
-                    .forEach { (t, r) -> Button(onClick = { route = r }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(t, fontSize = 18.sp) } }
+                listOf("Settings" to CarerRoute.SETTINGS, "Word library (search, photos, voices, on/off)" to CarerRoute.WORDS, "Add a word" to CarerRoute.ADD, "Check-in (measure, no hints)" to CarerRoute.CHECKIN, "Progress" to CarerRoute.PROGRESS, "Backup and restore" to CarerRoute.BACKUP, "How to use" to CarerRoute.HELP)
+                    .forEach { (t, r) -> Button(onClick = { editId = null; route = r }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(t, fontSize = 18.sp) } }
                 OutlinedButton(onClick = { shareLog(c) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Share practice log", fontSize = 18.sp) }
             }
             CarerRoute.SETTINGS -> SettingsPane(c)
-            CarerRoute.WORDS -> WordsPane(c, pickPhoto, requestMic)
-            CarerRoute.ADD -> AddPane(c) { route = CarerRoute.WORDS }
+            CarerRoute.WORDS -> WordsPane(c, pickPhoto, requestMic) { editId = it; route = CarerRoute.ADD }
+            CarerRoute.ADD -> AddPane(c, editId) { editId = null; route = CarerRoute.WORDS }
+            CarerRoute.BACKUP -> BackupPane(c)
             CarerRoute.CHECKIN -> CheckInPane(c, startCheck)
             CarerRoute.PROGRESS -> ProgressPane(c)
             CarerRoute.HELP -> Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -66,57 +69,119 @@ enum class CarerRoute { HOME, SETTINGS, WORDS, ADD, CHECKIN, PROGRESS, HELP }
     }
 }
 
-@Composable private fun WordsPane(c: Ctx, pickPhoto: (String, () -> Unit) -> Unit, requestMic: ((Boolean) -> Unit) -> Unit) {
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable private fun WordsPane(c: Ctx, pickPhoto: (String, Boolean, () -> Unit) -> Unit, requestMic: ((Boolean) -> Unit) -> Unit, edit: (String) -> Unit) {
     var recordingFor by remember { mutableStateOf<String?>(null) }
     var off by remember { mutableStateOf(c.store.disabled) }
-    val words = remember(c.version) { c.bank.words }
-    val silent = remember(c.version) { words.count { w -> Lang.values().any { l -> !c.audio.canSpeak(c.store.audioFile(w.id, l), l) } } }
-    Text("${words.size} words. Probe words (marked ◇) are only used in check-ins.", fontSize = 14.sp)
-    if (silent > 0) Text("$silent words have no voice on this phone yet (a language shows no ✓ and the phone has no voice for it). Record your own voice for them, or install the phone's Cantonese voice.", fontSize = 13.sp)
+    var offCats by remember { mutableStateOf(c.store.disabledCats) }
+    var fav by remember { mutableStateOf(c.store.favourites) }
+    var query by remember { mutableStateOf("") }
+    var cat by remember { mutableStateOf<String?>(null) }
+    var onlyFav by remember { mutableStateOf(false) }
+    var open by remember { mutableStateOf<String?>(null) }
+    var confirmDelete by remember { mutableStateOf<String?>(null) }
+    var tick by remember { mutableIntStateOf(0) }
+    val all = remember(c.version) { c.bank.words }
+    val cats = remember(c.version) { all.map { it.category }.distinct().sorted() }
+    val q = query.trim().lowercase()
+    val words = remember(c.version, q, cat, onlyFav, fav) {
+        all.filter { (cat == null || it.category == cat) && (!onlyFav || it.id in fav) && (q.isEmpty() || it.english.lowercase().contains(q) || it.yue.contains(q) || it.jyutping.contains(q)) }
+    }
+    val silent = remember(c.version, tick) { all.count { w -> Lang.values().any { l -> !c.hasVoice(w.id, l) } } }
+    OutlinedTextField(query, { query = it }, label = { Text("Search English, 中文 or Jyutping") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FilterChip(cat == null && !onlyFav, { cat = null; onlyFav = false }, { Text("All") })
+        FilterChip(onlyFav, { onlyFav = !onlyFav }, { Text("★ Priority") })
+        cats.forEach { k -> FilterChip(cat == k, { cat = if (cat == k) null else k }, { Text(k + if (k in offCats) " (off)" else "") }) }
+    }
+    if (cat != null) Row(verticalAlignment = Alignment.CenterVertically) {
+        Switch(cat!! !in offCats, { on -> offCats = if (on) offCats - cat!! else offCats + cat!!; c.store.disabledCats = offCats }); Spacer(Modifier.width(8.dp))
+        Text("Practise the whole \"$cat\" group", fontSize = 15.sp)
+    }
+    Text("${words.size} shown of ${all.size}. Probe words (◇) are only used in check-ins." + if (silent > 0) " $silent words have no voice in some language: record your own." else "", fontSize = 13.sp)
     LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         items(words, key = { it.id }) { w ->
             val probe = w.id in c.bank.probes
+            val mine = w.id.startsWith("c_")
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(w.emoji, fontSize = 28.sp); Spacer(Modifier.width(10.dp))
-                        Column(Modifier.weight(1f)) { Text("${w.yue}  ·  ${w.english}${if (probe) "  ◇" else ""}", fontSize = 18.sp); Text(w.jyutping, fontSize = 13.sp) }
+                        Pic(c, w.id, 48.dp); Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f).clickable { open = if (open == w.id) null else w.id }) {
+                            Text("${w.yue}  ·  ${w.english}${if (probe) "  ◇" else ""}", fontSize = 18.sp); Text(w.jyutping + "  ·  " + w.category, fontSize = 13.sp)
+                        }
+                        TextButton(onClick = { fav = if (w.id in fav) fav - w.id else fav + w.id; c.store.favourites = fav }) { Text(if (w.id in fav) "★" else "☆", fontSize = 24.sp) }
                         if (!probe) Switch(w.id !in off, { on -> off = if (on) off - w.id else off + w.id; c.store.disabled = off })
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        TextButton(onClick = { pickPhoto(w.id) { c.reload() } }) { Text(if (c.store.photoFile(w.id).exists()) "Photo ✓" else "Photo") }
-                        for (l in Lang.values()) {
-                            val has = c.store.audioFile(w.id, l).exists()
-                            val rec = recordingFor == "${w.id}.$l"
-                            TextButton(onClick = {
-                                if (rec) { c.audio.stopRecord(); recordingFor = null; c.version++ }
-                                else requestMic { ok -> if (ok && c.audio.startRecord(c.store.audioFile(w.id, l))) recordingFor = "${w.id}.$l" }
-                            }) { Text(if (rec) "Stop" else (if (l == Lang.YUE) "廣東話" else "English") + (if (has) " ✓" else " 🎙")) }
-                            if (has && !rec) TextButton(onClick = { c.say(w.id, l) }) { Text("▶") }
+                    if (open == w.id) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            TextButton(onClick = { pickPhoto(w.id, false) { c.reload() } }) { Text(if (c.store.photoFile(w.id).exists()) "Gallery ✓" else "Gallery") }
+                            TextButton(onClick = { pickPhoto(w.id, true) { c.reload() } }) { Text("Camera") }
+                            if (c.store.photoFile(w.id).exists()) TextButton(onClick = { c.store.photoFile(w.id).delete(); c.store.forgetPhoto(w.id); c.reload() }) { Text("Remove photo") }
+                            for (l in Lang.values()) {
+                                val own = c.store.audioFile(w.id, l).exists()
+                                val rec = recordingFor == "${w.id}.$l"
+                                TextButton(onClick = {
+                                    if (rec) { c.audio.stopRecord(); recordingFor = null; tick++ }
+                                    else requestMic { ok -> if (ok && c.audio.startRecord(c.store.audioFile(w.id, l))) recordingFor = "${w.id}.$l" }
+                                }) { Text(if (rec) "Stop" else (if (l == Lang.YUE) "廣東話" else "English") + (if (own) " ✓" else " 🎙")) }
+                                TextButton(onClick = { c.say(w.id, l) }) { Text("▶ " + if (l == Lang.YUE) "粵" else "EN") }
+                            }
+                            if (mine) { TextButton(onClick = { edit(w.id) }) { Text("Edit") }; TextButton(onClick = { confirmDelete = w.id }) { Text("Delete") } }
                         }
                     }
                 }
             }
         }
     }
+    confirmDelete?.let { id ->
+        AlertDialog(onDismissRequest = { confirmDelete = null }, title = { Text("Delete this word?") }, text = { Text("Its photo and recordings are deleted too.") },
+            confirmButton = { TextButton(onClick = { c.store.deleteCustom(id); confirmDelete = null; open = null; c.reload() }) { Text("Delete") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("Cancel") } })
+    }
 }
 
-@Composable private fun AddPane(c: Ctx, done: () -> Unit) {
-    var eng by remember { mutableStateOf("") }; var yue by remember { mutableStateOf("") }; var jp by remember { mutableStateOf("") }
-    var emoji by remember { mutableStateOf("⭐") }; var cat by remember { mutableStateOf("people") }
+/** Add a word, or edit one the carer added. Jyutping can be suggested from the characters. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable private fun AddPane(c: Ctx, editId: String?, done: () -> Unit) {
+    val existing = remember(editId) { editId?.let { id -> c.store.custom.firstOrNull { it.id == id } } }
+    var eng by remember { mutableStateOf(existing?.english ?: "") }; var yue by remember { mutableStateOf(existing?.yue ?: "") }; var jp by remember { mutableStateOf(existing?.jyutping ?: "") }
+    var emoji by remember { mutableStateOf(existing?.emoji ?: "⭐") }; var cat by remember { mutableStateOf(existing?.category ?: "people") }
+    val cats = remember(c.version) { (c.bank.words.map { it.category } + listOf("people", "food", "household", "places", "actions", "feelings")).distinct().sorted() }
     val bad = jp.isNotBlank() && Jyutping.parse(jp.trim()) == null
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Add a word or name (for example a family member). Add a photo and voice afterwards in My words.", fontSize = 14.sp)
+        Text(if (existing == null) "Add a word or name (for example a family member). Add a photo and your voice afterwards in My words." else "Edit word", fontSize = 14.sp)
         OutlinedTextField(eng, { eng = it }, label = { Text("English") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        OutlinedTextField(yue, { yue = it }, label = { Text("Cantonese (characters)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        OutlinedTextField(jp, { jp = it }, label = { Text("Jyutping, e.g. maa5 lai6 (optional)") }, modifier = Modifier.fillMaxWidth(), singleLine = true, isError = bad,
-            supportingText = { if (bad) Text("Not valid Jyutping: use sounds with a tone number, e.g. gau2") })
+        OutlinedTextField(yue, { yue = it; if (jp.isBlank()) jp = c.suggestJyutping(it) }, label = { Text("Cantonese (characters)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        OutlinedTextField(jp, { jp = it }, label = { Text("Jyutping, e.g. maa5 lai6") }, modifier = Modifier.fillMaxWidth(), singleLine = true, isError = bad,
+            supportingText = { if (bad) Text("Not valid Jyutping: use sounds with a tone number, e.g. gau2") else Text("Suggested from the characters (one reading each): please check it.") })
+        TextButton(onClick = { jp = c.suggestJyutping(yue) }, enabled = yue.isNotBlank()) { Text("Suggest Jyutping again") }
         OutlinedTextField(emoji, { emoji = it }, label = { Text("Picture (emoji, until you add a photo)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        Text("Group", fontSize = 14.sp)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { cats.forEach { k -> FilterChip(cat == k, { cat = k }, { Text(k) }) } }
         Button(enabled = eng.isNotBlank() && yue.isNotBlank() && !bad, onClick = {
-            val id = "c_" + UUID.randomUUID().toString().take(8)
-            c.store.custom = c.store.custom + BankItem(id, cat, eng.trim(), yue.trim(), jp.trim(), emoji = emoji.ifBlank { "⭐" })
+            val id = existing?.id ?: ("c_" + UUID.randomUUID().toString().take(8))
+            c.store.upsertCustom(BankItem(id, cat, eng.trim(), yue.trim(), jp.trim(), emoji = emoji.ifBlank { "⭐" }))
             c.reload(); done()
         }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Save word", fontSize = 18.sp) }
+    }
+}
+
+/** Back up or restore everything: own words, photos, voices, settings and the practice log. */
+@Composable private fun BackupPane(c: Ctx) {
+    var msg by remember { mutableStateOf("") }
+    val ctx = c.appContext
+    val export = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        if (uri != null) msg = runCatching { ctx.contentResolver.openOutputStream(uri)!!.use { c.store.exportZip(it) }; "Backup saved." }.getOrElse { "Backup failed: ${it.message}" }
+    }
+    val import = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) msg = runCatching { val n = ctx.contentResolver.openInputStream(uri)!!.use { c.store.importZip(it) }; c.reload(); "Restored ($n files)." }.getOrElse { "Restore failed: ${it.message}" }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Backup saves your own words, photos, recordings, settings and the practice log in one file. Keep it somewhere safe (a cloud drive, email to yourself). Restoring on a new phone puts everything back.", fontSize = 15.sp)
+        Button(onClick = { export.launch("stroke-helper-backup.zip") }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Save backup", fontSize = 18.sp) }
+        OutlinedButton(onClick = { import.launch(arrayOf("application/zip", "application/octet-stream")) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Restore from backup", fontSize = 18.sp) }
+        if (msg.isNotEmpty()) Text(msg, fontSize = 16.sp)
     }
 }
 

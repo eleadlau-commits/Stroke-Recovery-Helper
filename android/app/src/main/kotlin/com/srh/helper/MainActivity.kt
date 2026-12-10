@@ -56,7 +56,15 @@ private sealed interface Screen {
         val id = pickFor
         if (uri != null && id != null) { c.store.savePhoto(id) { context.contentResolver.openInputStream(uri) }; pickDone?.invoke() }
     }
-    val pickPhoto: (String, () -> Unit) -> Unit = { id, done -> pickFor = id; pickDone = done; picker.launch("image/*") }
+    val camFile = remember { java.io.File(context.cacheDir, "camera.jpg") }
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val id = pickFor
+        if (ok && id != null) { c.store.savePhoto(id) { camFile.inputStream() }; pickDone?.invoke() }
+    }
+    val pickPhoto: (String, Boolean, () -> Unit) -> Unit = { id, cam, done ->
+        pickFor = id; pickDone = done
+        if (cam) { camFile.delete(); camera.launch(androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", camFile)) } else picker.launch("image/*")
+    }
 
     val s = screen
     val inCarer = s is Screen.Carer || s is Screen.Check

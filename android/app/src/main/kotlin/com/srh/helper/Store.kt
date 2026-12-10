@@ -29,6 +29,50 @@ class Store(private val ctx: Context) {
     var minutes: Int
         get() = prefs.getInt("minutes", 15)
         set(v) { prefs.edit().putInt("minutes", v).apply() }
+    var favourites: Set<String>
+        get() = prefs.getStringSet("fav", emptySet()) ?: emptySet()
+        set(v) { prefs.edit().putStringSet("fav", v).apply() }
+    var disabledCats: Set<String>
+        get() = prefs.getStringSet("offcats", emptySet()) ?: emptySet()
+        set(v) { prefs.edit().putStringSet("offcats", v).apply() }
+    fun upsertCustom(item: BankItem) { custom = custom.filter { it.id != item.id } + item }
+    fun deleteCustom(id: String) { custom = custom.filter { it.id != id }; photoFile(id).delete(); Lang.values().forEach { audioFile(id, it).delete() }; forgetPhoto(id); favourites = favourites - id; disabled = disabled - id }
+
+    /** Whole library (own words, photos, voices, settings, practice log) as one zip, so a new phone or a reinstall loses nothing. */
+    fun exportZip(out: java.io.OutputStream) {
+        java.util.zip.ZipOutputStream(out).use { z ->
+            fun put(name: String, bytes: ByteArray) { z.putNextEntry(java.util.zip.ZipEntry(name)); z.write(bytes); z.closeEntry() }
+            put("settings.json", org.json.JSONObject().put("lang", lang.name).put("carer", carerPresent).put("minutes", minutes)
+                .put("disabled", org.json.JSONArray(disabled.toList())).put("fav", org.json.JSONArray(favourites.toList())).put("offcats", org.json.JSONArray(disabledCats.toList()))
+                .put("custom", prefs.getString("custom", "") ?: "").toString().toByteArray())
+            photoDir.listFiles()?.forEach { put("photos/${it.name}", it.readBytes()) }
+            audioDir.listFiles()?.forEach { put("audio/${it.name}", it.readBytes()) }
+            if (logFile.exists()) put("attempts.jsonl", logFile.readBytes())
+        }
+    }
+    fun importZip(inp: InputStream): Int {
+        var n = 0
+        java.util.zip.ZipInputStream(inp).use { z ->
+            while (true) {
+                val e = z.nextEntry ?: break
+                val name = e.name
+                if (name.contains("..")) continue
+                val bytes = z.readBytes()
+                when {
+                    name == "settings.json" -> { val j = org.json.JSONObject(String(bytes))
+                        fun set(k: String) = j.optJSONArray(k)?.let { a -> (0 until a.length()).map { a.getString(it) }.toSet() } ?: emptySet()
+                        prefs.edit().putString("lang", j.optString("lang", "YUE")).putBoolean("carer", j.optBoolean("carer")).putInt("minutes", j.optInt("minutes", 15))
+                            .putStringSet("disabled", set("disabled")).putStringSet("fav", set("fav")).putStringSet("offcats", set("offcats")).putString("custom", j.optString("custom")).apply() }
+                    name.startsWith("photos/") -> { File(photoDir, File(name).name).writeBytes(bytes); n++ }
+                    name.startsWith("audio/") -> { File(audioDir, File(name).name).writeBytes(bytes); n++ }
+                    name == "attempts.jsonl" -> { logFile.appendText(String(bytes).let { if (it.endsWith("\n")) it else it + "\n" }); }
+                }
+            }
+        }
+        synchronized(cache) { cache.clear() }
+        return n
+    }
+
     fun matchSize(l: Lang) = prefs.getInt("match_${l.name}", 2)
     fun setMatchSize(l: Lang, n: Int) { prefs.edit().putInt("match_${l.name}", n).apply() }
     var disabled: Set<String>
@@ -49,13 +93,23 @@ class Store(private val ctx: Context) {
         val a = ctx.assets
         val items = a.open("bank.tsv").bufferedReader().use { it.readText() }
         val phrases = a.open("phrases.tsv").bufferedReader().use { it.readText() }
-        Bank.default(custom, items, phrases)
+        val sets = runCatching { org.json.JSONObject(a.open("pack.json").bufferedReader().use { it.readText() }).getJSONObject("sets") }.getOrNull()
+        fun ids(k: String) = sets?.optJSONArray(k)?.let { arr -> (0 until arr.length()).map { arr.getString(it) } }
+        val probes = (ids("probe_a") ?: emptyList()) + (ids("probe_b") ?: emptyList())
+        Bank.default(custom, items, phrases, ext = true, probeIds = probes.ifEmpty { null }, baselineIds = ids("baseline"))
     }.getOrElse { Bank.default(custom) }
 
     private val cache = object : LinkedHashMap<String, Bitmap?>(16, 0.75f, true) { override fun removeEldestEntry(e: MutableMap.MutableEntry<String, Bitmap?>?) = size > 24 }
+    private val assetImgs: Set<String> by lazy { runCatching { ctx.assets.list("img")?.map { it.removeSuffix(".jpg") }?.toSet() }.getOrNull() ?: emptySet() }
+    private val assetAudio: Set<String> by lazy { runCatching { ctx.assets.list("audio")?.toSet() }.getOrNull() ?: emptySet() }
+    fun tag(l: Lang) = if (l == Lang.YUE) "yue" else "en"
+    fun assetAudioPath(id: String, l: Lang): String? = "audio/$id.${tag(l)}.m4a".takeIf { "$id.${tag(l)}.m4a" in assetAudio }
+    /** The carer's own photo wins, then the bundled picture. */
     fun photo(id: String): Bitmap? = synchronized(cache) {
-        if (cache.containsKey(id)) cache[id] else photoFile(id).takeIf { it.exists() }?.let { decodeScaled { it.inputStream() } }.also { cache[id] = it }
+        if (cache.containsKey(id)) cache[id] else (photoFile(id).takeIf { it.exists() }?.let { f -> decodeScaled { f.inputStream() } }
+            ?: id.takeIf { it in assetImgs }?.let { decodeScaled { ctx.assets.open("img/$it.jpg") } }).also { cache[id] = it }
     }
+    fun hasRealPicture(id: String) = photoFile(id).exists() || id in assetImgs
     fun forgetPhoto(id: String) = synchronized(cache) { cache.remove(id) }
 
     /** Save a picked photo scaled to ~1024 px with the camera rotation applied. */
