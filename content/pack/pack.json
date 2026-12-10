@@ -51,9 +51,7 @@
    "img": "img/apple.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_b"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -100,7 +98,9 @@
    "img": "img/orange.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_b"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -203,7 +203,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "baseline"
+    "probe_a"
    ],
    "use_yue": "",
    "use_en": "",
@@ -305,9 +305,7 @@
    "img": "img/watermelon.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_b"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -407,9 +405,7 @@
    "img": "img/lemon.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_b"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -505,9 +501,7 @@
    "img": "img/rice.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "baseline"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -552,9 +546,7 @@
    "img": "img/noodles.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_b"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -603,7 +595,9 @@
    "img": "img/bread.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_a"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -648,7 +642,9 @@
    "img": "img/egg.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_b"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -695,9 +691,7 @@
    "img": "img/milk.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_a"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -995,7 +989,9 @@
    "img": "img/candy.jpg",
    "yue_audio": "tts-jyutping",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -1042,9 +1038,7 @@
    "img": "img/chicken.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_a"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -1092,7 +1086,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "probe_b"
+    "probe_a"
    ],
    "use_yue": "",
    "use_en": "",
@@ -1193,9 +1187,7 @@
    "img": "img/potato.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_a"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -1246,7 +1238,9 @@
    "img": "img/tomato.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_a"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -1337,9 +1331,7 @@
    "img": "img/soup.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_a"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -1533,7 +1525,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "probe_b"
+    "probe_a"
    ],
    "use_yue": "",
    "use_en": "",
@@ -1677,7 +1669,9 @@
    "img": "img/fork.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_b"
+   ],
    "use_yue": "用嚟叉嘢食",
    "use_en": "used for picking up food",
    "loan": "",
@@ -1726,7 +1720,9 @@
    "img": "img/spoon.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_a"
+   ],
    "use_yue": "用嚟飲湯",
    "use_en": "used for soup",
    "loan": "",
@@ -1777,7 +1773,9 @@
    "img": "img/chopsticks.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "用嚟夾餸",
    "use_en": "used for picking up food",
    "loan": "",
@@ -1920,9 +1918,7 @@
    "img": "img/cup.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_b"
-   ],
+   "sets": null,
    "use_yue": "用嚟飲嘢",
    "use_en": "used for drinking",
    "loan": "",
@@ -1973,9 +1969,7 @@
    "img": "img/kettle.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_b"
-   ],
+   "sets": null,
    "use_yue": "用嚟煲水",
    "use_en": "used for boiling water",
    "loan": "",
@@ -2022,9 +2016,7 @@
    "img": "img/pot.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_a"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -2072,9 +2064,7 @@
    "img": "img/fridge.jpg",
    "yue_audio": "tts-jyutping",
    "en_audio": "tts",
-   "sets": [
-    "baseline"
-   ],
+   "sets": null,
    "use_yue": "用嚟雪嘢食",
    "use_en": "keeps food cold",
    "loan": "",
@@ -2171,7 +2161,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "probe_b"
+    "baseline"
    ],
    "use_yue": "用嚟瞓覺",
    "use_en": "used for sleeping",
@@ -2220,7 +2210,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "baseline"
+    "probe_a"
    ],
    "use_yue": "用嚟坐",
    "use_en": "used for sitting",
@@ -2310,9 +2300,7 @@
    "img": "img/window.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_b"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -2362,7 +2350,9 @@
    "img": "img/key.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "用嚟開門",
    "use_en": "used for opening a door",
    "loan": "",
@@ -2412,7 +2402,7 @@
    "yue_audio": "tts-jyutping",
    "en_audio": "tts",
    "sets": [
-    "baseline"
+    "probe_b"
    ],
    "use_yue": "用嚟打電話",
    "use_en": "used for calling",
@@ -2512,9 +2502,7 @@
    "img": "img/clock.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_a"
-   ],
+   "sets": null,
    "use_yue": "用嚟睇時間",
    "use_en": "tells the time",
    "loan": "",
@@ -2559,7 +2547,9 @@
    "img": "img/lamp.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -2607,7 +2597,9 @@
    "img": "img/toothbrush.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_b"
+   ],
    "use_yue": "用嚟刷牙",
    "use_en": "used for cleaning teeth",
    "loan": "",
@@ -2705,9 +2697,7 @@
    "img": "img/toilet.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "baseline"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -2898,7 +2888,9 @@
    "img": "img/money.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -2945,9 +2937,7 @@
    "img": "img/book.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "baseline"
-   ],
+   "sets": null,
    "use_yue": "用嚟睇",
    "use_en": "used for reading",
    "loan": "",
@@ -2997,7 +2987,9 @@
    "img": "img/newspaper.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_b"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -3092,9 +3084,7 @@
    "img": "img/medicine.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_a"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -3238,9 +3228,7 @@
    "img": "img/candle.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_a"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -3290,7 +3278,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "probe_a"
+    "baseline"
    ],
    "use_yue": "",
    "use_en": "",
@@ -3342,9 +3330,7 @@
    "img": "img/camera.jpg",
    "yue_audio": "tts-jyutping",
    "en_audio": "tts",
-   "sets": [
-    "probe_b"
-   ],
+   "sets": null,
    "use_yue": "用嚟影相",
    "use_en": "used for taking photos",
    "loan": "",
@@ -3393,9 +3379,7 @@
    "img": "img/computer.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "baseline"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -3445,7 +3429,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "probe_b"
+    "baseline"
    ],
    "use_yue": "",
    "use_en": "",
@@ -3491,7 +3475,9 @@
    "img": "img/ball.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_b"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -3537,7 +3523,9 @@
    "img": "img/guitar.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "1",
@@ -3636,9 +3624,7 @@
    "img": "img/shirt.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_a"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -3686,7 +3672,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "probe_a"
+    "probe_b"
    ],
    "use_yue": "",
    "use_en": "",
@@ -3783,7 +3769,9 @@
    "img": "img/socks.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_a"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -3831,7 +3819,7 @@
    "yue_audio": "tts-jyutping",
    "en_audio": "tts",
    "sets": [
-    "probe_a"
+    "probe_b"
    ],
    "use_yue": "",
    "use_en": "",
@@ -3882,7 +3870,7 @@
    "yue_audio": "tts-jyutping",
    "en_audio": "tts",
    "sets": [
-    "baseline"
+    "probe_a"
    ],
    "use_yue": "",
    "use_en": "",
@@ -3930,7 +3918,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "baseline"
+    "probe_a"
    ],
    "use_yue": "",
    "use_en": "",
@@ -4031,9 +4019,7 @@
    "img": "img/hand.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "baseline"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -4119,9 +4105,7 @@
    "img": "img/eye.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_a"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -4169,7 +4153,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "probe_a"
+    "probe_b"
    ],
    "use_yue": "",
    "use_en": "",
@@ -4216,7 +4200,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "probe_a"
+    "baseline"
    ],
    "use_yue": "",
    "use_en": "",
@@ -4310,9 +4294,7 @@
    "img": "img/leg.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "baseline"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -4454,7 +4436,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "probe_b"
+    "probe_a"
    ],
    "use_yue": "",
    "use_en": "",
@@ -4656,9 +4638,7 @@
    "img": "img/doctor.jpg",
    "yue_audio": "tts-jyutping",
    "en_audio": "tts",
-   "sets": [
-    "probe_b"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -4709,9 +4689,7 @@
    "img": "img/grandmother.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "baseline"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -4760,7 +4738,9 @@
    "img": "img/grandfather.jpg",
    "yue_audio": "tts-jyutping",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -4808,9 +4788,7 @@
    "img": "img/dog.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "baseline"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -4861,7 +4839,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "probe_b"
+    "probe_a"
    ],
    "use_yue": "",
    "use_en": "",
@@ -4955,7 +4933,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "probe_b"
+    "baseline"
    ],
    "use_yue": "",
    "use_en": "",
@@ -5001,9 +4979,7 @@
    "img": "img/horse.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_b"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -5091,9 +5067,7 @@
    "img": "img/pig.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "baseline"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -5241,9 +5215,7 @@
    "img": "img/duck.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "baseline"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -5296,7 +5268,9 @@
    "img": "img/tiger.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -5502,7 +5476,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "baseline"
+    "probe_a"
    ],
    "use_yue": "",
    "use_en": "",
@@ -5556,7 +5530,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "probe_b"
+    "baseline"
    ],
    "use_yue": "",
    "use_en": "",
@@ -5608,9 +5582,7 @@
    "img": "img/bicycle.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_b"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -5663,9 +5635,7 @@
    "img": "img/taxi.jpg",
    "yue_audio": "tts-jyutping",
    "en_audio": "tts",
-   "sets": [
-    "baseline"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "1",
@@ -5716,7 +5686,9 @@
    "img": "img/plane.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -5762,9 +5734,7 @@
    "img": "img/boat.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_a"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -5855,7 +5825,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "baseline"
+    "probe_b"
    ],
    "use_yue": "",
    "use_en": "",
@@ -5954,9 +5924,7 @@
    "img": "img/shop.jpg",
    "yue_audio": "tts-jyutping",
    "en_audio": "tts",
-   "sets": [
-    "probe_a"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -6005,9 +5973,7 @@
    "img": "img/tree.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "baseline"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -6052,9 +6018,7 @@
    "img": "img/flower.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_a"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -6106,9 +6070,7 @@
    "img": "img/sun.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_b"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -6157,7 +6119,9 @@
    "img": "img/moon.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_a"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -6206,7 +6170,9 @@
    "img": "img/rain.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -6253,9 +6219,7 @@
    "img": "img/star.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "baseline"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -6307,9 +6271,7 @@
    "img": "img/peach.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "baseline"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -6355,7 +6317,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "baseline"
+    "probe_b"
    ],
    "use_yue": "",
    "use_en": "",
@@ -6405,9 +6367,7 @@
    "img": "img/cherry.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "baseline"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -6455,7 +6415,9 @@
    "img": "img/kiwi.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -6800,7 +6762,9 @@
    "img": "img/garlic.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_a"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -6845,9 +6809,7 @@
    "img": "img/ginger.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_a"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -6941,9 +6903,7 @@
    "img": "img/pepper.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_b"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -6992,9 +6952,7 @@
    "img": "img/broccoli.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_a"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -7043,9 +7001,7 @@
    "img": "img/eggplant.jpg",
    "yue_audio": "tts-jyutping",
    "en_audio": "tts",
-   "sets": [
-    "probe_a"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -7098,7 +7054,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "probe_b"
+    "probe_a"
    ],
    "use_yue": "",
    "use_en": "",
@@ -7437,7 +7393,9 @@
    "img": "img/crab.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -7483,7 +7441,9 @@
    "img": "img/sausage.jpg",
    "yue_audio": "tts-jyutping",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -7528,7 +7488,7 @@
     "chopsticks",
     "bank"
    ],
-   "img": "",
+   "img": "img/tofu.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -7581,9 +7541,7 @@
    "img": "img/dumpling.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "baseline"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -7673,7 +7631,9 @@
    "img": "img/pizza.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -7766,7 +7726,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "baseline"
+    "probe_b"
    ],
    "use_yue": "",
    "use_en": "",
@@ -7863,7 +7823,9 @@
    "img": "img/pancake.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_a"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -7910,9 +7872,7 @@
    "img": "img/honey.jpg",
    "yue_audio": "tts-jyutping",
    "en_audio": "tts",
-   "sets": [
-    "probe_b"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -7958,9 +7918,7 @@
    "img": "img/salt.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_a"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -8007,7 +7965,7 @@
     "chopping_board",
     "daughter"
    ],
-   "img": "",
+   "img": "img/sugar.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -8050,7 +8008,7 @@
     "hospital",
     "walkingstick"
    ],
-   "img": "",
+   "img": "img/oil.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -8100,9 +8058,7 @@
    "img": "img/beer.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_a"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -8246,7 +8202,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "probe_b"
+    "probe_a"
    ],
    "use_yue": "",
    "use_en": "",
@@ -8338,7 +8294,7 @@
     "rain",
     "toilet"
    ],
-   "img": "",
+   "img": "img/chopping_board.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -8481,7 +8437,7 @@
     "wind",
     "nose"
    ],
-   "img": "",
+   "img": "img/oven.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -8524,7 +8480,7 @@
     "watch",
     "tongue"
    ],
-   "img": "",
+   "img": "img/microwave.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -8577,7 +8533,9 @@
    "img": "img/tap.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -8621,7 +8579,7 @@
     "cake",
     "pork"
    ],
-   "img": "",
+   "img": "img/sink.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -8674,7 +8632,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "probe_a"
+    "probe_b"
    ],
    "use_yue": "",
    "use_en": "",
@@ -8727,7 +8685,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "baseline"
+    "probe_b"
    ],
    "use_yue": "",
    "use_en": "",
@@ -8781,7 +8739,9 @@
    "img": "img/mug.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -8870,7 +8830,7 @@
     "pizza",
     "ricecooker"
    ],
-   "img": "",
+   "img": "img/table.jpg",
    "yue_audio": "tts-jyutping",
    "en_audio": "tts",
    "sets": null,
@@ -8920,7 +8880,7 @@
     "juice",
     "foot"
    ],
-   "img": "",
+   "img": "img/wardrobe.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -8969,10 +8929,12 @@
     "tofu",
     "head"
    ],
-   "img": "",
+   "img": "img/pillow.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_b"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -9016,10 +8978,12 @@
     "carrot",
     "face"
    ],
-   "img": "",
+   "img": "img/blanket.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_a"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -9067,9 +9031,7 @@
    "img": "img/mirror.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_a"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -9116,10 +9078,12 @@
     "cloud",
     "back"
    ],
-   "img": "",
+   "img": "img/towel.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -9170,9 +9134,7 @@
    "img": "img/shower.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "baseline"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -9221,7 +9183,9 @@
    "img": "img/bathtub.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -9267,10 +9231,12 @@
     "ricecooker",
     "teacher"
    ],
-   "img": "",
+   "img": "img/toothpaste.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_b"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -9314,10 +9280,12 @@
     "chin",
     "cat"
    ],
-   "img": "",
+   "img": "img/comb.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_b"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -9409,7 +9377,7 @@
     "sausage",
     "milk"
    ],
-   "img": "",
+   "img": "img/tissue.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -9456,7 +9424,7 @@
     "vegetable",
     "leg"
    ],
-   "img": "",
+   "img": "img/fan.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -9501,10 +9469,12 @@
     "mouth",
     "sea"
    ],
-   "img": "",
+   "img": "img/aircon.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_a"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -9552,7 +9522,7 @@
     "bird",
     "glass"
    ],
-   "img": "",
+   "img": "img/washing_machine.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -9597,10 +9567,12 @@
     "bus",
     "burger"
    ],
-   "img": "",
+   "img": "img/iron.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -9645,10 +9617,12 @@
     "nurse",
     "brother"
    ],
-   "img": "",
+   "img": "img/vacuum.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_a"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -9694,7 +9668,7 @@
     "neck",
     "ant"
    ],
-   "img": "",
+   "img": "img/remote.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -9749,7 +9723,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "probe_a"
+    "probe_b"
    ],
    "use_yue": "",
    "use_en": "",
@@ -9801,9 +9775,7 @@
    "img": "img/mobile.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_b"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -9904,7 +9876,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "probe_b"
+    "probe_a"
    ],
    "use_yue": "",
    "use_en": "",
@@ -9956,9 +9928,7 @@
    "img": "img/walkingstick.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_b"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -10152,7 +10122,9 @@
    "img": "img/syringe.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_a"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -10199,9 +10171,7 @@
    "img": "img/envelope.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_b"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -10247,7 +10217,7 @@
     "tofu",
     "market"
    ],
-   "img": "",
+   "img": "img/stamp.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -10394,7 +10364,9 @@
    "img": "img/notebook.jpg",
    "yue_audio": "tts-jyutping",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_b"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -10443,9 +10415,7 @@
    "img": "img/calendar.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_a"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -10494,9 +10464,7 @@
    "img": "img/wallet.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_a"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -10544,7 +10512,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "probe_a"
+    "baseline"
    ],
    "use_yue": "",
    "use_en": "",
@@ -10590,7 +10558,7 @@
     "tree",
     "soap"
    ],
-   "img": "",
+   "img": "img/necklace.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -10635,10 +10603,12 @@
     "ricecooker",
     "heart"
    ],
-   "img": "",
+   "img": "img/earrings.jpg",
    "yue_audio": "tts-jyutping",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_b"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -10687,7 +10657,9 @@
    "img": "img/scarf.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_a"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -10735,9 +10707,7 @@
    "img": "img/gloves.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_b"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -10783,7 +10753,7 @@
     "moon",
     "ear"
    ],
-   "img": "",
+   "img": "img/jacket.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -10838,7 +10808,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "baseline"
+    "probe_a"
    ],
    "use_yue": "",
    "use_en": "",
@@ -10885,7 +10855,9 @@
    "img": "img/shorts.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -10928,7 +10900,7 @@
     "old_man",
     "ginger"
    ],
-   "img": "",
+   "img": "img/pyjamas.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -10980,7 +10952,7 @@
    "yue_audio": "tts-jyutping",
    "en_audio": "tts",
    "sets": [
-    "baseline"
+    "probe_a"
    ],
    "use_yue": "",
    "use_en": "",
@@ -11025,7 +10997,7 @@
     "sister",
     "razor"
    ],
-   "img": "",
+   "img": "img/belt.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -11068,7 +11040,7 @@
     "shorts",
     "pork"
    ],
-   "img": "",
+   "img": "img/face.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -11115,10 +11087,12 @@
     "table",
     "broom"
    ],
-   "img": "",
+   "img": "img/head.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_a"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -11162,7 +11136,7 @@
     "glass",
     "chocolate"
    ],
-   "img": "",
+   "img": "img/hair.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -11209,10 +11183,12 @@
     "washing_machine",
     "fish"
    ],
-   "img": "",
+   "img": "img/neck.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_a"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -11258,10 +11234,12 @@
     "scissors",
     "soymilk"
    ],
-   "img": "",
+   "img": "img/shoulder.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -11307,7 +11285,7 @@
     "baby",
     "cherry"
    ],
-   "img": "",
+   "img": "img/back.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -11356,7 +11334,7 @@
     "earrings",
     "duck"
    ],
-   "img": "",
+   "img": "img/stomach.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -11404,7 +11382,7 @@
     "pencil",
     "pizza"
    ],
-   "img": "",
+   "img": "img/knee.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -11455,10 +11433,12 @@
     "bread",
     "mtr"
    ],
-   "img": "",
+   "img": "img/finger.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -11504,10 +11484,12 @@
     "plate",
     "friend"
    ],
-   "img": "",
+   "img": "img/thumb.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_b"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -11603,7 +11585,7 @@
     "restaurant",
     "earrings"
    ],
-   "img": "",
+   "img": "img/tongue.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -11650,10 +11632,12 @@
     "rabbit",
     "mango"
    ],
-   "img": "",
+   "img": "img/lips.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_b"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -11701,10 +11685,12 @@
     "medicine",
     "plate"
    ],
-   "img": "",
+   "img": "img/chin.jpg",
    "yue_audio": "tts-jyutping",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -11748,7 +11734,7 @@
     "strawberry",
     "chair"
    ],
-   "img": "",
+   "img": "img/brain.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -11798,9 +11784,7 @@
    "img": "img/son.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_a"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -12046,7 +12030,9 @@
    "img": "img/wife.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -12141,7 +12127,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "probe_a"
+    "baseline"
    ],
    "use_yue": "",
    "use_en": "",
@@ -12193,9 +12179,7 @@
    "img": "img/teacher.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "baseline"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -12243,9 +12227,7 @@
    "img": "img/policeman.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "probe_b"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -12293,7 +12275,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "baseline"
+    "probe_a"
    ],
    "use_yue": "",
    "use_en": "",
@@ -12342,7 +12324,7 @@
     "newspaper",
     "bus"
    ],
-   "img": "",
+   "img": "img/driver.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -12436,10 +12418,12 @@
     "mug",
     "chopsticks"
    ],
-   "img": "",
+   "img": "img/girl.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_b"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -12488,7 +12472,9 @@
    "img": "img/old_man.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_b"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -12535,7 +12521,9 @@
    "img": "img/old_woman.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_a"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -12581,7 +12569,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "probe_b"
+    "baseline"
    ],
    "use_yue": "",
    "use_en": "",
@@ -12634,7 +12622,7 @@
    "yue_audio": "tts-jyutping",
    "en_audio": "tts",
    "sets": [
-    "probe_b"
+    "probe_a"
    ],
    "use_yue": "",
    "use_en": "",
@@ -12683,10 +12671,12 @@
     "thermometer",
     "knee"
    ],
-   "img": "",
+   "img": "img/market.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -12736,7 +12726,9 @@
    "img": "img/restaurant.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_b"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -12778,7 +12770,7 @@
     "broom",
     "spoon"
    ],
-   "img": "",
+   "img": "img/supermarket.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -12829,7 +12821,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "baseline"
+    "probe_a"
    ],
    "use_yue": "",
    "use_en": "",
@@ -12876,7 +12868,7 @@
     "cloud",
     "nose"
    ],
-   "img": "",
+   "img": "img/bathroom.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -12925,7 +12917,7 @@
     "calendar",
     "battery"
    ],
-   "img": "",
+   "img": "img/kitchen_room.jpg",
    "yue_audio": "tts-jyutping",
    "en_audio": "tts",
    "sets": null,
@@ -13023,7 +13015,7 @@
     "mirror",
     "plate"
    ],
-   "img": "",
+   "img": "img/livingroom.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -13074,7 +13066,7 @@
     "head",
     "milk"
    ],
-   "img": "",
+   "img": "img/garden.jpg",
    "yue_audio": "tts-jyutping",
    "en_audio": "tts",
    "sets": null,
@@ -13121,7 +13113,7 @@
     "sausage",
     "shrimp"
    ],
-   "img": "",
+   "img": "img/street.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -13172,7 +13164,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "probe_a"
+    "probe_b"
    ],
    "use_yue": "",
    "use_en": "",
@@ -13220,9 +13212,7 @@
    "img": "img/mountain.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "baseline"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -13268,7 +13258,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "probe_a"
+    "probe_b"
    ],
    "use_yue": "",
    "use_en": "",
@@ -13313,10 +13303,12 @@
     "notebook",
     "shop"
    ],
-   "img": "",
+   "img": "img/river.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_a"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -13361,7 +13353,9 @@
    "img": "img/cloud.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_b"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -13549,7 +13543,9 @@
    "img": "img/rainbow.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_a"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -13638,10 +13634,12 @@
     "toilet",
     "ant"
    ],
-   "img": "",
+   "img": "img/grass.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "baseline"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -13689,7 +13687,7 @@
    "yue_audio": "tts-jyutping",
    "en_audio": "tts",
    "sets": [
-    "probe_a"
+    "probe_b"
    ],
    "use_yue": "",
    "use_en": "",
@@ -13739,7 +13737,9 @@
    "img": "img/bee.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_b"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -13929,9 +13929,7 @@
    "img": "img/turtle.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": [
-    "baseline"
-   ],
+   "sets": null,
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -14028,7 +14026,7 @@
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": [
-    "probe_a"
+    "probe_b"
    ],
    "use_yue": "",
    "use_en": "",
@@ -14074,7 +14072,9 @@
    "img": "img/panda.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
-   "sets": null,
+   "sets": [
+    "probe_a"
+   ],
    "use_yue": "",
    "use_en": "",
    "loan": "",
@@ -15534,7 +15534,7 @@
     "dance",
     "walk"
    ],
-   "img": "",
+   "img": "img/hungry.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -15577,7 +15577,7 @@
     "drink_v",
     "point"
    ],
-   "img": "",
+   "img": "img/thirsty.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -15720,130 +15720,130 @@
  ],
  "sets": {
   "baseline": [
-   "bank",
-   "book",
-   "burger",
-   "bus",
-   "chair",
-   "cherry",
-   "coat",
-   "computer",
-   "cook",
-   "cucumber",
-   "dog",
-   "dress",
-   "duck",
-   "dumpling",
-   "fire",
-   "fridge",
-   "glass",
-   "grandmother",
-   "grapes",
-   "hand",
-   "house",
-   "juice",
-   "leg",
-   "mango",
-   "mountain",
-   "peach",
-   "peas",
-   "phone",
-   "pig",
-   "rice",
-   "shoes",
-   "shower",
-   "slippers",
-   "star",
-   "taxi",
-   "teacher",
-   "toilet",
-   "tree",
-   "tshirt",
-   "turtle"
-  ],
-  "probe_a": [
+   "bathtub",
    "battery",
-   "beach",
-   "beer",
-   "boat",
-   "bottle",
-   "broccoli",
-   "butterfly",
-   "calendar",
-   "candle",
-   "car",
+   "bed",
+   "candy",
    "card",
-   "charger",
-   "chicken",
-   "clock",
-   "ear",
-   "eggplant",
-   "eye",
-   "flower",
-   "ginger",
-   "hat",
-   "lion",
-   "medicine",
-   "milk",
-   "mirror",
-   "mother",
-   "mouth",
+   "chin",
+   "chopsticks",
+   "crab",
+   "cucumber",
+   "finger",
+   "fire",
+   "fish",
+   "gift",
+   "grandfather",
+   "grass",
+   "guitar",
+   "iron",
+   "juice",
+   "key",
+   "kiwi",
+   "lamp",
+   "market",
+   "money",
+   "mug",
    "nose",
    "nurse",
-   "pot",
-   "potato",
-   "radio",
-   "salt",
-   "sea",
-   "shirt",
-   "shop",
-   "son",
-   "soup",
-   "trousers",
-   "wallet",
+   "peas",
+   "pizza",
+   "plane",
+   "rain",
+   "sausage",
+   "school",
+   "shoes",
+   "shorts",
+   "shoulder",
+   "tap",
+   "tiger",
+   "towel",
+   "train",
+   "wife"
+  ],
+  "probe_a": [
+   "aircon",
+   "bank",
+   "blanket",
+   "bread",
+   "bus",
+   "car",
+   "cat",
+   "chair",
+   "charger",
+   "coat",
+   "coffee",
+   "cola",
+   "cook",
+   "dress",
+   "garlic",
+   "grapes",
+   "head",
+   "heart",
+   "moon",
+   "mother",
+   "mouth",
+   "neck",
+   "old_woman",
+   "pancake",
+   "panda",
+   "park",
+   "pumpkin",
+   "rainbow",
+   "river",
+   "scarf",
+   "slippers",
+   "socks",
+   "spoon",
+   "syringe",
+   "tomato",
+   "tshirt",
+   "vacuum",
+   "vegetable",
+   "wheelchair",
    "wok"
   ],
   "probe_b": [
-   "apple",
    "arm",
    "baby",
-   "bed",
-   "bicycle",
+   "ball",
+   "beach",
+   "bee",
    "bird",
+   "bottle",
+   "burger",
+   "butterfly",
    "cake",
-   "camera",
-   "cat",
    "cheese",
-   "coffee",
-   "cola",
-   "cup",
-   "doctor",
-   "envelope",
-   "fish",
-   "gift",
-   "gloves",
-   "heart",
-   "honey",
-   "horse",
-   "kettle",
-   "lemon",
-   "mobile",
-   "noodles",
-   "park",
+   "cloud",
+   "comb",
+   "ear",
+   "earrings",
+   "egg",
+   "fork",
+   "girl",
+   "glass",
+   "hat",
+   "house",
+   "lion",
+   "lips",
+   "mango",
+   "newspaper",
+   "notebook",
+   "old_man",
+   "orange",
    "pencil",
-   "pepper",
-   "policeman",
-   "pumpkin",
-   "school",
-   "sun",
+   "phone",
+   "pillow",
+   "radio",
+   "restaurant",
+   "sea",
    "tea",
-   "train",
-   "vegetable",
-   "walkingstick",
-   "watermelon",
-   "wheelchair",
-   "wind",
-   "window"
+   "thumb",
+   "toothbrush",
+   "toothpaste",
+   "trousers",
+   "wind"
   ]
  },
  "phrases": [
