@@ -284,4 +284,16 @@ class GamesTest {
             assertTrue(e.finished); assertEquals(2, e.asked); assertEquals(0, e.correct)
         }
     }
+
+    @Test fun todayPicksLeastRecentDomain() {
+        assertNotNull(GameLog.todayPick(emptyList(), Game.values().toSet()))
+        assertNull(GameLog.todayPick(emptyList(), emptySet()))
+        var t = 1000L
+        val a = PickEngine(Game.PATTERN, Lang.EN, 1, total = 3, seed = 1, clock = { t += 100; t }, sessionId = "a")
+        while (!a.finished) { val q = a.current()!!; a.answer(q.answer[0]); a.next() }; a.close()
+        val log = a.drainLog()
+        val pick = GameLog.todayPick(log, setOf(Game.PATTERN, Game.ODD, Game.CLOCK))!!
+        assertEquals(Game.CLOCK, pick)   // patterns were just played; clock is another domain and never played
+        assertEquals(Game.ODD, GameLog.todayPick(log, setOf(Game.PATTERN, Game.ODD))!!)   // same domain: the unplayed one
+    }
 }

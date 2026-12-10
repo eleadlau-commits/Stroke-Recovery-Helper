@@ -86,13 +86,21 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
     }
 }
 
-@Composable private fun GamePlay(c: Ctx, g: Game, lang: Lang, gs: GameSettings, onExit: () -> Unit) {
+/** One short round of the game that suits the patient today: the domain played least recently. Same frame and Stop/Done as the others; nothing is scored on screen. */
+@Composable fun GamesToday(c: Ctx, lang: Lang, onExit: () -> Unit) {
+    val gs = remember { GameSettings(c.appContext) }
+    val g = remember { GameLog.todayPick(c.log, gs.enabled().filter { it != Game.FAMILY || peopleCells(c).size >= 2 }.toSet()) }
+    if (g == null) { LaunchedEffect(Unit) { onExit() }; return }
+    GamePlay(c, g, lang, gs, onExit, short = true)
+}
+
+@Composable private fun GamePlay(c: Ctx, g: Game, lang: Lang, gs: GameSettings, onExit: () -> Unit, short: Boolean = false) {
     when (g.family) {
-        Family.PICK -> PickScreen(c, g, lang, gs, onExit)
-        Family.ORDER -> OrderScreen(c, g, lang, onExit)
-        Family.PAIRS -> PairsScreen(c, lang, onExit)
-        Family.SCAN -> ScanScreen(c, lang, gs, onExit)
-        Family.SEQ -> SequenceScreen(c, lang, onExit)
+        Family.PICK -> PickScreen(c, g, lang, gs, onExit, if (short) 5 else 10)
+        Family.ORDER -> OrderScreen(c, g, lang, onExit, if (short) 2 else 5)
+        Family.PAIRS -> PairsScreen(c, lang, onExit, if (short) 1 else 2)
+        Family.SCAN -> ScanScreen(c, lang, gs, onExit, if (short) 1 else 3)
+        Family.SEQ -> SequenceScreen(c, lang, onExit, if (short) 2 else 4)
     }
 }
 
@@ -182,8 +190,8 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
 
 // ---------------------------------------------------------------- pick games
 
-@Composable fun PickScreen(c: Ctx, g: Game, lang: Lang, gs: GameSettings, onExit: () -> Unit) {
-    val e = remember { PickEngine(g, lang, startLevel(c, g), 10, seed(), { c.now() }, UUID.randomUUID().toString(), gs.currency, if (g == Game.FAMILY) peopleCells(c) else emptyList()) }
+@Composable fun PickScreen(c: Ctx, g: Game, lang: Lang, gs: GameSettings, onExit: () -> Unit, total: Int = 10) {
+    val e = remember { PickEngine(g, lang, startLevel(c, g), total, seed(), { c.now() }, UUID.randomUUID().toString(), gs.currency, if (g == Game.FAMILY) peopleCells(c) else emptyList()) }
     var tick by remember { mutableIntStateOf(0) }
     var studied by remember { mutableStateOf<PickQ?>(null) }   // the shopping list the person has said they remember
     fun save() = c.store.append(e.drainLog())
@@ -250,8 +258,8 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
 
 // ---------------------------------------------------------------- order games
 
-@Composable fun OrderScreen(c: Ctx, g: Game, lang: Lang, onExit: () -> Unit) {
-    val e = remember { OrderEngine(g, lang, startLevel(c, g), 5, seed(), { c.now() }, UUID.randomUUID().toString()) }
+@Composable fun OrderScreen(c: Ctx, g: Game, lang: Lang, onExit: () -> Unit, total: Int = 5) {
+    val e = remember { OrderEngine(g, lang, startLevel(c, g), total, seed(), { c.now() }, UUID.randomUUID().toString()) }
     var tick by remember { mutableIntStateOf(0) }
     var hint by remember { mutableStateOf<Int?>(null) }
     fun save() = c.store.append(e.drainLog())
@@ -286,7 +294,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
                             Surface(
                                 onClick = { if (e.tap(pos)) hint = null; save(); tick++ }, enabled = !used,
                                 shape = RoundedCornerShape(18.dp), color = if (hint == pos) Gold else if (used) Sand else Color.White,
-                                modifier = Modifier.weight(1f).heightIn(min = 66.dp),
+                                modifier = Modifier.weight(1f).heightIn(min = 76.dp),
                             ) {
                                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                     if (cell.glyph.isNotEmpty()) Text(cell.glyph, fontSize = 34.sp)
@@ -307,8 +315,8 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
 
 // ---------------------------------------------------------------- memory pairs
 
-@Composable fun PairsScreen(c: Ctx, lang: Lang, onExit: () -> Unit) {
-    val e = remember { PairsEngine(lang, startLevel(c, Game.PAIRS), 2, seed(), { c.now() }, UUID.randomUUID().toString()) }
+@Composable fun PairsScreen(c: Ctx, lang: Lang, onExit: () -> Unit, rounds: Int = 2) {
+    val e = remember { PairsEngine(lang, startLevel(c, Game.PAIRS), rounds, seed(), { c.now() }, UUID.randomUUID().toString()) }
     var tick by remember { mutableIntStateOf(0) }
     var peekDone by remember { mutableIntStateOf(-1) }
     fun save() = c.store.append(e.drainLog())
@@ -350,8 +358,8 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
 
 // ---------------------------------------------------------------- scanning
 
-@Composable fun ScanScreen(c: Ctx, lang: Lang, gs: GameSettings, onExit: () -> Unit) {
-    val e = remember { ScanEngine(lang, startLevel(c, Game.SCAN), 3, seed(), { c.now() }, UUID.randomUUID().toString()) }
+@Composable fun ScanScreen(c: Ctx, lang: Lang, gs: GameSettings, onExit: () -> Unit, rounds: Int = 3) {
+    val e = remember { ScanEngine(lang, startLevel(c, Game.SCAN), rounds, seed(), { c.now() }, UUID.randomUUID().toString()) }
     var tick by remember { mutableIntStateOf(0) }
     fun save() = c.store.append(e.drainLog())
     val leave = { e.stop(); e.close(); save(); onExit() }
@@ -392,8 +400,8 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
 
 // ---------------------------------------------------------------- watch and tap
 
-@Composable fun SequenceScreen(c: Ctx, lang: Lang, onExit: () -> Unit) {
-    val e = remember { SequenceEngine(lang, startLevel(c, Game.SEQUENCE), 4, seed(), { c.now() }, UUID.randomUUID().toString()) }
+@Composable fun SequenceScreen(c: Ctx, lang: Lang, onExit: () -> Unit, rounds: Int = 4) {
+    val e = remember { SequenceEngine(lang, startLevel(c, Game.SEQUENCE), rounds, seed(), { c.now() }, UUID.randomUUID().toString()) }
     var tick by remember { mutableIntStateOf(0) }
     var lit by remember { mutableIntStateOf(-1) }
     var showing by remember { mutableStateOf(true) }

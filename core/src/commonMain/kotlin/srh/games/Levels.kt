@@ -56,4 +56,15 @@ object GameLog {
         val last = summary(lines).associate { it.game to it.lastAt }
         return Game.values().filter { it in enabled }.sortedBy { last[it] ?: 0L }
     }
+
+    /**
+     * The game for a short "today" round: pick the domain played least recently (ties: the one going worst), then the game in it played least recently.
+     * [available] is what can run right now (enabled, and for example enough people photos).
+     */
+    fun todayPick(lines: List<String>, available: Set<Game>): Game? {
+        val sums = summary(lines).filter { it.game in available }
+        if (sums.isEmpty()) return null
+        val domain = sums.groupBy { it.game.domain }.minWith(compareBy({ (_, v) -> v.maxOf { it.lastAt } }, { (_, v) -> v.filter { it.questions > 0 }.map { it.recentPercent }.average().let { if (it.isNaN()) 100.0 else it } })).value
+        return domain.minByOrNull { it.lastAt }?.game
+    }
 }
