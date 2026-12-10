@@ -1,0 +1,52 @@
+package com.srh.helper
+
+import android.content.Context
+import android.media.MediaPlayer
+import android.media.MediaRecorder
+import android.os.Build
+import android.speech.tts.TextToSpeech
+import srh.core.Lang
+import java.io.File
+import java.util.Locale
+
+/** Plays a recorded voice if there is one, otherwise the phone's own text-to-speech if it has that language. Records short clips. */
+class Audio(private val ctx: Context) {
+    private var player: MediaPlayer? = null
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
+    private var rec: MediaRecorder? = null
+
+    init { tts = TextToSpeech(ctx) { ttsReady = it == TextToSpeech.SUCCESS } }
+
+    private fun locale(l: Lang) = if (l == Lang.YUE) Locale("zh", "HK") else Locale.UK
+    fun ttsHas(l: Lang): Boolean = ttsReady && (tts?.isLanguageAvailable(locale(l)) ?: TextToSpeech.LANG_NOT_SUPPORTED) >= TextToSpeech.LANG_AVAILABLE
+
+    fun play(file: File?, fallbackText: String?, l: Lang) {
+        stopPlayer()
+        if (file != null && file.exists() && file.length() > 0) {
+            try {
+                val p = MediaPlayer()
+                player = p
+                p.setDataSource(file.path); p.prepare()
+                p.setOnCompletionListener { it.release(); if (player === it) player = null }
+                p.start(); return
+            } catch (e: Exception) { stopPlayer() }
+        }
+        if (fallbackText != null && ttsHas(l)) { tts?.language = locale(l); tts?.speak(fallbackText, TextToSpeech.QUEUE_FLUSH, null, "u") }
+    }
+    /** True if something will be heard for this word. */
+    fun canSpeak(file: File, l: Lang) = (file.exists() && file.length() > 0) || ttsHas(l)
+
+    private fun stopPlayer() { try { player?.release() } catch (_: Exception) {}; player = null }
+
+    fun startRecord(file: File): Boolean = try {
+        file.parentFile?.mkdirs()
+        @Suppress("DEPRECATION")
+        val r = if (Build.VERSION.SDK_INT >= 31) MediaRecorder(ctx) else MediaRecorder()
+        r.setAudioSource(MediaRecorder.AudioSource.MIC); r.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4); r.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+        r.setOutputFile(file.path); r.prepare(); r.start(); rec = r; true
+    } catch (e: Exception) { try { rec?.release() } catch (_: Exception) {}; rec = null; false }
+
+    fun stopRecord() { try { rec?.stop() } catch (_: Exception) {}; try { rec?.release() } catch (_: Exception) {}; rec = null }
+    fun release() { stopRecord(); stopPlayer(); tts?.shutdown() }
+}

@@ -1,0 +1,223 @@
+package com.srh.helper
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.activity.compose.BackHandler
+import kotlinx.coroutines.delay
+import srh.core.*
+import java.util.UUID
+
+enum class Kind { MATCH, SAY, REPEAT, BUILD, PHRASES }
+
+/** The patient's home: a few big tiles, nothing to set up. A long press on the small lock opens the carer area. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable fun PatientHome(c: Ctx, onStart: (Kind, Lang) -> Unit, onCarer: () -> Unit) {
+    var lang by remember { mutableStateOf(c.store.lang) }
+    Column(Modifier.fillMaxSize().padding(20.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            BigButton("廣東話", modifier = Modifier.weight(1f), soft = lang != Lang.YUE) { lang = Lang.YUE; c.store.lang = lang }
+            BigButton("English", modifier = Modifier.weight(1f), soft = lang != Lang.EN) { lang = Lang.EN; c.store.lang = lang }
+        }
+        Spacer(Modifier.height(6.dp))
+        Kind.values().forEach { k ->
+            val (key, icon) = when (k) { Kind.MATCH -> "m.match" to "🖼️"; Kind.SAY -> "m.say" to "🗣️"; Kind.REPEAT -> "m.repeat" to "🔁"; Kind.BUILD -> "m.build" to "🔤"; Kind.PHRASES -> "m.phrases" to "💬" }
+            BigButton(c.uiText(key, lang), icon, Modifier.fillMaxWidth().heightIn(min = 92.dp)) { onStart(k, lang) }
+        }
+        Spacer(Modifier.height(12.dp))
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+            Surface(shape = androidx.compose.foundation.shape.CircleShape, color = Sand, modifier = Modifier.size(56.dp).combinedClickable(onClick = {}, onLongClick = onCarer)) {
+                Box(contentAlignment = Alignment.Center) { Text("🔒", fontSize = 24.sp) }
+            }
+        }
+    }
+}
+
+/** Word to picture. The word is heard and shown; tap the picture. A miss shows the right picture, never a "wrong" message. */
+@Composable fun MatchScreen(c: Ctx, lang: Lang, onExit: () -> Unit) {
+    val total = 12
+    val e = remember { ChoiceEngine(c.bank, c.lex, c.pick(total, lang, c.bank.words.map { it.id }.filter { it !in c.store.disabled || it in c.bank.probes }), lang, seed = (System.nanoTime() % 100000).toInt(), clock = { c.now() }, sessionId = UUID.randomUUID().toString()) }
+    var tick by remember { mutableIntStateOf(0) }
+    fun save() = c.store.append(e.drainLog())
+    BackHandler { e.stop(); save(); onExit() }
+    if (e.finished) { LaunchedEffect(Unit) { save() }; DoneScreen(c, lang, onExit); return }
+    val q = e.current()!!
+    val shownReveal = e.reveal
+    key(tick) {
+        LaunchedEffect(q.target, shownReveal) { if (shownReveal == null) c.say(q.target, lang) }
+        Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            TopBar(c.uiText("stop", lang), { e.stop(); save(); onExit() })
+            Dots(e.total, total)
+            Spacer(Modifier.height(12.dp))
+            Text(q.word, fontSize = 52.sp, textAlign = TextAlign.Center)
+            if (q.jyutping != null) Text(q.jyutping!!, fontSize = 22.sp)
+            Spacer(Modifier.height(6.dp))
+            BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.say(q.target, lang) }
+            Spacer(Modifier.height(14.dp))
+            if (shownReveal != null) {
+                Pic(c, shownReveal, 240.dp)
+                Spacer(Modifier.height(16.dp))
+                BigButton(c.uiText("next", lang), modifier = Modifier.fillMaxWidth()) { e.next(); save(); tick++ }
+            } else {
+                val rows = q.options.chunked(2)
+                rows.forEach { row ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
+                        row.forEach { id -> Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { PicButton(c, id, if (q.options.size <= 2) 150.dp else 140.dp) { e.answer(id); save(); tick++ } } }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable private fun PicButton(c: Ctx, id: String, size: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
+    Surface(onClick = onClick, shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp), color = Sand, modifier = Modifier.padding(2.dp)) {
+        Box(Modifier.padding(8.dp)) { Pic(c, id, size) }
+    }
+}
+
+/** Say it: picture first with the word shown (errorless), then naming. On their own they tap Show me and rate themselves; with a carer the carer taps. */
+@Composable fun SayScreen(c: Ctx, lang: Lang, onExit: () -> Unit) {
+    val items = remember { c.pick(10, lang) }
+    val e = remember { SessionEngine(c.clf, c.lex, items, Settings(lang, lang, lang, Hand.EITHER, c.store.minutes), { c.now() }, UUID.randomUUID().toString()) }
+    var tick by remember { mutableIntStateOf(0) }
+    var revealed by remember { mutableStateOf(false) }
+    val carer = c.store.carerPresent
+    fun save() = c.store.append(e.drainLog())
+    BackHandler { e.stop(); save(); onExit() }
+    if (e.finished) { LaunchedEffect(Unit) { save() }; DoneScreen(c, lang, onExit); return }
+    val p = e.current()!!
+    key(tick) {
+        LaunchedEffect(p.conceptId, p.modelOnly, p.stage) { if (p.stage == SupportStage.ERRORLESS || p.modelOnly) c.say(p.conceptId, lang) }
+        Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            TopBar(c.uiText("stop", lang), { e.stop(); save(); onExit() }, c.uiText("tired", lang)) { e.tired(); save(); onExit() }
+            Text(p.title, fontSize = 28.sp, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(10.dp))
+            Pic(c, p.conceptId, 280.dp)
+            Spacer(Modifier.height(12.dp))
+            val showWord = p.stage == SupportStage.ERRORLESS || p.modelOnly || revealed
+            if (showWord) {
+                Text(c.wordOf(p.conceptId, lang), fontSize = 52.sp, textAlign = TextAlign.Center)
+                if (lang == Lang.YUE) c.jyutpingOf(p.conceptId)?.let { Text(it, fontSize = 22.sp) }
+                BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.say(p.conceptId, lang) }
+            } else p.lines.forEach { Text(it, fontSize = 34.sp, textAlign = TextAlign.Center) }
+            Spacer(Modifier.weight(1f))
+            when {
+                p.stage == SupportStage.ERRORLESS || p.modelOnly ->
+                    BigButton(c.uiText("next", lang), modifier = Modifier.fillMaxWidth()) { e.advance(); save(); revealed = false; tick++ }
+                carer -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        BigButton(c.uiText("carer.right", lang), modifier = Modifier.weight(1f)) { e.record(Verdict.RIGHT); save(); revealed = false; tick++ }
+                        BigButton(c.uiText("carer.close", lang), modifier = Modifier.weight(1f), soft = true) { e.record(Verdict.CLOSE); save(); revealed = false; tick++ }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        BigButton(c.uiText("carer.notyet", lang), modifier = Modifier.weight(1f), soft = true) { e.record(Verdict.NOT_YET); save(); revealed = false; tick++ }
+                        BigButton(c.uiText("hint", lang), "💡", modifier = Modifier.weight(1f), soft = true) { e.giveCue(); tick++ }
+                    }
+                }
+                !revealed -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BigButton(c.uiText("hint", lang), "💡", modifier = Modifier.weight(1f), soft = true) { e.giveCue(); tick++ }
+                    BigButton(c.uiText("showme", lang), "👁️", modifier = Modifier.weight(1f)) { revealed = true; c.say(p.conceptId, lang); tick++ }
+                }
+                else -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    BigButton(c.uiText("self.got", lang), modifier = Modifier.weight(1f)) { e.recordSelf(SelfRating.GOT_IT); save(); revealed = false; tick++ }
+                    BigButton(c.uiText("self.near", lang), modifier = Modifier.weight(1f), soft = true) { e.recordSelf(SelfRating.NEARLY); save(); revealed = false; tick++ }
+                    BigButton(c.uiText("self.not", lang), modifier = Modifier.weight(1f), soft = true) { e.recordSelf(SelfRating.NOT_YET); save(); revealed = false; tick++ }
+                }
+            }
+        }
+    }
+}
+
+/** Listen and repeat (words or phrases). Optional: record your own voice and hear it back. Nothing is scored. */
+@Composable fun RepeatScreen(c: Ctx, lang: Lang, phrases: Boolean, onExit: () -> Unit, requestMic: ((Boolean) -> Unit) -> Unit) {
+    val pool = if (phrases) c.bank.phrases.map { it.id } else c.practiceIds()
+    val items = remember { pool.shuffled().take(10) }
+    val e = remember { SessionEngine(c.clf, c.lex, items, Settings(lang, lang, lang, Hand.EITHER, c.store.minutes), { c.now() }, UUID.randomUUID().toString(), SessionMode.REPEAT) }
+    var tick by remember { mutableIntStateOf(0) }
+    var recording by remember { mutableStateOf(false) }
+    var haveMine by remember { mutableStateOf(false) }
+    val mine = remember { java.io.File(c.store.audioDir.parentFile, "mine.m4a") }
+    fun save() = c.store.append(e.drainLog())
+    BackHandler { e.stop(); save(); onExit() }
+    if (e.finished) { LaunchedEffect(Unit) { save() }; DoneScreen(c, lang, onExit); return }
+    val p = e.current()!!
+    key(tick) {
+        LaunchedEffect(p.conceptId) { c.say(p.conceptId, lang) }
+        Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            TopBar(c.uiText("stop", lang), { c.audio.stopRecord(); e.stop(); save(); onExit() })
+            Dots(items.indexOf(p.conceptId), items.size)
+            Spacer(Modifier.height(10.dp))
+            Pic(c, p.conceptId, if (phrases) 200.dp else 260.dp)
+            Spacer(Modifier.height(10.dp))
+            Text(c.wordOf(p.conceptId, lang), fontSize = if (phrases) 38.sp else 52.sp, textAlign = TextAlign.Center)
+            if (lang == Lang.YUE) c.jyutpingOf(p.conceptId)?.let { Text(it, fontSize = 20.sp, textAlign = TextAlign.Center) }
+            Spacer(Modifier.height(8.dp))
+            BigButton(c.uiText("listen", lang), "🔊", soft = true, modifier = Modifier.fillMaxWidth()) { c.say(p.conceptId, lang) }
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                BigButton(if (recording) "⏹" else c.uiText("record", lang), if (recording) null else "🎙️", Modifier.weight(1f), soft = true) {
+                    if (recording) { c.audio.stopRecord(); recording = false; haveMine = true }
+                    else requestMic { ok -> if (ok) { recording = c.audio.startRecord(mine) } }
+                }
+                if (haveMine && !recording) BigButton(c.uiText("myvoice", lang), "▶️", Modifier.weight(1f), soft = true) { c.audio.play(mine, null, lang) }
+            }
+            Spacer(Modifier.weight(1f))
+            BigButton(c.uiText("next", lang), modifier = Modifier.fillMaxWidth()) { if (recording) { c.audio.stopRecord(); recording = false }; haveMine = false; e.advance(); save(); tick++ }
+        }
+    }
+}
+
+/** Build the word from tiles. Wrong tiles just spring back. Hint lights the next tile. */
+@Composable fun BuildScreen(c: Ctx, lang: Lang, onExit: () -> Unit) {
+    val items = remember { c.pick(8, lang) }
+    val e = remember { TileEngine(c.lex, items, lang, seed = (System.nanoTime() % 100000).toInt(), clock = { c.now() }, sessionId = UUID.randomUUID().toString()) }
+    var tick by remember { mutableIntStateOf(0) }
+    var hint by remember { mutableStateOf<Int?>(null) }
+    fun save() = c.store.append(e.drainLog())
+    BackHandler { e.stop(); save(); onExit() }
+    if (e.finished) { LaunchedEffect(Unit) { save() }; DoneScreen(c, lang, onExit); return }
+    val id = e.concept!!
+    key(tick) {
+        LaunchedEffect(id) { c.say(id, lang) }
+        val tiles = e.tiles()
+        Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            TopBar(c.uiText("stop", lang), { e.stop(); save(); onExit() })
+            Dots(items.indexOf(id), items.size)
+            Spacer(Modifier.height(10.dp))
+            Pic(c, id, 220.dp)
+            Spacer(Modifier.height(10.dp))
+            BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.say(id, lang) }
+            Spacer(Modifier.height(12.dp))
+            Surface(color = Sand, shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp)) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(10.dp)) { Text(e.built.ifEmpty { "＿ ".repeat((e.target ?: "").length.coerceAtMost(8)) }, fontSize = 44.sp, letterSpacing = 4.sp) }
+            }
+            Spacer(Modifier.height(12.dp))
+            tiles.withIndex().toList().chunked(4).forEach { row ->
+                Row(Modifier.padding(vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    row.forEach { (i, t) ->
+                        val used = i in e.placedTiles
+                        Button(onClick = { if (e.tap(i)) { hint = null; if (e.complete) { c.say(id, lang) }; tick++ } else hint = null }, enabled = !used && !e.complete,
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp), modifier = Modifier.size(74.dp), contentPadding = PaddingValues(0.dp),
+                            colors = if (hint == i) ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink) else ButtonDefaults.buttonColors()) { Text(t, fontSize = 34.sp) }
+                    }
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            if (e.complete) BigButton(c.uiText("next", lang), modifier = Modifier.fillMaxWidth()) { e.next(); save(); hint = null; tick++ }
+            else Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                BigButton(c.uiText("undo", lang), "↩️", Modifier.weight(1f), soft = true) { e.undo(); tick++ }
+                BigButton(c.uiText("hint", lang), "💡", Modifier.weight(1f), soft = true) { hint = e.hint(); tick++ }
+            }
+        }
+    }
+}

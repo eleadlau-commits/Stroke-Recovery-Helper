@@ -12,10 +12,12 @@ class Bank(val items: List<BankItem>) {
     val words = items.filter { !it.isPhrase }
     val phrases = items.filter { it.isPhrase }
     /** Every third word is a probe: measured at check-ins, never practised, so change in them shows real carry-over. */
-    val probes = words.filterIndexed { i, _ -> i % 3 == 1 }.map { it.id }
+    private val builtin = words.filter { !it.id.startsWith("c_") }
+    val probes = builtin.filterIndexed { i, _ -> i % 3 == 1 }.map { it.id }
+    /** Everything practised: built-in words except probes, plus every word the carer added (ids start with c_). */
     val trainable = words.map { it.id }.filter { it !in probes.toSet() }
     /** Check-in set: the first 40 of every other trained word plus spread across categories (deterministic). */
-    val baseline = words.filterIndexed { i, _ -> i % 3 == 0 }.map { it.id }.take(40)
+    val baseline = builtin.filterIndexed { i, _ -> i % 3 == 0 }.map { it.id }.take(40)
     fun item(id: String) = items.first { it.id == id }
     fun find(id: String) = items.firstOrNull { it.id == id }
 
@@ -28,7 +30,7 @@ class Bank(val items: List<BankItem>) {
         }
         val lex = items.flatMap { b ->
             val forms = buildList {
-                add(Form(b.yue, FormKind.SPOKEN, b.jyutping))
+                add(Form(b.yue, FormKind.SPOKEN, b.jyutping.ifBlank { null }))
                 if (b.written.isNotEmpty()) add(Form(b.written, FormKind.WRITTEN_SWC, null))
             }
             listOf(
