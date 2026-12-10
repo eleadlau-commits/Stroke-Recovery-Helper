@@ -1,0 +1,199 @@
+# id|category|english|cantonese|jyutping|emoji|function|location|property|group   (new items; existing 127 live in content/bank.tsv, features in features_existing.tsv)
+peach|food|peach|桃|tou4|🍑|eat it|fruit shop, tree|soft, sweet, pink|fruit
+mango|food|mango|芒果|mong1 gwo2|🥭|eat it|fruit shop, tree|sweet, yellow, juicy|fruit
+cherry|food|cherries|車厘子|ce1 lei4 zi2|🍒|eat it|fruit shop|small, red, sweet|fruit
+kiwi|food|kiwi fruit|奇異果|kei4 ji6 gwo2|🥝|eat it|fruit shop|green inside, furry skin|fruit
+coconut|food|coconut|椰子|je4 zi2|🥥|drink the juice, eat it|beach, tropical tree|hard shell, white inside|fruit
+durian|food|durian|榴槤|lau4 lin4||eat it|fruit shop|spiky, strong smell|fruit
+lychee|food|lychee|荔枝|lai6 zi1||eat it|fruit shop|red skin, white sweet flesh|fruit
+dragonfruit|food|dragon fruit|火龍果|fo2 lung4 gwo2||eat it|fruit shop|pink skin, speckled inside|fruit
+mushroom|food|mushroom|蘑菇|mo4 gu1|🍄|cook with it|market, forest|soft, grows in damp|vegetable
+onion|food|onion|洋蔥|joeng4 cung1|🧅|cook with it|kitchen|makes you cry, layers|vegetable
+garlic|food|garlic|蒜頭|syun3 tau4|🧄|cook with it|kitchen|strong smell|vegetable
+ginger|food|ginger|薑|goeng1|🫚|cook with it|kitchen|spicy, brown|vegetable
+cucumber|food|cucumber|青瓜|ceng1 gwaa1|🥒|eat it in salad|market|green, cool, crunchy|vegetable
+pepper|food|chilli|辣椒|laat6 ziu1|🌶️|add heat to food|kitchen|hot, red|vegetable
+broccoli|food|broccoli|西蘭花|sai1 laan4 faa1|🥦|cook and eat it|market|green, like a small tree|vegetable
+eggplant|food|aubergine|茄子|ke2 zi2|🍆|cook and eat it|market|purple, soft|vegetable
+pumpkin|food|pumpkin|南瓜|naam4 gwaa1|🎃|cook and eat it|farm, market|orange, big, round|vegetable
+cabbage|food|cabbage|椰菜|je4 coi3|🥬|cook and eat it|market|green leaves, round|vegetable
+sweetpotato|food|sweet potato|番薯|faan1 syu2|🍠|roast and eat it|market|sweet, orange inside|vegetable
+peas|food|peas|豌豆|wun1 dau2|🫛|cook and eat them|garden, market|small, green, round|vegetable
+pork|food|pork|豬肉|zyu1 juk6|🥩|cook and eat it|market|from a pig, pink|meat and fish
+beef|food|beef|牛肉|ngau4 juk6|🥩|cook and eat it|market|red meat|meat and fish
+shrimp|food|prawn|蝦|haa1|🦐|cook and eat it|sea, restaurant|pink when cooked, small|meat and fish
+crab|food|crab|蟹|haai5|🦀|cook and eat it|sea, restaurant|claws, hard shell|meat and fish
+sausage|food|sausage|香腸|hoeng1 coeng2|🌭|cook and eat it|kitchen|long, meaty|meat and fish
+tofu|food|tofu|豆腐|dau6 fu6||cook and eat it|kitchen|white, soft|other food
+dumpling|food|dumpling|餃子|gaau2 zi2|🥟|steam and eat it|restaurant, kitchen|folded, filled|other food
+congee|food|congee|粥|zuk1||eat it for breakfast|kitchen, restaurant|hot, soft, rice|other food
+pizza|food|pizza|薄餅|bok6 beng2|🍕|eat it|restaurant|round, cheese, slices|other food
+sandwich|food|sandwich|三文治|saam1 man4 zi6|🥪|eat it for lunch|kitchen, cafe|two slices of bread|other food
+burger|food|hamburger|漢堡包|hon3 bou2 baau1|🍔|eat it|fast food shop|bun, meat|other food
+chips|food|chips|薯條|syu4 tiu2|🍟|eat them with ketchup|fast food shop|long, fried|other food
+pancake|food|pancake|班戟|baan1 kik1|🥞|eat for breakfast|kitchen|flat, round|other food
+honey|food|honey|蜜糖|mat6 tong2|🍯|put on bread or in tea|jar, kitchen|sweet, sticky, golden|other food
+salt|food|salt|鹽|jim4|🧂|season food|kitchen table|white, salty|other food
+sugar|food|sugar|糖|tong4||sweeten food|kitchen|white, sweet|other food
+oil|food|oil|油|jau4||cook with it|kitchen|slippery, golden|other food
+beer|drink|beer|啤酒|be1 zau2|🍺|drink it|pub|bubbly, has alcohol|drink
+wine|drink|wine|紅酒|hung4 zau2|🍷|drink it with a meal|restaurant|red, has alcohol|drink
+soymilk|drink|soya milk|豆漿|dau6 zoeng1||drink it for breakfast|kitchen|white, from beans|drink
+cola|drink|cola|可樂|ho2 lok6|🥤|drink it|shop, restaurant|fizzy, sweet, brown|drink
+milktea|drink|milk tea|奶茶|naai5 caa4||drink it|tea restaurant|hot, creamy|drink
+chopping_board|kitchen|chopping board|砧板|zam1 baan2||cut food on it|kitchen|flat, wooden|kitchenware
+wok|kitchen|wok|鑊|wok6|🍳|stir fry food|kitchen|round, black, metal|kitchenware
+ricecooker|kitchen|rice cooker|電飯煲|din6 faan6 bou1||cook rice|kitchen|electric, round|kitchenware
+oven|kitchen|oven|焗爐|guk6 lou4||bake food|kitchen|hot, has a door|kitchenware
+microwave|kitchen|microwave|微波爐|mei4 bo1 lou4||heat up food|kitchen|beeps, electric|kitchenware
+tap|kitchen|tap|水龍頭|seoi2 lung4 tau4|🚰|get water|kitchen, bathroom|metal, turns on and off|kitchenware
+sink|kitchen|sink|洗手盆|sai2 sau2 pun4||wash things in it|kitchen, bathroom|has a tap|kitchenware
+bottle|kitchen|bottle|樽|zeon1|🍼|hold a drink|kitchen|has a neck and cap|kitchenware
+glass|kitchen|glass|玻璃杯|bo1 lei1 bui1|🥛|drink from it|kitchen|clear, breakable|kitchenware
+mug|kitchen|mug|杯仔|bui1 zai2|☕|drink hot drinks|kitchen|has a handle|kitchenware
+sofa|household|sofa|梳化|so1 faa2|🛋️|sit on it|living room|soft, big|furniture
+table|household|table|枱|toi2||put things on it|dining room|flat, has legs|furniture
+wardrobe|household|wardrobe|衣櫃|ji1 gwai6||keep clothes in it|bedroom|tall, has doors|furniture
+pillow|household|pillow|枕頭|zam2 tau4||rest your head on it|bed|soft|furniture
+blanket|household|blanket|被|bei6||keep warm|bed|soft, warm|furniture
+mirror|household|mirror|鏡|geng3|🪞|look at yourself|bathroom|shiny, reflects|furniture
+towel|household|towel|毛巾|mou4 gan1||dry yourself|bathroom|soft, absorbent|bathroom
+shower|household|shower|花灑|faa1 saa2|🚿|wash yourself|bathroom|water sprays|bathroom
+bathtub|household|bath|浴缸|juk6 gong1|🛁|have a bath|bathroom|big, holds water|bathroom
+toothpaste|household|toothpaste|牙膏|ngaa4 gou1||clean teeth|bathroom|minty, in a tube|bathroom
+comb|household|comb|梳|so1||tidy your hair|bathroom|has teeth, plastic|bathroom
+razor|household|razor|鬚刨|sou1 paau4|🪒|shave|bathroom|sharp|bathroom
+tissue|household|tissues|紙巾|zi2 gan1||wipe your nose|pocket, table|soft, white, thin|bathroom
+fan|household|fan|風扇|fung1 sin3||cool the room|living room|spins, makes wind|appliance
+aircon|household|air conditioner|冷氣|laang5 hei3||cool the room|wall|cold, on the wall|appliance
+washing_machine|household|washing machine|洗衣機|sai2 ji1 gei1||wash clothes|bathroom, kitchen|spins, uses water|appliance
+iron|household|iron|熨斗|wan3 dau2||flatten clothes|laundry|hot, flat|appliance
+vacuum|household|vacuum cleaner|吸塵機|kap1 can4 gei1||clean the floor|cupboard|loud, sucks dust|appliance
+remote|household|remote control|搖控|jiu4 hung3||change the TV channel|sofa|has buttons|appliance
+radio|household|radio|收音機|sau1 jam1 gei1|📻|listen to the news and music|living room|has a dial|appliance
+mobile|household|mobile phone|手機|sau2 gei1|📱|call and message people|pocket, hand|small, touch screen|appliance
+charger|household|charger|充電器|cung1 din6 hei3|🔌|charge your phone|socket|has a cable|appliance
+wheelchair|household|wheelchair|輪椅|leon4 ji2|🦽|move around when you cannot walk|hospital, home|has wheels|health
+walkingstick|household|walking stick|拐杖|gwaai2 zoeng6|🦯|help you walk|hand|long, helps balance|health
+bandage|household|plaster|膠布|gaau1 bou3|🩹|cover a cut|first aid box|sticky|health
+thermometer|household|thermometer|探熱針|taam3 jit6 zam1|🌡️|measure a fever|first aid box|thin, glass|health
+pill|household|tablet|藥丸|joek6 jyun2|💊|take it when ill|medicine box|small, round|health
+syringe|household|injection|針|zam1|💉|put medicine in the body|hospital|sharp, thin|health
+envelope|household|envelope|信封|seon3 fung1|✉️|post a letter|post office, desk|paper, can be sealed|office
+stamp|household|stamp|郵票|jau4 piu3||post a letter|envelope|small, sticky|office
+paper|household|paper|紙|zi2|📄|write or draw on it|desk|thin, white|office
+pencil|household|pencil|鉛筆|jyun4 bat1|✏️|write and draw|school, desk|has a rubber|office
+notebook|household|notebook|簿|bou2|📓|write notes in it|desk|pages, cover|office
+calendar|household|calendar|月曆|jyut6 lik6|📅|know the date|wall|has days and months|office
+wallet|household|wallet|銀包|ngan4 baau1|👛|keep money in it|pocket, bag|small, flat|accessories
+card|household|bank card|卡|kaa1|💳|pay for things|wallet|plastic, small|accessories
+necklace|clothes|necklace|頸鏈|geng2 lin2||wear it for decoration|neck|shiny, a chain|accessories
+earrings|clothes|earrings|耳環|ji5 waan2||wear them for decoration|ears|small, shiny|accessories
+scarf|clothes|scarf|頸巾|geng2 gan1|🧣|keep your neck warm|neck|long, soft, wool|clothes
+gloves|clothes|gloves|手襪|sau2 mat6|🧤|keep hands warm|hands|has fingers|clothes
+jacket|clothes|jacket|外套|ngoi6 tou3||wear it over clothes|wardrobe|has a zip|clothes
+tshirt|clothes|T-shirt|T恤|ti1 seot1|👕|wear in summer|wardrobe|short sleeves|clothes
+shorts|clothes|shorts|短褲|dyun2 fu3|🩳|wear in summer|wardrobe|short legs|clothes
+pyjamas|clothes|pyjamas|睡衣|seoi6 ji1||wear in bed|bedroom|soft, loose|clothes
+slippers|clothes|slippers|拖鞋|to1 haai2|🩴|wear at home|home|flat, easy to put on|clothes
+belt|clothes|belt|皮帶|pei4 daai2||hold up trousers|waist|leather, buckle|clothes
+face|body|face|面|min6||show your expression|head|has eyes, nose, mouth|body
+head|body|head|頭|tau4||hold your brain|top of body|round, has hair|body
+hair|body|hair|頭髮|tau4 faat3||grow on your head|head|long or short|body
+neck|body|neck|頸|geng2||hold your head up|between head and shoulders|can turn|body
+shoulder|body|shoulder|膊頭|bok3 tau4||carry things|top of arm|can lift|body
+back|body|back|背脊|bui3 zek3||support your body|rear of body|straight|body
+stomach|body|tummy|肚|tou5||digest food|middle of body|can rumble|body
+knee|body|knee|膝頭哥|sat1 tau4 go1||bend your leg|middle of leg|a joint|body
+finger|body|finger|手指|sau2 zi2||hold and point|hand|five on each hand|body
+thumb|body|thumb|拇指|mou5 zi2||grip and give a thumbs up|hand|short, thick|body
+toe|body|toe|腳趾|goek3 zi2||balance|foot|five on each foot|body
+tongue|body|tongue|脷|lei6||taste and speak|mouth|wet, pink|body
+lips|body|lips|嘴唇|zeoi2 seon4||kiss and speak|mouth|soft, red|body
+chin|body|chin|下巴|haa5 baa1||jaw|bottom of face|can be pointed|body
+brain|body|brain|腦|nou5||think and remember|head|grey, wrinkled|body
+son|people|son|仔|zai2|👦||family|male child|family
+daughter|people|daughter|女|neoi2|👧||family|female child|family
+brother|people|brother|哥哥|go4 go1|||family|male sibling|family
+sister|people|sister|姐姐|ze2 ze1|||family|female sibling|family
+husband|people|husband|老公|lou5 gung1|🤵||family|married man|family
+wife|people|wife|老婆|lou5 po4|👰||family|married woman|family
+friend|people|friend|朋友|pang4 jau5|🧑‍🤝‍🧑||anywhere|someone you like|family
+nurse|people|nurse|護士|wu6 si6|🧑‍⚕️|help patients|hospital|wears a uniform|worker
+teacher|people|teacher|老師|lou5 si1|🧑‍🏫|teach students|school|knows a lot|worker
+policeman|people|police officer|警察|ging2 caat3|👮|keep people safe|street, police station|wears a uniform|worker
+cook|people|chef|廚師|cyu4 si1|🧑‍🍳|cook food|restaurant|wears a tall hat|worker
+driver|people|driver|司機|si1 gei1||drive vehicles|bus, taxi|steers|worker
+boy|people|boy|男仔|naam4 zai2|🧒||anywhere|young male|person
+girl|people|girl|女仔|neoi5 zai2|||anywhere|young female|person
+old_man|people|old man|老伯伯|lou5 baak3 baak3|👴||anywhere|grey hair|person
+old_woman|people|old lady|老太太|lou5 taai3 taai2|👵||anywhere|grey hair|person
+school|place|school|學校|hok6 haau6|🏫|learn|town|has classrooms|building
+park|place|park|公園|gung1 jyun2|🏞️|walk and relax|town|green, trees|outdoors
+market|place|market|街市|gaai1 si5||buy fresh food|town|busy, many stalls|building
+restaurant|place|restaurant|餐廳|caan1 teng1|🍽️|eat out|town|has tables and menus|building
+supermarket|place|supermarket|超級市場|ciu1 kap1 si5 coeng4||buy groceries|town|big, trolleys|building
+bank|place|bank|銀行|ngan4 hong4|🏦|keep money|town|has a counter|building
+bathroom|place|bathroom|浴室|juk6 sat1||wash|home|has a shower|room
+kitchen_room|place|kitchen|廚房|cyu4 fong2||cook|home|has a cooker|room
+bedroom|place|bedroom|睡房|seoi6 fong2|🛏️|sleep|home|has a bed|room
+livingroom|place|living room|客廳|haak3 teng1||relax and watch TV|home|has a sofa|room
+garden|place|garden|花園|faa1 jyun2||grow plants|outside home|green, flowers|outdoors
+street|place|street|街|gaai1||walk and drive|town|has cars and shops|outdoors
+beach|place|beach|沙灘|saa1 taan1|🏖️|swim and relax|seaside|sandy, sea|outdoors
+mountain|place|mountain|山|saan1|⛰️|hike|countryside|tall, rocky|outdoors
+sea|nature|sea|海|hoi2|🌊|swim and sail|coast|blue, salty, waves|nature
+river|nature|river|河|ho4||flows to the sea|countryside|water, long|nature
+cloud|nature|cloud|雲|wan4|☁️|bring rain|sky|white or grey, fluffy|nature
+snow|nature|snow|雪|syut3|❄️|fall in winter|cold places|white, cold|nature
+wind|nature|wind|風|fung1|💨|blow things|outside|moves air|nature
+fire|nature|fire|火|fo2|🔥|give heat and light|fireplace|hot, orange|nature
+rainbow|nature|rainbow|彩虹|coi2 hung4|🌈|appear after rain|sky|many colours|nature
+leaf|nature|leaf|葉|jip6|🍃|grow on trees|trees|green, thin|nature
+grass|nature|grass|草|cou2||cover lawns|garden|green|nature
+butterfly|animal|butterfly|蝴蝶|wu4 dip2|🦋|fly between flowers|garden|colourful wings|animal
+bee|animal|bee|蜜蜂|mat6 fung1|🐝|make honey|garden|striped, stings|animal
+ant|animal|ant|螞蟻|maa5 ngai5|🐜|carry food|floor, garden|tiny, black|animal
+frog|animal|frog|青蛙|ceng1 waa1|🐸|hop|pond|green, jumps|animal
+snake|animal|snake|蛇|se4|🐍|slither|grass|long, no legs|animal
+turtle|animal|turtle|龜|gwai1|🐢|move slowly|pond, sea|hard shell, slow|animal
+sheep|animal|sheep|羊|joeng4|🐑|give wool|farm|woolly|animal
+lion|animal|lion|獅子|si1 zi2|🦁|hunt|zoo, Africa|has a mane|animal
+panda|animal|panda|熊貓|hung4 maau1|🐼|eat bamboo|zoo, China|black and white|animal
+eat|action|eat|食|sik6|🍽️||||action
+drink_v|action|drink|飲|jam2|🥤||||action
+sleep|action|sleep|瞓覺|fan3 gaau3|😴||||action
+walk|action|walk|行路|haang4 lou6|🚶||||action
+run|action|run|跑步|paau2 bou6|🏃||||action
+sit|action|sit|坐|co5|🪑||||action
+stand|action|stand|企|kei5|🧍||||action
+wash|action|wash|沖涼|cung1 loeng4|🚿||||action
+cook_v|action|cook|煮飯|zyu2 faan6|🍳||||action
+read_v|action|read|睇書|tai2 syu1|📖||||action
+write_v|action|write|寫字|se2 zi6|✍️||||action
+cry|action|cry|喊|haam3|😢||||action
+laugh|action|laugh|笑|siu3|😂||||action
+talk|action|talk|傾偈|king1 gai2|🗣️||||action
+sing|action|sing|唱歌|coeng3 go1|🎤||||action
+dance|action|dance|跳舞|tiu3 mou5|💃||||action
+swim|action|swim|游水|jau4 seoi2|🏊||||action
+drive|action|drive|揸車|zaa1 ce1|🚗||||action
+open|action|open|開|hoi1|🔓||||action
+close|action|close|閂|saan1|🔒||||action
+give|action|give|畀|bei2|🤲||||action
+wave|action|wave|揮手|fai1 sau2|👋||||action
+point|action|point|指|zi2|👉||||action
+clap|action|clap|拍手|paak3 sau2|👏||||action
+think|action|think|諗|nam2|🤔||||action
+listen|action|listen|聽|teng1|👂||||action
+look|action|look|睇|tai2|👀||||action
+brush_teeth|action|brush teeth|刷牙|caat3 ngaa4|🪥||||action
+happy|feeling|happy|開心|hoi1 sam1|😀||||feeling
+sad|feeling|sad|傷心|soeng1 sam1|😢||||feeling
+angry|feeling|angry|嬲|nau1|😠||||feeling
+tired|feeling|tired|攰|gui6|😫||||feeling
+hungry|feeling|hungry|肚餓|tou5 ngo6|||||feeling
+thirsty|feeling|thirsty|口渴|hau2 hot3|||||feeling
+cold|feeling|cold|冷|laang5|🥶||||feeling
+hot|feeling|hot|熱|jit6|🥵||||feeling
+pain|feeling|pain|痛|tung3|🤕||||feeling

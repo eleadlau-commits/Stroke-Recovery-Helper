@@ -1,0 +1,128 @@
+# id|function|location|property|group
+apple|eat it|tree, fruit bowl|red or green, crunchy|fruit
+orange|eat it, make juice|fruit bowl|orange, juicy, peel|fruit
+banana|eat it|fruit bowl|yellow, curved, peel|fruit
+grapes|eat them|fruit bowl, vineyard|small, in bunches|fruit
+strawberry|eat it|garden, fruit shop|red, small, seeds outside|fruit
+watermelon|eat it in summer|fruit shop|green outside, red inside|fruit
+pear|eat it|fruit bowl|green, soft|fruit
+lemon|add sourness to food|kitchen|yellow, sour|fruit
+pineapple|eat it|fruit shop|spiky top, sweet|fruit
+rice|eat it with meals|kitchen, rice bowl|white, small grains|staple
+noodles|eat them|restaurant, kitchen|long, in soup|staple
+bread|eat it for breakfast|bakery, kitchen|baked, sliced|staple
+egg|cook and eat it|kitchen, fridge|has a shell, oval|other food
+milk|drink it|fridge|white, from cows|other food
+cheese|eat it|fridge|yellow, salty|other food
+chocolate|eat it as a treat|shop|brown, sweet|sweets
+icecream|eat it when hot|shop, freezer|cold, sweet|sweets
+cake|eat it on birthdays|bakery|sweet, sliced|sweets
+biscuit|eat it with tea|tin, kitchen|crunchy, dry|sweets
+candy|suck it|shop, pocket|sweet, small|sweets
+chicken|cook and eat it|farm, kitchen|has feathers and a beak|meat and fish
+vegetable|cook and eat it|market|green, healthy|vegetable
+carrot|cook and eat it|market|orange, long|vegetable
+potato|cook and eat it|market|brown, underground|vegetable
+tomato|eat it in salad|garden, market|red, round|vegetable
+corn|cook and eat it|farm, market|yellow, in rows|vegetable
+soup|drink it with a spoon|kitchen, restaurant|hot, liquid|other food
+peanut|eat it as a snack|shell, shop|small, brown|other food
+water|drink it|tap, bottle|clear, wet|drink
+tea|drink it|cup, teapot|hot, brown|drink
+coffee|drink it in the morning|cafe, cup|hot, bitter, brown|drink
+juice|drink it|glass, fridge|sweet, from fruit|drink
+knife|cut food|kitchen|sharp, metal|cutlery
+fork|pick up food|kitchen table|has prongs|cutlery
+spoon|eat soup|kitchen table|round bowl, handle|cutlery
+chopsticks|pick up food|kitchen table|two sticks|cutlery
+bowl|hold rice or soup|kitchen|round, deep|kitchenware
+plate|hold food|kitchen|flat, round|kitchenware
+cup|drink from it|kitchen|has a handle|kitchenware
+kettle|boil water|kitchen|whistles or clicks off, hot|kitchenware
+pot|cook food in it|kitchen, cooker|metal, has a lid|kitchenware
+fridge|keep food cold|kitchen|cold, has a door|appliance
+scissors|cut paper|drawer, desk|two blades|tool
+bed|sleep in it|bedroom|soft, has a pillow|furniture
+chair|sit on it|dining room|has four legs|furniture
+door|go in and out|house|has a handle, opens|house part
+window|let in light|wall|glass, opens|house part
+key|open a lock|pocket, door|metal, small|tool
+phone|call people|home, table|rings, has buttons|appliance
+tv|watch programmes|living room|has a screen|appliance
+clock|tell the time|wall|has hands, ticks|appliance
+lamp|give light|bedside, ceiling|bright, switch|appliance
+toothbrush|clean teeth|bathroom|small, bristles|bathroom
+soap|wash hands|bathroom, sink|slippery, smells nice|bathroom
+toilet|go to the toilet|bathroom|white, flushes|bathroom
+umbrella|keep dry in rain|hall, bag|opens and closes|accessories
+bag|carry things|shoulder, hand|has a handle|accessories
+glasses|help you see|face, nose|two lenses|accessories
+money|buy things|wallet, bank|coins and notes|accessories
+book|read it|shelf, desk|pages, cover|office
+newspaper|read the news|table, shop|printed, folded|office
+pen|write with it|desk, pocket|has ink|office
+medicine|get better|medicine box|bitter, small|health
+broom|sweep the floor|cupboard|long handle, bristles|cleaning
+bucket|carry water|bathroom|has a handle|cleaning
+candle|give light|cake, table|wax, flame|household
+battery|power things|torch, remote|small, cylinder|appliance
+camera|take photos|hand, bag|has a lens|appliance
+computer|work and browse the internet|desk|has a screen and keyboard|appliance
+gift|give to someone|birthday party|wrapped, with a ribbon|household
+ball|play with it|garden, park|round, bounces|toy
+guitar|play music|music room|six strings|toy
+watch|tell the time|wrist|small, strap|accessories
+shirt|wear it|wardrobe|has buttons, collar|clothes
+trousers|wear them|wardrobe|two legs|clothes
+shoes|wear them|feet, door|come in pairs, laces|clothes
+socks|wear them|feet, drawer|come in pairs, soft|clothes
+hat|keep sun or cold off|head|round, brim|clothes
+coat|keep warm|wardrobe, door|thick, long sleeves|clothes
+dress|wear it|wardrobe|one piece, for women|clothes
+ring|wear on a finger|hand|round, shiny|accessories
+hand|hold things|end of arm|five fingers|body
+foot|stand and walk|end of leg|has toes|body
+eye|see|face|round, has lashes|body
+ear|hear|side of head|two of them|body
+nose|smell|face|in the middle of face|body
+mouth|eat and speak|face|has lips and teeth|body
+leg|walk|lower body|has a knee|body
+arm|reach and carry|side of body|has an elbow|body
+tooth|chew|mouth|white, hard|body
+heart|pump blood|chest|beats|body
+mother|care for children|home|a woman, parent|family
+father|care for children|home|a man, parent|family
+baby|cry and sleep|cot, arms|tiny, young|family
+doctor|treat patients|hospital, clinic|wears a white coat|worker
+grandmother|tell stories|home|old, a parent's mother|family
+grandfather|tell stories|home|old, a parent's father|family
+dog|bark, guard the house|home, park|four legs, furry|animal
+cat|catch mice|home|purrs, whiskers|animal
+bird|fly|tree, sky|wings, feathers|animal
+fish|swim|sea, pond|fins, scales|animal
+horse|ride it|farm|four legs, mane|animal
+cow|give milk|farm|big, black and white|animal
+pig|give pork|farm|pink, curly tail|animal
+rabbit|hop|garden|long ears, soft|animal
+rat|nibble food|house|small, long tail|animal
+duck|swim|pond|flat beak, quacks|animal
+tiger|hunt|zoo, forest|striped, big cat|animal
+elephant|carry heavy things|zoo, Africa|huge, long trunk|animal
+monkey|climb trees|zoo, forest|long tail|animal
+car|drive to places|road|four wheels|vehicle
+bus|carry many people|road, bus stop|big, has seats|vehicle
+train|carry people far|station|runs on rails|vehicle
+bicycle|ride to places|path|two wheels, pedals|vehicle
+taxi|take you where you like|street|has a meter|vehicle
+plane|fly people far|airport, sky|wings|vehicle
+boat|travel on water|sea, river|floats|vehicle
+mtr|carry people in the city|underground|fast, many stations|vehicle
+house|live in it|street|has a roof and a door|building
+hospital|treat the sick|town|has doctors and beds|building
+shop|buy things|street|has shelves|building
+tree|give shade|park, forest|trunk, leaves|nature
+flower|smell nice|garden|petals, colourful|nature
+sun|give light and heat|sky|bright, yellow|nature
+moon|shine at night|sky|round or crescent|nature
+rain|water the plants|sky|falls, wet|nature
+star|twinkle|night sky|small, bright|nature

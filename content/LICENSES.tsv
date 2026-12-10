@@ -1,0 +1,912 @@
+id|file|source|licence|author
+apple|img/apple.jpg|OpenMoji 17.0.0 (openmoji.org) 1F34E.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+orange|img/orange.jpg|OpenMoji 17.0.0 (openmoji.org) 1F34A.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+banana|img/banana.jpg|OpenMoji 17.0.0 (openmoji.org) 1F34C.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+grapes|img/grapes.jpg|OpenMoji 17.0.0 (openmoji.org) 1F347.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+strawberry|img/strawberry.jpg|OpenMoji 17.0.0 (openmoji.org) 1F353.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+watermelon|img/watermelon.jpg|OpenMoji 17.0.0 (openmoji.org) 1F349.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+pear|img/pear.jpg|OpenMoji 17.0.0 (openmoji.org) 1F350.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+lemon|img/lemon.jpg|OpenMoji 17.0.0 (openmoji.org) 1F34B.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+pineapple|img/pineapple.jpg|OpenMoji 17.0.0 (openmoji.org) 1F34D.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+rice|img/rice.jpg|OpenMoji 17.0.0 (openmoji.org) 1F35A.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+noodles|img/noodles.jpg|OpenMoji 17.0.0 (openmoji.org) 1F35C.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+bread|img/bread.jpg|OpenMoji 17.0.0 (openmoji.org) 1F35E.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+egg|img/egg.jpg|OpenMoji 17.0.0 (openmoji.org) 1F95A.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+milk|img/milk.jpg|OpenMoji 17.0.0 (openmoji.org) 1F95B.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+cheese|img/cheese.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9C0.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+chocolate|img/chocolate.jpg|OpenMoji 17.0.0 (openmoji.org) 1F36B.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+icecream|img/icecream.jpg|OpenMoji 17.0.0 (openmoji.org) 1F366.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+cake|img/cake.jpg|OpenMoji 17.0.0 (openmoji.org) 1F370.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+biscuit|img/biscuit.jpg|OpenMoji 17.0.0 (openmoji.org) 1F36A.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+candy|img/candy.jpg|OpenMoji 17.0.0 (openmoji.org) 1F36C.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+chicken|img/chicken.jpg|OpenMoji 17.0.0 (openmoji.org) 1F357.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+vegetable|img/vegetable.jpg|OpenMoji 17.0.0 (openmoji.org) 1F96C.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+carrot|img/carrot.jpg|OpenMoji 17.0.0 (openmoji.org) 1F955.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+potato|img/potato.jpg|OpenMoji 17.0.0 (openmoji.org) 1F954.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+tomato|img/tomato.jpg|OpenMoji 17.0.0 (openmoji.org) 1F345.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+corn|img/corn.jpg|OpenMoji 17.0.0 (openmoji.org) 1F33D.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+soup|img/soup.jpg|OpenMoji 17.0.0 (openmoji.org) 1F963.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+peanut|img/peanut.jpg|OpenMoji 17.0.0 (openmoji.org) 1F95C.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+water|img/water.jpg|OpenMoji 17.0.0 (openmoji.org) 1F4A7.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+tea|img/tea.jpg|OpenMoji 17.0.0 (openmoji.org) 1F375.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+coffee|img/coffee.jpg|OpenMoji 17.0.0 (openmoji.org) 2615.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+juice|img/juice.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9C3.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+knife|img/knife.jpg|OpenMoji 17.0.0 (openmoji.org) 1F52A.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+fork|img/fork.jpg|OpenMoji 17.0.0 (openmoji.org) 1F374.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+spoon|img/spoon.jpg|OpenMoji 17.0.0 (openmoji.org) 1F944.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+chopsticks|img/chopsticks.jpg|OpenMoji 17.0.0 (openmoji.org) 1F962.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+bowl|img/bowl.jpg|OpenMoji 17.0.0 (openmoji.org) 1F963.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+plate|img/plate.jpg|OpenMoji 17.0.0 (openmoji.org) 1F37D.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+cup|img/cup.jpg|OpenMoji 17.0.0 (openmoji.org) 1F964.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+kettle|img/kettle.jpg|OpenMoji 17.0.0 (openmoji.org) 1FAD6.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+pot|img/pot.jpg|OpenMoji 17.0.0 (openmoji.org) 1F372.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+fridge|img/fridge.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9CA.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+scissors|img/scissors.jpg|OpenMoji 17.0.0 (openmoji.org) 2702.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+bed|img/bed.jpg|OpenMoji 17.0.0 (openmoji.org) 1F6CF.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+chair|img/chair.jpg|OpenMoji 17.0.0 (openmoji.org) 1FA91.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+door|img/door.jpg|OpenMoji 17.0.0 (openmoji.org) 1F6AA.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+window|img/window.jpg|OpenMoji 17.0.0 (openmoji.org) 1FA9F.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+key|img/key.jpg|OpenMoji 17.0.0 (openmoji.org) 1F511.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+phone|img/phone.jpg|OpenMoji 17.0.0 (openmoji.org) 1F4F1.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+tv|img/tv.jpg|OpenMoji 17.0.0 (openmoji.org) 1F4FA.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+clock|img/clock.jpg|OpenMoji 17.0.0 (openmoji.org) 1F550.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+lamp|img/lamp.jpg|OpenMoji 17.0.0 (openmoji.org) 1F4A1.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+toothbrush|img/toothbrush.jpg|OpenMoji 17.0.0 (openmoji.org) 1FAA5.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+soap|img/soap.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9FC.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+toilet|img/toilet.jpg|OpenMoji 17.0.0 (openmoji.org) 1F6BD.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+umbrella|img/umbrella.jpg|OpenMoji 17.0.0 (openmoji.org) 2602.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+bag|img/bag.jpg|OpenMoji 17.0.0 (openmoji.org) 1F45C.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+glasses|img/glasses.jpg|OpenMoji 17.0.0 (openmoji.org) 1F453.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+money|img/money.jpg|OpenMoji 17.0.0 (openmoji.org) 1F4B0.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+book|img/book.jpg|OpenMoji 17.0.0 (openmoji.org) 1F4D6.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+newspaper|img/newspaper.jpg|OpenMoji 17.0.0 (openmoji.org) 1F4F0.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+pen|img/pen.jpg|OpenMoji 17.0.0 (openmoji.org) 1F58A.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+medicine|img/medicine.jpg|OpenMoji 17.0.0 (openmoji.org) 1F48A.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+broom|img/broom.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9F9.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+bucket|img/bucket.jpg|OpenMoji 17.0.0 (openmoji.org) 1FAA3.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+candle|img/candle.jpg|OpenMoji 17.0.0 (openmoji.org) 1F56F.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+battery|img/battery.jpg|OpenMoji 17.0.0 (openmoji.org) 1F50B.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+camera|img/camera.jpg|OpenMoji 17.0.0 (openmoji.org) 1F4F7.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+computer|img/computer.jpg|OpenMoji 17.0.0 (openmoji.org) 1F4BB.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+gift|img/gift.jpg|OpenMoji 17.0.0 (openmoji.org) 1F381.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+ball|img/ball.jpg|OpenMoji 17.0.0 (openmoji.org) 26BD.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+guitar|img/guitar.jpg|OpenMoji 17.0.0 (openmoji.org) 1F3B8.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+watch|img/watch.jpg|OpenMoji 17.0.0 (openmoji.org) 231A.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+shirt|img/shirt.jpg|OpenMoji 17.0.0 (openmoji.org) 1F455.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+trousers|img/trousers.jpg|OpenMoji 17.0.0 (openmoji.org) 1F456.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+shoes|img/shoes.jpg|OpenMoji 17.0.0 (openmoji.org) 1F45F.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+socks|img/socks.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9E6.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+hat|img/hat.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9E2.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+coat|img/coat.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9E5.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+dress|img/dress.jpg|OpenMoji 17.0.0 (openmoji.org) 1F457.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+ring|img/ring.jpg|OpenMoji 17.0.0 (openmoji.org) 1F48D.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+hand|img/hand.jpg|OpenMoji 17.0.0 (openmoji.org) 270B.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+foot|img/foot.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9B6.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+eye|img/eye.jpg|OpenMoji 17.0.0 (openmoji.org) 1F441.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+ear|img/ear.jpg|OpenMoji 17.0.0 (openmoji.org) 1F442.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+nose|img/nose.jpg|OpenMoji 17.0.0 (openmoji.org) 1F443.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+mouth|img/mouth.jpg|OpenMoji 17.0.0 (openmoji.org) 1F444.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+leg|img/leg.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9B5.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+arm|img/arm.jpg|OpenMoji 17.0.0 (openmoji.org) 1F4AA.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+tooth|img/tooth.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9B7.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+heart|img/heart.jpg|OpenMoji 17.0.0 (openmoji.org) 2764.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+mother|img/mother.jpg|OpenMoji 17.0.0 (openmoji.org) 1F469.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+father|img/father.jpg|OpenMoji 17.0.0 (openmoji.org) 1F468.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+baby|img/baby.jpg|OpenMoji 17.0.0 (openmoji.org) 1F476.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+doctor|img/doctor.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9D1-200D-2695-FE0F.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+grandmother|img/grandmother.jpg|OpenMoji 17.0.0 (openmoji.org) 1F475.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+grandfather|img/grandfather.jpg|OpenMoji 17.0.0 (openmoji.org) 1F474.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+dog|img/dog.jpg|OpenMoji 17.0.0 (openmoji.org) 1F415.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+cat|img/cat.jpg|OpenMoji 17.0.0 (openmoji.org) 1F408.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+bird|img/bird.jpg|OpenMoji 17.0.0 (openmoji.org) 1F426.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+fish|img/fish.jpg|OpenMoji 17.0.0 (openmoji.org) 1F41F.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+horse|img/horse.jpg|OpenMoji 17.0.0 (openmoji.org) 1F40E.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+cow|img/cow.jpg|OpenMoji 17.0.0 (openmoji.org) 1F404.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+pig|img/pig.jpg|OpenMoji 17.0.0 (openmoji.org) 1F416.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+rabbit|img/rabbit.jpg|OpenMoji 17.0.0 (openmoji.org) 1F407.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+rat|img/rat.jpg|OpenMoji 17.0.0 (openmoji.org) 1F400.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+duck|img/duck.jpg|OpenMoji 17.0.0 (openmoji.org) 1F986.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+tiger|img/tiger.jpg|OpenMoji 17.0.0 (openmoji.org) 1F405.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+elephant|img/elephant.jpg|OpenMoji 17.0.0 (openmoji.org) 1F418.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+monkey|img/monkey.jpg|OpenMoji 17.0.0 (openmoji.org) 1F412.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+car|img/car.jpg|OpenMoji 17.0.0 (openmoji.org) 1F697.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+bus|img/bus.jpg|OpenMoji 17.0.0 (openmoji.org) 1F68C.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+train|img/train.jpg|OpenMoji 17.0.0 (openmoji.org) 1F686.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+bicycle|img/bicycle.jpg|OpenMoji 17.0.0 (openmoji.org) 1F6B2.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+taxi|img/taxi.jpg|OpenMoji 17.0.0 (openmoji.org) 1F695.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+plane|img/plane.jpg|OpenMoji 17.0.0 (openmoji.org) 2708.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+boat|img/boat.jpg|OpenMoji 17.0.0 (openmoji.org) 1F6A2.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+mtr|img/mtr.jpg|OpenMoji 17.0.0 (openmoji.org) 1F687.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+house|img/house.jpg|OpenMoji 17.0.0 (openmoji.org) 1F3E0.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+hospital|img/hospital.jpg|OpenMoji 17.0.0 (openmoji.org) 1F3E5.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+shop|img/shop.jpg|OpenMoji 17.0.0 (openmoji.org) 1F3EA.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+tree|img/tree.jpg|OpenMoji 17.0.0 (openmoji.org) 1F333.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+flower|img/flower.jpg|OpenMoji 17.0.0 (openmoji.org) 1F338.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+sun|img/sun.jpg|OpenMoji 17.0.0 (openmoji.org) 2600.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+moon|img/moon.jpg|OpenMoji 17.0.0 (openmoji.org) 1F319.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+rain|img/rain.jpg|OpenMoji 17.0.0 (openmoji.org) 1F327.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+star|img/star.jpg|OpenMoji 17.0.0 (openmoji.org) 2B50.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+peach|img/peach.jpg|OpenMoji 17.0.0 (openmoji.org) 1F351.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+mango|img/mango.jpg|OpenMoji 17.0.0 (openmoji.org) 1F96D.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+cherry|img/cherry.jpg|OpenMoji 17.0.0 (openmoji.org) 1F352.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+kiwi|img/kiwi.jpg|OpenMoji 17.0.0 (openmoji.org) 1F95D.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+coconut|img/coconut.jpg|OpenMoji 17.0.0 (openmoji.org) 1F965.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+mushroom|img/mushroom.jpg|OpenMoji 17.0.0 (openmoji.org) 1F344.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+onion|img/onion.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9C5.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+garlic|img/garlic.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9C4.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+ginger|img/ginger.jpg|OpenMoji 17.0.0 (openmoji.org) 1FADA.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+cucumber|img/cucumber.jpg|OpenMoji 17.0.0 (openmoji.org) 1F952.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+pepper|img/pepper.jpg|OpenMoji 17.0.0 (openmoji.org) 1F336.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+broccoli|img/broccoli.jpg|OpenMoji 17.0.0 (openmoji.org) 1F966.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+eggplant|img/eggplant.jpg|OpenMoji 17.0.0 (openmoji.org) 1F346.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+pumpkin|img/pumpkin.jpg|OpenMoji 17.0.0 (openmoji.org) 1F383.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+cabbage|img/cabbage.jpg|OpenMoji 17.0.0 (openmoji.org) 1F96C.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+sweetpotato|img/sweetpotato.jpg|OpenMoji 17.0.0 (openmoji.org) 1F360.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+peas|img/peas.jpg|OpenMoji 17.0.0 (openmoji.org) 1FADB.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+pork|img/pork.jpg|OpenMoji 17.0.0 (openmoji.org) 1F969.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+beef|img/beef.jpg|OpenMoji 17.0.0 (openmoji.org) 1F969.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+shrimp|img/shrimp.jpg|OpenMoji 17.0.0 (openmoji.org) 1F990.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+crab|img/crab.jpg|OpenMoji 17.0.0 (openmoji.org) 1F980.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+sausage|img/sausage.jpg|OpenMoji 17.0.0 (openmoji.org) 1F32D.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+dumpling|img/dumpling.jpg|OpenMoji 17.0.0 (openmoji.org) 1F95F.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+pizza|img/pizza.jpg|OpenMoji 17.0.0 (openmoji.org) 1F355.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+sandwich|img/sandwich.jpg|OpenMoji 17.0.0 (openmoji.org) 1F96A.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+burger|img/burger.jpg|OpenMoji 17.0.0 (openmoji.org) 1F354.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+chips|img/chips.jpg|OpenMoji 17.0.0 (openmoji.org) 1F35F.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+pancake|img/pancake.jpg|OpenMoji 17.0.0 (openmoji.org) 1F95E.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+honey|img/honey.jpg|OpenMoji 17.0.0 (openmoji.org) 1F36F.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+salt|img/salt.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9C2.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+beer|img/beer.jpg|OpenMoji 17.0.0 (openmoji.org) 1F37A.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+wine|img/wine.jpg|OpenMoji 17.0.0 (openmoji.org) 1F377.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+cola|img/cola.jpg|OpenMoji 17.0.0 (openmoji.org) 1F964.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+wok|img/wok.jpg|OpenMoji 17.0.0 (openmoji.org) 1F373.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+tap|img/tap.jpg|OpenMoji 17.0.0 (openmoji.org) 1F6B0.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+bottle|img/bottle.jpg|OpenMoji 17.0.0 (openmoji.org) 1F37C.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+glass|img/glass.jpg|OpenMoji 17.0.0 (openmoji.org) 1F95B.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+mug|img/mug.jpg|OpenMoji 17.0.0 (openmoji.org) 2615.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+sofa|img/sofa.jpg|OpenMoji 17.0.0 (openmoji.org) 1F6CB.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+mirror|img/mirror.jpg|OpenMoji 17.0.0 (openmoji.org) 1FA9E.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+shower|img/shower.jpg|OpenMoji 17.0.0 (openmoji.org) 1F6BF.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+bathtub|img/bathtub.jpg|OpenMoji 17.0.0 (openmoji.org) 1F6C1.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+razor|img/razor.jpg|OpenMoji 17.0.0 (openmoji.org) 1FA92.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+radio|img/radio.jpg|OpenMoji 17.0.0 (openmoji.org) 1F4FB.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+mobile|img/mobile.jpg|OpenMoji 17.0.0 (openmoji.org) 1F4F1.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+charger|img/charger.jpg|OpenMoji 17.0.0 (openmoji.org) 1F50C.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+wheelchair|img/wheelchair.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9BD.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+walkingstick|img/walkingstick.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9AF.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+bandage|img/bandage.jpg|OpenMoji 17.0.0 (openmoji.org) 1FA79.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+thermometer|img/thermometer.jpg|OpenMoji 17.0.0 (openmoji.org) 1F321.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+pill|img/pill.jpg|OpenMoji 17.0.0 (openmoji.org) 1F48A.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+syringe|img/syringe.jpg|OpenMoji 17.0.0 (openmoji.org) 1F489.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+envelope|img/envelope.jpg|OpenMoji 17.0.0 (openmoji.org) 2709.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+paper|img/paper.jpg|OpenMoji 17.0.0 (openmoji.org) 1F4C4.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+pencil|img/pencil.jpg|OpenMoji 17.0.0 (openmoji.org) 270F.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+notebook|img/notebook.jpg|OpenMoji 17.0.0 (openmoji.org) 1F4D3.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+calendar|img/calendar.jpg|OpenMoji 17.0.0 (openmoji.org) 1F4C5.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+wallet|img/wallet.jpg|OpenMoji 17.0.0 (openmoji.org) 1F45B.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+card|img/card.jpg|OpenMoji 17.0.0 (openmoji.org) 1F4B3.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+scarf|img/scarf.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9E3.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+gloves|img/gloves.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9E4.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+tshirt|img/tshirt.jpg|OpenMoji 17.0.0 (openmoji.org) 1F455.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+shorts|img/shorts.jpg|OpenMoji 17.0.0 (openmoji.org) 1FA73.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+slippers|img/slippers.jpg|OpenMoji 17.0.0 (openmoji.org) 1FA74.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+son|img/son.jpg|OpenMoji 17.0.0 (openmoji.org) 1F466.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+daughter|img/daughter.jpg|OpenMoji 17.0.0 (openmoji.org) 1F467.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+husband|img/husband.jpg|OpenMoji 17.0.0 (openmoji.org) 1F935.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+wife|img/wife.jpg|OpenMoji 17.0.0 (openmoji.org) 1F470.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+friend|img/friend.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9D1-200D-1F91D-200D-1F9D1.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+nurse|img/nurse.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9D1-200D-2695-FE0F.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+teacher|img/teacher.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9D1-200D-1F3EB.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+policeman|img/policeman.jpg|OpenMoji 17.0.0 (openmoji.org) 1F46E.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+cook|img/cook.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9D1-200D-1F373.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+boy|img/boy.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9D2.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+old_man|img/old_man.jpg|OpenMoji 17.0.0 (openmoji.org) 1F474.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+old_woman|img/old_woman.jpg|OpenMoji 17.0.0 (openmoji.org) 1F475.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+school|img/school.jpg|OpenMoji 17.0.0 (openmoji.org) 1F3EB.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+park|img/park.jpg|OpenMoji 17.0.0 (openmoji.org) 1F3DE.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+restaurant|img/restaurant.jpg|OpenMoji 17.0.0 (openmoji.org) 1F37D.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+bank|img/bank.jpg|OpenMoji 17.0.0 (openmoji.org) 1F3E6.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+bedroom|img/bedroom.jpg|OpenMoji 17.0.0 (openmoji.org) 1F6CF.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+beach|img/beach.jpg|OpenMoji 17.0.0 (openmoji.org) 1F3D6.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+mountain|img/mountain.jpg|OpenMoji 17.0.0 (openmoji.org) 26F0.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+sea|img/sea.jpg|OpenMoji 17.0.0 (openmoji.org) 1F30A.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+cloud|img/cloud.jpg|OpenMoji 17.0.0 (openmoji.org) 2601.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+snow|img/snow.jpg|OpenMoji 17.0.0 (openmoji.org) 2744.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+wind|img/wind.jpg|OpenMoji 17.0.0 (openmoji.org) 1F4A8.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+fire|img/fire.jpg|OpenMoji 17.0.0 (openmoji.org) 1F525.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+rainbow|img/rainbow.jpg|OpenMoji 17.0.0 (openmoji.org) 1F308.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+leaf|img/leaf.jpg|OpenMoji 17.0.0 (openmoji.org) 1F343.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+butterfly|img/butterfly.jpg|OpenMoji 17.0.0 (openmoji.org) 1F98B.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+bee|img/bee.jpg|OpenMoji 17.0.0 (openmoji.org) 1F41D.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+ant|img/ant.jpg|OpenMoji 17.0.0 (openmoji.org) 1F41C.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+frog|img/frog.jpg|OpenMoji 17.0.0 (openmoji.org) 1F438.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+snake|img/snake.jpg|OpenMoji 17.0.0 (openmoji.org) 1F40D.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+turtle|img/turtle.jpg|OpenMoji 17.0.0 (openmoji.org) 1F422.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+sheep|img/sheep.jpg|OpenMoji 17.0.0 (openmoji.org) 1F411.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+lion|img/lion.jpg|OpenMoji 17.0.0 (openmoji.org) 1F981.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+panda|img/panda.jpg|OpenMoji 17.0.0 (openmoji.org) 1F43C.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+eat|img/eat.jpg|OpenMoji 17.0.0 (openmoji.org) 1F37D.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+drink_v|img/drink_v.jpg|OpenMoji 17.0.0 (openmoji.org) 1F964.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+sleep|img/sleep.jpg|OpenMoji 17.0.0 (openmoji.org) 1F634.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+walk|img/walk.jpg|OpenMoji 17.0.0 (openmoji.org) 1F6B6.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+run|img/run.jpg|OpenMoji 17.0.0 (openmoji.org) 1F3C3.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+sit|img/sit.jpg|OpenMoji 17.0.0 (openmoji.org) 1FA91.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+stand|img/stand.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9CD.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+wash|img/wash.jpg|OpenMoji 17.0.0 (openmoji.org) 1F6BF.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+cook_v|img/cook_v.jpg|OpenMoji 17.0.0 (openmoji.org) 1F373.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+read_v|img/read_v.jpg|OpenMoji 17.0.0 (openmoji.org) 1F4D6.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+write_v|img/write_v.jpg|OpenMoji 17.0.0 (openmoji.org) 270D.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+cry|img/cry.jpg|OpenMoji 17.0.0 (openmoji.org) 1F622.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+laugh|img/laugh.jpg|OpenMoji 17.0.0 (openmoji.org) 1F602.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+talk|img/talk.jpg|OpenMoji 17.0.0 (openmoji.org) 1F5E3.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+sing|img/sing.jpg|OpenMoji 17.0.0 (openmoji.org) 1F3A4.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+dance|img/dance.jpg|OpenMoji 17.0.0 (openmoji.org) 1F483.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+swim|img/swim.jpg|OpenMoji 17.0.0 (openmoji.org) 1F3CA.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+drive|img/drive.jpg|OpenMoji 17.0.0 (openmoji.org) 1F697.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+open|img/open.jpg|OpenMoji 17.0.0 (openmoji.org) 1F513.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+close|img/close.jpg|OpenMoji 17.0.0 (openmoji.org) 1F512.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+give|img/give.jpg|OpenMoji 17.0.0 (openmoji.org) 1F932.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+wave|img/wave.jpg|OpenMoji 17.0.0 (openmoji.org) 1F44B.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+point|img/point.jpg|OpenMoji 17.0.0 (openmoji.org) 1F449.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+clap|img/clap.jpg|OpenMoji 17.0.0 (openmoji.org) 1F44F.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+think|img/think.jpg|OpenMoji 17.0.0 (openmoji.org) 1F914.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+listen|img/listen.jpg|OpenMoji 17.0.0 (openmoji.org) 1F442.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+look|img/look.jpg|OpenMoji 17.0.0 (openmoji.org) 1F440.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+brush_teeth|img/brush_teeth.jpg|OpenMoji 17.0.0 (openmoji.org) 1FAA5.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+happy|img/happy.jpg|OpenMoji 17.0.0 (openmoji.org) 1F600.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+sad|img/sad.jpg|OpenMoji 17.0.0 (openmoji.org) 1F622.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+angry|img/angry.jpg|OpenMoji 17.0.0 (openmoji.org) 1F620.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+tired|img/tired.jpg|OpenMoji 17.0.0 (openmoji.org) 1F62B.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+cold|img/cold.jpg|OpenMoji 17.0.0 (openmoji.org) 1F976.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+hot|img/hot.jpg|OpenMoji 17.0.0 (openmoji.org) 1F975.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+pain|img/pain.jpg|OpenMoji 17.0.0 (openmoji.org) 1F915.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+apple|audio/apple.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+apple|audio/apple.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+orange|audio/orange.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+orange|audio/orange.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+banana|audio/banana.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+banana|audio/banana.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+grapes|audio/grapes.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+grapes|audio/grapes.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+strawberry|audio/strawberry.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+strawberry|audio/strawberry.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+watermelon|audio/watermelon.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+watermelon|audio/watermelon.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pear|audio/pear.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pear|audio/pear.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+lemon|audio/lemon.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+lemon|audio/lemon.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pineapple|audio/pineapple.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pineapple|audio/pineapple.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+rice|audio/rice.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+rice|audio/rice.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+noodles|audio/noodles.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+noodles|audio/noodles.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bread|audio/bread.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bread|audio/bread.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+egg|audio/egg.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+egg|audio/egg.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+milk|audio/milk.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+milk|audio/milk.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cheese|audio/cheese.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cheese|audio/cheese.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+chocolate|audio/chocolate.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+chocolate|audio/chocolate.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+icecream|audio/icecream.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+icecream|audio/icecream.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cake|audio/cake.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cake|audio/cake.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+biscuit|audio/biscuit.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+biscuit|audio/biscuit.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+candy|audio/candy.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+candy|audio/candy.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+chicken|audio/chicken.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+chicken|audio/chicken.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+vegetable|audio/vegetable.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+vegetable|audio/vegetable.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+carrot|audio/carrot.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+carrot|audio/carrot.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+potato|audio/potato.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+potato|audio/potato.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+tomato|audio/tomato.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+tomato|audio/tomato.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+corn|audio/corn.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+corn|audio/corn.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+soup|audio/soup.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+soup|audio/soup.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+peanut|audio/peanut.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+peanut|audio/peanut.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+water|audio/water.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+water|audio/water.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+tea|audio/tea.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+tea|audio/tea.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+coffee|audio/coffee.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+coffee|audio/coffee.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+juice|audio/juice.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+juice|audio/juice.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+knife|audio/knife.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+knife|audio/knife.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+fork|audio/fork.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+fork|audio/fork.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+spoon|audio/spoon.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+spoon|audio/spoon.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+chopsticks|audio/chopsticks.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+chopsticks|audio/chopsticks.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bowl|audio/bowl.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bowl|audio/bowl.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+plate|audio/plate.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+plate|audio/plate.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cup|audio/cup.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cup|audio/cup.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+kettle|audio/kettle.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+kettle|audio/kettle.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pot|audio/pot.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pot|audio/pot.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+fridge|audio/fridge.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+fridge|audio/fridge.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+scissors|audio/scissors.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+scissors|audio/scissors.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bed|audio/bed.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bed|audio/bed.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+chair|audio/chair.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+chair|audio/chair.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+door|audio/door.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+door|audio/door.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+window|audio/window.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+window|audio/window.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+key|audio/key.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+key|audio/key.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+phone|audio/phone.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+phone|audio/phone.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+tv|audio/tv.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+tv|audio/tv.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+clock|audio/clock.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+clock|audio/clock.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+lamp|audio/lamp.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+lamp|audio/lamp.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+toothbrush|audio/toothbrush.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+toothbrush|audio/toothbrush.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+soap|audio/soap.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+soap|audio/soap.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+toilet|audio/toilet.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+toilet|audio/toilet.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+umbrella|audio/umbrella.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+umbrella|audio/umbrella.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bag|audio/bag.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bag|audio/bag.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+glasses|audio/glasses.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+glasses|audio/glasses.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+money|audio/money.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+money|audio/money.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+book|audio/book.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+book|audio/book.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+newspaper|audio/newspaper.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+newspaper|audio/newspaper.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pen|audio/pen.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pen|audio/pen.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+medicine|audio/medicine.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+medicine|audio/medicine.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+broom|audio/broom.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+broom|audio/broom.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bucket|audio/bucket.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bucket|audio/bucket.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+candle|audio/candle.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+candle|audio/candle.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+battery|audio/battery.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+battery|audio/battery.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+camera|audio/camera.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+camera|audio/camera.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+computer|audio/computer.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+computer|audio/computer.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+gift|audio/gift.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+gift|audio/gift.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+ball|audio/ball.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+ball|audio/ball.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+guitar|audio/guitar.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+guitar|audio/guitar.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+watch|audio/watch.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+watch|audio/watch.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+shirt|audio/shirt.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+shirt|audio/shirt.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+trousers|audio/trousers.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+trousers|audio/trousers.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+shoes|audio/shoes.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+shoes|audio/shoes.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+socks|audio/socks.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+socks|audio/socks.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+hat|audio/hat.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+hat|audio/hat.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+coat|audio/coat.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+coat|audio/coat.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+dress|audio/dress.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+dress|audio/dress.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+ring|audio/ring.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+ring|audio/ring.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+hand|audio/hand.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+hand|audio/hand.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+foot|audio/foot.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+foot|audio/foot.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+eye|audio/eye.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+eye|audio/eye.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+ear|audio/ear.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+ear|audio/ear.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+nose|audio/nose.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+nose|audio/nose.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+mouth|audio/mouth.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+mouth|audio/mouth.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+leg|audio/leg.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+leg|audio/leg.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+arm|audio/arm.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+arm|audio/arm.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+tooth|audio/tooth.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+tooth|audio/tooth.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+heart|audio/heart.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+heart|audio/heart.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+mother|audio/mother.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+mother|audio/mother.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+father|audio/father.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+father|audio/father.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+baby|audio/baby.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+baby|audio/baby.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+doctor|audio/doctor.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+doctor|audio/doctor.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+grandmother|audio/grandmother.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+grandmother|audio/grandmother.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+grandfather|audio/grandfather.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+grandfather|audio/grandfather.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+dog|audio/dog.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+dog|audio/dog.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cat|audio/cat.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cat|audio/cat.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bird|audio/bird.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bird|audio/bird.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+fish|audio/fish.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+fish|audio/fish.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+horse|audio/horse.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+horse|audio/horse.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cow|audio/cow.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cow|audio/cow.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pig|audio/pig.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pig|audio/pig.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+rabbit|audio/rabbit.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+rabbit|audio/rabbit.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+rat|audio/rat.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+rat|audio/rat.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+duck|audio/duck.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+duck|audio/duck.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+tiger|audio/tiger.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+tiger|audio/tiger.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+elephant|audio/elephant.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+elephant|audio/elephant.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+monkey|audio/monkey.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+monkey|audio/monkey.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+car|audio/car.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+car|audio/car.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bus|audio/bus.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bus|audio/bus.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+train|audio/train.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+train|audio/train.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bicycle|audio/bicycle.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bicycle|audio/bicycle.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+taxi|audio/taxi.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+taxi|audio/taxi.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+plane|audio/plane.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+plane|audio/plane.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+boat|audio/boat.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+boat|audio/boat.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+mtr|audio/mtr.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+mtr|audio/mtr.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+house|audio/house.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+house|audio/house.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+hospital|audio/hospital.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+hospital|audio/hospital.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+shop|audio/shop.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+shop|audio/shop.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+tree|audio/tree.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+tree|audio/tree.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+flower|audio/flower.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+flower|audio/flower.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sun|audio/sun.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sun|audio/sun.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+moon|audio/moon.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+moon|audio/moon.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+rain|audio/rain.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+rain|audio/rain.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+star|audio/star.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+star|audio/star.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+peach|audio/peach.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+peach|audio/peach.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+mango|audio/mango.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+mango|audio/mango.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cherry|audio/cherry.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cherry|audio/cherry.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+kiwi|audio/kiwi.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+kiwi|audio/kiwi.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+coconut|audio/coconut.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+coconut|audio/coconut.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+durian|audio/durian.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+durian|audio/durian.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+lychee|audio/lychee.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+lychee|audio/lychee.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+dragonfruit|audio/dragonfruit.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+dragonfruit|audio/dragonfruit.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+mushroom|audio/mushroom.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+mushroom|audio/mushroom.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+onion|audio/onion.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+onion|audio/onion.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+garlic|audio/garlic.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+garlic|audio/garlic.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+ginger|audio/ginger.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+ginger|audio/ginger.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cucumber|audio/cucumber.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cucumber|audio/cucumber.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pepper|audio/pepper.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pepper|audio/pepper.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+broccoli|audio/broccoli.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+broccoli|audio/broccoli.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+eggplant|audio/eggplant.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+eggplant|audio/eggplant.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pumpkin|audio/pumpkin.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pumpkin|audio/pumpkin.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cabbage|audio/cabbage.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cabbage|audio/cabbage.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sweetpotato|audio/sweetpotato.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sweetpotato|audio/sweetpotato.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+peas|audio/peas.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+peas|audio/peas.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pork|audio/pork.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pork|audio/pork.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+beef|audio/beef.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+beef|audio/beef.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+shrimp|audio/shrimp.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+shrimp|audio/shrimp.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+crab|audio/crab.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+crab|audio/crab.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sausage|audio/sausage.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sausage|audio/sausage.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+tofu|audio/tofu.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+tofu|audio/tofu.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+dumpling|audio/dumpling.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+dumpling|audio/dumpling.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+congee|audio/congee.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+congee|audio/congee.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pizza|audio/pizza.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pizza|audio/pizza.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sandwich|audio/sandwich.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sandwich|audio/sandwich.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+burger|audio/burger.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+burger|audio/burger.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+chips|audio/chips.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+chips|audio/chips.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pancake|audio/pancake.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pancake|audio/pancake.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+honey|audio/honey.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+honey|audio/honey.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+salt|audio/salt.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+salt|audio/salt.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sugar|audio/sugar.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sugar|audio/sugar.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+oil|audio/oil.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+oil|audio/oil.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+beer|audio/beer.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+beer|audio/beer.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+wine|audio/wine.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+wine|audio/wine.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+soymilk|audio/soymilk.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+soymilk|audio/soymilk.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cola|audio/cola.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cola|audio/cola.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+milktea|audio/milktea.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+milktea|audio/milktea.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+chopping_board|audio/chopping_board.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+chopping_board|audio/chopping_board.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+wok|audio/wok.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+wok|audio/wok.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+ricecooker|audio/ricecooker.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+ricecooker|audio/ricecooker.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+oven|audio/oven.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+oven|audio/oven.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+microwave|audio/microwave.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+microwave|audio/microwave.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+tap|audio/tap.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+tap|audio/tap.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sink|audio/sink.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sink|audio/sink.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bottle|audio/bottle.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bottle|audio/bottle.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+glass|audio/glass.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+glass|audio/glass.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+mug|audio/mug.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+mug|audio/mug.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sofa|audio/sofa.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sofa|audio/sofa.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+table|audio/table.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+table|audio/table.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+wardrobe|audio/wardrobe.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+wardrobe|audio/wardrobe.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pillow|audio/pillow.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pillow|audio/pillow.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+blanket|audio/blanket.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+blanket|audio/blanket.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+mirror|audio/mirror.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+mirror|audio/mirror.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+towel|audio/towel.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+towel|audio/towel.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+shower|audio/shower.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+shower|audio/shower.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bathtub|audio/bathtub.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bathtub|audio/bathtub.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+toothpaste|audio/toothpaste.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+toothpaste|audio/toothpaste.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+comb|audio/comb.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+comb|audio/comb.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+razor|audio/razor.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+razor|audio/razor.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+tissue|audio/tissue.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+tissue|audio/tissue.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+fan|audio/fan.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+fan|audio/fan.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+aircon|audio/aircon.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+aircon|audio/aircon.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+washing_machine|audio/washing_machine.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+washing_machine|audio/washing_machine.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+iron|audio/iron.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+iron|audio/iron.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+vacuum|audio/vacuum.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+vacuum|audio/vacuum.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+remote|audio/remote.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+remote|audio/remote.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+radio|audio/radio.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+radio|audio/radio.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+mobile|audio/mobile.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+mobile|audio/mobile.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+charger|audio/charger.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+charger|audio/charger.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+wheelchair|audio/wheelchair.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+wheelchair|audio/wheelchair.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+walkingstick|audio/walkingstick.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+walkingstick|audio/walkingstick.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bandage|audio/bandage.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bandage|audio/bandage.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+thermometer|audio/thermometer.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+thermometer|audio/thermometer.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pill|audio/pill.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pill|audio/pill.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+syringe|audio/syringe.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+syringe|audio/syringe.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+envelope|audio/envelope.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+envelope|audio/envelope.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+stamp|audio/stamp.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+stamp|audio/stamp.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+paper|audio/paper.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+paper|audio/paper.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pencil|audio/pencil.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pencil|audio/pencil.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+notebook|audio/notebook.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+notebook|audio/notebook.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+calendar|audio/calendar.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+calendar|audio/calendar.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+wallet|audio/wallet.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+wallet|audio/wallet.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+card|audio/card.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+card|audio/card.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+necklace|audio/necklace.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+necklace|audio/necklace.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+earrings|audio/earrings.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+earrings|audio/earrings.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+scarf|audio/scarf.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+scarf|audio/scarf.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+gloves|audio/gloves.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+gloves|audio/gloves.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+jacket|audio/jacket.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+jacket|audio/jacket.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+tshirt|audio/tshirt.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+tshirt|audio/tshirt.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+shorts|audio/shorts.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+shorts|audio/shorts.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pyjamas|audio/pyjamas.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pyjamas|audio/pyjamas.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+slippers|audio/slippers.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+slippers|audio/slippers.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+belt|audio/belt.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+belt|audio/belt.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+face|audio/face.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+face|audio/face.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+head|audio/head.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+head|audio/head.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+hair|audio/hair.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+hair|audio/hair.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+neck|audio/neck.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+neck|audio/neck.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+shoulder|audio/shoulder.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+shoulder|audio/shoulder.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+back|audio/back.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+back|audio/back.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+stomach|audio/stomach.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+stomach|audio/stomach.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+knee|audio/knee.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+knee|audio/knee.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+finger|audio/finger.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+finger|audio/finger.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+thumb|audio/thumb.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+thumb|audio/thumb.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+toe|audio/toe.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+toe|audio/toe.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+tongue|audio/tongue.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+tongue|audio/tongue.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+lips|audio/lips.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+lips|audio/lips.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+chin|audio/chin.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+chin|audio/chin.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+brain|audio/brain.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+brain|audio/brain.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+son|audio/son.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+son|audio/son.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+daughter|audio/daughter.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+daughter|audio/daughter.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+brother|audio/brother.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+brother|audio/brother.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sister|audio/sister.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sister|audio/sister.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+husband|audio/husband.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+husband|audio/husband.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+wife|audio/wife.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+wife|audio/wife.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+friend|audio/friend.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+friend|audio/friend.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+nurse|audio/nurse.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+nurse|audio/nurse.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+teacher|audio/teacher.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+teacher|audio/teacher.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+policeman|audio/policeman.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+policeman|audio/policeman.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cook|audio/cook.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cook|audio/cook.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+driver|audio/driver.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+driver|audio/driver.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+boy|audio/boy.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+boy|audio/boy.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+girl|audio/girl.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+girl|audio/girl.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+old_man|audio/old_man.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+old_man|audio/old_man.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+old_woman|audio/old_woman.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+old_woman|audio/old_woman.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+school|audio/school.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+school|audio/school.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+park|audio/park.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+park|audio/park.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+market|audio/market.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+market|audio/market.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+restaurant|audio/restaurant.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+restaurant|audio/restaurant.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+supermarket|audio/supermarket.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+supermarket|audio/supermarket.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bank|audio/bank.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bank|audio/bank.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bathroom|audio/bathroom.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bathroom|audio/bathroom.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+kitchen_room|audio/kitchen_room.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+kitchen_room|audio/kitchen_room.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bedroom|audio/bedroom.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bedroom|audio/bedroom.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+livingroom|audio/livingroom.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+livingroom|audio/livingroom.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+garden|audio/garden.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+garden|audio/garden.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+street|audio/street.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+street|audio/street.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+beach|audio/beach.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+beach|audio/beach.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+mountain|audio/mountain.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+mountain|audio/mountain.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sea|audio/sea.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sea|audio/sea.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+river|audio/river.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+river|audio/river.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cloud|audio/cloud.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cloud|audio/cloud.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+snow|audio/snow.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+snow|audio/snow.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+wind|audio/wind.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+wind|audio/wind.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+fire|audio/fire.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+fire|audio/fire.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+rainbow|audio/rainbow.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+rainbow|audio/rainbow.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+leaf|audio/leaf.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+leaf|audio/leaf.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+grass|audio/grass.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+grass|audio/grass.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+butterfly|audio/butterfly.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+butterfly|audio/butterfly.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bee|audio/bee.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+bee|audio/bee.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+ant|audio/ant.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+ant|audio/ant.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+frog|audio/frog.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+frog|audio/frog.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+snake|audio/snake.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+snake|audio/snake.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+turtle|audio/turtle.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+turtle|audio/turtle.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sheep|audio/sheep.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sheep|audio/sheep.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+lion|audio/lion.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+lion|audio/lion.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+panda|audio/panda.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+panda|audio/panda.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+eat|audio/eat.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+eat|audio/eat.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+drink_v|audio/drink_v.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+drink_v|audio/drink_v.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sleep|audio/sleep.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sleep|audio/sleep.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+walk|audio/walk.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+walk|audio/walk.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+run|audio/run.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+run|audio/run.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sit|audio/sit.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sit|audio/sit.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+stand|audio/stand.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+stand|audio/stand.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+wash|audio/wash.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+wash|audio/wash.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cook_v|audio/cook_v.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cook_v|audio/cook_v.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+read_v|audio/read_v.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+read_v|audio/read_v.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+write_v|audio/write_v.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+write_v|audio/write_v.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cry|audio/cry.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cry|audio/cry.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+laugh|audio/laugh.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+laugh|audio/laugh.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+talk|audio/talk.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+talk|audio/talk.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sing|audio/sing.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sing|audio/sing.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+dance|audio/dance.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+dance|audio/dance.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+swim|audio/swim.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+swim|audio/swim.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+drive|audio/drive.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+drive|audio/drive.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+open|audio/open.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+open|audio/open.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+close|audio/close.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+close|audio/close.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+give|audio/give.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+give|audio/give.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+wave|audio/wave.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+wave|audio/wave.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+point|audio/point.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+point|audio/point.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+clap|audio/clap.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+clap|audio/clap.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+think|audio/think.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+think|audio/think.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+listen|audio/listen.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+listen|audio/listen.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+look|audio/look.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+look|audio/look.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+brush_teeth|audio/brush_teeth.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+brush_teeth|audio/brush_teeth.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+happy|audio/happy.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+happy|audio/happy.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sad|audio/sad.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sad|audio/sad.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+angry|audio/angry.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+angry|audio/angry.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+tired|audio/tired.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+tired|audio/tired.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+hungry|audio/hungry.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+hungry|audio/hungry.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+thirsty|audio/thirsty.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+thirsty|audio/thirsty.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cold|audio/cold.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+cold|audio/cold.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+hot|audio/hot.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+hot|audio/hot.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pain|audio/pain.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+pain|audio/pain.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
