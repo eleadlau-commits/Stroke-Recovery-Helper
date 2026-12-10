@@ -130,6 +130,7 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
 }
 
 /** Standard grouped settings page. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable private fun SettingsHome(c: Ctx, open: (CarerRoute) -> Unit) {
     var present by remember { mutableStateOf(c.store.carerPresent) }
     var minutes by remember { mutableIntStateOf(c.store.minutes) }
@@ -150,6 +151,22 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
         SettingRow("⏱️", "Session length", "$minutes minutes", trailing = {})
         Slider(minutes.toFloat(), { minutes = it.toInt(); c.store.minutes = minutes }, valueRange = 5f..30f, steps = 4, modifier = Modifier.padding(horizontal = 16.dp))
         SettingRow("🎮", "Games", "Switch games on or off, see game levels", { open(CarerRoute.GAMES) })
+        SectionHeader("Accessibility (patient side)")
+        var ts by remember { mutableStateOf(c.store.textScale) }; var tl by remember { mutableStateOf(c.store.tileScale) }
+        var hc by remember { mutableStateOf(c.store.highContrast) }; var mm by remember { mutableIntStateOf(c.store.matchMax) }
+        SettingRow("🔠", "Text size", null, trailing = {})
+        androidx.compose.foundation.layout.FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(1f to "Normal", 1.25f to "Large", 1.5f to "Extra large").forEach { (v, t) -> FilterChip(ts == v, { ts = v; c.store.textScale = v }, { Text(t) }) }
+        }
+        SettingRow("🔳", "Button and tile size", null, trailing = {})
+        androidx.compose.foundation.layout.FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(1f to "Normal", 1.25f to "Large", 1.5f to "Extra large").forEach { (v, t) -> FilterChip(tl == v, { tl = v; c.store.tileScale = v }, { Text(t) }) }
+        }
+        SettingRow("◐", "High contrast", "Black on white, darker buttons", trailing = { Switch(hc, { hc = it; c.store.highContrast = it }) })
+        SettingRow("🖼️", "Most pictures at once in Match", "Use 2 for very limited attention or vision", trailing = {})
+        androidx.compose.foundation.layout.FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(2, 3, 4).forEach { n -> FilterChip(mm == n, { mm = n; c.store.matchMax = n }, { Text("$n") }) }
+        }
         SectionHeader("Device")
         SettingRow("🔒", "Lock to Patient mode", "Opens straight to the patient's home. Hold the lock to get back here", trailing = { Switch(locked, { locked = it; c.store.lockPatient = it }) })
         OutlinedTextField(pin, { v -> pin = v.filter { it.isDigit() }.take(4); c.store.pin = if (pin.length == 4) pin else "" }, label = { Text("Carer PIN (4 digits, optional)") }, singleLine = true,

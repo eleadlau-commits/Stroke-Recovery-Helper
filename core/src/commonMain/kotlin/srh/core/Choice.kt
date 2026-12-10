@@ -26,7 +26,7 @@ class ChoiceQ(val target: String, val options: List<String>, val word: String, v
  */
 class ChoiceEngine(
     private val bank: Bank, private val lex: Lexicon, items: List<String>, val lang: Lang,
-    seed: Int = 1, startSize: Int = 2, private val distractorPool: Collection<String>? = null, private val clock: () -> Long = { 0L }, val sessionId: String = "choice", private val maxMs: Long = 15 * 60_000L,
+    seed: Int = 1, startSize: Int = 2, private val maxSize: Int = 4, private val distractorPool: Collection<String>? = null, private val clock: () -> Long = { 0L }, val sessionId: String = "choice", private val maxMs: Long = 15 * 60_000L,
     private val startedAt: Long = clock(),
 ) {
     private val rng = Random(seed)
@@ -35,7 +35,7 @@ class ChoiceEngine(
     private var drained = 0
     private var streakRight = 0
     private var streakMiss = 0
-    var size = startSize.coerceIn(2, 4); private set
+    var size = startSize.coerceIn(2, maxSize.coerceIn(2, 4)); private set
     private var shownAt = clock()
     private var cur: ChoiceQ? = null
     private var revealed: String? = null
@@ -89,7 +89,7 @@ class ChoiceEngine(
         val cls = if (ok) ErrorClass.CORRECT else lex.relation(id, q.target)?.let { ErrorClass.SEMANTIC } ?: if (lex.concept(id).category == lex.concept(q.target).category) ErrorClass.SEMANTIC else ErrorClass.UNRELATED
         events += "{\"type\":\"choice\",\"session\":\"$sessionId\",\"at\":${clock()},\"concept\":\"${q.target}\",\"lang\":\"$lang\",\"picked\":\"$id\",\"options\":${q.options.size},\"correct\":$ok,\"class\":\"$cls\",\"latencyMs\":${clock() - shownAt},\"again\":${q.repeatOfMiss}}"
         queue.removeFirst()
-        if (ok) { streakRight++; streakMiss = 0; if (streakRight >= 3 && size < 4) { size++; streakRight = 0 } }
+        if (ok) { streakRight++; streakMiss = 0; if (streakRight >= 3 && size < maxSize.coerceIn(2, 4)) { size++; streakRight = 0 } }
         else {
             streakMiss++; streakRight = 0; revealed = q.target
             if (!q.repeatOfMiss) queue.add(minOf(2, queue.size), q.target to true)

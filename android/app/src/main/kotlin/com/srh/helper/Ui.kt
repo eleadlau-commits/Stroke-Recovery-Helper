@@ -44,10 +44,23 @@ private val PatientType = Typography().let { t ->
         headlineSmall = st(t.headlineSmall), titleLarge = st(t.titleLarge), titleMedium = st(t.titleMedium), titleSmall = st(t.titleSmall), bodyLarge = st(t.bodyLarge), bodyMedium = st(t.bodyMedium),
         bodySmall = st(t.bodySmall), labelLarge = st(t.labelLarge), labelMedium = st(t.labelMedium), labelSmall = st(t.labelSmall))
 }
-@Composable fun PatientTheme(content: @Composable () -> Unit) = MaterialTheme(
-    colorScheme = lightColorScheme(primary = Pal.Teal, onPrimary = Color.White, background = Pal.Paper, surface = Pal.Paper, onBackground = Pal.Ink, onSurface = Pal.Ink, secondaryContainer = Pal.TealSoft, onSecondaryContainer = Pal.Ink),
-    typography = PatientType,
-) { ProvideTextStyle(androidx.compose.ui.text.TextStyle(fontFamily = AtkinsonFamily, color = Pal.Ink, letterSpacing = 0.2.sp, lineHeight = 1.3.em)) { content() } }
+/** Accessibility settings applied to the patient side: text size, tile size, high contrast. */
+data class Access(val textScale: Float = 1f, val tileScale: Float = 1f, val highContrast: Boolean = false)
+val LocalAccess = compositionLocalOf { Access() }
+
+@Composable fun PatientTheme(content: @Composable () -> Unit) {
+    val a = LocalAccess.current
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    val ink = if (a.highContrast) Color.Black else Pal.Ink
+    val bg = if (a.highContrast) Color.White else Pal.Paper
+    val primary = if (a.highContrast) Color(0xFF0B3C5D) else Pal.Teal
+    CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, d.fontScale * a.textScale)) {
+        MaterialTheme(
+            colorScheme = lightColorScheme(primary = primary, onPrimary = Color.White, background = bg, surface = bg, onBackground = ink, onSurface = ink, secondaryContainer = if (a.highContrast) Color(0xFFD6E4EE) else Pal.TealSoft, onSecondaryContainer = ink),
+            typography = PatientType,
+        ) { ProvideTextStyle(androidx.compose.ui.text.TextStyle(fontFamily = AtkinsonFamily, color = ink, letterSpacing = 0.2.sp, lineHeight = 1.3.em)) { content() } }
+    }
+}
 @Composable fun CarerTheme(content: @Composable () -> Unit) = MaterialTheme(
     colorScheme = lightColorScheme(primary = Color(0xFF4A5A68), onPrimary = Color.White, background = CarerBg, surface = CarerBg, onBackground = CarerInk, onSurface = CarerInk, secondaryContainer = Color(0xFFD5DAE0)),
     content = content,
@@ -114,7 +127,7 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
     val fg = when { !enabled -> Pal.Mute; soft -> Pal.TealDeep; else -> Color.White }
     val shape = RoundedCornerShape(22.dp)
     Box(
-        modifier.heightIn(min = 76.dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(shape).background(bg)
+        modifier.heightIn(min = (76f * LocalAccess.current.tileScale).dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(shape).background(bg)
             .clickable(interactionSource = src, indication = null, enabled = enabled, role = Role.Button) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }
             .padding(horizontal = 20.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center,

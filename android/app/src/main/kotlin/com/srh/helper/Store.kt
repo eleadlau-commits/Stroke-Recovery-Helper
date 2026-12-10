@@ -42,6 +42,20 @@ class Store(private val ctx: Context) {
     var hand: Hand
         get() = runCatching { Hand.valueOf(prefs.getString("hand", "EITHER")!!) }.getOrDefault(Hand.EITHER)
         set(v) { prefs.edit().putString("hand", v.name).apply() }
+    /** Accessibility for the patient side. */
+    var textScale: Float
+        get() = prefs.getFloat("textscale", 1f)
+        set(v) { prefs.edit().putFloat("textscale", v).apply() }
+    var tileScale: Float
+        get() = prefs.getFloat("tilescale", 1f)
+        set(v) { prefs.edit().putFloat("tilescale", v).apply() }
+    var highContrast: Boolean
+        get() = prefs.getBoolean("hicontrast", false)
+        set(v) { prefs.edit().putBoolean("hicontrast", v).apply() }
+    /** Most pictures shown at once in Match (2 to 4). */
+    var matchMax: Int
+        get() = prefs.getInt("matchmax", 4).coerceIn(2, 4)
+        set(v) { prefs.edit().putInt("matchmax", v.coerceIn(2, 4)).apply() }
     var carerPresent: Boolean
         get() = prefs.getBoolean("carer", false)
         set(v) { prefs.edit().putBoolean("carer", v).apply() }

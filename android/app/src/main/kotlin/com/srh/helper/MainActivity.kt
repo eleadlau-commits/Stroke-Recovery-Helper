@@ -90,7 +90,8 @@ private sealed interface Screen {
             }
         }
     }
-    if (inCarer) CarerTheme(body) else PatientTheme(body)
+    val access = Access(c.store.textScale, c.store.tileScale, c.store.highContrast)
+    CompositionLocalProvider(LocalAccess provides access) { if (inCarer) CarerTheme(body) else PatientTheme(body) }
     if (pinAsk) AlertDialog(onDismissRequest = { pinAsk = false; pinTry = "" }, title = { Text("Carer PIN") },
         text = { OutlinedTextField(pinTry, { pinTry = it.filter { ch -> ch.isDigit() }.take(4) }, singleLine = true, label = { Text("4 digits") }) },
         confirmButton = { TextButton(onClick = { if (pinTry == c.store.pin) { screen = Screen.Carer }; pinAsk = false; pinTry = "" }) { Text("Open") } },

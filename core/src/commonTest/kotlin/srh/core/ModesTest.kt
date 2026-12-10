@@ -138,3 +138,12 @@ class ChoicePoolTest {
     }
     @Test fun startsAtTwo() { assertEquals(2, ChoiceEngine(bank, lex, listOf("apple"), Lang.EN).current()!!.options.size) }
 }
+
+class ChoiceMaxTest {
+    private val bank = Bank.default(); private val lex = bank.lexicon()
+    @Test fun neverExceedsMax() {
+        val e = ChoiceEngine(bank, lex, bank.trainable.take(20), Lang.YUE, startSize = 4, maxSize = 2)
+        var g = 0
+        while (!e.finished && g++ < 30) { val q = e.current()!!; assertTrue(q.options.size <= 2); e.answer(q.target); if (e.reveal != null) e.next() }
+    }
+}
