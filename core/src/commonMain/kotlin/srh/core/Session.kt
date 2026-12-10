@@ -23,7 +23,7 @@ class Attempt(
 )
 
 /** What the patient sees. Lines only; the UI decides the layout. Never contains a "wrong" message. */
-class Prompt(val conceptId: String, val picture: String, val stage: SupportStage, val title: String, val lines: List<String>, val cue: Cue)
+class Prompt(val conceptId: String, val picture: String, val stage: SupportStage, val title: String, val lines: List<String>, val cue: Cue, val modelOnly: Boolean = false)
 
 class Summary(val total: Int, val full: Int, val near: Int, val practise: List<String>, val tiredPressed: Boolean, val stoppedEarly: Boolean)
 
@@ -34,7 +34,7 @@ class Summary(val total: Int, val full: Int, val near: Int, val practise: List<S
  */
 class SessionEngine(
     private val clf: Classifier, private val lex: Lexicon, items: List<String>,
-    val settings: Settings = Settings(), private val clock: () -> Long = { 0L },
+    val settings: Settings = Settings(), private val clock: () -> Long = { 0L }, val sessionId: String = "session",
 ) {
     private class Entry(val conceptId: String, val stage: SupportStage)
     private val queue = ArrayDeque<Entry>()
@@ -45,6 +45,12 @@ class SessionEngine(
     private var tired = false
     private var stopped = false
     private var nextId = 1
+    private val reasked = mutableSetOf<String>()
+    private var missesInRow = 0
+    private var ended = false
+    private var modelFor: String? = null
+    private val events = mutableListOf<String>()
+    private var drained = 0
 
     init {
         // E1 E2 N1 E3 N2 E4 N3 ... : errorless first, then retrieval two items later.
@@ -56,11 +62,16 @@ class SessionEngine(
     }
 
     val attempts: List<Attempt> get() = log
-    val finished: Boolean get() = queue.isEmpty() || tired || stopped || overTime()
+    val finished: Boolean get() = tired || stopped || (modelFor == null && (queue.isEmpty() || ended || overTime()))
     private fun overTime() = clock() - startedAt >= settings.sessionMinutes * 60_000L && log.isNotEmpty()
 
     fun current(): Prompt? {
         if (finished) return null
+        modelFor?.let { id ->
+            val t = lex.lexemeFor(id, settings.targetLang) ?: return null
+            // After a miss the answer is shown with the picture, never left hanging (errorless principle).
+            return Prompt(id, TextBank.picture(id), SupportStage.ERRORLESS, TextBank.ui("prompt.copy", settings.uiLang), listOfNotNull(t.canonical, t.forms.firstNotNullOfOrNull { it.jyutping }), Cue.MODEL, modelOnly = true)
+        }
         val e = queue.first()
         val t = lex.lexemeFor(e.conceptId, settings.targetLang) ?: return null
         val cl = settings.cueLang
@@ -110,7 +121,17 @@ class SessionEngine(
         val rating = if (e.stage == SupportStage.ERRORLESS) null else Policy.rating(res, cues, latency, e.stage)
         log += Attempt(nextId++, e.conceptId, settings.targetLang, clock(), e.stage, InputSource.CARER, text, jyutping, verdict, cls, credit, cues, latency, rating,
             suggestion?.primary, carerOverrode = suggestion != null && suggestion.credit != credit)
-        if (rating == Rating.AGAIN) queue.add(minOf(3, queue.size), Entry(e.conceptId, SupportStage.CUED))
+        events += attemptLine(log.last())
+        if (e.stage != SupportStage.ERRORLESS) {
+            if (credit == Credit.NONE) {
+                missesInRow++
+                modelFor = e.conceptId
+                // A missed word is asked at most once more per session; three misses in a row end the session.
+                if (rating == Rating.AGAIN && reasked.add(e.conceptId)) queue.add(minOf(3, queue.size), Entry(e.conceptId, SupportStage.CUED))
+                if (missesInRow == 2) log.lastOrNull { it.stage == SupportStage.CUED && it.credit == Credit.FULL && it.conceptId != e.conceptId }?.let { queue.addFirst(Entry(it.conceptId, SupportStage.CUED)) } // finish on an easy win
+                if (missesInRow >= 3) ended = true
+            } else missesInRow = 0
+        }
         cues = 0; shownAt = clock()
         return when {
             e.stage == SupportStage.ERRORLESS -> "praise"
@@ -120,10 +141,22 @@ class SessionEngine(
         }
     }
 
+    /** "Next": leave the model screen after a miss, or complete an errorless "say it with me" item. No praise is shown. */
+    fun advance() {
+        if (modelFor != null) { modelFor = null; cues = 0; shownAt = clock(); return }
+        if (queue.isNotEmpty()) record(Verdict.RIGHT)
+    }
+
     /** Carer corrects the label of an earlier attempt. */
     fun override(attemptId: Int, errorClass: ErrorClass, credit: Credit) {
-        log.firstOrNull { it.id == attemptId }?.let { it.errorClass = errorClass; it.credit = credit; it.carerOverrode = true }
+        log.firstOrNull { it.id == attemptId }?.let {
+            it.errorClass = errorClass; it.credit = credit; it.carerOverrode = true
+            events += "{\"type\":\"override\",\"session\":\"$sessionId\",\"id\":${it.id},\"at\":${clock()},\"class\":\"${errorClass.name}\",\"credit\":\"${credit.name}\"}"
+        }
     }
+
+    /** Lines added since the last call. Append them to the on-device log file: history is never overwritten. */
+    fun drainLog(): List<String> = events.drop(drained).also { drained = events.size }
 
     fun tired() { tired = true }
     fun stop() { stopped = true }
@@ -136,11 +169,13 @@ class SessionEngine(
         )
     }
 
-    /** One JSON object per line: the append-only log the SLT can read. No libraries, so it works on every platform. */
-    fun exportJsonLines(): String = log.joinToString("\n") { a ->
+    private fun attemptLine(a: Attempt): String {
         fun q(s: String?) = if (s == null) "null" else "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
-        "{\"id\":${a.id},\"concept\":${q(a.conceptId)},\"lang\":\"${a.lang}\",\"at\":${a.at},\"stage\":\"${a.stage}\",\"source\":\"${a.source}\"," +
+        return "{\"type\":\"attempt\",\"session\":${q(sessionId)},\"id\":${a.id},\"concept\":${q(a.conceptId)},\"lang\":\"${a.lang}\",\"at\":${a.at},\"stage\":\"${a.stage}\",\"source\":\"${a.source}\"," +
             "\"text\":${q(a.text)},\"jyutping\":${q(a.jyutping)},\"verdict\":${q(a.verdict?.name)},\"class\":\"${a.errorClass}\",\"credit\":\"${a.credit}\"," +
             "\"cues\":${a.cuesUsed},\"latencyMs\":${a.latencyMs},\"rating\":${q(a.rating?.name)},\"classifierSuggested\":${q(a.classifierSuggested?.name)},\"carerOverrode\":${a.carerOverrode}}"
     }
+
+    /** This session's attempts as JSON lines with their current labels, for sharing with the SLT. */
+    fun exportJsonLines(): String = log.joinToString("\n") { attemptLine(it) }
 }

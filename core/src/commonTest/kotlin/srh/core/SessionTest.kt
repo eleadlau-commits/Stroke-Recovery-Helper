@@ -43,7 +43,9 @@ class SessionTest {
         assertEquals("together", key)
         assertTrue(listOf("praise", "encourage", "together").all { TextBank.ui(it, Lang.EN) != it && !TextBank.ui(it, Lang.EN).contains("wrong", true) })
         assertEquals(Rating.AGAIN, e.attempts.last().rating)
-        val remaining = generateSequence { if (e.finished) null else e.current()!!.conceptId.also { e.record(Verdict.RIGHT) } }.toList()
+        assertTrue(e.current()!!.modelOnly) // the answer is shown first
+        e.advance()
+        val remaining = generateSequence { if (e.finished) null else e.current()!!.conceptId.also { e.advance() } }.toList()
         assertTrue("apple" in remaining) // came back
     }
 
@@ -87,5 +89,53 @@ class SessionTest {
         e.record(Verdict.RIGHT); e.record(Verdict.RIGHT)
         e.giveCue(); assertEquals("food", e.current()!!.lines.first())
         assertNotNull(TextBank.picture("apple"))
+    }
+
+    @Test fun aMissedWordIsAskedAtMostOnceMoreAndThreeMissesEndTheSession() {
+        val e = engine(listOf("kettle", "cup", "dog", "cat", "apple", "fork"))
+        var namingAsks = 0
+        var guard = 0
+        while (!e.finished && guard++ < 200) {
+            val p = e.current()!!
+            if (p.modelOnly) { e.advance(); continue }
+            if (p.stage == SupportStage.ERRORLESS) { e.advance(); continue }
+            namingAsks++; e.record(Verdict.NOT_YET)
+        }
+        assertTrue(namingAsks <= 3, "asked $namingAsks times") // three misses in a row end it
+        assertTrue(e.finished)
+    }
+
+    @Test fun oneAlwaysMissedWordIsReaskedOnlyOnce() {
+        val e = engine(listOf("kettle", "cup", "dog"))
+        var kettle = 0
+        var guard = 0
+        while (!e.finished && guard++ < 200) {
+            val p = e.current()!!
+            if (p.modelOnly || p.stage == SupportStage.ERRORLESS) { e.advance(); continue }
+            if (p.conceptId == "kettle") { kettle++; e.record(Verdict.NOT_YET) } else e.record(Verdict.RIGHT)
+        }
+        assertEquals(2, kettle)
+    }
+
+    @Test fun anEasyWinFollowsTwoMisses() {
+        val e = engine(listOf("apple", "dog", "cat", "cup"))
+        fun skipToNaming() { while (e.current()!!.let { it.modelOnly || it.stage == SupportStage.ERRORLESS }) e.advance() }
+        skipToNaming(); assertEquals("apple", e.current()!!.conceptId); e.record(Verdict.RIGHT)
+        skipToNaming(); e.record(Verdict.NOT_YET)   // first miss
+        skipToNaming(); e.record(Verdict.NOT_YET)   // second miss
+        e.advance()                                 // leave the model screen
+        assertEquals("apple", e.current()!!.conceptId) // back to a word already named
+        assertEquals(SupportStage.CUED, e.current()!!.stage)
+    }
+
+    @Test fun logIsAppendedWithSessionIdAndNeverRepeated() {
+        val a = SessionEngine(clf, lex, listOf("dog"), Settings(), { 0L }, "s1")
+        a.advance(); val first = a.drainLog()
+        assertEquals(1, first.size); assertTrue(first[0].contains("\"session\":\"s1\""))
+        assertEquals(0, a.drainLog().size)
+        a.override(1, ErrorClass.TONE_ERROR, Credit.NEAR)
+        assertTrue(a.drainLog().single().contains("override"))
+        val b = SessionEngine(clf, lex, listOf("dog"), Settings(), { 0L }, "s2"); b.advance()
+        assertTrue(b.drainLog()[0].contains("\"session\":\"s2\"") && b.drainLog().isEmpty())
     }
 }

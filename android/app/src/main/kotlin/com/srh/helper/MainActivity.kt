@@ -1,9 +1,11 @@
 package com.srh.helper
 
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -11,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -18,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import srh.core.*
 import java.io.File
+import java.util.UUID
 
 /**
  * PROTOTYPE for informal testing with a carer. Not a medical device, not clinically validated, Cantonese text is a
@@ -45,19 +49,22 @@ private fun App(activity: ComponentActivity) {
     var tick by remember { mutableIntStateOf(0) }
     var feedback by remember { mutableStateOf<String?>(null) }
 
-    fun save() { engine?.let { File(activity.filesDir, "attempts.jsonl").writeText(it.exportJsonLines()) } } // stays on the device
+    // Append-only log in private storage; history from earlier sessions is never overwritten. Stays on the device.
+    fun save() { engine?.drainLog()?.takeIf { it.isNotEmpty() }?.let { File(activity.filesDir, "attempts.jsonl").appendText(it.joinToString("\n", postfix = "\n")) } }
+    val photoDir = activity.getExternalFilesDir("photos")
     // After every tap: save, and move to the summary when the session has ended (never write state during composition).
     fun after() { save(); tick++; if (engine?.finished == true) screen = Screen.SUMMARY }
 
     Surface(Modifier.fillMaxSize()) {
         when (screen) {
             Screen.HOME -> HomeScreen(settings, { settings = it }) {
-                engine = SessionEngine(clf, lex, DEFAULT_ITEMS, settings) { System.currentTimeMillis() }
+                engine = SessionEngine(clf, lex, DEFAULT_ITEMS, settings, { System.currentTimeMillis() }, UUID.randomUUID().toString())
                 feedback = null; screen = Screen.SESSION
             }
             Screen.SESSION -> engine?.let { e ->
-                SessionScreen(e, settings, feedback, tick,
+                SessionScreen(e, settings, feedback, tick, photoDir,
                     onRecord = { v, sg, t -> feedback = e.record(v, sg, t); after() },
+                    onNext = { e.advance(); feedback = null; after() },
                     onHint = { e.giveCue(); tick++ },
                     onTired = { e.tired(); after() },
                     onStop = { e.stop(); after() })
@@ -104,8 +111,8 @@ private fun HomeScreen(s: Settings, onChange: (Settings) -> Unit, onStart: () ->
 
 @Composable
 private fun SessionScreen(
-    e: SessionEngine, s: Settings, feedback: String?, @Suppress("UNUSED_PARAMETER") tick: Int,
-    onRecord: (Verdict, Result?, String?) -> Unit, onHint: () -> Unit, onTired: () -> Unit, onStop: () -> Unit,
+    e: SessionEngine, s: Settings, feedback: String?, @Suppress("UNUSED_PARAMETER") tick: Int, photoDir: File?,
+    onRecord: (Verdict, Result?, String?) -> Unit, onNext: () -> Unit, onHint: () -> Unit, onTired: () -> Unit, onStop: () -> Unit,
 ) {
     val p = e.current() ?: return
     val ui = s.uiLang
@@ -117,13 +124,12 @@ private fun SessionScreen(
     val width = if (s.hand == Hand.EITHER) 1f else 0.85f
 
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onStop, Modifier.weight(1f).heightIn(min = 64.dp)) { Text(TextBank.ui("stop", ui), fontSize = 20.sp) }
-            OutlinedButton(onTired, Modifier.weight(1f).heightIn(min = 64.dp)) { Text(TextBank.ui("tired", ui), fontSize = 20.sp) }
-        }
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             feedback?.let { Text(TextBank.ui(it, ui), fontSize = 28.sp, textAlign = TextAlign.Center) }
-            Text(p.picture, fontSize = 110.sp, modifier = Modifier.semantics { contentDescription = p.conceptId })
+            // A real photo (ideally the patient's own) at <app files>/photos/<concept>.jpg replaces the placeholder emoji.
+            val photo = remember(p.conceptId) { photoDir?.let { File(it, "${p.conceptId}.jpg") }?.takeIf { it.exists() }?.let { BitmapFactory.decodeFile(it.path)?.asImageBitmap() } }
+            if (photo != null) Image(photo, p.conceptId, Modifier.height(240.dp).fillMaxWidth())
+            else Text(p.picture, fontSize = 110.sp, modifier = Modifier.semantics { contentDescription = p.conceptId })
             Text(p.title, fontSize = 30.sp, textAlign = TextAlign.Center)
             for (line in p.lines) Text(line, fontSize = 44.sp, textAlign = TextAlign.Center)
         }
@@ -135,8 +141,8 @@ private fun SessionScreen(
                     suggestion?.let { Text("Suggests: ${TextBank.plain(it.primary)}" + if (it.needsConfirmation) " (please confirm)" else "", fontSize = 16.sp, modifier = Modifier.weight(2f)) }
                 }
             }
-            if (p.stage == SupportStage.ERRORLESS) {
-                BigButton(TextBank.ui("next", ui), { onRecord(Verdict.RIGHT, null, null) }, Modifier.fillMaxWidth())
+            if (p.stage == SupportStage.ERRORLESS || p.modelOnly) {
+                BigButton(TextBank.ui("next", ui), onNext, Modifier.fillMaxWidth())
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     BigButton(TextBank.ui("carer.right", ui), { onRecord(Verdict.RIGHT, suggestion, typed.ifBlank { null }) }, Modifier.weight(1f))
@@ -148,6 +154,10 @@ private fun SessionScreen(
                 }
                 TextButton({ carerOpen = !carerOpen }, Modifier.heightIn(min = 48.dp)) { Text(if (carerOpen) "Hide carer check" else "Carer check", fontSize = 16.sp) }
             }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedButton(onStop, Modifier.weight(1f).heightIn(min = 64.dp)) { Text(TextBank.ui("stop", ui), fontSize = 20.sp) }
+            OutlinedButton(onTired, Modifier.weight(1f).heightIn(min = 64.dp)) { Text(TextBank.ui("tired", ui), fontSize = 20.sp) }
         }
     }
 }
