@@ -90,6 +90,7 @@ private sealed interface Screen {
             }
         }
     }
+    TapGuard.ms = c.store.tapGuardMs
     val access = Access(c.store.textScale, c.store.tileScale, c.store.highContrast, c.store.tapGuardMs, c.store.audioOnly)
     CompositionLocalProvider(LocalAccess provides access) { if (inCarer) CarerTheme(body) else PatientTheme(body) }
     if (pinAsk) AlertDialog(onDismissRequest = { pinAsk = false; pinTry = "" }, title = { Text("Carer PIN") },

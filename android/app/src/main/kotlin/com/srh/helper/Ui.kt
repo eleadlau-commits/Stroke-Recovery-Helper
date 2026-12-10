@@ -114,6 +114,13 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
 }
 
 /** Big button: line icon + word, fixed position, soft press with a light haptic tick. `icon` is an emoji key from the registry; it is drawn as a line icon when one exists. */
+/** Global tap guard for code that is not a composable button (games): same setting as rememberTapGuard. */
+object TapGuard {
+    @Volatile var ms = 0
+    private var last = 0L
+    fun ok(): Boolean { val t = System.currentTimeMillis(); return if (ms <= 0 || t - last >= ms) { last = t; true } else false }
+}
+
 /** Returns a check that is false for a tap that comes too soon after the last accepted one (setting: ignore repeat taps), for tremor or spasticity. */
 @Composable fun rememberTapGuard(): () -> Boolean {
     val ms = LocalAccess.current.tapGuardMs

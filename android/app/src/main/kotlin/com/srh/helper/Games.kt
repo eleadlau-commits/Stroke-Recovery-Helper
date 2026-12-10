@@ -78,7 +78,7 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
                     inSec.chunked(2).forEach { row ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             row.forEach { game ->
-                                Surface(onClick = { playing = game }, shape = RoundedCornerShape(22.dp), color = Pal.Card, border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), modifier = Modifier.weight(1f).heightIn(min = 84.dp)) {
+                                Surface(onClick = { if (TapGuard.ok()) playing = game }, shape = RoundedCornerShape(22.dp), color = Pal.Card, border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), modifier = Modifier.weight(1f).heightIn(min = 84.dp)) {
                                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                         if (hasLineIcon(game.emoji)) LineIcon(game.emoji, 32.dp, Pal.TealDeep) else Text(game.emoji, fontSize = 32.sp)
                                         Text(game.title.of(lang), fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
@@ -141,7 +141,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
             if (label && l.isNotEmpty() && l != cell.glyph) Text(l, fontSize = 18.sp, textAlign = TextAlign.Center)
         }
     }
-    if (onClick != null) Surface(onClick = onClick, enabled = enabled, shape = shape, color = bg, border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), modifier = mod) { Box(contentAlignment = Alignment.Center) { body() } }
+    if (onClick != null) Surface(onClick = { if (TapGuard.ok()) onClick() }, enabled = enabled, shape = shape, color = bg, border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), modifier = mod) { Box(contentAlignment = Alignment.Center) { body() } }
     else Surface(shape = shape, color = bg, border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), modifier = mod) { Box(contentAlignment = Alignment.Center) { body() } }
 }
 
@@ -247,7 +247,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
     if (q.options.all { it.glyph.isEmpty() }) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             q.options.forEachIndexed { i, o ->
-                Surface(onClick = { onTap(i) }, enabled = enabled, shape = RoundedCornerShape(22.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = bg(i), modifier = Modifier.fillMaxWidth().heightIn(min = 76.dp)) {
+                Surface(onClick = { if (TapGuard.ok()) onTap(i) }, enabled = enabled, shape = RoundedCornerShape(22.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = bg(i), modifier = Modifier.fillMaxWidth().heightIn(min = 76.dp)) {
                     Box(Modifier.padding(16.dp), contentAlignment = Alignment.CenterStart) { Text(o.label(lang), fontSize = 26.sp) }
                 }
             }
@@ -301,7 +301,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
                             val used = tok in e.placed
                             val cell = q.tokens[tok]
                             Surface(
-                                onClick = { if (e.tap(pos)) hint = null; save(); tick++ }, enabled = !used,
+                                onClick = { if (TapGuard.ok()) { if (e.tap(pos)) hint = null; save(); tick++ } }, enabled = !used,
                                 shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = if (hint == pos) Gold else if (used) Sand else Pal.Card,
                                 modifier = Modifier.weight(1f).heightIn(min = 76.dp),
                             ) {
@@ -352,7 +352,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
                                 val up = peeking || i in e.faceUp || i in e.matched
                                 val done = i in e.matched
                                 Surface(
-                                    onClick = { if (!peeking) { e.flip(i); tick++ } }, enabled = !up && !e.roundComplete,
+                                    onClick = { if (TapGuard.ok() && !peeking) { e.flip(i); tick++ } }, enabled = !up && !e.roundComplete,
                                     shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = if (done) BlueSoft else if (up) Color.White else Blue, modifier = Modifier.size(w),
                                 ) { Box(contentAlignment = Alignment.Center) { if (up && photos) Pic(c, Content.pictureId(cell.key), w - 8.dp) else Text(if (up) cell.glyph else "?", fontSize = (w.value * 0.5f).sp, color = if (up) Ink else Pal.Card) } }
                             }
@@ -393,7 +393,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
                         e.glyphs.withIndex().toList().chunked(cols).forEach { row ->
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 row.forEach { (i, gl) ->
-                                    Surface(onClick = { e.tap(i); save(); tick++ }, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = if (i in e.found) BlueSoft else Pal.Card, modifier = Modifier.size(w)) {
+                                    Surface(onClick = { if (TapGuard.ok()) { e.tap(i); save(); tick++ } }, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = if (i in e.found) BlueSoft else Pal.Card, modifier = Modifier.size(w)) {
                                         Box(contentAlignment = Alignment.Center) { Text(gl, fontSize = (w.value * 0.55f).sp) }
                                     }
                                 }
@@ -439,7 +439,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             row.forEach { i ->
                                 Surface(
-                                    onClick = { if (!showing) { val t = e.tap(i); save(); if (t == Tap.MISS) replay++; tick++ } }, enabled = !showing && !e.complete,
+                                    onClick = { if (TapGuard.ok() && !showing) { val t = e.tap(i); save(); if (t == Tap.MISS) replay++; tick++ } }, enabled = !showing && !e.complete,
                                     shape = RoundedCornerShape(20.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = if (lit == i) Gold else BlueSoft, modifier = Modifier.size(w),
                                 ) {}
                             }
