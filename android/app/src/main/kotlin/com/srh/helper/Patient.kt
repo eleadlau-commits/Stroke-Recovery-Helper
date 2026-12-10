@@ -18,7 +18,7 @@ import kotlinx.coroutines.delay
 import srh.core.*
 import java.util.UUID
 
-enum class Kind { MATCH, SAY, REPEAT, BUILD, PHRASES, BOARD }
+enum class Kind { MATCH, SAY, REPEAT, BUILD, PHRASES, BOARD, TOGETHER, CHAT }
 
 /** The patient's home: a few big tiles, nothing to set up. A long press on the small lock opens the carer area. */
 @OptIn(ExperimentalFoundationApi::class)
@@ -31,7 +31,7 @@ enum class Kind { MATCH, SAY, REPEAT, BUILD, PHRASES, BOARD }
         }
         Spacer(Modifier.height(6.dp))
         Kind.values().forEach { k ->
-            val (key, icon) = when (k) { Kind.MATCH -> "m.match" to "🖼️"; Kind.SAY -> "m.say" to "🗣️"; Kind.REPEAT -> "m.repeat" to "🔁"; Kind.BUILD -> "m.build" to "🔤"; Kind.PHRASES -> "m.phrases" to "💬"; Kind.BOARD -> "m.board" to "📣" }
+            val (key, icon) = when (k) { Kind.MATCH -> "m.match" to "🖼️"; Kind.SAY -> "m.say" to "🗣️"; Kind.REPEAT -> "m.repeat" to "🔁"; Kind.BUILD -> "m.build" to "🔤"; Kind.PHRASES -> "m.phrases" to "💬"; Kind.BOARD -> "m.board" to "📣"; Kind.TOGETHER -> "m.together" to "🤝"; Kind.CHAT -> "m.chat" to "📷" }
             BigButton(c.uiText(key, lang), icon, Modifier.fillMaxWidth().heightIn(min = 92.dp)) { onStart(k, lang) }
         }
         Spacer(Modifier.height(12.dp))
@@ -94,14 +94,14 @@ enum class Kind { MATCH, SAY, REPEAT, BUILD, PHRASES, BOARD }
 }
 
 /** Say it: picture first with the word shown (errorless), then naming. On their own they tap Show me and rate themselves; with a carer the carer taps. */
-@Composable fun SayScreen(c: Ctx, lang: Lang, onExit: () -> Unit) {
+@Composable fun SayScreen(c: Ctx, lang: Lang, onExit: () -> Unit, together: Boolean = false) {
     val items = remember { c.pick(10, lang) }
     val e = remember { SessionEngine(c.clf, c.lex, items, Settings(lang, lang, lang, Hand.EITHER, c.store.minutes), { c.now() }, UUID.randomUUID().toString()) }
     var tick by remember { mutableIntStateOf(0) }
     var revealed by remember { mutableStateOf(false) }
     var praise by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(praise) { if (praise != null) { delay(1000); praise = null } }
-    val carer = c.store.carerPresent
+    val carer = together || c.store.carerPresent
     fun save() = c.store.append(e.drainLog())
     BackHandler { e.stop(); save(); onExit() }
     if (e.finished) { LaunchedEffect(Unit) { save() }; DoneScreen(c, lang, onExit); return }
@@ -122,6 +122,13 @@ enum class Kind { MATCH, SAY, REPEAT, BUILD, PHRASES, BOARD }
                 BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.say(p.conceptId, lang) }
             } else p.lines.forEach { Text(it, fontSize = 34.sp, textAlign = TextAlign.Center) }
             Spacer(Modifier.weight(1f))
+            if (together && p.stage != SupportStage.ERRORLESS && !p.modelOnly) {
+                // Discreet prompt for the carer only: wait, then the next cue.
+                Surface(color = CarerBg, shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                    Text("Carer: wait about 10 seconds, then tap Hint for the next cue (${p.cue.name.lowercase().replace('_', ' ')}). Judge what you hear.", fontSize = 14.sp, color = CarerInk, modifier = Modifier.padding(10.dp))
+                }
+                Spacer(Modifier.height(8.dp))
+            }
             when {
                 p.stage == SupportStage.ERRORLESS || p.modelOnly ->
                     BigButton(c.uiText("next", lang), modifier = Modifier.fillMaxWidth()) { e.advance(); save(); revealed = false; tick++ }
@@ -258,6 +265,36 @@ private fun fb(key: String, lang: Lang) = "⭐ " + TextBank.ui(key, lang)
                     if (entries.chunked(2)[i].size == 1) Spacer(Modifier.weight(1f))
                 }
             }
+        }
+    }
+}
+
+/** Photo chat: a family photo or favourite word comes up and the carer asks open questions. Nothing is scored; it is for talking together. */
+@Composable fun ChatScreen(c: Ctx, lang: Lang, onExit: () -> Unit) {
+    BackHandler { onExit() }
+    val mine = remember(c.version) { c.bank.words.filter { it.id.startsWith("c_") || it.id in c.store.favourites || c.store.photoFile(it.id).exists() }.map { it.id }.ifEmpty { c.practiceIds().take(30) }.shuffled() }
+    var i by remember { mutableIntStateOf(0) }
+    var q by remember { mutableIntStateOf(0) }
+    val prompts = if (lang == Lang.YUE) listOf("呢個係乜嘢／邊個？", "你識唔識講多啲？", "喺邊度見到？", "你鍾唔鍾意？", "用嚟做乜嘢？")
+        else listOf("What or who is this?", "Can you tell me more?", "Where do you see it?", "Do you like it?", "What is it for?")
+    val id = mine[i % mine.size]
+    Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        TopBar(c.uiText("back", lang), onExit)
+        Pic(c, id, 300.dp)
+        Spacer(Modifier.height(10.dp))
+        Text(c.wordOf(id, lang), fontSize = 44.sp, textAlign = TextAlign.Center)
+        BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.say(id, lang) }
+        Spacer(Modifier.height(10.dp))
+        Surface(color = CarerBg, shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(12.dp)) {
+                Text("Carer: ask, then wait. Don't finish their word.", fontSize = 13.sp, color = CarerInk)
+                Text(prompts[q % prompts.size], fontSize = 22.sp, color = CarerInk)
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            BigButton("❓", modifier = Modifier.weight(1f), soft = true) { q++ }
+            BigButton(c.uiText("next", lang), modifier = Modifier.weight(2f)) { i++; q = 0 }
         }
     }
 }

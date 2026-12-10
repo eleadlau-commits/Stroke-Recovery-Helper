@@ -81,6 +81,8 @@ private sealed interface Screen {
                         Kind.PHRASES -> RepeatScreen(c, s.lang, true, exit, requestMic)
                         Kind.BUILD -> BuildScreen(c, s.lang, exit)
                         Kind.BOARD -> BoardScreen(c, s.lang, exit)
+                        Kind.TOGETHER -> SayScreen(c, s.lang, exit, together = true)
+                        Kind.CHAT -> ChatScreen(c, s.lang, exit)
                     }
                     Screen.Carer -> CarerArea(c, exit, pickPhoto, requestMic) { m, items, l -> screen = Screen.Check(m, items, l) }
                     is Screen.Check -> CheckSession(c, s.mode, s.items, s.lang) { screen = Screen.Carer }
