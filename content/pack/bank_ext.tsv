@@ -1,0 +1,326 @@
+# Same first 10 columns as content/bank.tsv, then optional: difficulty(1-3)|freq_rank|distractor ids (comma, semantic first)|picture file|licence
+apple|food|apple|蘋果|ping4 gwo2||🍎||||2|104|banana,coconut,durian,grapes|img/apple.jpg|CC BY-SA 4.0 (OpenMoji)
+orange|food|orange|橙|caang2||🍊||||2|135|apple,banana,coconut,durian|img/orange.jpg|CC BY-SA 4.0 (OpenMoji)
+banana|food|banana|香蕉|hoeng1 ziu1||🍌||||2|237|apple,coconut,durian,grapes|img/banana.jpg|CC BY-SA 4.0 (OpenMoji)
+grapes|food|grapes|提子|tai4 zi2||🍇||||2|274|apple,banana,coconut,durian|img/grapes.jpg|CC BY-SA 4.0 (OpenMoji)
+strawberry|food|strawberry|士多啤梨|si6 do1 be1 lei2||🍓|||1|3|276|cherry,dragonfruit,kiwi,apple|img/strawberry.jpg|CC BY-SA 4.0 (OpenMoji)
+watermelon|food|watermelon|西瓜|sai1 gwaa1||🍉||||2|308|apple,banana,coconut,durian|img/watermelon.jpg|CC BY-SA 4.0 (OpenMoji)
+pear|food|pear|梨|lei4||🍐||||2|297|apple,banana,coconut,durian|img/pear.jpg|CC BY-SA 4.0 (OpenMoji)
+lemon|food|lemon|檸檬|ning4 mung1||🍋||||2|215|apple,banana,coconut,durian|img/lemon.jpg|CC BY-SA 4.0 (OpenMoji)
+pineapple|food|pineapple|菠蘿|bo1 lo4||🍍||||2|288|apple,banana,coconut,durian|img/pineapple.jpg|CC BY-SA 4.0 (OpenMoji)
+rice|food|rice|飯|faan6||🍚||||1|144|bread,noodles,cake,cheese|img/rice.jpg|CC BY-SA 4.0 (OpenMoji)
+noodles|food|noodles|麵|min6||🍜||||2|278|bread,rice,apple,banana|img/noodles.jpg|CC BY-SA 4.0 (OpenMoji)
+bread|food|bread|麵包|min6 baau1||🍞||||1|152|rice,noodles,cake,cheese|img/bread.jpg|CC BY-SA 4.0 (OpenMoji)
+egg|food|egg|蛋|daan2||🥚||||1|161|cheese,oil,chips,congee|img/egg.jpg|CC BY-SA 4.0 (OpenMoji)
+milk|food|milk|牛奶|ngau4 naai5||🥛||||2|127|chips,congee,dumpling,honey|img/milk.jpg|CC BY-SA 4.0 (OpenMoji)
+cheese|food|cheese|芝士|zi1 si2||🧀|||1|1|140|egg,oil,chips,congee|img/cheese.jpg|CC BY-SA 4.0 (OpenMoji)
+chocolate|food|chocolate|朱古力|zyu1 gu1 lik1||🍫|||1|3|155|biscuit,candy,icecream,cake|img/chocolate.jpg|CC BY-SA 4.0 (OpenMoji)
+icecream|food|ice cream|雪糕|syut3 gou1||🍦||||2|159|biscuit,candy,cake,chocolate|img/icecream.jpg|CC BY-SA 4.0 (OpenMoji)
+cake|food|cake|蛋糕|daan6 gou1||🍰||||1|147|biscuit,candy,icecream,chocolate|img/cake.jpg|CC BY-SA 4.0 (OpenMoji)
+biscuit|food|biscuit|餅乾|beng2 gon1||🍪||||2|299|candy,icecream,cake,chocolate|img/biscuit.jpg|CC BY-SA 4.0 (OpenMoji)
+candy|food|sweet|糖|tong2||🍬||||2|78|biscuit,icecream,cake,chocolate|img/candy.jpg|CC BY-SA 4.0 (OpenMoji)
+chicken|food|chicken|雞|gai1||🍗||||1|130|beef,crab,pork,sausage|img/chicken.jpg|CC BY-SA 4.0 (OpenMoji)
+vegetable|food|vegetable|菜|coi3||🥬||||2|243|cabbage,corn,cucumber,eggplant|img/vegetable.jpg|CC BY-SA 4.0 (OpenMoji)
+carrot|food|carrot|紅蘿蔔|hung4 lo4 baak6||🥕||||3|286|broccoli,cabbage,corn,cucumber|img/carrot.jpg|CC BY-SA 4.0 (OpenMoji)
+potato|food|potato|薯仔|syu4 zai2||🥔||||2|213|cabbage,corn,cucumber,eggplant|img/potato.jpg|CC BY-SA 4.0 (OpenMoji)
+tomato|food|tomato|蕃茄|faan1 ke2||🍅||||2|260|cabbage,corn,cucumber,eggplant|img/tomato.jpg|CC BY-SA 4.0 (OpenMoji)
+corn|food|corn|粟米|suk1 mai5||🌽||||2|203|cabbage,cucumber,eggplant,garlic|img/corn.jpg|CC BY-SA 4.0 (OpenMoji)
+soup|food|soup|湯|tong1||🥣||||2|208|chips,congee,dumpling,honey|img/soup.jpg|see LICENSES.tsv
+peanut|food|peanut|花生|faa1 sang1||🥜||||2|249|chips,congee,dumpling,honey|img/peanut.jpg|CC BY-SA 4.0 (OpenMoji)
+water|drink|water|水|seoi2||💧||||1|10|coffee,milktea,tea,beer|img/water.jpg|CC BY-SA 4.0 (OpenMoji)
+tea|drink|tea|茶|caa4||🍵||||1|109|coffee,milktea,water,beer|img/tea.jpg|CC BY-SA 4.0 (OpenMoji)
+coffee|drink|coffee|咖啡|gaa3 fe1||☕||||1|88|milktea,tea,water,beer|img/coffee.jpg|CC BY-SA 4.0 (OpenMoji)
+juice|drink|juice|果汁|gwo2 zap1||🧃||||2|182|beer,cola,soymilk,wine|img/juice.jpg|CC BY-SA 4.0 (OpenMoji)
+knife|kitchen|knife|刀|dou1||🔪|用嚟切嘢|used for cutting||1|171|chopsticks,fork,spoon,bottle|img/knife.jpg|CC BY-SA 4.0 (OpenMoji)
+fork|kitchen|fork|叉|caa1||🍴|用嚟叉嘢食|used for picking up food||2|232|chopsticks,spoon,knife,bowl|img/fork.jpg|see LICENSES.tsv
+spoon|kitchen|spoon|匙羹|ci4 gang1||🥄|用嚟飲湯|used for soup||2|255|chopsticks,fork,knife,bowl|img/spoon.jpg|CC BY-SA 4.0 (OpenMoji)
+chopsticks|kitchen|chopsticks|筷子|faai3 zi2||🥢|用嚟夾餸|used for picking up food||2|317|fork,spoon,knife,bowl|img/chopsticks.jpg|CC BY-SA 4.0 (OpenMoji)
+bowl|kitchen|bowl|碗|wun2||🥣|用嚟盛飯|used for holding rice||2|134|chopping_board,kettle,mug,oven|img/bowl.jpg|see LICENSES.tsv
+plate|kitchen|plate|碟|dip6||🍽️||||1|143|bottle,cup,pot,bowl|img/plate.jpg|CC BY-SA 4.0 (OpenMoji)
+cup|kitchen|cup|杯|bui1||🥤|用嚟飲嘢|used for drinking||1|45|bottle,plate,pot,bowl|img/cup.jpg|CC BY-SA 4.0 (OpenMoji)
+kettle|kitchen|kettle|水煲|seoi2 bou1||🫖|用嚟煲水|used for boiling water||2|293|bowl,chopping_board,mug,oven|img/kettle.jpg|see LICENSES.tsv
+pot|kitchen|pot|煲|bou1||🍲||||1|173|bottle,cup,plate,bowl|img/pot.jpg|CC BY-SA 4.0 (OpenMoji)
+fridge|kitchen|fridge|雪櫃|syut3 gwai6|冰箱|🧊|用嚟雪嘢食|keeps food cold||2|235|aircon,battery,iron,mobile|img/fridge.jpg|CC BY-SA 4.0 (OpenMoji)
+scissors|household|scissors|剪刀|zin2 dou1||✂️|用嚟剪嘢|used for cutting paper||2|289|key,aircon,bandage,bathtub|img/scissors.jpg|CC BY-SA 4.0 (OpenMoji)
+bed|household|bed|床|cong4||🛏️|用嚟瞓覺|used for sleeping||1|55|mirror,blanket,chair,pillow|img/bed.jpg|CC BY-SA 4.0 (OpenMoji)
+chair|household|chair|椅|ji2||🪑|用嚟坐|used for sitting||2|119|blanket,pillow,sofa,table|img/chair.jpg|CC BY-SA 4.0 (OpenMoji)
+door|household|door|門|mun4||🚪||||1|50|window,bag,ball,bed|img/door.jpg|CC BY-SA 4.0 (OpenMoji)
+window|household|window|窗|coeng1||🪟||||1|97|door,bag,ball,bed|img/window.jpg|CC BY-SA 4.0 (OpenMoji)
+key|household|key|鎖匙|so2 si4||🔑|用嚟開門|used for opening a door||1|44|scissors,bag,ball,bed|img/key.jpg|CC BY-SA 4.0 (OpenMoji)
+phone|household|phone|電話|din6 waa2||📱|用嚟打電話|used for calling||1|27|camera,clock,computer,fan|img/phone.jpg|CC BY-SA 4.0 (OpenMoji)
+tv|household|TV|電視|din6 si6||📺|用嚟睇電視|used for watching shows||1|34|camera,clock,computer,fan|img/tv.jpg|CC BY-SA 4.0 (OpenMoji)
+clock|household|clock|鐘|zung1||🕐|用嚟睇時間|tells the time||1|166|camera,computer,fan,lamp|img/clock.jpg|CC BY-SA 4.0 (OpenMoji)
+lamp|household|light|燈|dang1||💡||||1|25|camera,clock,computer,fan|img/lamp.jpg|CC BY-SA 4.0 (OpenMoji)
+toothbrush|household|toothbrush|牙刷|ngaa4 caat3||🪥|用嚟刷牙|used for cleaning teeth||2|304|bathtub,comb,razor,shower|img/toothbrush.jpg|CC BY-SA 4.0 (OpenMoji)
+soap|household|soap|番梘|faan1 gaan2||🧼|用嚟洗手|used for washing hands||2|205|bathtub,comb,razor,shower|img/soap.jpg|CC BY-SA 4.0 (OpenMoji)
+toilet|household|toilet|廁所|ci3 so2||🚽||||1|188|bathtub,comb,razor,shower|img/toilet.jpg|CC BY-SA 4.0 (OpenMoji)
+umbrella|household|umbrella|遮|ze1||☂️|用嚟擋雨|used for rain||2|250|card,earrings,glasses,necklace|img/umbrella.jpg|CC BY-SA 4.0 (OpenMoji)
+bag|household|bag|袋|doi2||👜||||1|99|money,card,earrings,glasses|img/bag.jpg|CC BY-SA 4.0 (OpenMoji)
+glasses|household|glasses|眼鏡|ngaan5 geng2||👓|用嚟睇嘢|used for seeing||2|184|card,earrings,necklace,ring|img/glasses.jpg|CC BY-SA 4.0 (OpenMoji)
+money|household|money|錢|cin2||💰||||1|7|bag,card,earrings,glasses|img/money.jpg|CC BY-SA 4.0 (OpenMoji)
+book|household|book|書|syu1||📖|用嚟睇|used for reading||1|17|newspaper,paper,pen,calendar|img/book.jpg|CC BY-SA 4.0 (OpenMoji)
+newspaper|household|newspaper|報紙|bou3 zi2||📰||||1|137|book,paper,pen,calendar|img/newspaper.jpg|CC BY-SA 4.0 (OpenMoji)
+pen|household|pen|筆|bat1||🖊️|用嚟寫字|used for writing||1|176|book,newspaper,paper,calendar|img/pen.jpg|CC BY-SA 4.0 (OpenMoji)
+medicine|household|medicine|藥|joek6||💊||||1|108|bandage,pill,syringe,walkingstick|img/medicine.jpg|CC BY-SA 4.0 (OpenMoji)
+broom|household|broom|掃把|sou3 baa2||🧹|用嚟掃地|used for sweeping||2|301|bucket,aircon,bandage,bathtub|img/broom.jpg|CC BY-SA 4.0 (OpenMoji)
+bucket|household|bucket|桶|tung2||🪣||||2|222|broom,aircon,bandage,bathtub|img/bucket.jpg|CC BY-SA 4.0 (OpenMoji)
+candle|household|candle|蠟燭|laap6 zuk1||🕯️||||2|253|gift,aircon,bandage,bathtub|img/candle.jpg|CC BY-SA 4.0 (OpenMoji)
+battery|household|battery|電池|din6 ci4||🔋||||2|149|aircon,fridge,iron,mobile|img/battery.jpg|CC BY-SA 4.0 (OpenMoji)
+camera|household|camera|相機|soeng2 gei1||📷|用嚟影相|used for taking photos||1|87|clock,computer,fan,lamp|img/camera.jpg|CC BY-SA 4.0 (OpenMoji)
+computer|household|computer|電腦|din6 nou5||💻||||1|69|camera,clock,fan,lamp|img/computer.jpg|CC BY-SA 4.0 (OpenMoji)
+gift|household|present|禮物|lai5 mat6||🎁||||1|36|candle,bag,ball,bed|img/gift.jpg|CC BY-SA 4.0 (OpenMoji)
+ball|household|ball|波|bo1||⚽||||1|60|guitar,bag,bed,book|img/ball.jpg|CC BY-SA 4.0 (OpenMoji)
+guitar|household|guitar|結他|git3 taa1||🎸|||1|1|156|ball,bag,bed,book|img/guitar.jpg|CC BY-SA 4.0 (OpenMoji)
+watch|household|watch|手錶|sau2 biu1||⌚|用嚟睇時間|tells the time||2|24|card,earrings,glasses,necklace|img/watch.jpg|CC BY-SA 4.0 (OpenMoji)
+shirt|clothes|shirt|恤衫|seot1 saam1||👕||||1|132|belt,coat,dress,jacket|img/shirt.jpg|CC BY-SA 4.0 (OpenMoji)
+trousers|clothes|trousers|褲|fu3||👖||||2|279|gloves,hat,pyjamas,scarf|img/trousers.jpg|CC BY-SA 4.0 (OpenMoji)
+shoes|clothes|shoes|鞋|haai4||👟||||1|122|belt,coat,dress,jacket|img/shoes.jpg|CC BY-SA 4.0 (OpenMoji)
+socks|clothes|socks|襪|mat6||🧦||||2|234|gloves,hat,pyjamas,scarf|img/socks.jpg|CC BY-SA 4.0 (OpenMoji)
+hat|clothes|hat|帽|mou2||🧢||||2|148|gloves,pyjamas,scarf,shorts|img/hat.jpg|CC BY-SA 4.0 (OpenMoji)
+coat|clothes|coat|褸|lau1||🧥|||1|1|181|belt,dress,jacket,shirt|img/coat.jpg|CC BY-SA 4.0 (OpenMoji)
+dress|clothes|dress|裙|kwan4||👗||||1|102|belt,coat,jacket,shirt|img/dress.jpg|CC BY-SA 4.0 (OpenMoji)
+ring|clothes|ring|戒指|gaai3 zi2||💍||||2|96|card,earrings,glasses,necklace|img/ring.jpg|CC BY-SA 4.0 (OpenMoji)
+hand|body|hand|手|sau2||✋||||1|19|brain,ear,eye,face|img/hand.jpg|CC BY-SA 4.0 (OpenMoji)
+foot|body|foot|腳|goek3||🦶||||1|86|brain,ear,eye,face|img/foot.jpg|CC BY-SA 4.0 (OpenMoji)
+eye|body|eye|眼|ngaan5||👁️||||1|65|brain,ear,face,foot|img/eye.jpg|CC BY-SA 4.0 (OpenMoji)
+ear|body|ear|耳仔|ji5 zai2||👂||||1|167|brain,eye,face,foot|img/ear.jpg|CC BY-SA 4.0 (OpenMoji)
+nose|body|nose|鼻|bei6||👃||||1|150|brain,ear,eye,face|img/nose.jpg|CC BY-SA 4.0 (OpenMoji)
+mouth|body|mouth|口|hau2||👄||||1|95|brain,ear,eye,face|img/mouth.jpg|CC BY-SA 4.0 (OpenMoji)
+leg|body|leg|腿|teoi2||🦵||||1|126|brain,ear,eye,face|img/leg.jpg|CC BY-SA 4.0 (OpenMoji)
+arm|body|arm|手臂|sau2 bei3||💪||||2|111|back,chin,finger,stomach|img/arm.jpg|CC BY-SA 4.0 (OpenMoji)
+tooth|body|tooth|牙|ngaa4||🦷||||2|217|arm,back,chin,finger|img/tooth.jpg|CC BY-SA 4.0 (OpenMoji)
+heart|body|heart|心|sam1||❤️||||1|26|brain,ear,eye,face|img/heart.jpg|CC BY-SA 4.0 (OpenMoji)
+mother|people|mum|媽媽|maa1 maa1||👩||||1|172|baby,brother,daughter,father|img/mother.jpg|CC BY-SA 4.0 (OpenMoji)
+father|people|dad|爸爸|baa1 baa1||👨||||1|72|baby,brother,daughter,friend|img/father.jpg|CC BY-SA 4.0 (OpenMoji)
+baby|people|baby|BB|bi1 bi1||👶||||1|32|brother,daughter,father,friend|img/baby.jpg|CC BY-SA 4.0 (OpenMoji)
+doctor|people|doctor|醫生|ji1 sang1||🧑‍⚕️||||1|82|policeman,teacher,cook,driver|img/doctor.jpg|CC BY-SA 4.0 (OpenMoji)
+grandmother|people|grandma|婆婆|po4 po2||👵||||2|214|grandfather,baby,brother,daughter|img/grandmother.jpg|CC BY-SA 4.0 (OpenMoji)
+grandfather|people|grandpa|公公|gung1 gung1||👴||||2|265|grandmother,baby,brother,daughter|img/grandfather.jpg|CC BY-SA 4.0 (OpenMoji)
+dog|animal|dog|狗|gau2||🐕||||1|47|cat,fish,horse,ant|img/dog.jpg|CC BY-SA 4.0 (OpenMoji)
+cat|animal|cat|貓|maau1||🐈||||1|100|dog,fish,horse,ant|img/cat.jpg|CC BY-SA 4.0 (OpenMoji)
+bird|animal|bird|鳥|niu5||🐦||||2|133|ant,bee,butterfly,cow|img/bird.jpg|CC BY-SA 4.0 (OpenMoji)
+fish|animal|fish|魚|jyu4||🐟||||1|80|cat,dog,horse,ant|img/fish.jpg|CC BY-SA 4.0 (OpenMoji)
+horse|animal|horse|馬|maa5||🐎||||1|103|cat,dog,fish,ant|img/horse.jpg|CC BY-SA 4.0 (OpenMoji)
+cow|animal|cow|牛|ngau4||🐄||||2|209|ant,bee,bird,butterfly|img/cow.jpg|CC BY-SA 4.0 (OpenMoji)
+pig|animal|pig|豬|zyu1||🐖||||2|210|ant,bee,bird,butterfly|img/pig.jpg|CC BY-SA 4.0 (OpenMoji)
+rabbit|animal|rabbit|兔|tou3||🐇||||2|227|ant,bee,bird,butterfly|img/rabbit.jpg|CC BY-SA 4.0 (OpenMoji)
+rat|animal|rat|老鼠|lou5 syu2||🐀||||2|206|ant,bee,bird,butterfly|img/rat.jpg|CC BY-SA 4.0 (OpenMoji)
+duck|animal|duck|鴨|aap3||🦆||||2|197|ant,bee,bird,butterfly|img/duck.jpg|CC BY-SA 4.0 (OpenMoji)
+tiger|animal|tiger|老虎|lou5 fu2||🐅||||2|190|ant,bee,bird,butterfly|img/tiger.jpg|CC BY-SA 4.0 (OpenMoji)
+elephant|animal|elephant|大象|daai6 zoeng6||🐘||||2|218|ant,bee,bird,butterfly|img/elephant.jpg|CC BY-SA 4.0 (OpenMoji)
+monkey|animal|monkey|馬騮|maa5 lau1||🐒||||2|223|ant,bee,bird,butterfly|img/monkey.jpg|CC BY-SA 4.0 (OpenMoji)
+car|transport|car|汽車|hei3 ce1||🚗||||2|16|bicycle,taxi,boat,bus|img/car.jpg|CC BY-SA 4.0 (OpenMoji)
+bus|transport|bus|巴士|baa1 si2||🚌|||1|1|94|boat,mtr,plane,train|img/bus.jpg|CC BY-SA 4.0 (OpenMoji)
+train|transport|train|火車|fo2 ce1||🚆||||1|71|boat,bus,mtr,plane|img/train.jpg|CC BY-SA 4.0 (OpenMoji)
+bicycle|transport|bicycle|單車|daan1 ce1||🚲||||2|240|car,taxi,boat,bus|img/bicycle.jpg|CC BY-SA 4.0 (OpenMoji)
+taxi|transport|taxi|的士|dik1 si2||🚕|||1|2|201|bicycle,car,boat,bus|img/taxi.jpg|CC BY-SA 4.0 (OpenMoji)
+plane|transport|plane|飛機|fei1 gei1||✈️||||1|112|boat,bus,mtr,train|img/plane.jpg|CC BY-SA 4.0 (OpenMoji)
+boat|transport|boat|船|syun4||🚢||||1|114|bus,mtr,plane,train|img/boat.jpg|CC BY-SA 4.0 (OpenMoji)
+mtr|transport|underground|地鐵|dei6 tit3||🚇||||1|186|boat,bus,plane,train|img/mtr.jpg|CC BY-SA 4.0 (OpenMoji)
+house|place|house|屋|uk1||🏠||||1|5|bank,hospital,restaurant,school|img/house.jpg|CC BY-SA 4.0 (OpenMoji)
+hospital|place|hospital|醫院|ji1 jyun2||🏥||||1|54|bank,house,restaurant,school|img/hospital.jpg|CC BY-SA 4.0 (OpenMoji)
+shop|place|shop|舖頭|pou3 tau2||🏪||||1|84|bank,hospital,house,restaurant|img/shop.jpg|CC BY-SA 4.0 (OpenMoji)
+tree|nature|tree|樹|syu6||🌳||||2|91|cloud,leaf,moon,rain|img/tree.jpg|CC BY-SA 4.0 (OpenMoji)
+flower|nature|flower|花|faa1||🌸||||1|169|fire,grass,river,sea|img/flower.jpg|CC BY-SA 4.0 (OpenMoji)
+sun|nature|sun|太陽|taai3 joeng4||☀️||||1|70|fire,flower,grass,river|img/sun.jpg|CC BY-SA 4.0 (OpenMoji)
+moon|nature|moon|月亮|jyut6 loeng6||🌙||||2|118|cloud,leaf,rain,rainbow|img/moon.jpg|CC BY-SA 4.0 (OpenMoji)
+rain|nature|rain|雨|jyu5||🌧️||||2|116|cloud,leaf,moon,rainbow|img/rain.jpg|CC BY-SA 4.0 (OpenMoji)
+star|nature|star|星|sing1||⭐||||2|35|cloud,leaf,moon,rain|img/star.jpg|CC BY-SA 4.0 (OpenMoji)
+peach|food|peach|桃|tou4||🍑||||2|269|apple,banana,coconut,durian|img/peach.jpg|CC BY-SA 4.0 (OpenMoji)
+mango|food|mango|芒果|mong1 gwo2||🥭||||2|290|apple,banana,coconut,durian|img/mango.jpg|CC BY-SA 4.0 (OpenMoji)
+cherry|food|cherries|車厘子|ce1 lei4 zi2||🍒||||3|314|dragonfruit,kiwi,strawberry,apple|img/cherry.jpg|CC BY-SA 4.0 (OpenMoji)
+kiwi|food|kiwi fruit|奇異果|kei4 ji6 gwo2||🥝||||3|310|cherry,dragonfruit,strawberry,apple|img/kiwi.jpg|CC BY-SA 4.0 (OpenMoji)
+coconut|food|coconut|椰子|je4 zi2||🥥||||2|254|apple,banana,durian,grapes|img/coconut.jpg|CC BY-SA 4.0 (OpenMoji)
+durian|food|durian|榴槤|lau4 lin4||||||2|322|apple,banana,coconut,grapes||
+lychee|food|lychee|荔枝|lai6 zi1||||||2|324|apple,banana,coconut,durian||
+dragonfruit|food|dragon fruit|火龍果|fo2 lung4 gwo2||||||3|204|cherry,kiwi,strawberry,apple||
+mushroom|food|mushroom|蘑菇|mo4 gu1||🍄||||2|285|cabbage,corn,cucumber,eggplant|img/mushroom.jpg|CC BY-SA 4.0 (OpenMoji)
+onion|food|onion|洋蔥|joeng4 cung1||🧅||||2|252|cabbage,corn,cucumber,eggplant|img/onion.jpg|CC BY-SA 4.0 (OpenMoji)
+garlic|food|garlic|蒜頭|syun3 tau4||🧄||||2|247|cabbage,corn,cucumber,eggplant|img/garlic.jpg|CC BY-SA 4.0 (OpenMoji)
+ginger|food|ginger|薑|goeng1||🫚||||2|246|cabbage,corn,cucumber,eggplant|img/ginger.jpg|CC BY-SA 4.0 (OpenMoji)
+cucumber|food|cucumber|青瓜|ceng1 gwaa1||🥒||||2|302|cabbage,corn,eggplant,garlic|img/cucumber.jpg|CC BY-SA 4.0 (OpenMoji)
+pepper|food|chilli|辣椒|laat6 ziu1||🌶️||||2|312|cabbage,corn,cucumber,eggplant|img/pepper.jpg|CC BY-SA 4.0 (OpenMoji)
+broccoli|food|broccoli|西蘭花|sai1 laan4 faa1||🥦||||3|296|carrot,cabbage,corn,cucumber|img/broccoli.jpg|CC BY-SA 4.0 (OpenMoji)
+eggplant|food|aubergine|茄子|ke2 zi2||🍆||||2|323|cabbage,corn,cucumber,garlic|img/eggplant.jpg|CC BY-SA 4.0 (OpenMoji)
+pumpkin|food|pumpkin|南瓜|naam4 gwaa1||🎃||||2|261|cabbage,corn,cucumber,eggplant|img/pumpkin.jpg|CC BY-SA 4.0 (OpenMoji)
+cabbage|food|cabbage|椰菜|je4 coi3||🥬||||2|291|corn,cucumber,eggplant,garlic|img/cabbage.jpg|CC BY-SA 4.0 (OpenMoji)
+sweetpotato|food|sweet potato|番薯|faan1 syu2||🍠||||2|230|cabbage,corn,cucumber,eggplant|img/sweetpotato.jpg|CC BY-SA 4.0 (OpenMoji)
+peas|food|peas|豌豆|wun1 dau2||🫛||||2|283|cabbage,corn,cucumber,eggplant|img/peas.jpg|CC BY-SA 4.0 (OpenMoji)
+pork|food|pork|豬肉|zyu1 juk6||🥩||||2|233|beef,crab,sausage,shrimp|img/pork.jpg|CC BY-SA 4.0 (OpenMoji)
+beef|food|beef|牛肉|ngau4 juk6||🥩||||2|191|crab,pork,sausage,shrimp|img/beef.jpg|CC BY-SA 4.0 (OpenMoji)
+shrimp|food|prawn|蝦|haa1||🦐||||2|318|beef,crab,pork,sausage|img/shrimp.jpg|CC BY-SA 4.0 (OpenMoji)
+crab|food|crab|蟹|haai5||🦀||||2|270|beef,pork,sausage,shrimp|img/crab.jpg|CC BY-SA 4.0 (OpenMoji)
+sausage|food|sausage|香腸|hoeng1 coeng2||🌭||||2|267|beef,crab,pork,shrimp|img/sausage.jpg|CC BY-SA 4.0 (OpenMoji)
+tofu|food|tofu|豆腐|dau6 fu6||||||2|313|chips,congee,dumpling,honey|img/tofu.jpg|see LICENSES.tsv
+dumpling|food|dumpling|餃子|gaau2 zi2||🥟||||2|321|chips,congee,honey,milk|img/dumpling.jpg|CC BY-SA 4.0 (OpenMoji)
+congee|food|congee|粥|zuk1||||||2|325|chips,dumpling,honey,milk||
+pizza|food|pizza|薄餅|bok6 beng2||🍕||||2|168|chips,congee,dumpling,honey|img/pizza.jpg|CC BY-SA 4.0 (OpenMoji)
+sandwich|food|sandwich|三文治|saam1 man4 zi6||🥪||||3|211|burger,chips,congee,dumpling|img/sandwich.jpg|CC BY-SA 4.0 (OpenMoji)
+burger|food|hamburger|漢堡包|hon3 bou2 baau1||🍔||||3|298|sandwich,chips,congee,dumpling|img/burger.jpg|CC BY-SA 4.0 (OpenMoji)
+chips|food|chips|薯條|syu4 tiu2||🍟||||2|199|congee,dumpling,honey,milk|img/chips.jpg|CC BY-SA 4.0 (OpenMoji)
+pancake|food|pancake|班戟|baan1 kik1||🥞||||2|309|chips,congee,dumpling,honey|img/pancake.jpg|CC BY-SA 4.0 (OpenMoji)
+honey|food|honey|蜜糖|mat6 tong2||🍯||||2|179|chips,congee,dumpling,milk|img/honey.jpg|CC BY-SA 4.0 (OpenMoji)
+salt|food|salt|鹽|jim4||🧂||||2|138|chips,congee,dumpling,honey|img/salt.jpg|CC BY-SA 4.0 (OpenMoji)
+sugar|food|sugar|糖|tong4||||||2|121|chips,congee,dumpling,honey|img/sugar.jpg|see LICENSES.tsv
+oil|food|oil|油|jau4||||||1|48|cheese,egg,chips,congee|img/oil.jpg|see LICENSES.tsv
+beer|drink|beer|啤酒|be1 zau2||🍺||||2|117|cola,juice,soymilk,wine|img/beer.jpg|CC BY-SA 4.0 (OpenMoji)
+wine|drink|wine|紅酒|hung4 zau2||🍷||||2|107|beer,cola,juice,soymilk|img/wine.jpg|CC BY-SA 4.0 (OpenMoji)
+soymilk|drink|soya milk|豆漿|dau6 zoeng1||||||2|320|beer,cola,juice,wine||
+cola|drink|cola|可樂|ho2 lok6||🥤||||2|271|beer,juice,soymilk,wine|img/cola.jpg|CC BY-SA 4.0 (OpenMoji)
+milktea|drink|milk tea|奶茶|naai5 caa4||||||1|175|coffee,tea,water,beer||
+chopping_board|kitchen|chopping board|砧板|zam1 baan2||||||2|307|bowl,kettle,mug,oven|img/chopping_board.jpg|see LICENSES.tsv
+wok|kitchen|wok|鑊|wok6||🍳||||2|319|bowl,chopping_board,kettle,mug|img/wok.jpg|CC BY-SA 4.0 (OpenMoji)
+ricecooker|kitchen|rice cooker|電飯煲|din6 faan6 bou1||||||3|311|glass,microwave,sink,tap||
+oven|kitchen|oven|焗爐|guk6 lou4||||||2|228|bowl,chopping_board,kettle,mug|img/oven.jpg|see LICENSES.tsv
+microwave|kitchen|microwave|微波爐|mei4 bo1 lou4||||||3|266|glass,ricecooker,sink,tap|img/microwave.jpg|see LICENSES.tsv
+tap|kitchen|tap|水龍頭|seoi2 lung4 tau4||🚰||||3|192|glass,microwave,ricecooker,sink|img/tap.jpg|CC BY-SA 4.0 (OpenMoji)
+sink|kitchen|sink|洗手盆|sai2 sau2 pun4||||||3|200|glass,microwave,ricecooker,tap|img/sink.jpg|see LICENSES.tsv
+bottle|kitchen|bottle|樽|zeon1||🍼||||1|141|cup,plate,pot,bowl|img/bottle.jpg|CC BY-SA 4.0 (OpenMoji)
+glass|kitchen|glass|玻璃杯|bo1 lei1 bui1||🥛||||3|90|microwave,ricecooker,sink,tap|img/glass.jpg|CC BY-SA 4.0 (OpenMoji)
+mug|kitchen|mug|杯仔|bui1 zai2||☕||||2|277|bowl,chopping_board,kettle,oven|img/mug.jpg|CC BY-SA 4.0 (OpenMoji)
+sofa|household|sofa|梳化|so1 faa2||🛋️||||2|263|blanket,chair,pillow,table|img/sofa.jpg|CC BY-SA 4.0 (OpenMoji)
+table|household|table|枱|toi2||||||2|59|blanket,chair,pillow,sofa|img/table.jpg|see LICENSES.tsv
+wardrobe|household|wardrobe|衣櫃|ji1 gwai6||||||2|264|blanket,chair,pillow,sofa|img/wardrobe.jpg|see LICENSES.tsv
+pillow|household|pillow|枕頭|zam2 tau4||||||2|241|blanket,chair,sofa,table|img/pillow.jpg|see LICENSES.tsv
+blanket|household|blanket|被|bei6||||||2|219|chair,pillow,sofa,table|img/blanket.jpg|see LICENSES.tsv
+mirror|household|mirror|鏡|geng3||🪞||||1|158|bed,blanket,chair,pillow|img/mirror.jpg|CC BY-SA 4.0 (OpenMoji)
+towel|household|towel|毛巾|mou4 gan1||||||2|244|bathtub,comb,razor,shower|img/towel.jpg|see LICENSES.tsv
+shower|household|shower|花灑|faa1 saa2||🚿||||2|154|bathtub,comb,razor,soap|img/shower.jpg|CC BY-SA 4.0 (OpenMoji)
+bathtub|household|bath|浴缸|juk6 gong1||🛁||||2|165|comb,razor,shower,soap|img/bathtub.jpg|CC BY-SA 4.0 (OpenMoji)
+toothpaste|household|toothpaste|牙膏|ngaa4 gou1||||||2|306|bathtub,comb,razor,shower|img/toothpaste.jpg|see LICENSES.tsv
+comb|household|comb|梳|so1||||||2|295|bathtub,razor,shower,soap|img/comb.jpg|see LICENSES.tsv
+razor|household|razor|鬚刨|sou1 paau4||🪒||||2|275|bathtub,comb,shower,soap|img/razor.jpg|CC BY-SA 4.0 (OpenMoji)
+tissue|household|tissues|紙巾|zi2 gan1||||||2|262|bathtub,comb,razor,shower|img/tissue.jpg|see LICENSES.tsv
+fan|household|fan|風扇|fung1 sin3||||||1|77|camera,clock,computer,lamp|img/fan.jpg|see LICENSES.tsv
+aircon|household|air conditioner|冷氣|laang5 hei3||||||2|303|battery,fridge,iron,mobile|img/aircon.jpg|see LICENSES.tsv
+washing_machine|household|washing machine|洗衣機|sai2 ji1 gei1||||||3|226|charger,vacuum,aircon,battery|img/washing_machine.jpg|see LICENSES.tsv
+iron|household|iron|熨斗|wan3 dau2||||||2|106|aircon,battery,fridge,mobile|img/iron.jpg|see LICENSES.tsv
+vacuum|household|vacuum cleaner|吸塵機|kap1 can4 gei1||||||3|281|charger,washing_machine,aircon,battery|img/vacuum.jpg|see LICENSES.tsv
+remote|household|remote control|搖控|jiu4 hung3||||||2|180|aircon,battery,fridge,iron|img/remote.jpg|see LICENSES.tsv
+radio|household|radio|收音機|sau1 jam1 gei1||📻||||2|67|aircon,battery,fridge,iron|img/radio.jpg|CC BY-SA 4.0 (OpenMoji)
+mobile|household|mobile phone|手機|sau2 gei1||📱||||2|113|aircon,battery,fridge,iron|img/mobile.jpg|CC BY-SA 4.0 (OpenMoji)
+charger|household|charger|充電器|cung1 din6 hei3||🔌||||3|284|vacuum,washing_machine,aircon,battery|img/charger.jpg|CC BY-SA 4.0 (OpenMoji)
+wheelchair|household|wheelchair|輪椅|leon4 ji2||🦽||||2|258|bandage,pill,syringe,walkingstick|img/wheelchair.jpg|CC BY-SA 4.0 (OpenMoji)
+walkingstick|household|walking stick|拐杖|gwaai2 zoeng6||🦯||||2|151|bandage,pill,syringe,wheelchair|img/walkingstick.jpg|CC BY-SA 4.0 (OpenMoji)
+bandage|household|plaster|膠布|gaau1 bou3||🩹||||2|294|pill,syringe,walkingstick,wheelchair|img/bandage.jpg|CC BY-SA 4.0 (OpenMoji)
+thermometer|household|thermometer|探熱針|taam3 jit6 zam1||🌡️||||3|315|bandage,pill,syringe,walkingstick|img/thermometer.jpg|CC BY-SA 4.0 (OpenMoji)
+pill|household|tablet|藥丸|joek6 jyun2||💊||||2|229|bandage,syringe,walkingstick,wheelchair|img/pill.jpg|CC BY-SA 4.0 (OpenMoji)
+syringe|household|injection|針|zam1||💉||||2|239|bandage,pill,walkingstick,wheelchair|img/syringe.jpg|CC BY-SA 4.0 (OpenMoji)
+envelope|household|envelope|信封|seon3 fung1||✉️||||2|257|calendar,notebook,pencil,stamp|img/envelope.jpg|CC BY-SA 4.0 (OpenMoji)
+stamp|household|stamp|郵票|jau4 piu3||||||2|212|calendar,envelope,notebook,pencil|img/stamp.jpg|see LICENSES.tsv
+paper|household|paper|紙|zi2||📄||||1|53|book,newspaper,pen,calendar|img/paper.jpg|CC BY-SA 4.0 (OpenMoji)
+pencil|household|pencil|鉛筆|jyun4 bat1||✏️||||2|242|calendar,envelope,notebook,stamp|img/pencil.jpg|CC BY-SA 4.0 (OpenMoji)
+notebook|household|notebook|簿|bou2||📓||||2|272|calendar,envelope,pencil,stamp|img/notebook.jpg|CC BY-SA 4.0 (OpenMoji)
+calendar|household|calendar|月曆|jyut6 lik6||📅||||2|189|envelope,notebook,pencil,stamp|img/calendar.jpg|CC BY-SA 4.0 (OpenMoji)
+wallet|household|wallet|銀包|ngan4 baau1||👛||||2|207|card,earrings,glasses,necklace|img/wallet.jpg|CC BY-SA 4.0 (OpenMoji)
+card|household|bank card|卡|kaa1||💳||||2|98|earrings,glasses,necklace,ring|img/card.jpg|CC BY-SA 4.0 (OpenMoji)
+necklace|clothes|necklace|頸鏈|geng2 lin2||||||2|259|card,earrings,glasses,ring|img/necklace.jpg|see LICENSES.tsv
+earrings|clothes|earrings|耳環|ji5 waan2||||||2|287|card,glasses,necklace,ring|img/earrings.jpg|see LICENSES.tsv
+scarf|clothes|scarf|頸巾|geng2 gan1||🧣||||2|280|gloves,hat,pyjamas,shorts|img/scarf.jpg|CC BY-SA 4.0 (OpenMoji)
+gloves|clothes|gloves|手襪|sau2 mat6||🧤||||2|231|hat,pyjamas,scarf,shorts|img/gloves.jpg|CC BY-SA 4.0 (OpenMoji)
+jacket|clothes|jacket|外套|ngoi6 tou3||||||1|187|belt,coat,dress,shirt|img/jacket.jpg|see LICENSES.tsv
+tshirt|clothes|T-shirt|T恤|ti1 seot1||👕||||1|142|belt,coat,dress,jacket|img/tshirt.jpg|CC BY-SA 4.0 (OpenMoji)
+shorts|clothes|shorts|短褲|dyun2 fu3||🩳||||2|224|gloves,hat,pyjamas,scarf|img/shorts.jpg|CC BY-SA 4.0 (OpenMoji)
+pyjamas|clothes|pyjamas|睡衣|seoi6 ji1||||||2|316|gloves,hat,scarf,shorts|img/pyjamas.jpg|see LICENSES.tsv
+slippers|clothes|slippers|拖鞋|to1 haai2||🩴||||2|305|gloves,hat,pyjamas,scarf|img/slippers.jpg|CC BY-SA 4.0 (OpenMoji)
+belt|clothes|belt|皮帶|pei4 daai2||||||1|170|coat,dress,jacket,shirt|img/belt.jpg|see LICENSES.tsv
+face|body|face|面|min6||||||1|15|brain,ear,eye,foot|img/face.jpg|see LICENSES.tsv
+head|body|head|頭|tau4||||||1|11|brain,ear,eye,face|img/head.jpg|see LICENSES.tsv
+hair|body|hair|頭髮|tau4 faat3||||||1|49|brain,ear,eye,face|img/hair.jpg|see LICENSES.tsv
+neck|body|neck|頸|geng2||||||1|131|brain,ear,eye,face|img/neck.jpg|see LICENSES.tsv
+shoulder|body|shoulder|膊頭|bok3 tau4||||||1|153|brain,ear,eye,face|img/shoulder.jpg|see LICENSES.tsv
+back|body|back|背脊|bui3 zek3||||||2|2|arm,chin,finger,stomach|img/back.jpg|see LICENSES.tsv
+stomach|body|tummy|肚|tou5||||||2|300|arm,back,chin,finger|img/stomach.jpg|see LICENSES.tsv
+knee|body|knee|膝頭哥|sat1 tau4 go1||||||3|185|arm,back,chin,finger|img/knee.jpg|see LICENSES.tsv
+finger|body|finger|手指|sau2 zi2||||||2|157|arm,back,chin,stomach|img/finger.jpg|see LICENSES.tsv
+thumb|body|thumb|拇指|mou5 zi2||||||2|236|arm,back,chin,finger|img/thumb.jpg|see LICENSES.tsv
+toe|body|toe|腳趾|goek3 zi2||||||2|225|arm,back,chin,finger||
+tongue|body|tongue|脷|lei6||||||1|178|brain,ear,eye,face|img/tongue.jpg|see LICENSES.tsv
+lips|body|lips|嘴唇|zeoi2 seon4||||||1|183|brain,ear,eye,face|img/lips.jpg|see LICENSES.tsv
+chin|body|chin|下巴|haa5 baa1||||||2|238|arm,back,finger,stomach|img/chin.jpg|see LICENSES.tsv
+brain|body|brain|腦|nou5||||||1|74|ear,eye,face,foot|img/brain.jpg|see LICENSES.tsv
+son|people|son|仔|zai2||👦||||1|30|baby,brother,daughter,father|img/son.jpg|CC BY-SA 4.0 (OpenMoji)
+daughter|people|daughter|女|neoi2||👧||||1|52|baby,brother,father,friend|img/daughter.jpg|CC BY-SA 4.0 (OpenMoji)
+brother|people|brother|哥哥|go4 go1||||||1|46|baby,daughter,father,friend||
+sister|people|sister|姐姐|ze2 ze1||||||1|73|baby,brother,daughter,father||
+husband|people|husband|老公|lou5 gung1||🤵||||1|68|baby,brother,daughter,father|img/husband.jpg|CC BY-SA 4.0 (OpenMoji)
+wife|people|wife|老婆|lou5 po4||👰||||1|33|baby,brother,daughter,father|img/wife.jpg|CC BY-SA 4.0 (OpenMoji)
+friend|people|friend|朋友|pang4 jau5||🧑‍🤝‍🧑||||1|21|baby,brother,daughter,father|img/friend.jpg|CC BY-SA 4.0 (OpenMoji)
+nurse|people|nurse|護士|wu6 si6||🧑‍⚕️||||2|174|cook,driver,doctor,policeman|img/nurse.jpg|CC BY-SA 4.0 (OpenMoji)
+teacher|people|teacher|老師|lou5 si1||🧑‍🏫||||1|85|doctor,policeman,cook,driver|img/teacher.jpg|CC BY-SA 4.0 (OpenMoji)
+policeman|people|police officer|警察|ging2 caat3||👮||||1|89|doctor,teacher,cook,driver|img/policeman.jpg|CC BY-SA 4.0 (OpenMoji)
+cook|people|chef|廚師|cyu4 si1||🧑‍🍳||||2|194|driver,nurse,doctor,policeman|img/cook.jpg|CC BY-SA 4.0 (OpenMoji)
+driver|people|driver|司機|si1 gei1||||||2|105|cook,nurse,doctor,policeman|img/driver.jpg|see LICENSES.tsv
+boy|people|boy|男仔|naam4 zai2||🧒||||1|37|girl,old_man,old_woman,baby|img/boy.jpg|CC BY-SA 4.0 (OpenMoji)
+girl|people|girl|女仔|neoi5 zai2||||||1|20|boy,old_man,old_woman,baby|img/girl.jpg|see LICENSES.tsv
+old_man|people|old man|老伯伯|lou5 baak3 baak3||👴||||3|14|old_woman,boy,girl,cook|img/old_man.jpg|CC BY-SA 4.0 (OpenMoji)
+old_woman|people|old lady|老太太|lou5 taai3 taai2||👵||||3|83|old_man,boy,girl,cook|img/old_woman.jpg|CC BY-SA 4.0 (OpenMoji)
+school|place|school|學校|hok6 haau6||🏫||||1|4|bank,hospital,house,restaurant|img/school.jpg|CC BY-SA 4.0 (OpenMoji)
+park|place|park|公園|gung1 jyun2||🏞️||||1|40|beach,garden,mountain,street|img/park.jpg|CC BY-SA 4.0 (OpenMoji)
+market|place|market|街市|gaai1 si5||||||2|29|bank,hospital,house,restaurant|img/market.jpg|see LICENSES.tsv
+restaurant|place|restaurant|餐廳|caan1 teng1||🍽️||||1|120|bank,hospital,house,school|img/restaurant.jpg|CC BY-SA 4.0 (OpenMoji)
+supermarket|place|supermarket|超級市場|ciu1 kap1 si5 coeng4||||||3|268|market,bank,hospital,house|img/supermarket.jpg|see LICENSES.tsv
+bank|place|bank|銀行|ngan4 hong4||🏦||||1|39|hospital,house,restaurant,school|img/bank.jpg|CC BY-SA 4.0 (OpenMoji)
+bathroom|place|bathroom|浴室|juk6 sat1||||||2|146|bedroom,livingroom,kitchen_room,market|img/bathroom.jpg|see LICENSES.tsv
+kitchen_room|place|kitchen|廚房|cyu4 fong2||||||1|129|bathroom,bedroom,livingroom,bank|img/kitchen_room.jpg|see LICENSES.tsv
+bedroom|place|bedroom|睡房|seoi6 fong2||🛏️||||2|162|bathroom,livingroom,kitchen_room,market|img/bedroom.jpg|CC BY-SA 4.0 (OpenMoji)
+livingroom|place|living room|客廳|haak3 teng1||||||2|61|bathroom,bedroom,kitchen_room,market|img/livingroom.jpg|see LICENSES.tsv
+garden|place|garden|花園|faa1 jyun2||||||1|101|beach,mountain,park,street|img/garden.jpg|see LICENSES.tsv
+street|place|street|街|gaai1||||||1|31|beach,garden,mountain,park|img/street.jpg|see LICENSES.tsv
+beach|place|beach|沙灘|saa1 taan1||🏖️||||1|76|garden,mountain,park,street|img/beach.jpg|CC BY-SA 4.0 (OpenMoji)
+mountain|place|mountain|山|saan1||⛰️||||1|110|beach,garden,park,street|img/mountain.jpg|CC BY-SA 4.0 (OpenMoji)
+sea|nature|sea|海|hoi2||🌊||||1|57|fire,flower,grass,river|img/sea.jpg|CC BY-SA 4.0 (OpenMoji)
+river|nature|river|河|ho4||||||1|63|fire,flower,grass,sea|img/river.jpg|see LICENSES.tsv
+cloud|nature|cloud|雲|wan4||☁️||||2|163|leaf,moon,rain,rainbow|img/cloud.jpg|CC BY-SA 4.0 (OpenMoji)
+snow|nature|snow|雪|syut3||❄️||||1|125|fire,flower,grass,river|img/snow.jpg|CC BY-SA 4.0 (OpenMoji)
+wind|nature|wind|風|fung1||💨||||2|93|cloud,leaf,moon,rain|img/wind.jpg|CC BY-SA 4.0 (OpenMoji)
+fire|nature|fire|火|fo2||🔥||||1|28|flower,grass,river,sea|img/fire.jpg|CC BY-SA 4.0 (OpenMoji)
+rainbow|nature|rainbow|彩虹|coi2 hung4||🌈||||2|220|cloud,leaf,moon,rain|img/rainbow.jpg|CC BY-SA 4.0 (OpenMoji)
+leaf|nature|leaf|葉|jip6||🍃||||2|196|cloud,moon,rain,rainbow|img/leaf.jpg|CC BY-SA 4.0 (OpenMoji)
+grass|nature|grass|草|cou2||||||1|177|fire,flower,river,sea|img/grass.jpg|see LICENSES.tsv
+butterfly|animal|butterfly|蝴蝶|wu4 dip2||🦋||||2|245|ant,bee,bird,cow|img/butterfly.jpg|CC BY-SA 4.0 (OpenMoji)
+bee|animal|bee|蜜蜂|mat6 fung1||🐝||||2|216|ant,bird,butterfly,cow|img/bee.jpg|CC BY-SA 4.0 (OpenMoji)
+ant|animal|ant|螞蟻|maa5 ngai5||🐜||||2|256|bee,bird,butterfly,cow|img/ant.jpg|CC BY-SA 4.0 (OpenMoji)
+frog|animal|frog|青蛙|ceng1 waa1||🐸||||2|251|ant,bee,bird,butterfly|img/frog.jpg|CC BY-SA 4.0 (OpenMoji)
+snake|animal|snake|蛇|se4||🐍||||2|195|ant,bee,bird,butterfly|img/snake.jpg|CC BY-SA 4.0 (OpenMoji)
+turtle|animal|turtle|龜|gwai1||🐢||||2|248|ant,bee,bird,butterfly|img/turtle.jpg|CC BY-SA 4.0 (OpenMoji)
+sheep|animal|sheep|羊|joeng4||🐑||||2|202|ant,bee,bird,butterfly|img/sheep.jpg|CC BY-SA 4.0 (OpenMoji)
+lion|animal|lion|獅子|si1 zi2||🦁||||2|193|ant,bee,bird,butterfly|img/lion.jpg|CC BY-SA 4.0 (OpenMoji)
+panda|animal|panda|熊貓|hung4 maau1||🐼||||2|282|ant,bee,bird,butterfly|img/panda.jpg|CC BY-SA 4.0 (OpenMoji)
+eat|action|eat|食|sik6||🍽️||||2|42|brush_teeth,clap,close,cook_v|img/eat.jpg|CC BY-SA 4.0 (OpenMoji)
+drink_v|action|drink|飲|jam2||🥤||||2|79|brush_teeth,clap,close,cook_v|img/drink_v.jpg|CC BY-SA 4.0 (OpenMoji)
+sleep|action|sleep|瞓覺|fan3 gaau3||😴||||2|58|brush_teeth,clap,close,cook_v|img/sleep.jpg|CC BY-SA 4.0 (OpenMoji)
+walk|action|walk|行路|haang4 lou6||🚶||||2|51|brush_teeth,clap,close,cook_v|img/walk.jpg|CC BY-SA 4.0 (OpenMoji)
+run|action|run|跑步|paau2 bou6||🏃||||2|12|brush_teeth,clap,close,cook_v|img/run.jpg|CC BY-SA 4.0 (OpenMoji)
+sit|action|sit|坐|co5||🪑||||2|81|brush_teeth,clap,close,cook_v|img/sit.jpg|CC BY-SA 4.0 (OpenMoji)
+stand|action|stand|企|kei5||🧍||||2|41|brush_teeth,clap,close,cook_v|img/stand.jpg|CC BY-SA 4.0 (OpenMoji)
+wash|action|wash|沖涼|cung1 loeng4||🚿||||2|160|brush_teeth,clap,close,cook_v|img/wash.jpg|CC BY-SA 4.0 (OpenMoji)
+cook_v|action|cook|煮飯|zyu2 faan6||🍳||||2|128|brush_teeth,clap,close,cry|img/cook_v.jpg|CC BY-SA 4.0 (OpenMoji)
+read_v|action|read|睇書|tai2 syu1||📖||||2|9|brush_teeth,clap,close,cook_v|img/read_v.jpg|CC BY-SA 4.0 (OpenMoji)
+write_v|action|write|寫字|se2 zi6||✍️||||2|64|brush_teeth,clap,close,cook_v|img/write_v.jpg|CC BY-SA 4.0 (OpenMoji)
+cry|action|cry|喊|haam3||😢||||2|139|brush_teeth,clap,close,cook_v|img/cry.jpg|CC BY-SA 4.0 (OpenMoji)
+laugh|action|laugh|笑|siu3||😂||||2|123|brush_teeth,clap,close,cook_v|img/laugh.jpg|CC BY-SA 4.0 (OpenMoji)
+talk|action|talk|傾偈|king1 gai2||🗣️||||2|18|brush_teeth,clap,close,cook_v|img/talk.jpg|CC BY-SA 4.0 (OpenMoji)
+sing|action|sing|唱歌|coeng3 go1||🎤||||2|145|brush_teeth,clap,close,cook_v|img/sing.jpg|CC BY-SA 4.0 (OpenMoji)
+dance|action|dance|跳舞|tiu3 mou5||💃||||2|75|brush_teeth,clap,close,cook_v|img/dance.jpg|CC BY-SA 4.0 (OpenMoji)
+swim|action|swim|游水|jau4 seoi2||🏊||||2|198|brush_teeth,clap,close,cook_v|img/swim.jpg|CC BY-SA 4.0 (OpenMoji)
+drive|action|drive|揸車|zaa1 ce1||🚗||||2|43|brush_teeth,clap,close,cook_v|img/drive.jpg|CC BY-SA 4.0 (OpenMoji)
+open|action|open|開|hoi1||🔓||||2|13|brush_teeth,clap,close,cook_v|img/open.jpg|CC BY-SA 4.0 (OpenMoji)
+close|action|close|閂|saan1||🔒||||2|22|brush_teeth,clap,cook_v,cry|img/close.jpg|CC BY-SA 4.0 (OpenMoji)
+give|action|give|畀|bei2||🤲||||2|6|brush_teeth,clap,close,cook_v|img/give.jpg|CC BY-SA 4.0 (OpenMoji)
+wave|action|wave|揮手|fai1 sau2||👋||||2|136|brush_teeth,clap,close,cook_v|img/wave.jpg|CC BY-SA 4.0 (OpenMoji)
+point|action|point|指|zi2||👉||||2|8|brush_teeth,clap,close,cook_v|img/point.jpg|CC BY-SA 4.0 (OpenMoji)
+clap|action|clap|拍手|paak3 sau2||👏||||2|292|brush_teeth,close,cook_v,cry|img/clap.jpg|CC BY-SA 4.0 (OpenMoji)
+think|action|think|諗|nam2||🤔||||2|1|brush_teeth,clap,close,cook_v|img/think.jpg|CC BY-SA 4.0 (OpenMoji)
+listen|action|listen|聽|teng1||👂||||2|56|brush_teeth,clap,close,cook_v|img/listen.jpg|CC BY-SA 4.0 (OpenMoji)
+look|action|look|睇|tai2||👀||||2|3|brush_teeth,clap,close,cook_v|img/look.jpg|CC BY-SA 4.0 (OpenMoji)
+brush_teeth|action|brush teeth|刷牙|caat3 ngaa4||🪥||||2|221|clap,close,cook_v,cry|img/brush_teeth.jpg|CC BY-SA 4.0 (OpenMoji)
+happy|feeling|happy|開心|hoi1 sam1||😀||||2|23|angry,cold,hot,hungry|img/happy.jpg|CC BY-SA 4.0 (OpenMoji)
+sad|feeling|sad|傷心|soeng1 sam1||😢||||2|92|angry,cold,happy,hot|img/sad.jpg|CC BY-SA 4.0 (OpenMoji)
+angry|feeling|angry|嬲|nau1||😠||||2|124|cold,happy,hot,hungry|img/angry.jpg|CC BY-SA 4.0 (OpenMoji)
+tired|feeling|tired|攰|gui6||😫||||2|115|angry,cold,happy,hot|img/tired.jpg|CC BY-SA 4.0 (OpenMoji)
+hungry|feeling|hungry|肚餓|tou5 ngo6||||||2|164|angry,cold,happy,hot|img/hungry.jpg|see LICENSES.tsv
+thirsty|feeling|thirsty|口渴|hau2 hot3||||||2|273|angry,cold,happy,hot|img/thirsty.jpg|see LICENSES.tsv
+cold|feeling|cold|冷|laang5||🥶||||2|66|angry,happy,hot,hungry|img/cold.jpg|CC BY-SA 4.0 (OpenMoji)
+hot|feeling|hot|熱|jit6||🥵||||2|38|angry,cold,happy,hungry|img/hot.jpg|CC BY-SA 4.0 (OpenMoji)
+pain|feeling|pain|痛|tung3||🤕||||2|62|angry,cold,happy,hot|img/pain.jpg|CC BY-SA 4.0 (OpenMoji)

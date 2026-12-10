@@ -1,0 +1,12 @@
+{
+ "pack_version": "1.0.0",
+ "schema_version": 1,
+ "items": 325,
+ "with_picture": 315,
+ "sets": {
+  "baseline": 40,
+  "probe_a": 40,
+  "probe_b": 40
+ },
+ "jp_manual_check": 18
+}
