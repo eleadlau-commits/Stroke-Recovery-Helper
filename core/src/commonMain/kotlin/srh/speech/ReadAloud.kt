@@ -133,7 +133,7 @@ class ReadAloudJudge(private val scorer: SpeechScorer, private val pron: CharPro
     }
 }
 
-enum class SelfRating { EASY, OK, HARD }
+enum class ReadRating { EASY, OK, HARD }
 
 /**
  * A read-aloud session. Items are picked by length to match how it is going: two good readings in a row go one step longer, two weak ones one step shorter.
@@ -180,10 +180,10 @@ class ReadEngine(
      * Record a reading that was rated by the person or the carer instead (route SELF_RATE, no speech model, or a carer-led session).
      * Logged with accuracy null: a rating is not a measurement and must never be averaged with measured accuracy. Only [rating] and [credit] are kept.
      */
-    fun recordRated(o: ReadOutcome?, rating: SelfRating, source: InputSource = InputSource.SELF) {
+    fun recordRated(o: ReadOutcome?, rating: ReadRating, source: InputSource = InputSource.SELF) {
         val item = cur ?: return
         log(item, o, null, source, rating, false)
-        finish(when (rating) { SelfRating.EASY -> 0.95; SelfRating.OK -> 0.7; SelfRating.HARD -> 0.3 })
+        finish(when (rating) { ReadRating.EASY -> 0.95; ReadRating.OK -> 0.7; ReadRating.HARD -> 0.3 })
     }
 
     /** The person moved on after an unusable recording. Logged as skipped (no accuracy, no rating, no fluency) and does not change the level. */
@@ -202,9 +202,9 @@ class ReadEngine(
 
     private fun esc(s: String) = s.replace("\\", "\\\\").replace("\"", "\\\"")
     private fun f(d: Double?) = d?.let { (kotlin.math.round(it * 100) / 100.0).toString() } ?: "null"
-    private fun log(item: ReadItem, o: ReadOutcome?, acc: Double?, source: InputSource, rating: SelfRating?, skipped: Boolean) {
+    private fun log(item: ReadItem, o: ReadOutcome?, acc: Double?, source: InputSource, rating: ReadRating?, skipped: Boolean) {
         val s = o?.score; val fl = o?.fluency
-        val credit = when { rating != null -> when (rating) { SelfRating.EASY -> "FULL"; SelfRating.OK -> "NEAR"; SelfRating.HARD -> "NONE" }; acc == null -> ""; acc >= 0.9 -> "FULL"; acc >= 0.6 -> "NEAR"; else -> "NONE" }
+        val credit = when { rating != null -> when (rating) { ReadRating.EASY -> "FULL"; ReadRating.OK -> "NEAR"; ReadRating.HARD -> "NONE" }; acc == null -> ""; acc >= 0.9 -> "FULL"; acc >= 0.6 -> "NEAR"; else -> "NONE" }
         events += "{\"type\":\"read\",\"session\":\"$sessionId\",\"at\":${clock()},\"concept\":\"${esc(item.id)}\",\"lang\":\"$lang\",\"text\":\"${esc(item.text)}\"," +
             "\"units\":${s?.n ?: ReadAligner.targetUnits(item, CharPron.EMPTY).size},\"ok\":${s?.ok ?: "null"},\"slip\":${s?.slip ?: "null"},\"sub\":${s?.sub ?: "null"},\"omit\":${s?.omitted ?: "null"},\"ins\":${s?.insertions ?: "null"}," +
             "\"accuracy\":${f(acc)},\"credit\":\"$credit\",\"source\":\"$source\",\"rating\":${rating?.let { "\"$it\"" } ?: "null"},\"skipped\":$skipped,\"confidence\":${f(o?.confidence)}," +

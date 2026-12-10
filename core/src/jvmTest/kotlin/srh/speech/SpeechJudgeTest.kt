@@ -72,7 +72,7 @@ class SpeechJudgeTest {
     @Test fun singlePassStillAcceptsAnExactWordOnCleanAudio() {
         assertEquals(Route.ACCEPT, judge(FakeSpeechScorer { _, _, _ -> SpeechHypothesis("蘋果") }).judge(good, yue("apple")).route)
     }
-    @Test fun recognisedNothingGoesToSelfRating() = assertEquals(Route.SELF_RATE, judge(FakeSpeechScorer("", "")).judge(good, yue("apple")).route)
+    @Test fun recognisedNothingGoesToReadRating() = assertEquals(Route.SELF_RATE, judge(FakeSpeechScorer("", "")).judge(good, yue("apple")).route)
     @Test fun badAudioIsRetriedNotScored() {
         var called = false
         val j = judge(FakeSpeechScorer { _, _, _ -> called = true; SpeechHypothesis("蘋果") })

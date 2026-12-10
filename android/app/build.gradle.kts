@@ -40,7 +40,19 @@ dependencies {
     implementation("androidx.exifinterface:exifinterface:1.3.7")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.documentfile:documentfile:1.0.1")
+    implementation("org.apache.commons:commons-compress:1.27.1")   // unpacks the speech model archive on the phone
     if (sherpaAar != null) implementation(files(sherpaAar))
 }
 
 tasks.configureEach { if (name.startsWith("merge") && name.endsWith("Assets")) dependsOn(copySpeechAssets, copyPack) }
+
+// Best effort: ./gradlew :app:fetchSherpaAar -PsherpaVersion=1.12.15 downloads the sherpa-onnx AAR into app/libs. The URL pattern is the project's usual release
+// naming but is unverified; if it 404s, download the .aar by hand from the sherpa-onnx releases page and drop it in app/libs (docs/speech.md).
+tasks.register("fetchSherpaAar") {
+    doLast {
+        val v = (project.findProperty("sherpaVersion") as String?) ?: error("Pass -PsherpaVersion=<version>, e.g. -PsherpaVersion=1.12.15")
+        val out = file("libs/sherpa-onnx-$v.aar"); out.parentFile.mkdirs()
+        uri("https://github.com/k2-fsa/sherpa-onnx/releases/download/v$v/sherpa-onnx-$v.aar").toURL().openStream().use { i -> out.outputStream().use { i.copyTo(it) } }
+        println("Saved ${out.path}. Sync Gradle.")
+    }
+}
