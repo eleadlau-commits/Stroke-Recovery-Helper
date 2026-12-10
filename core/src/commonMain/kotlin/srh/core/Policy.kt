@@ -30,6 +30,8 @@ object Policy {
             else -> Support(Cue.SEMANTIC, Exercise.FEATURE_ANALYSIS, "near.related")
         }
         ErrorClass.SHARED_MORPHEME -> Support(Cue.SEMANTIC, Exercise.CONTRAST_PAIR, "near.shared_part")
+        ErrorClass.PARTIAL_WORD -> Support(Cue.CARRIER_PHRASE, Exercise.NAMING, "near.partial")
+        ErrorClass.HOMOPHONE_CHARACTER -> Support(Cue.WRITTEN_FORM, Exercise.REREAD, "near.same_sound_character")
         ErrorClass.VISUAL -> Support(Cue.WRITTEN_FORM, Exercise.CONTRAST_PAIR, "near.look_alike")
         ErrorClass.ORTHOGRAPHIC -> Support(Cue.WRITTEN_FORM, Exercise.REREAD, "near.writing")
         ErrorClass.CIRCUMLOCUTION -> Support(Cue.CARRIER_PHRASE, Exercise.FEATURE_ANALYSIS, "credit.features")
@@ -53,6 +55,8 @@ object Policy {
      */
     fun rating(r: Result, cuesUsed: Int, latencyMs: Long, stage: SupportStage, fastThresholdMs: Long? = null): Rating? {
         if (stage == SupportStage.ERRORLESS || r.primary == ErrorClass.UNRESOLVED || r.needsConfirmation) return null
+        // A translation equivalent shows the concept, not the target word: never better than HARD for the target-language card.
+        if (r.primary == ErrorClass.TRANSLATION_EQUIVALENT) return if (cuesUsed <= 2) Rating.HARD else Rating.AGAIN
         val fast = latencyMs <= (fastThresholdMs ?: DEFAULT_FAST_MS)
         return when {
             r.credit == Credit.FULL && cuesUsed == 0 -> if (fast) Rating.EASY else Rating.GOOD

@@ -5,7 +5,12 @@ fun norm(s: String): String = s.lowercase().filter { it.isLetterOrDigit() }
 fun isHan(c: Char) = c in '一'..'鿿' || c in '㐀'..'䶿'
 fun isLatin(c: Char) = c in 'a'..'z' || c in 'A'..'Z'
 
-class Lexicon(concepts: List<Concept>, lexemes: List<Lexeme>, relations: List<Relation>) {
+class Lexicon(
+    concepts: List<Concept>, lexemes: List<Lexeme>, relations: List<Relation>,
+    val fillers: Fillers = Fillers.DEFAULT,
+    /** Normalised real words (both languages) beyond the item bank. Empty = unknown: then non-words are never asserted. */
+    val realWords: Set<String> = emptySet(),
+) {
     private val concepts = concepts.associateBy { it.id }
     private val lexemes = lexemes.associateBy { it.id }
     private val byConcept = lexemes.groupBy { it.conceptId }

@@ -31,9 +31,12 @@ class JyutpingTest {
     @Test fun toneOnlyAndLazy() {
         val a = Jyutping.parse("maa1")!!; val b = Jyutping.parse("maa5")!!
         assertTrue(Jyutping.toneOnly(a, b))
-        assertTrue(Jyutping.lazyEquivalent(Jyutping.parse("ngo5")!!, Jyutping.parse("o5")!!))
-        assertTrue(Jyutping.lazyEquivalent(Jyutping.parse("nei5")!!, Jyutping.parse("lei5")!!))
-        assertTrue(!Jyutping.lazyEquivalent(a, b))
+        val m = setOf(2 to 5, 4 to 6)
+        fun v(r: String, t: String) = Jyutping.variantOf(Jyutping.parse(r)!!, Jyutping.parse(t)!!, m)
+        assertTrue(v("o5", "ngo5") && v("lei5", "nei5"))           // colloquial form of the target is accepted
+        assertTrue(!v("ngo5", "o5") && !v("nei5", "lei5"))          // but not the other way round
+        assertTrue(v("maa2", "maa5") && v("caa6", "caa4"))          // merged tone pairs
+        assertTrue(!v("maa1", "maa5") && !Jyutping.variantOf(a, b, m))
     }
 
     @Test fun similarityIsSymmetricAndBounded() {

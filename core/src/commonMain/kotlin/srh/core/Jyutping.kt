@@ -42,8 +42,8 @@ object Jyutping {
     fun toneOnly(a: List<Syl>, b: List<Syl>) =
         a.size == b.size && a.indices.all { sameSound(a[it], b[it]) } && a.indices.any { a[it].tone != b[it].tone }
 
-    /** Colloquial ("lazy") variants that are not errors: n- for l-, dropped ng-, gw/kw to g/k, -ng to -n, -k to -t. */
-    private fun lazy(s: Syl): Syl {
+    /** The colloquial ("lazy") form of a target syllable: n- to l-, dropped ng-, gw/kw to g/k, -ng to -n, -k to -t. One direction only. */
+    fun lazy(s: Syl): Syl {
         var ini = s.initial; var coda = s.coda
         if (ini == "n") ini = "l"
         if (ini == "ng") ini = ""
@@ -54,7 +54,14 @@ object Jyutping {
         return s.copy(initial = ini, coda = coda)
     }
 
-    fun lazyEquivalent(a: List<Syl>, b: List<Syl>) = a.size == b.size && a.indices.all { lazy(a[it]) == lazy(b[it]) }
+    private fun toneOk(r: Int, t: Int, merged: Set<Pair<Int, Int>>) = r == t || (r to t) in merged || (t to r) in merged
+
+    /** True if the response is the target said in a common colloquial way or with a merged tone pair. Not symmetric. */
+    fun variantOf(resp: List<Syl>, target: List<Syl>, merged: Set<Pair<Int, Int>>) =
+        resp.size == target.size && resp.indices.all { i ->
+            val r = resp[i]; val t = target[i]
+            (r.sound == t.sound || r.sound == lazy(t).sound) && toneOk(r.tone, t.tone, merged)
+        }
 
     private fun grp(groups: List<List<String>>, x: String, y: String) = groups.any { x in it && y in it }
     private val INI_G = listOf(listOf("b", "p"), listOf("d", "t"), listOf("g", "k"), listOf("z", "c"), listOf("m", "n", "ng"), listOf("n", "l"), listOf("gw", "kw"), listOf("f", "h"), listOf("s", "z", "c"))

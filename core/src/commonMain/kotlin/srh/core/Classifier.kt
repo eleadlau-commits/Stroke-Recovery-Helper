@@ -1,11 +1,11 @@
 package srh.core
 
 /**
- * Attempt classifier. Every input is resolved to lexemes, then each error class gets an evidence score
- * and the strongest wins (ties keep the order candidates are added, most specific first). Pure and deterministic.
- * Weak evidence stays UNRESOLVED so a carer decides, rather than the app guessing.
+ * Attempt classifier. Every input is resolved to lexemes, then each error class gets an evidence score and the
+ * strongest wins (ties keep the order candidates are added, most specific first). Pure and deterministic.
+ * Weak, ambiguous or unjudgeable evidence is flagged for a carer instead of guessed.
  */
-class Classifier(private val lex: Lexicon) {
+class Classifier(private val lex: Lexicon, private val phonology: PhonologyConfig = PhonologyConfig()) {
 
     fun classify(task: Task, resp: Response, ctx: Context = Context()): Result {
         val target = lex.lexemeFor(task.conceptId, task.lang) ?: error("No ${task.lang} lexeme for ${task.conceptId}")
@@ -21,96 +21,115 @@ class Classifier(private val lex: Lexicon) {
         }
 
         val cands = candidates(text)
-        val resolved = resolve(resp, cands, jp).sortedBy { if (it.conceptId == task.conceptId) 0 else 1 }
+        val resolved = resolve(resp, cands, jp, task.conceptId)
         val hit = resolved.firstOrNull { it.conceptId == task.conceptId }
         val other = resolved.firstOrNull { it.conceptId != task.conceptId }
-        val codeMixed = text.any(::isHan) && text.any(::isLatin)
         val speech = resp.modality == Modality.SPEECH
-        val ev = mutableListOf<Pair<ErrorClass, Double>>()
-        var flags = Flags(codeMixed = codeMixed)
+        val hasHan = text.any(::isHan)
+        var flags = Flags(codeMixed = hasHan && text.any(::isLatin))
         var phon: Double? = null
-        var matchedForm: FormKind? = null
         var relation: RelKind? = null
         var exactPron: Boolean? = null
+        val ev = mutableListOf<Pair<ErrorClass, Double>>()
+        val core = cands.getOrElse(1) { cands.firstOrNull().orEmpty() } // text with function words removed
 
-        // Pronunciation of the response against the target (Cantonese: Jyutping with tone; English: phonemes or letters).
+        // 1. Pronunciation against the target (Cantonese: Jyutping with tone; English: phonemes or letters).
         val tgtSyls = target.forms.mapNotNull { f -> f.jyutping?.let { Jyutping.parse(it) } }
         if (task.lang == Lang.YUE && (speech || jp != null)) {
             val respVariants = if (jp != null) listOf(jp) else (other ?: hit)?.takeIf { it.lang == Lang.YUE }
                 ?.forms?.mapNotNull { f -> f.jyutping?.let { Jyutping.parse(it) } }.orEmpty()
             val pairs = respVariants.flatMap { r -> tgtSyls.map { t -> r to t } }
             if (pairs.isNotEmpty()) {
-                phon = pairs.maxOf { (r, t) -> Jyutping.sim(r, t) }
+                val p = pairs.maxOf { (r, t) -> Jyutping.sim(r, t) }
+                phon = p
                 val exact = pairs.any { (r, t) -> Jyutping.key(r) == Jyutping.key(t) }
                 exactPron = exact
-                val real = other != null
                 if (exact && hit == null) {
-                    if (real) { ev += ErrorClass.CORRECT to 0.96; flags = flags.copy2(homophone = true) }
-                    else ev += ErrorClass.CORRECT to 1.0
+                    if (other != null) { ev += ErrorClass.CORRECT to 0.96; flags = flags.with(homophone = true) } else ev += ErrorClass.CORRECT to 1.0
                 } else if (!exact && (jp != null || hit == null)) {
-                    if (pairs.any { (r, t) -> Jyutping.toneOnly(r, t) }) ev += ErrorClass.TONE_ERROR to 0.9
-                    else if (pairs.any { (r, t) -> Jyutping.lazyEquivalent(r, t) }) ev += ErrorClass.ACCEPTED_VARIANT to 0.9
-                    else if (phon >= 0.6) ev += ErrorClass.PHONOLOGICAL to (0.5 + 0.4 * phon)
-                    if (real) flags = flags.copy2(realWord = true)
+                    when {
+                        pairs.any { (r, t) -> Jyutping.variantOf(r, t, phonology.mergedTones) } -> ev += ErrorClass.ACCEPTED_VARIANT to 0.9
+                        pairs.any { (r, t) -> Jyutping.toneOnly(r, t) } -> ev += ErrorClass.TONE_ERROR to 0.9
+                        p >= 0.6 -> ev += ErrorClass.PHONOLOGICAL to (0.5 + 0.4 * p)
+                    }
+                    if (other != null) flags = flags.with(realWord = true)
+                }
+                // First or last syllable(s) only: a partial word, not a made-up word.
+                if (hit == null && other == null && !exact) {
+                    val partial = pairs.any { (r, t) -> r.size < t.size && (t.take(r.size).map { it.sound + it.tone } == r.map { it.sound + it.tone } || t.takeLast(r.size).map { it.sound + it.tone } == r.map { it.sound + it.tone }) }
+                    if (partial) ev += ErrorClass.PARTIAL_WORD to 0.88
                 }
             }
         } else if (task.lang == Lang.EN && hit == null) {
             val lang = other?.takeIf { it.lang == Lang.EN }
             val tp = target.forms.firstNotNullOfOrNull { it.phonemes }
             val op = lang?.forms?.firstNotNullOfOrNull { it.phonemes }
+            val letters = norm(core)
             phon = when {
                 tp != null && op != null -> seqSim(op, tp) { a, b -> if (a == b) 0.0 else 1.0 }
-                resp.modality != Modality.WRITING && (lang != null || other == null) && norm(text).all { it in 'a'..'z' } && norm(text).isNotEmpty() ->
-                    seqSim(norm(lang?.canonical ?: text).toList(), norm(target.canonical).toList()) { a, b -> if (a == b) 0.0 else 1.0 }
+                resp.modality != Modality.WRITING && (lang != null || other == null) && letters.isNotEmpty() && letters.all { it in 'a'..'z' } ->
+                    seqSim(norm(lang?.canonical ?: core).toList(), norm(target.canonical).toList()) { a, b -> if (a == b) 0.0 else 1.0 }
                 else -> null
             }
             if (phon != null && phon >= 0.6) {
                 ev += ErrorClass.PHONOLOGICAL to (0.5 + 0.4 * phon)
-                if (other != null) flags = flags.copy2(realWord = true)
+                if (other != null) flags = flags.with(realWord = true)
             }
         }
+        // Partial written word (leading characters or letters only).
+        if (hit == null && other == null && text.isNotEmpty() && !(task.lang == Lang.YUE && !hasHan)) {
+            val n = norm(core)
+            val full = target.forms.map { norm(it.text) }
+            if (n.length >= (if (hasHan) 1 else 2) && full.any { it.length > n.length && it.startsWith(n) } && (hasHan || task.lang == Lang.EN)) ev += ErrorClass.PARTIAL_WORD to 0.88
+        }
 
+        // 2. Evidence from what the response resolved to.
         if (hit != null) {
-            matchedForm = formOf(hit, cands, jp)
             if (hit.lang == task.lang) {
-                // An explicit pronunciation that differs from the target overrides a matching transcript.
-                if (!(jp != null && exactPron == false)) ev += ErrorClass.CORRECT to 1.0
+                if (!(jp != null && exactPron == false)) ev += ErrorClass.CORRECT to 1.0 // explicit different pronunciation overrides a matching transcript
             } else {
                 ev += ErrorClass.TRANSLATION_EQUIVALENT to 0.95
-                flags = flags.copy2(languageSwitch = true)
+                flags = flags.with(languageSwitch = true)
             }
         } else {
             if (other != null) {
                 relation = lex.relation(other.conceptId, task.conceptId)
                 if (!speech && (other.conceptId in target.visualNeighbors || task.conceptId in other.visualNeighbors)) ev += ErrorClass.VISUAL to 0.8
-                if (task.lang == Lang.YUE && sharesMorpheme(target, other)) ev += ErrorClass.SHARED_MORPHEME to (if (relation != null) 0.9 else 0.85)
+                if (!speech && task.lang == Lang.YUE && other.lang == Lang.YUE && sameSound(target, other)) ev += ErrorClass.HOMOPHONE_CHARACTER to 0.85
+                if (task.lang == Lang.YUE && other.lang == Lang.YUE && sharesMorpheme(target, other)) ev += ErrorClass.SHARED_MORPHEME to (if (relation != null) 0.9 else 0.85)
                 if (relation != null && phon != null && phon >= 0.5) ev += ErrorClass.MIXED to (0.6 + 0.4 * phon)
                 if (relation != null) ev += ErrorClass.SEMANTIC to 0.7
                 ev += ErrorClass.UNRELATED to 0.5
-                if (flags.realWord.not() && phon != null && phon >= 0.6) flags = flags.copy2(realWord = true)
+                if (phon != null && phon >= 0.6) flags = flags.with(realWord = true)
             } else {
                 val hits = featuresHit(task, norm(text))
-                val long = if (text.any(::isHan)) norm(text).length >= 5 else text.split(Regex("\\s+")).size >= 3
+                val long = if (hasHan) norm(text).length >= 5 else text.split(Regex("\\s+")).size >= 3
                 if (hits.isNotEmpty() && (long || hits.size >= 2)) ev += ErrorClass.CIRCUMLOCUTION to minOf(0.85, 0.6 + 0.1 * hits.size)
-                if (resp.modality == Modality.WRITING && text.isNotEmpty() && oneCharOff(norm(text), norm(target.canonical))) ev += ErrorClass.ORTHOGRAPHIC to 0.7
-                if (phon != null && phon < 0.6) ev += ErrorClass.NEOLOGISM to 0.5
-                if (phon == null && resp.modality == Modality.WRITING && text.isNotEmpty()) ev += ErrorClass.NEOLOGISM to 0.45
+                if (resp.modality == Modality.WRITING && oneCharOff(norm(core), norm(target.canonical))) ev += ErrorClass.ORTHOGRAPHIC to 0.7
+                // Real word or made-up word? Only decidable with a word list; otherwise leave it to the carer.
+                val judgeable = lex.realWords.isNotEmpty() && (jp != null || !hasHan || resp.modality == Modality.WRITING)
+                if (judgeable && (phon == null || phon < 0.6)) {
+                    val wk = if (jp != null) Jyutping.key(jp) else norm(core)
+                    if (wk in lex.realWords) { ev += ErrorClass.UNRELATED to 0.5; flags = flags.with(realWord = true) } else ev += ErrorClass.NEOLOGISM to 0.5
+                }
             }
-            if (key.isNotEmpty() && ctx.previousKeys.lastOrNull() == key) {
+            // Perseveration: the same wrong answer as an earlier item (last 10), never a repeat within the item.
+            if (key.isNotEmpty() && ctx.previous.takeLast(10).any { it.key == key && it.conceptId != task.conceptId }) {
                 ev += ErrorClass.PERSEVERATION to 0.85
-                flags = flags.copy2(perseveration = true)
+                flags = flags.with(perseveration = true)
             }
         }
         ev += ErrorClass.UNRESOLVED to 0.3
-        if (relation != null && other == null) relation = null
 
         val ranked = ev.sortedByDescending { it.second }
         val (best, score) = ranked.first()
+        val second = ranked.drop(1).firstOrNull { it.first != best && it.first != ErrorClass.UNRESOLVED }
+        val ambiguous = best != ErrorClass.CORRECT && second != null && score - second.second < 0.1
         val featHits = if (hit == null) featuresHit(task, norm(text)) else emptyList()
         val credit = when (best) {
             ErrorClass.CORRECT, ErrorClass.ACCEPTED_VARIANT -> Credit.FULL
             ErrorClass.TRANSLATION_EQUIVALENT -> if (ctx.strictLanguage) Credit.NEAR else Credit.FULL
-            ErrorClass.TONE_ERROR -> Credit.NEAR
+            ErrorClass.TONE_ERROR, ErrorClass.PARTIAL_WORD, ErrorClass.HOMOPHONE_CHARACTER -> Credit.NEAR
             ErrorClass.PHONOLOGICAL -> if ((phon ?: 0.0) >= 0.8) Credit.NEAR else Credit.NONE
             ErrorClass.CIRCUMLOCUTION -> if (featHits.size >= 2) Credit.NEAR else Credit.NONE
             else -> Credit.NONE
@@ -119,35 +138,50 @@ class Classifier(private val lex: Lexicon) {
         return Result(
             primary = best, credit = credit, score = score,
             relation = if (best == ErrorClass.SEMANTIC || best == ErrorClass.MIXED || best == ErrorClass.SHARED_MORPHEME) relation else null,
-            matchedLexemeId = matched?.id, matchedConceptId = matched?.conceptId, matchedForm = matchedForm,
-            phonSim = phon, featuresHit = featHits, flags = flags,
-            needsConfirmation = (resp.source == InputSource.ASR && !resp.confirmed) || best == ErrorClass.UNRESOLVED,
+            matchedLexemeId = matched?.id, matchedConceptId = matched?.conceptId, matchedForm = hit?.let { formOf(it, cands, jp) },
+            phonSim = phon, featuresHit = featHits, flags = flags, ambiguous = ambiguous,
+            needsConfirmation = (resp.source == InputSource.ASR && !resp.confirmed) || best == ErrorClass.UNRESOLVED || ambiguous,
             key = key, evidence = ranked,
         )
     }
 
-    private fun Flags.copy2(codeMixed: Boolean? = null, languageSwitch: Boolean? = null, homophone: Boolean? = null, realWord: Boolean? = null, perseveration: Boolean? = null) =
+    private fun Flags.with(codeMixed: Boolean? = null, languageSwitch: Boolean? = null, homophone: Boolean? = null, realWord: Boolean? = null, perseveration: Boolean? = null) =
         Flags(codeMixed ?: this.codeMixed, languageSwitch ?: this.languageSwitch, homophone ?: this.homophone, realWord ?: this.realWord, perseveration ?: this.perseveration)
 
-    private fun resolve(resp: Response, cands: List<String>, jp: List<Syl>?): List<Lexeme> {
+    /** Lexemes of the first candidate that matches anything, plus the target concept if a later candidate finds it. */
+    private fun resolve(resp: Response, cands: List<String>, jp: List<Syl>?, targetConcept: String): List<Lexeme> {
         resp.selectedLexemeId?.let { return listOfNotNull(lex.lexeme(it)) }
-        val out = LinkedHashSet<Lexeme>()
-        for (c in cands) out += lex.find(c)
-        if (jp != null) out += lex.findJyutping(jp)
+        val found = cands.map { lex.find(it) }.toMutableList()
+        if (jp != null) found += lex.findJyutping(jp)
+        val first = found.firstOrNull { it.isNotEmpty() } ?: return emptyList()
+        val target = found.flatten().filter { it.conceptId == targetConcept }
+        return (first + target).distinct()
+    }
+
+    /** [whole text, text without function words, ...script runs of short code-mixed answers, ...Chinese core after stripping]. Index 1 is the cleaned text. */
+    private fun candidates(text: String): List<String> {
+        if (text.isEmpty()) return emptyList()
+        val f = lex.fillers
+        val tokens = text.split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val kept = tokens.filter { t -> t.lowercase().replace("'", "").replace("’", "") !in f.english }.ifEmpty { tokens }
+        val cleaned = kept.joinToString(" ")
+        val out = LinkedHashSet<String>()
+        out += text; out += cleaned
+        out += cleaned.split(Regex("\\s+")).filter { it.any(::isHan) }.map { stripHan(it) }.filter { it.isNotEmpty() }
+        val runs = runs(cleaned)
+        if (runs.size in 2..3 && cleaned.any(::isHan) && cleaned.any(::isLatin)) out += runs.map { if (it.any(::isHan)) stripHan(it) else it }
         return out.toList()
     }
 
-    /** Whole text, text without articles and classifiers, and (for short code-mixed answers) its script runs. */
-    private fun candidates(text: String): List<String> {
-        if (text.isEmpty()) return emptyList()
-        val out = LinkedHashSet<String>()
-        out += text
-        val noArticles = text.split(Regex("\\s+")).filter { it.lowercase() !in setOf("a", "an", "the") }.joinToString(" ")
-        out += noArticles
-        for (p in listOf("一個", "呢個", "嗰個", "一隻", "個", "隻")) if (noArticles.startsWith(p) && noArticles.length > p.length) out += noArticles.drop(p.length)
-        val runs = runs(text)
-        if (runs.size in 2..3) out += runs
-        return out.toList()
+    /** Remove a leading copula, numeral or demonstrative, and classifier, and trailing particles. Never empties the word. */
+    private fun stripHan(s0: String): String {
+        val f = lex.fillers
+        var s = s0
+        fun dropPrefix(list: List<String>) { for (p in list.sortedByDescending { it.length }) if (s.startsWith(p) && s.length > p.length) { s = s.drop(p.length); return } }
+        dropPrefix(f.copulas); dropPrefix(f.numerals); dropPrefix(f.classifiers)
+        var changed = true
+        while (changed) { changed = false; for (p in f.particles) if (s.endsWith(p) && s.length > p.length) { s = s.dropLast(p.length); changed = true } }
+        return s
     }
 
     private fun runs(text: String): List<String> {
@@ -170,15 +204,17 @@ class Classifier(private val lex: Lexicon) {
         return null
     }
 
+    private fun sameSound(target: Lexeme, other: Lexeme): Boolean {
+        val t = target.forms.mapNotNull { f -> f.jyutping?.let { Jyutping.parse(it) }?.let(Jyutping::key) }.toSet()
+        return other.forms.any { f -> f.jyutping?.let { Jyutping.parse(it) }?.let(Jyutping::key) in t }
+    }
+
+    /** A shared character between two different Chinese words where at least one is a compound (火車/汽車, 煲/水煲). */
     private fun sharesMorpheme(target: Lexeme, other: Lexeme): Boolean {
-        val o = lex.lexemeFor(other.conceptId, Lang.YUE) ?: return false
-        if (o.conceptId == target.conceptId) return false
-        val tc = target.forms.map { it.text.filter(::isHan) }.filter { it.length >= 2 }
-        val oc = o.forms.map { it.text.filter(::isHan) }.filter { it.length >= 1 }
-        if (tc.isEmpty()) return false
-        // Any character of a target compound appearing in another concept's word (compound or single-character) counts.
-        return tc.any { t -> oc.any { w -> w != t && t.any { ch -> ch in w } } } ||
-            (oc.filter { it.length >= 2 }.any { w -> target.forms.map { it.text.filter(::isHan) }.any { t -> t != w && w.any { ch -> ch in t } } })
+        if (other.conceptId == target.conceptId) return false
+        val ts = target.forms.map { it.text.filter(::isHan) }.filter { it.isNotEmpty() }
+        val os = other.forms.map { it.text.filter(::isHan) }.filter { it.isNotEmpty() }
+        return ts.any { t -> os.any { w -> w != t && (t.length >= 2 || w.length >= 2) && t.any { ch -> ch in w } } }
     }
 
     private fun featuresHit(task: Task, normText: String): List<FeatureKind> {
@@ -188,8 +224,12 @@ class Classifier(private val lex: Lexicon) {
         }.map { it.kind }.distinct()
     }
 
+    /** Exactly one character inserted, dropped or changed (min word length 2 for Chinese, 3 for letters). */
     private fun oneCharOff(a: String, b: String): Boolean {
-        if (a == b || a.isEmpty() || b.isEmpty() || a.length != b.length || a.length < 2) return false
-        return a.indices.count { a[it] != b[it] } == 1
+        if (a == b || a.isEmpty() || b.isEmpty() || kotlin.math.abs(a.length - b.length) > 1) return false
+        if (maxOf(a.length, b.length) < (if (a.any(::isHan)) 2 else 3)) return false
+        if (a.length == b.length) return a.indices.count { a[it] != b[it] } == 1
+        val (s, l) = if (a.length < b.length) a to b else b to a
+        return l.indices.any { l.removeRange(it, it + 1) == s }
     }
 }

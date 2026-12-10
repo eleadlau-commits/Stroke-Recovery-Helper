@@ -18,7 +18,9 @@ object Seed {
             Concept("apple", "food"), Concept("orange", "food"), Concept("banana", "food"), Concept("rice", "food"),
             Concept("chocolate", "food"), Concept("vegetable", "food"),
             Concept("car", "vehicle"), Concept("train", "vehicle"), Concept("bus", "vehicle"), Concept("bicycle", "vehicle"), Concept("taxi", "vehicle"),
-            Concept("dog", "animal"), Concept("horse", "animal"), Concept("cow", "animal"), Concept("cat", "animal"), Concept("rat", "animal"), Concept("fish", "animal"),
+            Concept("dog", "animal"), Concept("bat", "animal"), Concept("goose", "animal"), Concept("pig", "animal"), Concept("noodles", "food"),
+            Concept("sad", "adjective"), Concept("bad", "adjective"), Concept("all", "function"), Concept("strength", "abstract"), Concept("person", "human"),
+            Concept("enter", "action"), Concept("sun", "nature"), Concept("eye", "body"), Concept("horse", "animal"), Concept("cow", "animal"), Concept("cat", "animal"), Concept("rat", "animal"), Concept("fish", "animal"),
             Concept("knife", "cutlery"), Concept("fork", "cutlery"), Concept("spoon", "cutlery"),
             Concept("kettle", "kitchen", listOf(
                 feat(FeatureKind.USE, listOf("煮水", "滾水", "燒水"), listOf("boil", "heat water")),
@@ -35,7 +37,7 @@ object Seed {
             yue("banana", "banana", sp("香蕉", "hoeng1 ziu1")), en("banana", "banana", "banana", ph = listOf("B", "AH", "N", "AE", "N", "AH")),
             yue("rice", "rice", sp("飯", "faan6")), en("rice", "rice", "rice", ph = listOf("R", "AY", "S")),
             yue("chocolate", "chocolate", sp("朱古力", "zyu1 gu1 lik1"), loan = true), en("chocolate", "chocolate", "chocolate", ph = listOf("CH", "AO", "K", "L", "AH", "T")),
-            yue("vegetable", "vegetable", sp("菜", "coi3")), en("vegetable", "vegetable", "vegetable", ph = listOf("V", "EH", "JH", "T", "AH", "B", "AH", "L")),
+            yue("vegetable", "vegetable", sp("菜", "coi3"), visual = listOf("tea")), en("vegetable", "vegetable", "vegetable", ph = listOf("V", "EH", "JH", "T", "AH", "B", "AH", "L")),
             yue("car", "car", sp("汽車", "hei3 ce1")), en("car", "car", "car", ph = listOf("K", "AA", "R")),
             yue("train", "train", sp("火車", "fo2 ce1")), en("train", "train", "train", ph = listOf("T", "R", "EY", "N")),
             yue("bus", "bus", sp("巴士", "baa1 si2"), loan = true), en("bus", "bus", "bus", ph = listOf("B", "AH", "S")),
@@ -44,10 +46,22 @@ object Seed {
             yue("dog", "dog", sp("狗", "gau2")), en("dog", "dog", "dog", ph = listOf("D", "AO", "G")),
             yue("horse", "horse", sp("馬", "maa5")), en("horse", "horse", "horse", ph = listOf("HH", "AO", "R", "S")),
             yue("cow", "cow", sp("牛", "ngau4")), en("cow", "cow", "cow", ph = listOf("K", "AW")),
+            yue("bat", "bat", sp("蝙蝠", "pin1 fuk1")), en("bat", "bat", "bat", ph = listOf("B", "AE", "T")),
+            yue("goose", "goose", sp("鵝", "ngo4")), en("goose", "goose", "goose", ph = listOf("G", "UW", "S")),
+            yue("pig", "pig", sp("豬", "zyu1")), en("pig", "pig", "pig", ph = listOf("P", "IH", "G")),
+            yue("noodles", "noodles", sp("粉", "fan2")), en("noodles", "noodles", "noodles", ph = listOf("N", "UW", "D", "AH", "L", "Z")),
+            yue("sad", "sad", sp("悲", "bui1")), en("sad", "sad", "sad", ph = listOf("S", "AE", "D")),
+            yue("bad", "bad", sp("差", "caa1")), en("bad", "bad", "bad", ph = listOf("B", "AE", "D")),
+            yue("all", "all", sp("都", "dou1")), en("all", "all", "all", ph = listOf("AO", "L")),
+            yue("strength", "strength", sp("力", "lik6")), en("strength", "strength", "strength", ph = listOf("S", "T", "R", "EH", "NG", "TH")),
+            yue("person", "person", sp("人", "jan4"), visual = listOf("enter")), en("person", "person", "person", ph = listOf("P", "ER", "S", "AH", "N")),
+            yue("enter", "enter", sp("入", "jap6"), visual = listOf("person")), en("enter", "enter", "enter", ph = listOf("EH", "N", "T", "ER")),
+            yue("sun", "sun", sp("日", "jat6"), visual = listOf("eye")), en("sun", "sun", "sun", ph = listOf("S", "AH", "N")),
+            yue("eye", "eye", sp("目", "muk6"), visual = listOf("sun")), en("eye", "eye", "eye", ph = listOf("AY")),
             yue("cat", "cat", sp("貓", "maau1")), en("cat", "cat", "cat", ph = listOf("K", "AE", "T")),
             yue("rat", "rat", sp("老鼠", "lou5 syu2")), en("rat", "rat", "rat", ph = listOf("R", "AE", "T")),
             yue("fish", "fish", sp("魚", "jyu4")), en("fish", "fish", "fish", ph = listOf("F", "IH", "SH")),
-            yue("knife", "knife", sp("刀", "dou1")), en("knife", "knife", "knife", ph = listOf("N", "AY", "F")),
+            yue("knife", "knife", sp("刀", "dou1"), visual = listOf("strength")), en("knife", "knife", "knife", ph = listOf("N", "AY", "F")),
             yue("fork", "fork", sp("叉", "caa1")), en("fork", "fork", "fork", ph = listOf("F", "AO", "R", "K")),
             yue("spoon", "spoon", sp("匙羹", "ci4 gang1")), en("spoon", "spoon", "spoon", ph = listOf("S", "P", "UW", "N")),
             yue("kettle", "kettle", sp("水煲", "seoi2 bou1")), en("kettle", "kettle", "kettle", ph = listOf("K", "EH", "T", "AH", "L")),
@@ -64,6 +78,8 @@ object Seed {
             Relation("kettle", "tea", RelKind.ASSOCIATE), Relation("tea", "cup", RelKind.ASSOCIATE),
             Relation("bicycle", "car", RelKind.COORDINATE), Relation("taxi", "car", RelKind.SUBORDINATE),
         )
-        return Lexicon(c, l, r)
+        // Test fixture word list; a real build needs a full licensed dictionary for both languages.
+        val real = setOf("tiger", "lion", "table", "chair", "window", "bird", "mouse", "老虎", "獅子", "鳥").map(::norm).toSet()
+        return Lexicon(c, l, r, realWords = real)
     }
 }

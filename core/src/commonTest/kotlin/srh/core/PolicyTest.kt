@@ -20,7 +20,7 @@ class PolicyTest {
     }
 
     @Test fun perseverationBreaksTheLoop() {
-        val r = clf.classify(Task("cat", Lang.EN), Response("blorf", source = InputSource.CARER, modality = Modality.SPEECH), Context(previousKeys = listOf("blorf")))
+        val r = clf.classify(Task("cat", Lang.EN), Response("blorf", source = InputSource.CARER, modality = Modality.SPEECH), Context(previous = listOf(Prior("blorf", "dog"))))
         assertEquals(Exercise.BREAK, Policy.support(r, Lang.EN).exercise)
     }
 

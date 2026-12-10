@@ -47,16 +47,38 @@ class Response(
 
 class Task(val conceptId: String, val lang: Lang)
 
+/** An earlier attempt this session: the response key and the item it was for. */
+class Prior(val key: String, val conceptId: String)
+
+/** Function words stripped before lookup. Data, so an SLT can extend it per language. */
+class Fillers(
+    val copulas: List<String>, val numerals: List<String>, val classifiers: List<String>,
+    val particles: List<String>, val english: Set<String>,
+) {
+    companion object {
+        val DEFAULT = Fillers(
+            copulas = listOf("就係", "係", "是"),
+            numerals = listOf("一", "二", "兩", "三", "呢", "嗰", "哩", "幾"),
+            classifiers = listOf("個", "隻", "條", "張", "架", "件", "把", "本", "支", "枝", "粒", "碗", "杯", "對", "雙", "部", "間", "座", "輛", "朵", "塊", "片", "堆", "啲"),
+            particles = listOf("嘅", "啊", "呀", "喇", "囉", "咯", "啦", "㗎", "啩"),
+            english = setOf("a", "an", "the", "it", "its", "that", "thats", "this", "is", "are", "i", "think", "maybe", "um", "uh", "er", "its", "oh", "yes"),
+        )
+    }
+}
+
+/** Phonology settings an SLT can change. Tone pairs listed here are treated as normal variation, not errors. */
+class PhonologyConfig(val mergedTones: Set<Pair<Int, Int>> = setOf(2 to 5, 4 to 6))
+
 class Context(
-    /** Keys of earlier responses this session, most recent last. */
-    val previousKeys: List<String> = emptyList(),
+    /** Earlier attempts this session (most recent last). Perseveration looks across the last 10, never within the same item. */
+    val previous: List<Prior> = emptyList(),
     /** A correct answer in the other language earns only NEAR credit (training mode). */
     val strictLanguage: Boolean = false,
 )
 
 enum class ErrorClass {
     CORRECT, TRANSLATION_EQUIVALENT, ACCEPTED_VARIANT, TONE_ERROR, PHONOLOGICAL, SEMANTIC, MIXED,
-    SHARED_MORPHEME, VISUAL, ORTHOGRAPHIC, CIRCUMLOCUTION, PERSEVERATION, NEOLOGISM, UNRELATED,
+    SHARED_MORPHEME, PARTIAL_WORD, HOMOPHONE_CHARACTER, VISUAL, ORTHOGRAPHIC, CIRCUMLOCUTION, PERSEVERATION, NEOLOGISM, UNRELATED,
     UNRESOLVED, NO_RESPONSE,
 }
 
@@ -84,6 +106,8 @@ class Result(
     val flags: Flags = Flags(),
     /** ASR hides phonological errors: a human must confirm. Also true for UNRESOLVED. */
     val needsConfirmation: Boolean = false,
+    /** The top two classes scored within 0.1: a carer should confirm. */
+    val ambiguous: Boolean = false,
     /** Key of this response, for perseveration tracking next attempt. */
     val key: String = "",
     /** All candidate classes with their evidence scores, strongest first (for audit and tuning). */
