@@ -3,6 +3,7 @@ package com.srh.helper
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -17,7 +18,7 @@ import kotlinx.coroutines.delay
 import srh.core.*
 import java.util.UUID
 
-enum class Kind { MATCH, SAY, REPEAT, BUILD, PHRASES }
+enum class Kind { MATCH, SAY, REPEAT, BUILD, PHRASES, BOARD }
 
 /** The patient's home: a few big tiles, nothing to set up. A long press on the small lock opens the carer area. */
 @OptIn(ExperimentalFoundationApi::class)
@@ -30,7 +31,7 @@ enum class Kind { MATCH, SAY, REPEAT, BUILD, PHRASES }
         }
         Spacer(Modifier.height(6.dp))
         Kind.values().forEach { k ->
-            val (key, icon) = when (k) { Kind.MATCH -> "m.match" to "🖼️"; Kind.SAY -> "m.say" to "🗣️"; Kind.REPEAT -> "m.repeat" to "🔁"; Kind.BUILD -> "m.build" to "🔤"; Kind.PHRASES -> "m.phrases" to "💬" }
+            val (key, icon) = when (k) { Kind.MATCH -> "m.match" to "🖼️"; Kind.SAY -> "m.say" to "🗣️"; Kind.REPEAT -> "m.repeat" to "🔁"; Kind.BUILD -> "m.build" to "🔤"; Kind.PHRASES -> "m.phrases" to "💬"; Kind.BOARD -> "m.board" to "📣" }
             BigButton(c.uiText(key, lang), icon, Modifier.fillMaxWidth().heightIn(min = 92.dp)) { onStart(k, lang) }
         }
         Spacer(Modifier.height(12.dp))
@@ -234,3 +235,29 @@ enum class Kind { MATCH, SAY, REPEAT, BUILD, PHRASES }
 
 /** Warm message for the key the engine returns (praise / encourage / together). Never says wrong. */
 private fun fb(key: String, lang: Lang) = "⭐ " + TextBank.ui(key, lang)
+
+/** Talk board: tap a phrase or a favourite word and the phone says it, large on screen. For asking for things now, not for practice. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable fun BoardScreen(c: Ctx, lang: Lang, onExit: () -> Unit) {
+    BackHandler { onExit() }
+    var shown by remember { mutableStateOf<String?>(null) }
+    val favs = remember(c.version) { c.bank.words.filter { it.id in c.store.favourites } }
+    val entries = c.bank.phrases + favs
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        TopBar(c.uiText("back", lang), onExit)
+        Surface(color = Sand, shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 110.dp)) {
+            Box(Modifier.padding(12.dp), contentAlignment = Alignment.Center) { Text(shown?.let { c.wordOf(it, lang) } ?: "", fontSize = 40.sp, textAlign = TextAlign.Center) }
+        }
+        Spacer(Modifier.height(10.dp))
+        androidx.compose.foundation.lazy.LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(entries.chunked(2).size) { i ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    entries.chunked(2)[i].forEach { b ->
+                        BigButton(c.wordOf(b.id, lang), TextBank.picture(b.id).takeIf { it != "❓" } ?: b.emoji, Modifier.weight(1f).heightIn(min = 96.dp), soft = true) { shown = b.id; c.say(b.id, lang) }
+                    }
+                    if (entries.chunked(2)[i].size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
