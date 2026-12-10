@@ -1,0 +1,221 @@
+# id_a|id_b|relation|note_en  (a <relation> b)
+fork|knife|used_with|eat together
+key|door|used_with|key opens door
+chopsticks|bowl|used_with|eat rice from bowl
+toothbrush|toothpaste|used_with|brush teeth
+comb|hair|used_with|tidy hair
+hammer|nail|used_with|hit nails in
+teapot|tea|used_with|pour tea
+pen|paper|used_with|write on paper
+pencil|eraser|used_with|rub out mistakes
+remote|tv|used_with|change channel
+charger|mobile|used_with|charge the phone
+matches|candle|used_with|light a candle
+hairdryer|hair|used_with|dry hair
+shampoo|hair|used_with|wash hair
+wok|spatula|used_with|stir-fry
+knife|chopping_board|used_with|cut food on board
+hearingaid|ear|used_with|helps hearing
+glasses|eye|used_with|helps seeing
+dentures|tooth|used_with|replace teeth
+towel|shower|used_with|dry after shower
+stapler|paper|used_with|join pages
+syringe|nurse|used_for_by|nurse gives injection
+thermometer|nurse|used_for_by|nurse checks temperature
+bloodpressuremonitor|nurse|used_for_by|nurse checks blood pressure
+wheelchair|old_man|used_for_by|helps him move
+walkingstick|old_man|used_for_by|helps him walk
+walkingframe|old_woman|used_for_by|helps her walk
+hearingaid|old_man|used_for_by|helps him hear
+dentures|old_woman|used_for_by|helps her chew
+pillbox|old_woman|used_for_by|keeps daily tablets
+nappy|baby|used_for_by|baby wears it
+apron|cook|used_for_by|keeps clothes clean
+wok|cook|used_for_by|cook fries food
+spatula|cook|used_for_by|cook turns food
+taxi|driver|used_for_by|driver drives it
+broom|cleaner|used_for_by|cleaner sweeps
+dustpan|cleaner|used_for_by|cleaner collects dust
+ruler|student|used_for_by|student measures lines
+dictionary|student|used_for_by|student looks up words
+scissors|tailor|used_for_by|tailor cuts cloth
+hospital|doctor|place_of|doctor works there
+school|teacher|place_of|teacher works there
+bank|money|place_of|keep money there
+library|book|place_of|borrow books there
+bakery|bread|place_of|buy bread there
+pharmacy|medicine|place_of|buy medicine there
+market|vegetable|place_of|buy vegetables there
+restaurant|waiter|place_of|waiter works there
+kitchen_room|oven|place_of|oven is in kitchen
+bathroom|toilet|place_of|toilet is in bathroom
+bedroom|bed|place_of|bed is in bedroom
+livingroom|sofa|place_of|sofa is in living room
+postoffice|stamp|place_of|buy stamps there
+cinema|film|place_of|watch films there
+station|train|place_of|trains stop there
+airport|plane|place_of|planes leave from there
+busstop|bus|place_of|wait for bus there
+pier|ferry|place_of|ferries leave from there
+ward|nurse|place_of|nurse works there
+finger|hand|part_of|
+thumb|hand|part_of|
+toe|foot|part_of|
+fingernail|finger|part_of|
+elbow|arm|part_of|
+wrist|hand|part_of|joins hand to arm
+ankle|foot|part_of|
+knee|leg|part_of|
+eyebrow|face|part_of|
+cheek|face|part_of|
+chin|face|part_of|
+nose|face|part_of|
+tongue|mouth|part_of|
+lips|mouth|part_of|
+tooth|mouth|part_of|
+brain|head|part_of|
+hair|head|part_of|
+ear|head|part_of|
+lung|chest|part_of|
+hot|cold|opposite|
+big|small|opposite|
+long|short|opposite|
+heavy|lightweight|opposite|
+near|far|opposite|
+fast|slow|opposite|
+hard|soft|opposite|
+clean|dirty|opposite|
+wet|dry|opposite|
+cheap|expensive|opposite|
+good|bad|opposite|
+easy|difficult|opposite|
+strong|weak|opposite|
+happy|sad|opposite|
+healthy|sick|opposite|
+open|close|opposite|
+push|pull|opposite|
+buy|sell|opposite|
+turn_on|turn_off|opposite|
+lock|unlock|opposite|
+get_dressed|undress|opposite|
+apple|orange|same_group|both fruit
+dog|cat|same_group|both pets
+fork|spoon|same_group|both cutlery
+shirt|trousers|same_group|both clothes
+bus|train|same_group|both transport
+mother|father|same_group|both parents
+doctor|nurse|same_group|both hospital staff
+tea|coffee|same_group|both hot drinks
+hargow|siumai|same_group|both dim sum
+rose|lotus|same_group|both flowers
+sofa|chair|same_group|both seats
+piano|violin|same_group|both instruments
+drink_v|water|action_object|
+eat|rice|action_object|
+read_v|book|action_object|
+cut|vegetable|action_object|
+peel|potato|action_object|
+fry|egg|action_object|
+boil|water|action_object|
+steam|fish|action_object|
+bake|cake|action_object|
+write_v|letter|action_object|
+pour|tea|action_object|
+stir|soup|action_object|
+wipe|table|action_object|
+iron_clothes|shirt|action_object|
+knit|scarf|action_object|
+lock|door|action_object|
+knock|door|action_object|
+kick|ball|action_object|
+call|doctor|action_object|
+pay|money|action_object|
+wear|hat|action_object|
+sew|dress|action_object|
+chicken|egg|maker_product|hen lays eggs
+duck|saltedegg|maker_product|made from duck eggs
+cow|milk|maker_product|
+cow|beef|maker_product|
+pig|pork|maker_product|
+bee|honey|maker_product|
+sheep|wool|maker_product|
+farmer|vegetable|maker_product|farmer grows them
+farmer|rice|maker_product|farmer grows it
+tailor|suit|maker_product|tailor makes it
+tailor|qipao|maker_product|tailor makes it
+cook|wonton|maker_product|chef makes it
+cook|congee|maker_product|chef makes it
+tree|peach|maker_product|peaches grow on trees
+foot|shoes|wears|
+foot|socks|wears|
+foot|slippers|wears|
+hand|gloves|wears|
+head|hat|wears|
+neck|scarf|wears|
+neck|necklace|wears|
+ear|earrings|wears|
+eye|sunglasses|wears|
+finger|ring|wears|
+wrist|watch|wears|
+wrist|jadebracelet|wears|
+waist|belt|wears|
+face|mask|wears|
+leg|trousers|wears|
+chest|vest|wears|
+bread|butter|typical_pair|
+bread|jam|typical_pair|
+pineapplebun|butter|typical_pair|HK bolo yau
+rice|chopsticks|typical_pair|
+wonton|noodles|typical_pair|
+fishball|noodles|typical_pair|
+charsiu|rice|typical_pair|
+roastgoose|rice|typical_pair|
+congee|centuryegg|typical_pair|
+eggtart|milktea|typical_pair|HK tea set
+hargow|tea|typical_pair|dim sum with tea
+mooncake|tea|typical_pair|
+burger|chips|typical_pair|
+pizza|cola|typical_pair|
+biscuit|milk|typical_pair|
+rain|umbrella|cause_effect|
+sun|sunglasses|cause_effect|
+cold|jacket|cause_effect|
+cold|blanket|cause_effect|
+hot|fan|cause_effect|
+hot|aircon|cause_effect|
+hungry|eat|cause_effect|
+thirsty|drink_v|cause_effect|
+tired|sleep|cause_effect|
+sleepy|yawn|cause_effect|
+sad|cry|cause_effect|
+happy|laugh|cause_effect|
+dirty|wash|cause_effect|
+sneeze|tissue|cause_effect|
+cough|coughmedicine|cause_effect|
+sick|medicine|cause_effect|
+pain|ointment|cause_effect|
+rain|wet|cause_effect|
+fall|pain|cause_effect|
+wind|kite|cause_effect|
+wake_up|wash|sequence|
+get_up|get_dressed|sequence|
+wake_up|get_up|sequence|
+wash|get_dressed|sequence|
+brush_teeth|sleep|sequence|
+lie_down|sleep|sequence|
+buy|cook_v|sequence|
+cook_v|eat|sequence|
+wash_hands|eat|sequence|
+eat|brush_teeth|sequence|
+peel|cut|sequence|
+cut|fry|sequence|
+choose|pay|sequence|
+knock|enter|sequence|
+unlock|open|sequence|
+plug_in|turn_on|sequence|
+ask|answer|sequence|
+call|talk|sequence|
+wait|cross|sequence|
+learn|remember|sequence|
+undress|wash|sequence|
+go_home|rest|sequence|

@@ -1,12 +1,19 @@
 {
- "pack_version": "1.0.0",
+ "pack_version": "1.1.0",
  "schema_version": 1,
- "items": 325,
- "with_picture": 315,
+ "items": 740,
+ "with_picture": 441,
+ "sentences": 130,
+ "questions": 120,
+ "scripts": 55,
+ "script_turns": 322,
+ "passages": 16,
+ "passage_questions": 64,
+ "links": 220,
  "sets": {
   "baseline": 40,
   "probe_a": 40,
   "probe_b": 40
  },
- "jp_manual_check": 18
+ "jp_manual_check": 59
 }
