@@ -37,9 +37,9 @@ spoon|kitchen|spoon|匙羹|ci4 gang1||🥄|用嚟飲湯|used for soup||2|255|cho
 chopsticks|kitchen|chopsticks|筷子|faai3 zi2||🥢|用嚟夾餸|used for picking up food||2|317|fork,spoon,knife,bowl|img/chopsticks.jpg|see LICENSES.tsv
 bowl|kitchen|bowl|碗|wun2||🥣|用嚟盛飯|used for holding rice||2|134|chopping_board,kettle,mug,oven|img/bowl.jpg|see LICENSES.tsv
 plate|kitchen|plate|碟|dip6||🍽️||||1|143|bottle,cup,pot,bowl|img/plate.jpg|see LICENSES.tsv
-cup|kitchen|cup|杯|bui1||🥤|用嚟飲嘢|used for drinking||1|45|bottle,plate,pot,bowl|img/cup.jpg|see LICENSES.tsv
+cup|kitchen|cup|杯|bui1||🥤|用嚟飲嘢|used for drinking||1|45|bottle,plate,pot,bowl|img/cup.jpg|CC BY-SA 4.0 (OpenMoji)
 kettle|kitchen|kettle|水煲|seoi2 bou1||🫖|用嚟煲水|used for boiling water||2|293|bowl,chopping_board,mug,oven|img/kettle.jpg|see LICENSES.tsv
-pot|kitchen|pot|煲|bou1||🍲||||1|173|bottle,cup,plate,bowl|img/pot.jpg|CC BY-SA 4.0 (OpenMoji)
+pot|kitchen|pot|煲|bou1||🍲||||1|173|bottle,cup,plate,bowl|img/pot.jpg|see LICENSES.tsv
 fridge|kitchen|fridge|雪櫃|syut3 gwai6|冰箱|🧊|用嚟雪嘢食|keeps food cold||2|235|aircon,battery,iron,mobile|img/fridge.jpg|see LICENSES.tsv
 scissors|household|scissors|剪刀|zin2 dou1||✂️|用嚟剪嘢|used for cutting paper||2|289|key,aircon,bandage,bathtub|img/scissors.jpg|see LICENSES.tsv
 bed|household|bed|床|cong4||🛏️|用嚟瞓覺|used for sleeping||1|55|mirror,blanket,chair,pillow|img/bed.jpg|see LICENSES.tsv
@@ -177,7 +177,7 @@ tap|kitchen|tap|水龍頭|seoi2 lung4 tau4||🚰||||3|192|glass,microwave,riceco
 sink|kitchen|sink|洗手盆|sai2 sau2 pun4||||||3|200|glass,microwave,ricecooker,tap|img/sink.jpg|see LICENSES.tsv
 bottle|kitchen|bottle|樽|zeon1||🍼||||1|141|cup,plate,pot,bowl|img/bottle.jpg|see LICENSES.tsv
 glass|kitchen|glass|玻璃杯|bo1 lei1 bui1||🥛||||3|90|microwave,ricecooker,sink,tap|img/glass.jpg|see LICENSES.tsv
-mug|kitchen|mug|杯仔|bui1 zai2||☕||||2|277|bowl,chopping_board,kettle,oven|img/mug.jpg|CC BY-SA 4.0 (OpenMoji)
+mug|kitchen|mug|杯仔|bui1 zai2||☕||||2|277|bowl,chopping_board,kettle,oven|img/mug.jpg|see LICENSES.tsv
 sofa|household|sofa|梳化|so1 faa2||🛋️||||2|263|blanket,chair,pillow,table|img/sofa.jpg|see LICENSES.tsv
 table|household|table|枱|toi2||||||2|59|blanket,chair,pillow,sofa|img/table.jpg|see LICENSES.tsv
 wardrobe|household|wardrobe|衣櫃|ji1 gwai6||||||2|264|blanket,chair,pillow,sofa|img/wardrobe.jpg|see LICENSES.tsv
