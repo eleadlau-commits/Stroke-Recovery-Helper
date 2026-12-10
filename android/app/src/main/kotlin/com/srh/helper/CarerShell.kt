@@ -176,7 +176,9 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
         SettingRow("📤", "Share practice log", "Send the log file by email or chat", { shareLog(c) })
         SectionHeader("Support")
         SettingRow("❓", "How to use", null, { open(CarerRoute.HELP) })
-        SettingRow("🎙️", "Speech check", "Set up and test offline speech recognition", { ctx.startActivity(Intent(ctx, com.srh.helper.speech.SpeechCheckActivity::class.java)) })
+        var speechDlg by remember { mutableStateOf(false) }
+        SettingRow("🎙️", "Speech recognition", com.srh.helper.speech.speechStatusText(com.srh.helper.speech.SpeechService.shared(c.appContext, c.lex).status()), { speechDlg = true })
+        if (speechDlg) com.srh.helper.speech.SpeechSetupDialog(c.appContext, c.lex) { speechDlg = false }
         SettingRow("ℹ️", "Credits and licences", null, { open(CarerRoute.CREDITS) })
         Spacer(Modifier.height(24.dp))
     }

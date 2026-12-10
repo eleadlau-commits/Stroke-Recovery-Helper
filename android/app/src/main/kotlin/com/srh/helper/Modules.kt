@@ -29,13 +29,13 @@ object Modules {
     /** Order here is the order of tiles on the patient home screen. */
     val all: List<ActivityModule> = listOf(
         Simple("match", "🖼️", "m.match") { e, l, x -> MatchScreen(e.ctx, l, x) },
-        Simple("say", "🗣️", "m.say") { e, l, x -> SayScreen(e.ctx, l, x) },
+        Simple("say", "🗣️", "m.say") { e, l, x -> SayScreen(e.ctx, l, x, requestMic = e.requestMic) },
         Simple("repeat", "🔁", "m.repeat") { e, l, x -> RepeatScreen(e.ctx, l, false, x, e.requestMic) },
         Simple("read", "📖", "m.read") { e, l, x -> ReadScreen(e.ctx, l, false, x, e.requestMic) },
         Simple("readtogether", "📖", "m.read", onHome = false) { e, l, x -> ReadScreen(e.ctx, l, true, x, e.requestMic) },
         Simple("build", "🔤", "m.build") { e, l, x -> BuildScreen(e.ctx, l, x) },
         Simple("phrases", "💬", "m.phrases") { e, l, x -> RepeatScreen(e.ctx, l, true, x, e.requestMic) },
-        Simple("together", "🤝", "m.together") { e, l, x -> SayScreen(e.ctx, l, x, together = true) },
+        Simple("together", "🤝", "m.together") { e, l, x -> SayScreen(e.ctx, l, x, together = true, requestMic = e.requestMic) },
         Simple("chat", "📷", "m.chat") { e, l, x -> ChatScreen(e.ctx, l, x) },
         Simple("board", "📣", "m.board") { e, l, x -> BoardScreen(e.ctx, l, x) },
         Simple("gamestoday", "🎮", "m.games", onHome = false) { e, l, x -> GamesToday(e.ctx, l, x) },

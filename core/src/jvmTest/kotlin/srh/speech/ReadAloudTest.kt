@@ -60,7 +60,7 @@ class ReadAloudTest {
         val o = judge("我想飲水", "我想飲水").judge(good, yue)
         assertEquals(ReadRoute.SCORED, o.route); assertEquals(1.0, o.score!!.accuracy); assertNotNull(o.unitsPerMin)
     }
-    @Test fun disagreeingPassesGoToSelfRatingButKeepFluency() {
+    @Test fun disagreeingPassesGoToReadRatingButKeepFluency() {
         val o = judge("我想飲水", "我").judge(good, yue)
         assertEquals(ReadRoute.SELF_RATE, o.route); assertNull(o.score); assertTrue(o.fluency.spanMs > 1000)
     }
@@ -87,7 +87,7 @@ class ReadAloudTest {
         val lines = e.drainLog(); assertEquals(4, lines.size)
         assertTrue(lines[0].contains("\"type\":\"read\"") && lines[0].contains("\"accuracy\":0.9") && lines[0].contains("\"credit\":\"FULL\""))
         assertTrue(e.drainLog().isEmpty())
-        e.current(); e.recordRated(null, SelfRating.EASY); assertTrue(e.finished)
+        e.current(); e.recordRated(null, ReadRating.EASY); assertTrue(e.finished)
         assertTrue(e.drainLog().single().contains("\"rating\":\"EASY\""))
     }
 
@@ -102,8 +102,8 @@ class ReadAloudTest {
     @Test fun ratedReadingsAreNeverAveragedWithMeasuredAccuracy() {
         val e = ReadEngine(pool(), Lang.YUE, maxItems = 4, sessionId = "m1", clock = { 5L })
         e.current(); e.record(scored(0.8))
-        e.current(); e.recordRated(scored(0.8), SelfRating.EASY, InputSource.CARER)
-        e.current(); e.recordRated(null, SelfRating.HARD)
+        e.current(); e.recordRated(scored(0.8), ReadRating.EASY, InputSource.CARER)
+        e.current(); e.recordRated(null, ReadRating.HARD)
         val lines = e.drainLog()
         assertTrue(lines[1].contains("\"accuracy\":null") && lines[1].contains("\"rating\":\"EASY\"") && lines[1].contains("\"credit\":\"FULL\""))
         val st = Progress.reading(lines).single()
@@ -111,7 +111,7 @@ class ReadAloudTest {
     }
     @Test fun onlyRatedMeansNoAccuracy() {
         val e = ReadEngine(pool(), Lang.YUE, maxItems = 2, sessionId = "m2")
-        e.current(); e.recordRated(null, SelfRating.OK); e.current(); e.recordRated(null, SelfRating.OK)
+        e.current(); e.recordRated(null, ReadRating.OK); e.current(); e.recordRated(null, ReadRating.OK)
         assertNull(Progress.reading(e.drainLog()).single().accuracy)
     }
     @Test fun skippingAnUnusableReadingLogsNoRatingAndKeepsTheLevel() {

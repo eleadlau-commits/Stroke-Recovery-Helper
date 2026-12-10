@@ -21,7 +21,7 @@ import com.srh.helper.speech.SpeechService
 import com.srh.helper.speech.SpeechStatus
 import srh.core.*
 import srh.speech.*
-import srh.speech.SelfRating as SelfRating
+import srh.speech.ReadRating as ReadRating
 import java.util.UUID
 
 /** Items to read: everyday words and phrases from the bank (spoken Cantonese characters with Jyutping, or English). */
@@ -137,11 +137,11 @@ private fun marked(item: ReadItem, score: ReadScore?): AnnotatedString = buildAn
     }
 }
 
-@Composable private fun Rating(c: Ctx, lang: Lang, pick: (SelfRating) -> Unit) {
+@Composable private fun Rating(c: Ctx, lang: Lang, pick: (ReadRating) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        BigButton(c.uiText("self.got", lang), "😀", Modifier.fillMaxWidth(), soft = true) { pick(SelfRating.EASY) }
-        BigButton(c.uiText("self.near", lang), "🙂", Modifier.fillMaxWidth(), soft = true) { pick(SelfRating.OK) }
-        BigButton(c.uiText("self.not", lang), "😐", Modifier.fillMaxWidth(), soft = true) { pick(SelfRating.HARD) }
+        BigButton(c.uiText("self.got", lang), "😀", Modifier.fillMaxWidth(), soft = true) { pick(ReadRating.EASY) }
+        BigButton(c.uiText("self.near", lang), "🙂", Modifier.fillMaxWidth(), soft = true) { pick(ReadRating.OK) }
+        BigButton(c.uiText("self.not", lang), "😐", Modifier.fillMaxWidth(), soft = true) { pick(ReadRating.HARD) }
     }
 }
 

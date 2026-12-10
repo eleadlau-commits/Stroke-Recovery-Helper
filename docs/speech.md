@@ -26,7 +26,12 @@ It fails safe: the speech engine's own language model often "repairs" a slip int
 ## Engine choice
 **sherpa-onnx + SenseVoice-Small, Cantonese fine-tune (`sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09`, int8, about 226 MB).** Open source, runs fully offline through ONNX Runtime on any ARM phone, handles Cantonese and English in one model, and has a Kotlin API. Considered and not chosen: Whisper tiny/base (poor Cantonese; large is too big and slow), Paraformer (no Cantonese), Vosk (no good Cantonese model). Weak points: no per-word confidence (we build confidence from audio quality and pass agreement), trained mostly on adult typical speech, so dysarthric or very slow speech will do worse. That is why SELF_RATE exists and why the Speech check screen exists.
 
-## Setup (Windows, Android Studio)
+## Easiest setup (in the app)
+1. Library: `./gradlew :app:fetchSherpaAar -PsherpaVersion=<version>` (best effort; if it fails, download the `.aar` by hand into `android/app/libs/`) and sync.
+2. On the phone: carer Settings, **Speech recognition**, **1. Download model** (opens the browser, about 150 MB), then **2. Import downloaded file** and pick the `.tar.bz2`. The app unpacks it itself. The app still has no internet permission.
+3. **Say it** now shows a *Say it* microphone button. Clear results (ACCEPT, CLOSE, MISS) are recorded automatically as ASR-sourced; unsure ones show the word, play the model and the person rates themselves; no speech model means the same self-rating as before. With a carer present the carer's Right/Close/Not yet buttons stay as they are.
+
+## Setup by hand (Windows, Android Studio)
 1. **Library.** Download the sherpa-onnx Android `.aar` from the sherpa-onnx GitHub releases (file name like `sherpa-onnx-<version>.aar`, listed in the release assets or in the Android build docs on k2-fsa.github.io/sherpa/onnx/android) and put it in `android/app/libs/`. Sync Gradle. Without it the app still builds; Speech check says the engine is missing.
 2. **Model.** Download `sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09.tar.bz2` from the sherpa-onnx `asr-models` release page and extract it (Windows 10+ `tar -xf file.tar.bz2` works). You need only `model.int8.onnx` and `tokens.txt`.
 3. **Put the model on the phone** (either way):

@@ -27,6 +27,7 @@ object TextBank {
         "m.say" to ("講嘢" to "Say it"),
         "m.repeat" to ("跟我讀" to "Repeat"),
         "m.read" to ("朗讀" to "Read aloud"),
+        "say.go" to ("講出嚟" to "Say it"),
         "read.go" to ("讀出嚟" to "Read it"),
         "read.done" to ("讀完" to "Finished"),
         "read.again" to ("再讀一次" to "Try again"),
