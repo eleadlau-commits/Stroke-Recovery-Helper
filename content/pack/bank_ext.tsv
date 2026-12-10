@@ -331,7 +331,7 @@ chickenfeet|food|chicken feet|鳳爪|fung6 zaau2||||||1|335|hargow,riceroll,sium
 springroll|food|spring roll|春卷|ceon1 gyun2||||||2|310|hargow,riceroll,siumai,charsiubao||
 eggtart|food|egg tart|蛋撻|daan2 taat1||||||2|657|crisps,popcorn,eggwaffle,fishball||
 pineapplebun|food|pineapple bun|菠蘿包|bo1 lo4 baau1||||||3|670|eggwaffle,crisps,eggtart,popcorn||
-wonton|food|wonton|雲吞|wan4 tan1||||||2|733|charsiu,roastgoose,apple,banana||
+wonton|food|wonton|雲吞|wan4 tan1||||||2|733|charsiu,roastgoose,apple,banana|img/wonton.jpg|see LICENSES.tsv
 roastgoose|food|roast goose|燒鵝|siu1 ngo4||||||2|620|charsiu,wonton,apple,banana||
 charsiu|food|barbecue pork|叉燒|caa1 siu1||||||2|631|roastgoose,wonton,apple,banana||
 riceroll|food|rice noodle roll|腸粉|coeng2 fan2||||||2|651|hargow,siumai,springroll,charsiubao||
@@ -344,174 +344,174 @@ eggwaffle|food|egg waffle|雞蛋仔|gai1 daan2 zai2||||||3|669|pineapplebun,cris
 fishball|food|fish ball|魚蛋|jyu4 daan2||||||1|269|crisps,eggtart,popcorn,eggwaffle||
 saltedegg|food|salted egg|鹹蛋|haam4 daan2||||||2|671|centuryegg,apple,banana,beansprouts||
 centuryegg|food|century egg|皮蛋|pei4 daan2||||||2|378|saltedegg,apple,banana,beansprouts||
-soysauce|food|soy sauce|豉油|si6 jau4||||||2|621|vinegar,apple,banana,beansprouts||
-vinegar|food|vinegar|醋|cou3||||||2|597|soysauce,apple,banana,beansprouts||
-jam|food|jam|果醬|gwo2 zoeng3||||||2|429|butter,apple,banana,beansprouts||
-butter|food|butter|牛油|ngau4 jau4||||||1|361|jam,bread,cake,cheese||
-yoghurt|food|yoghurt|乳酪|jyu5 lok6||||||2|691|apple,banana,beansprouts,beef||
+soysauce|food|soy sauce|豉油|si6 jau4||||||2|621|vinegar,apple,banana,beansprouts|img/soysauce.jpg|see LICENSES.tsv
+vinegar|food|vinegar|醋|cou3||||||2|597|soysauce,apple,banana,beansprouts|img/vinegar.jpg|see LICENSES.tsv
+jam|food|jam|果醬|gwo2 zoeng3||||||2|429|butter,apple,banana,beansprouts|img/jam.jpg|see LICENSES.tsv
+butter|food|butter|牛油|ngau4 jau4||||||1|361|jam,bread,cake,cheese|img/butter.jpg|see LICENSES.tsv
+yoghurt|food|yoghurt|乳酪|jyu5 lok6||||||2|691|apple,banana,beansprouts,beef|img/yoghurt.jpg|see LICENSES.tsv
 crisps|food|crisps|薯片|syu4 pin2||||||2|687|eggtart,popcorn,eggwaffle,fishball||
 popcorn|food|popcorn|爆谷|baau3 guk1||🍿||||2|577|crisps,eggtart,eggwaffle,fishball|img/popcorn.jpg|CC BY-SA 4.0 (OpenMoji)
-walnut|food|walnut|合桃|hap6 tou4||||||2|617|apple,banana,beansprouts,beef||
+walnut|food|walnut|合桃|hap6 tou4||||||2|617|apple,banana,beansprouts,beef|img/walnut.jpg|see LICENSES.tsv
 reddates|food|red dates|紅棗|hung4 zou2||||||2|338|apple,banana,beansprouts,beef||
 pomelo|food|pomelo|柚子|jau2 zi2||||||2|738|apple,banana,coconut,durian||
-papaya|food|papaya|木瓜|muk6 gwaa1||||||2|703|apple,banana,coconut,durian||
-persimmon|food|persimmon|柿|ci2||||||2|726|apple,banana,coconut,durian||
+papaya|food|papaya|木瓜|muk6 gwaa1||||||2|703|apple,banana,coconut,durian|img/papaya.jpg|see LICENSES.tsv
+persimmon|food|persimmon|柿|ci2||||||2|726|apple,banana,coconut,durian|img/persimmon.jpg|see LICENSES.tsv
 longan|food|longan|龍眼|lung4 ngaan5||||||2|740|apple,banana,coconut,durian||
 bittermelon|food|bitter melon|涼瓜|loeng4 gwaa1||||||2|667|beansprouts,cabbage,celery,choysum||
 wintermelon|food|winter melon|冬瓜|dung1 gwaa1||||||2|663|beansprouts,bittermelon,cabbage,celery||
 lotusroot|food|lotus root|蓮藕|lin4 ngau5||||||2|615|beansprouts,bittermelon,cabbage,celery||
 choysum|food|choy sum|菜心|coi3 sam1||||||2|720|beansprouts,bittermelon,cabbage,celery||
-spinach|food|spinach|菠菜|bo1 coi3||||||2|632|beansprouts,bittermelon,cabbage,celery||
+spinach|food|spinach|菠菜|bo1 coi3||||||2|632|beansprouts,bittermelon,cabbage,celery|img/spinach.jpg|see LICENSES.tsv
 lettuce|food|lettuce|生菜|saang1 coi3||🥬||||2|614|beansprouts,bittermelon,cabbage,celery|img/lettuce.jpg|CC BY-SA 4.0 (OpenMoji)
 beansprouts|food|bean sprouts|豆芽|dau6 ngaa4||||||2|683|bittermelon,cabbage,celery,choysum||
-springonion|food|spring onion|蔥|cung1||||||2|539|beansprouts,bittermelon,cabbage,celery||
-celery|food|celery|芹菜|kan4 coi3||||||2|659|beansprouts,bittermelon,cabbage,choysum||
+springonion|food|spring onion|蔥|cung1||||||2|539|beansprouts,bittermelon,cabbage,celery|img/springonion.jpg|see LICENSES.tsv
+celery|food|celery|芹菜|kan4 coi3||||||2|659|beansprouts,bittermelon,cabbage,choysum|img/celery.jpg|see LICENSES.tsv
 whiteradish|food|white radish|白蘿蔔|baak6 lo4 baak6||||||3|713|broccoli,carrot,beansprouts,bittermelon||
-seaweed|food|seaweed|紫菜|zi2 coi3||||||2|672|beansprouts,bittermelon,cabbage,celery||
+seaweed|food|seaweed|紫菜|zi2 coi3||||||2|672|beansprouts,bittermelon,cabbage,celery|img/seaweed.jpg|see LICENSES.tsv
 lemontea|drink|lemon tea|檸檬茶|ning4 mung1 caa4||||||3|484|chrysanthemumtea,beer,cola,juice||
 yuenyeung|drink|coffee with tea|鴛鴦|jyun1 joeng1||||||1|325|coffee,milktea,tea,water||
 sodawater|drink|fizzy drink|汽水|hei3 seoi2||||||2|708|beer,cola,juice,soymilk||
 chrysanthemumtea|drink|chrysanthemum tea|菊花茶|guk1 faa1 caa4||||||3|725|lemontea,beer,cola,juice||
-rubbishbin|household|bin|垃圾桶|laap6 saap3 tung2||||||3|412|calculator,charger,printer,screwdriver||
-mop|household|mop|地拖|dei6 to1||||||2|647|broom,bucket,dustpan,washingpowder||
-dustpan|household|dustpan|畚箕|ban2 gei1||||||2|735|broom,bucket,mop,washingpowder||
-washingpowder|household|washing powder|洗衣粉|sai2 ji1 fan2||||||3|531|broom,bucket,dustpan,mop||
-hanger|household|coat hanger|衣架|ji1 gaa2||||||2|675|blanket,bookshelf,carpet,chair||
-curtain|household|curtain|窗簾|coeng1 lim4||||||2|534|blanket,bookshelf,carpet,chair||
-carpet|household|carpet|地氈|dei6 zin1||||||2|424|blanket,bookshelf,chair,curtain||
-stool|household|stool|凳|dang3||||||2|627|blanket,bookshelf,carpet,chair||
-bookshelf|household|bookshelf|書架|syu1 gaa2||||||2|698|blanket,carpet,chair,curtain||
-drawer|household|drawer|櫃桶|gwai6 tung2||||||2|558|blanket,bookshelf,carpet,chair||
+rubbishbin|household|bin|垃圾桶|laap6 saap3 tung2||||||3|412|calculator,charger,printer,screwdriver|img/rubbishbin.jpg|see LICENSES.tsv
+mop|household|mop|地拖|dei6 to1||||||2|647|broom,bucket,dustpan,washingpowder|img/mop.jpg|see LICENSES.tsv
+dustpan|household|dustpan|畚箕|ban2 gei1||||||2|735|broom,bucket,mop,washingpowder|img/dustpan.jpg|see LICENSES.tsv
+washingpowder|household|washing powder|洗衣粉|sai2 ji1 fan2||||||3|531|broom,bucket,dustpan,mop|img/washingpowder.jpg|see LICENSES.tsv
+hanger|household|coat hanger|衣架|ji1 gaa2||||||2|675|blanket,bookshelf,carpet,chair|img/hanger.jpg|see LICENSES.tsv
+curtain|household|curtain|窗簾|coeng1 lim4||||||2|534|blanket,bookshelf,carpet,chair|img/curtain.jpg|see LICENSES.tsv
+carpet|household|carpet|地氈|dei6 zin1||||||2|424|blanket,bookshelf,chair,curtain|img/carpet.jpg|see LICENSES.tsv
+stool|household|stool|凳|dang3||||||2|627|blanket,bookshelf,carpet,chair|img/stool.jpg|see LICENSES.tsv
+bookshelf|household|bookshelf|書架|syu1 gaa2||||||2|698|blanket,carpet,chair,curtain|img/bookshelf.jpg|see LICENSES.tsv
+drawer|household|drawer|櫃桶|gwai6 tung2||||||2|558|blanket,bookshelf,carpet,chair|img/drawer.jpg|see LICENSES.tsv
 lightbulb|household|light bulb|燈泡|dang1 paau1||💡||||2|595|plug,aircon,bandage,bathtub|img/lightbulb.jpg|CC BY-SA 4.0 (OpenMoji)
 plug|household|plug|插頭|caap3 tau4||🔌||||2|439|lightbulb,aircon,bandage,bathtub|img/plug.jpg|CC BY-SA 4.0 (OpenMoji)
-matches|household|matches|火柴|fo2 caai4||||||2|295|hammer,lighter,nail,rope||
-lighter|household|lighter|火機|fo2 gei1||||||2|455|hammer,matches,nail,rope||
+matches|household|matches|火柴|fo2 caai4||||||2|295|hammer,lighter,nail,rope|img/matches.jpg|see LICENSES.tsv
+lighter|household|lighter|火機|fo2 gei1||||||2|455|hammer,matches,nail,rope|img/lighter.jpg|see LICENSES.tsv
 hammer|household|hammer|鎚仔|ceoi4 zai2||🔨||||2|430|lighter,matches,nail,rope|img/hammer.jpg|CC BY-SA 4.0 (OpenMoji)
 screwdriver|household|screwdriver|螺絲批|lo4 si1 pai1||🪛||||3|685|hammer,lighter,matches,nail|img/screwdriver.jpg|CC BY-SA 4.0 (OpenMoji)
 nail|household|nail|釘|deng1||||||2|418|hammer,lighter,matches,rope||
-rope|household|rope|繩|sing4||||||2|470|hammer,lighter,matches,nail||
-thread|household|thread|線|sin3||||||1|346|bag,ball,bed,book||
-teapot|kitchen|teapot|茶壺|caa4 wu2||||||2|700|bowl,chopping_board,kettle,mug||
-spatula|kitchen|spatula|鑊鏟|wok6 caan2||||||2|706|bowl,chopping_board,kettle,mug||
-toothpick|kitchen|toothpick|牙籤|ngaa4 cim1||||||2|710|bowl,chopping_board,kettle,mug||
-hairdryer|household|hairdryer|風筒|fung1 tung2||||||2|729|bathtub,bedpan,comb,nappy||
-shampoo|household|shampoo|洗頭水|sai2 tau4 seoi2||||||3|611|bathtub,bedpan,comb,hairdryer||
-toiletpaper|household|toilet paper|廁紙|ci3 zi2||||||2|405|bathtub,bedpan,comb,hairdryer||
-nappy|household|nappy|尿片|niu6 pin2||||||2|701|bathtub,bedpan,comb,hairdryer||
-bedpan|household|bedpan|便盆|bin6 pun4||||||2|737|bathtub,comb,hairdryer,nappy||
+rope|household|rope|繩|sing4||||||2|470|hammer,lighter,matches,nail|img/rope.jpg|see LICENSES.tsv
+thread|household|thread|線|sin3||||||1|346|bag,ball,bed,book|img/thread.jpg|see LICENSES.tsv
+teapot|kitchen|teapot|茶壺|caa4 wu2||||||2|700|bowl,chopping_board,kettle,mug|img/teapot.jpg|see LICENSES.tsv
+spatula|kitchen|spatula|鑊鏟|wok6 caan2||||||2|706|bowl,chopping_board,kettle,mug|img/spatula.jpg|see LICENSES.tsv
+toothpick|kitchen|toothpick|牙籤|ngaa4 cim1||||||2|710|bowl,chopping_board,kettle,mug|img/toothpick.jpg|see LICENSES.tsv
+hairdryer|household|hairdryer|風筒|fung1 tung2||||||2|729|bathtub,bedpan,comb,nappy|img/hairdryer.jpg|see LICENSES.tsv
+shampoo|household|shampoo|洗頭水|sai2 tau4 seoi2||||||3|611|bathtub,bedpan,comb,hairdryer|img/shampoo.jpg|see LICENSES.tsv
+toiletpaper|household|toilet paper|廁紙|ci3 zi2||||||2|405|bathtub,bedpan,comb,hairdryer|img/toiletpaper.jpg|see LICENSES.tsv
+nappy|household|nappy|尿片|niu6 pin2||||||2|701|bathtub,bedpan,comb,hairdryer|img/nappy.jpg|see LICENSES.tsv
+bedpan|household|bedpan|便盆|bin6 pun4||||||2|737|bathtub,comb,hairdryer,nappy|img/bedpan.jpg|see LICENSES.tsv
 mask|health|face mask|口罩|hau2 zaau3||😷||||2|397|chinesemedicine,dentures,ointment,pillbox|img/mask.jpg|CC BY-SA 4.0 (OpenMoji)
 ruler|household|ruler|尺|ce3||📏||||2|541|dictionary,eraser,glue,map|img/ruler.jpg|CC BY-SA 4.0 (OpenMoji)
-eraser|household|eraser|擦膠|caat3 gaau1||||||2|695|dictionary,glue,ruler,map||
-stapler|household|stapler|釘書機|deng1 syu1 gei1||||||3|727|sellotape,dictionary,eraser,glue||
+eraser|household|eraser|擦膠|caat3 gaau1||||||2|695|dictionary,glue,ruler,map|img/eraser.jpg|see LICENSES.tsv
+stapler|household|stapler|釘書機|deng1 syu1 gei1||||||3|727|sellotape,dictionary,eraser,glue|img/stapler.jpg|see LICENSES.tsv
 sellotape|household|sticky tape|透明膠紙|tau3 ming4 gaau1 zi2||||||3|582|stapler,dictionary,eraser,glue||
-glue|household|glue|膠水|gaau1 seoi2||||||2|552|dictionary,eraser,ruler,map||
-calculator|household|calculator|計數機|gai3 sou3 gei1||||||3|613|printer,calendar,envelope,notebook||
+glue|household|glue|膠水|gaau1 seoi2||||||2|552|dictionary,eraser,ruler,map|img/glue.jpg|see LICENSES.tsv
+calculator|household|calculator|計數機|gai3 sou3 gei1||||||3|613|printer,calendar,envelope,notebook|img/calculator.jpg|see LICENSES.tsv
 printer|household|printer|打印機|daa2 jan3 gei1||🖨️||||3|511|calculator,calendar,envelope,notebook|img/printer.jpg|CC BY-SA 4.0 (OpenMoji)
 desk|household|desk|書枱|syu1 toi2||||||2|351|blanket,bookshelf,carpet,chair||
-dictionary|household|dictionary|字典|zi6 din2||||||2|481|eraser,glue,ruler,map||
+dictionary|household|dictionary|字典|zi6 din2||||||2|481|eraser,glue,ruler,map|img/dictionary.jpg|see LICENSES.tsv
 map|household|map|地圖|dei6 tou4||🗺️||||1|227|dictionary,eraser,glue,ruler|img/map.jpg|CC BY-SA 4.0 (OpenMoji)
-magazine|household|magazine|雜誌|zaap6 zi3||||||1|235|letter,bag,ball,bed||
+magazine|household|magazine|雜誌|zaap6 zi3||||||1|235|letter,bag,ball,bed|img/magazine.jpg|see LICENSES.tsv
 letter|household|letter|信|seon3||✉️||||1|165|magazine,bag,ball,bed|img/letter.jpg|CC BY-SA 4.0 (OpenMoji)
 suit|clothes|suit|西裝|sai1 zong1||||||1|254|apron,jumper,qipao,raincoat||
-tie|clothes|tie|領呔|leng5 taai1||||||2|318|apron,jumper,qipao,raincoat||
-vest|clothes|vest|背心|bui3 sam1||||||2|575|apron,jumper,qipao,raincoat||
-underwear|clothes|underpants|內褲|noi6 fu3||||||2|699|apron,jumper,qipao,raincoat||
-jumper|clothes|jumper|冷衫|laang5 saam1||||||2|583|apron,qipao,raincoat,tie||
-raincoat|clothes|raincoat|雨褸|jyu5 lau1||||||2|717|apron,jumper,qipao,tie||
+tie|clothes|tie|領呔|leng5 taai1||||||2|318|apron,jumper,qipao,raincoat|img/tie.jpg|see LICENSES.tsv
+vest|clothes|vest|背心|bui3 sam1||||||2|575|apron,jumper,qipao,raincoat|img/vest.jpg|see LICENSES.tsv
+underwear|clothes|underpants|內褲|noi6 fu3||||||2|699|apron,jumper,qipao,raincoat|img/underwear.jpg|see LICENSES.tsv
+jumper|clothes|jumper|冷衫|laang5 saam1||||||2|583|apron,qipao,raincoat,tie|img/jumper.jpg|see LICENSES.tsv
+raincoat|clothes|raincoat|雨褸|jyu5 lau1||||||2|717|apron,jumper,qipao,tie|img/raincoat.jpg|see LICENSES.tsv
 sandals|clothes|sandals|涼鞋|loeng4 haai4||🩴||||2|634|boots,apron,earrings,gloves|img/sandals.jpg|CC BY-SA 4.0 (OpenMoji)
 boots|clothes|boots|靴|hoe1||🥾||||1|383|sandals,belt,coat,dress|img/boots.jpg|CC BY-SA 4.0 (OpenMoji)
 qipao|clothes|cheongsam|旗袍|kei4 pou4||||||2|736|apron,jumper,raincoat,tie||
-apron|clothes|apron|圍裙|wai4 kwan4||||||2|653|jumper,qipao,raincoat,tie||
+apron|clothes|apron|圍裙|wai4 kwan4||||||2|653|jumper,qipao,raincoat,tie|img/apron.jpg|see LICENSES.tsv
 handkerchief|clothes|handkerchief|手巾仔|sau2 gan1 zai2||||||3|680|sunglasses,jadebracelet,apron,earrings||
 sunglasses|clothes|sunglasses|太陽眼鏡|taai3 joeng4 ngaan5 geng2||🕶️||||3|580|handkerchief,jadebracelet,apron,earrings|img/sunglasses.jpg|CC BY-SA 4.0 (OpenMoji)
 jadebracelet|clothes|jade bracelet|玉鐲|juk6 zuk6||||||2|640|handkerchief,sunglasses,apron,earrings||
-dentures|health|dentures|假牙|gaa2 ngaa4||||||2|709|hearingaid,walkingframe,chinesemedicine,mask||
-hearingaid|health|hearing aid|助聽器|zo6 ting1 hei3||||||3|332|walkingframe,dentures,bloodpressuremonitor,coughmedicine||
-elbow|body|elbow|手踭|sau2 zang1||||||2|542|ankle,wrist,arm,back||
-wrist|body|wrist|手腕|sau2 wun2||||||2|488|ankle,elbow,arm,back||
-ankle|body|ankle|腳眼|goek3 ngaan5||||||2|497|elbow,wrist,arm,back||
+dentures|health|dentures|假牙|gaa2 ngaa4||||||2|709|hearingaid,walkingframe,chinesemedicine,mask|img/dentures.jpg|see LICENSES.tsv
+hearingaid|health|hearing aid|助聽器|zo6 ting1 hei3||||||3|332|walkingframe,dentures,bloodpressuremonitor,coughmedicine|img/hearingaid.jpg|see LICENSES.tsv
+elbow|body|elbow|手踭|sau2 zang1||||||2|542|ankle,wrist,arm,back|img/elbow.jpg|see LICENSES.tsv
+wrist|body|wrist|手腕|sau2 wun2||||||2|488|ankle,elbow,arm,back|img/wrist.jpg|see LICENSES.tsv
+ankle|body|ankle|腳眼|goek3 ngaan5||||||2|497|elbow,wrist,arm,back|img/ankle.jpg|see LICENSES.tsv
 fingernail|body|fingernail|指甲|zi2 gaap3||||||2|715|chest,waist,blood,bone||
-eyebrow|body|eyebrow|眉毛|mei4 mou4||||||2|650|cheek,ankle,arm,back||
-cheek|body|cheek|面珠|min6 zyu1||||||2|501|eyebrow,ankle,arm,back||
-throat|body|throat|喉嚨|hau4 lung4||||||1|390|blood,bone,skin,chest||
-lung|body|lung|肺|fai3||||||2|452|ankle,arm,back,cheek||
-chest|body|chest|胸口|hung1 hau2||||||2|313|fingernail,waist,blood,bone||
+eyebrow|body|eyebrow|眉毛|mei4 mou4||||||2|650|cheek,ankle,arm,back|img/eyebrow.jpg|see LICENSES.tsv
+cheek|body|cheek|面珠|min6 zyu1||||||2|501|eyebrow,ankle,arm,back|img/cheek.jpg|see LICENSES.tsv
+throat|body|throat|喉嚨|hau4 lung4||||||1|390|blood,bone,skin,chest|img/throat.jpg|see LICENSES.tsv
+lung|body|lung|肺|fai3||||||2|452|ankle,arm,back,cheek|img/lung.jpg|see LICENSES.tsv
+chest|body|chest|胸口|hung1 hau2||||||2|313|fingernail,waist,blood,bone|img/chest.jpg|see LICENSES.tsv
 waist|body|waist|腰|jiu1||||||2|500|chest,fingernail,blood,bone||
-skin|body|skin|皮膚|pei4 fu1||||||1|177|blood,bone,throat,chest||
-blood|body|blood|血|hyut3||||||1|120|bone,skin,throat,chest||
-bone|body|bone|骨|gwat1||||||1|333|blood,skin,throat,chest||
-bloodpressuremonitor|health|blood pressure monitor|血壓計|hyut3 aat3 gai3||||||3|410|pillbox,coughmedicine,eyedrops,hearingaid||
-ointment|health|ointment|藥膏|joek6 gou1||||||2|693|chinesemedicine,coughmedicine,eyedrops,medicaloil||
+skin|body|skin|皮膚|pei4 fu1||||||1|177|blood,bone,throat,chest|img/skin.jpg|see LICENSES.tsv
+blood|body|blood|血|hyut3||||||1|120|bone,skin,throat,chest|img/blood.jpg|see LICENSES.tsv
+bone|body|bone|骨|gwat1||||||1|333|blood,skin,throat,chest|img/bone.jpg|see LICENSES.tsv
+bloodpressuremonitor|health|blood pressure monitor|血壓計|hyut3 aat3 gai3||||||3|410|pillbox,coughmedicine,eyedrops,hearingaid|img/bloodpressuremonitor.jpg|see LICENSES.tsv
+ointment|health|ointment|藥膏|joek6 gou1||||||2|693|chinesemedicine,coughmedicine,eyedrops,medicaloil|img/ointment.jpg|see LICENSES.tsv
 coughmedicine|health|cough syrup|咳藥水|kat1 joek6 seoi2||||||3|622|eyedrops,medicaloil,chinesemedicine,ointment||
 pillbox|health|pill box|藥盒|joek6 hap2||||||2|493|bloodpressuremonitor,chinesemedicine,dentures,mask||
 medicaloil|health|medicated oil|紅花油|hung4 faa1 jau4||||||3|697|coughmedicine,eyedrops,chinesemedicine,ointment||
-eyedrops|health|eye drops|眼藥水|ngaan5 joek6 seoi2||||||3|403|coughmedicine,medicaloil,chinesemedicine,ointment||
-walkingframe|health|walking frame|助行架|zo6 haang4 gaa2||||||3|366|hearingaid,dentures,bloodpressuremonitor,coughmedicine||
+eyedrops|health|eye drops|眼藥水|ngaan5 joek6 seoi2||||||3|403|coughmedicine,medicaloil,chinesemedicine,ointment|img/eyedrops.jpg|see LICENSES.tsv
+walkingframe|health|walking frame|助行架|zo6 haang4 gaa2||||||3|366|hearingaid,dentures,bloodpressuremonitor,coughmedicine|img/walkingframe.jpg|see LICENSES.tsv
 chinesemedicine|health|Chinese herbal medicine|中藥|zung1 joek6||||||2|658|ointment,coughmedicine,eyedrops,medicaloil||
 ambulance|transport|ambulance|救護車|gau3 wu6 ce1||🚑||||3|469|motorbike,bicycle,cablecar,car|img/ambulance.jpg|CC BY-SA 4.0 (OpenMoji)
 uncle|people|father's younger brother|叔叔|suk1 suk1||||||2|458|cousin,daughterinlaw,fatherinlaw,granddaughter||
 maternalaunt|people|mother's sister|姨媽|ji4 maa1||||||2|399|cousin,daughterinlaw,fatherinlaw,granddaughter||
 maternaluncle|people|mother's brother|舅父|gau5 fu6||||||2|392|cousin,daughterinlaw,fatherinlaw,granddaughter||
 cousin|people|cousin|表親|biu2 can1||||||2|360|daughterinlaw,fatherinlaw,granddaughter,grandson||
-grandson|people|grandson|孫仔|syun1 zai2||||||2|537|cousin,daughterinlaw,fatherinlaw,granddaughter||
-granddaughter|people|granddaughter|孫女|syun1 neoi2||||||2|607|cousin,daughterinlaw,fatherinlaw,grandson||
+grandson|people|grandson|孫仔|syun1 zai2||||||2|537|cousin,daughterinlaw,fatherinlaw,granddaughter|img/grandson.jpg|see LICENSES.tsv
+granddaughter|people|granddaughter|孫女|syun1 neoi2||||||2|607|cousin,daughterinlaw,fatherinlaw,grandson|img/granddaughter.jpg|see LICENSES.tsv
 daughterinlaw|people|daughter-in-law|新抱|san1 pou5||||||2|174|cousin,fatherinlaw,granddaughter,grandson||
 soninlaw|people|son-in-law|女婿|neoi5 sai3||||||2|134|cousin,daughterinlaw,fatherinlaw,granddaughter||
 motherinlaw|people|mother-in-law|家婆|gaa1 po4||||||2|146|cousin,daughterinlaw,fatherinlaw,granddaughter||
 fatherinlaw|people|father-in-law|外父|ngoi6 fu2||||||2|137|cousin,daughterinlaw,granddaughter,grandson||
 nephew|people|nephew|姪仔|zat6 zai2||||||2|487|cousin,daughterinlaw,fatherinlaw,granddaughter||
 niece|people|niece|姪女|zat6 neoi2||||||2|547|cousin,daughterinlaw,fatherinlaw,granddaughter||
-neighbour|people|neighbour|鄰居|leon4 geoi1||||||2|586|seniorcentre,carer,cook,cousin||
-waiter|people|waiter|侍應|si6 jing3||||||2|605|carer,cook,driver,farmer||
-hairdresser|people|hairdresser|髮型師|faat3 jing4 si1||||||3|681|cleaner,fireman,physio,carer||
-securityguard|people|security guard|保安|bou2 on1||||||1|290|boss,doctor,policeman,teacher||
-cleaner|people|cleaner|清潔工人|cing1 gip3 gung1 jan4||||||3|518|fireman,hairdresser,physio,carer||
-carer|people|carer|看護|hon3 wu6||||||2|705|cook,driver,farmer,monk||
-physio|people|physiotherapist|物理治療師|mat6 lei5 zi6 liu4 si1||||||3|718|cleaner,fireman,hairdresser,carer||
-farmer|people|farmer|農夫|nung4 fu1||||||2|434|carer,cook,driver,monk||
-fireman|people|fireman|消防員|siu1 fong4 jyun4||||||3|677|cleaner,hairdresser,physio,carer||
-postman|people|postman|郵差|jau4 caai1||||||2|686|carer,cook,driver,farmer||
-tailor|people|tailor|裁縫|coi4 fung4||||||2|606|carer,cook,driver,farmer||
+neighbour|people|neighbour|鄰居|leon4 geoi1||||||2|586|seniorcentre,carer,cook,cousin|img/neighbour.jpg|see LICENSES.tsv
+waiter|people|waiter|侍應|si6 jing3||||||2|605|carer,cook,driver,farmer|img/waiter.jpg|see LICENSES.tsv
+hairdresser|people|hairdresser|髮型師|faat3 jing4 si1||||||3|681|cleaner,fireman,physio,carer|img/hairdresser.jpg|see LICENSES.tsv
+securityguard|people|security guard|保安|bou2 on1||||||1|290|boss,doctor,policeman,teacher|img/securityguard.jpg|see LICENSES.tsv
+cleaner|people|cleaner|清潔工人|cing1 gip3 gung1 jan4||||||3|518|fireman,hairdresser,physio,carer|img/cleaner.jpg|see LICENSES.tsv
+carer|people|carer|看護|hon3 wu6||||||2|705|cook,driver,farmer,monk|img/carer.jpg|see LICENSES.tsv
+physio|people|physiotherapist|物理治療師|mat6 lei5 zi6 liu4 si1||||||3|718|cleaner,fireman,hairdresser,carer|img/physio.jpg|see LICENSES.tsv
+farmer|people|farmer|農夫|nung4 fu1||||||2|434|carer,cook,driver,monk|img/farmer.jpg|see LICENSES.tsv
+fireman|people|fireman|消防員|siu1 fong4 jyun4||||||3|677|cleaner,hairdresser,physio,carer|img/fireman.jpg|see LICENSES.tsv
+postman|people|postman|郵差|jau4 caai1||||||2|686|carer,cook,driver,farmer|img/postman.jpg|see LICENSES.tsv
+tailor|people|tailor|裁縫|coi4 fung4||||||2|606|carer,cook,driver,farmer|img/tailor.jpg|see LICENSES.tsv
 monk|people|monk|和尚|wo4 soeng2||||||2|510|carer,cook,driver,farmer||
 boss|people|boss|老闆|lou5 baan2||||||1|224|doctor,policeman,securityguard,teacher||
-student|people|student|學生|hok6 saang1||||||1|147|baby,boss,boy,brother||
-clinic|place|clinic|診所|can2 so2||||||2|417|bandage,pharmacy,pill,syringe||
-pharmacy|place|pharmacy|藥房|joek6 fong2||||||2|532|bandage,clinic,pill,syringe||
-postoffice|place|post office|郵局|jau4 guk2||||||1|118|airport,bank,beach,garden||
-temple|place|temple|廟|miu6||||||2|345|balcony,bathroom,bedroom,busstop||
+student|people|student|學生|hok6 saang1||||||1|147|baby,boss,boy,brother|img/student.jpg|see LICENSES.tsv
+clinic|place|clinic|診所|can2 so2||||||2|417|bandage,pharmacy,pill,syringe|img/clinic.jpg|see LICENSES.tsv
+pharmacy|place|pharmacy|藥房|joek6 fong2||||||2|532|bandage,clinic,pill,syringe|img/pharmacy.jpg|see LICENSES.tsv
+postoffice|place|post office|郵局|jau4 guk2||||||1|118|airport,bank,beach,garden|img/postoffice.jpg|see LICENSES.tsv
+temple|place|temple|廟|miu6||||||2|345|balcony,bathroom,bedroom,busstop|img/temple.jpg|see LICENSES.tsv
 pier|place|ferry pier|碼頭|maa5 tau4||||||2|604|busstop,station,airport,balcony||
-library|place|library|圖書館|tou4 syu1 gun2||||||2|194|balcony,bathroom,bedroom,busstop||
-cinema|place|cinema|戲院|hei3 jyun2||||||2|427|playground,balcony,bathroom,bedroom||
+library|place|library|圖書館|tou4 syu1 gun2||||||2|194|balcony,bathroom,bedroom,busstop|img/library.jpg|see LICENSES.tsv
+cinema|place|cinema|戲院|hei3 jyun2||||||2|427|playground,balcony,bathroom,bedroom|img/cinema.jpg|see LICENSES.tsv
 teahouse|place|tea restaurant|茶餐廳|caa4 caan1 teng1||||||2|363|bakery,balcony,bathroom,bedroom||
-bakery|place|bakery|麵包舖|min6 baau1 pou2||||||3|591|teahouse,playground,seniorcentre,supermarket||
-busstop|place|bus stop|巴士站|baa1 si2 zaam6||||||2|232|pier,station,airport,balcony||
-station|place|station|車站|ce1 zaam6||||||2|153|busstop,pier,airport,balcony||
-airport|place|airport|機場|gei1 coeng4||||||1|201|busstop,pier,station,bank||
-lift|place|lift|電梯|din6 tai1||||||2|323|market,staircase,bank,escalator||
+bakery|place|bakery|麵包舖|min6 baau1 pou2||||||3|591|teahouse,playground,seniorcentre,supermarket|img/bakery.jpg|see LICENSES.tsv
+busstop|place|bus stop|巴士站|baa1 si2 zaam6||||||2|232|pier,station,airport,balcony|img/busstop.jpg|see LICENSES.tsv
+station|place|station|車站|ce1 zaam6||||||2|153|busstop,pier,airport,balcony|img/station.jpg|see LICENSES.tsv
+airport|place|airport|機場|gei1 coeng4||||||1|201|busstop,pier,station,bank|img/airport.jpg|see LICENSES.tsv
+lift|place|lift|電梯|din6 tai1||||||2|323|market,staircase,bank,escalator|img/lift.jpg|see LICENSES.tsv
 staircase|place|staircase|樓梯|lau4 tai1||||||2|612|lift,market,bank,escalator||
-balcony|place|balcony|露台|lou6 toi4||||||2|560|estate,bathroom,bedroom,busstop||
+balcony|place|balcony|露台|lou6 toi4||||||2|560|estate,bathroom,bedroom,busstop|img/balcony.jpg|see LICENSES.tsv
 estate|place|housing estate|屋邨|uk1 cyun1||||||2|329|balcony,bathroom,bedroom,busstop||
 seniorcentre|place|elderly centre|長者中心|zoeng2 ze2 zung1 sam1||||||3|456|neighbour,bakery,playground,supermarket||
-mall|place|shopping mall|商場|soeng1 coeng4||||||2|437|receipt,scales,plasticbag,trolley||
-playground|place|playground|遊樂場|jau4 lok6 coeng4||||||3|557|cinema,bakery,seniorcentre,supermarket||
-ward|place|hospital ward|病房|beng6 fong2||||||2|396|bandage,clinic,pharmacy,pill||
+mall|place|shopping mall|商場|soeng1 coeng4||||||2|437|receipt,scales,plasticbag,trolley|img/mall.jpg|see LICENSES.tsv
+playground|place|playground|遊樂場|jau4 lok6 coeng4||||||3|557|cinema,bakery,seniorcentre,supermarket|img/playground.jpg|see LICENSES.tsv
+ward|place|hospital ward|病房|beng6 fong2||||||2|396|bandage,clinic,pharmacy,pill|img/ward.jpg|see LICENSES.tsv
 minibus|transport|minibus|小巴|siu2 baa1||🚐||||2|714|bicycle,cablecar,car,ferry|img/minibus.jpg|CC BY-SA 4.0 (OpenMoji)
 tram|transport|tram|電車|din6 ce1||🚋||||2|635|bicycle,cablecar,car,ferry|img/tram.jpg|CC BY-SA 4.0 (OpenMoji)
 ferry|transport|ferry|渡輪|dou6 leon4||⛴️||||2|483|bicycle,cablecar,car,lorry|img/ferry.jpg|CC BY-SA 4.0 (OpenMoji)
 motorbike|transport|motorbike|電單車|din6 daan1 ce1||🏍️||||3|678|ambulance,bicycle,cablecar,car|img/motorbike.jpg|CC BY-SA 4.0 (OpenMoji)
 lorry|transport|lorry|貨車|fo3 ce1||🚚||||2|676|bicycle,cablecar,car,ferry|img/lorry.jpg|CC BY-SA 4.0 (OpenMoji)
 cablecar|transport|cable car|纜車|laam6 ce1||🚠||||2|327|bicycle,car,ferry,lorry|img/cablecar.jpg|CC BY-SA 4.0 (OpenMoji)
-escalator|transport|escalator|扶手電梯|fu4 sau2 din6 tai1||||||3|690|supermarket,lift,market,staircase||
+escalator|transport|escalator|扶手電梯|fu4 sau2 din6 tai1||||||3|690|supermarket,lift,market,staircase|img/escalator.jpg|see LICENSES.tsv
 trafficlight|transport|traffic light|紅綠燈|hung4 luk6 dang1||🚦||||2|242|bicycle,cablecar,car,ferry|img/trafficlight.jpg|CC BY-SA 4.0 (OpenMoji)
 octopus|money|Octopus card|八達通|baat3 daat6 tung1||||||3|638|atm,trolley,banknote,coin||
 typhoon|nature|typhoon|颱風|toi4 fung1||🌀||||2|608|fog,lightning,thunder,bamboo|img/typhoon.jpg|CC BY-SA 4.0 (OpenMoji)
-thunder|nature|thunder|雷|leoi4||||||2|441|fog,lightning,typhoon,bamboo||
+thunder|nature|thunder|雷|leoi4||||||2|441|fog,lightning,typhoon,bamboo|img/thunder.jpg|see LICENSES.tsv
 lightning|nature|lightning|閃電|sim2 din6||⚡||||2|411|fog,thunder,typhoon,bamboo|img/lightning.jpg|CC BY-SA 4.0 (OpenMoji)
-fog|nature|fog|霧|mou6||||||2|519|lightning,thunder,typhoon,bamboo||
+fog|nature|fog|霧|mou6||||||2|519|lightning,thunder,typhoon,bamboo|img/fog.jpg|see LICENSES.tsv
 island|nature|island|島|dou2||🏝️||||2|152|pond,rock,sand,bamboo|img/island.jpg|CC BY-SA 4.0 (OpenMoji)
-pond|nature|pond|池塘|ci4 tong4||||||2|495|island,rock,sand,bamboo||
-rock|nature|rock|石|sek6||||||1|143|sand,island,pond,fire||
-sand|nature|sand|沙|saa1||||||1|347|rock,island,pond,fire||
+pond|nature|pond|池塘|ci4 tong4||||||2|495|island,rock,sand,bamboo|img/pond.jpg|see LICENSES.tsv
+rock|nature|rock|石|sek6||||||1|143|sand,island,pond,fire|img/rock.jpg|see LICENSES.tsv
+sand|nature|sand|沙|saa1||||||1|347|rock,island,pond,fire|img/sand.jpg|see LICENSES.tsv
 bamboo|nature|bamboo|竹|zuk1||🎋||||2|594|lotus,rose,cloud,fog|img/bamboo.jpg|CC BY-SA 4.0 (OpenMoji)
 rose|nature|rose|玫瑰|mui4 gwai3||🌹||||2|211|bamboo,lotus,cloud,fog|img/rose.jpg|CC BY-SA 4.0 (OpenMoji)
 lotus|nature|lotus|蓮花|lin4 faa1||🪷||||2|602|bamboo,rose,cloud,fog|img/lotus.jpg|CC BY-SA 4.0 (OpenMoji)
@@ -551,20 +551,20 @@ atm|money|cash machine|櫃員機|gwai6 jyun4 gei1||🏧||||3|287|banknote,coin,o
 scales|money|scales|秤|cing3||⚖️||||2|496|mall,receipt,plasticbag,trolley|img/scales.jpg|CC BY-SA 4.0 (OpenMoji)
 morning|time|morning|朝早|ziu1 zou2||🌅||||1|70|night,today,tomorrow,week|img/morning.jpg|CC BY-SA 4.0 (OpenMoji)
 noon|time|noon|中午|zung1 ng5||||||2|449|afternoon,evening,morning,night||
-afternoon|time|afternoon|下晝|haa6 zau3||||||2|246|evening,noon,morning,night||
+afternoon|time|afternoon|下晝|haa6 zau3||||||2|246|evening,noon,morning,night|img/afternoon.jpg|see LICENSES.tsv
 evening|time|evening|晚黑|maan5 hak1||🌆||||2|195|afternoon,noon,morning,night|img/evening.jpg|CC BY-SA 4.0 (OpenMoji)
 night|time|night|夜晚|je6 maan5||🌙||||1|34|morning,today,tomorrow,week|img/night.jpg|CC BY-SA 4.0 (OpenMoji)
-today|time|today|今日|gam1 jat6||||||1|37|morning,night,tomorrow,week||
-tomorrow|time|tomorrow|聽日|ting1 jat6||||||1|148|morning,night,today,week||
-yesterday|time|yesterday|琴日|kam4 jat6||||||1|176|morning,night,today,tomorrow||
-monday|time|Monday|星期一|sing1 kei4 jat1||||||2|216|saturday,sunday,tuesday,wednesday||
-tuesday|time|Tuesday|星期二|sing1 kei4 ji6||||||2|279|monday,saturday,sunday,wednesday||
-wednesday|time|Wednesday|星期三|sing1 kei4 saam1||||||2|293|monday,saturday,sunday,tuesday||
-thursday|time|Thursday|星期四|sing1 kei4 sei3||||||3|285|friday,monday,saturday,sunday||
-friday|time|Friday|星期五|sing1 kei4 ng5||||||3|163|thursday,monday,saturday,sunday||
-saturday|time|Saturday|星期六|sing1 kei4 luk6||||||2|191|monday,sunday,tuesday,wednesday||
-sunday|time|Sunday|星期日|sing1 kei4 jat6||||||2|171|monday,saturday,tuesday,wednesday||
-week|time|week|星期|sing1 kei4||||||1|36|morning,night,today,tomorrow||
+today|time|today|今日|gam1 jat6||||||1|37|morning,night,tomorrow,week|img/today.jpg|see LICENSES.tsv
+tomorrow|time|tomorrow|聽日|ting1 jat6||||||1|148|morning,night,today,week|img/tomorrow.jpg|see LICENSES.tsv
+yesterday|time|yesterday|琴日|kam4 jat6||||||1|176|morning,night,today,tomorrow|img/yesterday.jpg|see LICENSES.tsv
+monday|time|Monday|星期一|sing1 kei4 jat1||||||2|216|saturday,sunday,tuesday,wednesday|img/monday.jpg|see LICENSES.tsv
+tuesday|time|Tuesday|星期二|sing1 kei4 ji6||||||2|279|monday,saturday,sunday,wednesday|img/tuesday.jpg|see LICENSES.tsv
+wednesday|time|Wednesday|星期三|sing1 kei4 saam1||||||2|293|monday,saturday,sunday,tuesday|img/wednesday.jpg|see LICENSES.tsv
+thursday|time|Thursday|星期四|sing1 kei4 sei3||||||3|285|friday,monday,saturday,sunday|img/thursday.jpg|see LICENSES.tsv
+friday|time|Friday|星期五|sing1 kei4 ng5||||||3|163|thursday,monday,saturday,sunday|img/friday.jpg|see LICENSES.tsv
+saturday|time|Saturday|星期六|sing1 kei4 luk6||||||2|191|monday,sunday,tuesday,wednesday|img/saturday.jpg|see LICENSES.tsv
+sunday|time|Sunday|星期日|sing1 kei4 jat6||||||2|171|monday,saturday,tuesday,wednesday|img/sunday.jpg|see LICENSES.tsv
+week|time|week|星期|sing1 kei4||||||1|36|morning,night,today,tomorrow|img/week.jpg|see LICENSES.tsv
 birthday|time|birthday|生日|saang1 jat6||🎂||||1|223|newyear,morning,night,summer|img/birthday.jpg|CC BY-SA 4.0 (OpenMoji)
 newyear|time|Lunar New Year|農曆新年|nung4 lik6 san1 nin4||🧨||||3|563|birthday,friday,thursday,afternoon|img/newyear.jpg|CC BY-SA 4.0 (OpenMoji)
 summer|time|summer|夏天|haa6 tin1||☀️||||1|89|winter,birthday,morning,night|img/summer.jpg|CC BY-SA 4.0 (OpenMoji)
@@ -576,16 +576,16 @@ sweep|action|sweep|掃地|sou3 dei6||🧹||||2|499|bake,boil,chop,cut|img/sweep.
 mop_v|action|mop|拖地|to1 dei6||🧽||||2|646|bake,boil,chop,cut|img/mop_v.jpg|CC BY-SA 4.0 (OpenMoji)
 knock|action|knock|敲門|haau1 mun4||🚪||||2|380|break,button,carry,catch|img/knock.jpg|CC BY-SA 4.0 (OpenMoji)
 pull|action|pull|拉|laai1||||||2|209|break,button,carry,catch||
-push|action|push|推|teoi1||||||2|210|break,button,carry,catch||
+push|action|push|推|teoi1||||||2|210|break,button,carry,catch|img/push.jpg|see LICENSES.tsv
 carry|action|carry|拎|ling1||🛍️||||2|183|break,button,catch,choose|img/carry.jpg|CC BY-SA 4.0 (OpenMoji)
 throw|action|throw|掟|ding3||🤾||||2|207|break,button,carry,catch|img/throw.jpg|CC BY-SA 4.0 (OpenMoji)
 catch|action|catch|接|zip3||||||2|190|break,button,carry,choose||
 kick|action|kick|踢|tek3||⚽||||2|245|bring,climb,come,enter|img/kick.jpg|CC BY-SA 4.0 (OpenMoji)
 climb|action|climb|爬|paa4||🧗||||2|409|bring,come,enter,fall|img/climb.jpg|CC BY-SA 4.0 (OpenMoji)
-fall|action|fall|跌|dit3||||||2|112|bring,climb,come,enter||
+fall|action|fall|跌|dit3||||||2|112|bring,climb,come,enter|img/fall.jpg|see LICENSES.tsv
 hug|action|hug|攬|laam2||🤗||||2|453|buy,help,kiss,like|img/hug.jpg|CC BY-SA 4.0 (OpenMoji)
 kiss|action|kiss|親嘴|can1 zeoi2||💋||||2|296|buy,help,hug,like|img/kiss.jpg|CC BY-SA 4.0 (OpenMoji)
-hold|action|hold|揸|zaa1||||||2|97|break,button,carry,catch||
+hold|action|hold|揸|zaa1||||||2|97|break,button,carry,catch|img/hold.jpg|see LICENSES.tsv
 pay|action|pay|畀錢|bei2 cin2||💳||||2|59|buy,help,hug,kiss|img/pay.jpg|CC BY-SA 4.0 (OpenMoji)
 buy|action|buy|買|maai5||🛒||||2|73|help,hug,kiss,like|img/buy.jpg|CC BY-SA 4.0 (OpenMoji)
 sell|action|sell|賣|maai6||🏷️||||2|157|buy,help,hug,kiss|img/sell.jpg|CC BY-SA 4.0 (OpenMoji)
@@ -593,149 +593,149 @@ call|action|call|打電話|daa2 din6 waa2||📞||||2|46|answer,ask,count,forget|
 text|action|text|發短訊|faat3 dyun2 seon3||💬||||3|154|answer,ask,call,count|img/text.jpg|CC BY-SA 4.0 (OpenMoji)
 plug_in|action|plug in|插電|caap3 din6||🔌||||2|440|bake,boil,chop,cut|img/plug_in.jpg|CC BY-SA 4.0 (OpenMoji)
 turn_on|action|turn on|開燈|hoi1 dang1||💡||||2|76|bake,boil,chop,cut|img/turn_on.jpg|CC BY-SA 4.0 (OpenMoji)
-turn_off|action|turn off|熄燈|sik1 dang1||||||2|91|bake,boil,chop,cut||
+turn_off|action|turn off|熄燈|sik1 dang1||||||2|91|bake,boil,chop,cut|img/turn_off.jpg|see LICENSES.tsv
 lock|action|lock|鎖門|so2 mun4||🔒||||2|317|bake,boil,chop,cut|img/lock.jpg|CC BY-SA 4.0 (OpenMoji)
 unlock|action|unlock|開鎖|hoi1 so2||🔓||||2|521|bake,boil,chop,cut|img/unlock.jpg|CC BY-SA 4.0 (OpenMoji)
 wait|action|wait|等|dang2||⏳||||2|66|buy,help,hug,kiss|img/wait.jpg|CC BY-SA 4.0 (OpenMoji)
-bend|action|bend|彎腰|waan1 jiu1||||||2|442|breathe,comb_hair,cough,get_dressed||
-stretch|action|stretch|伸手|san1 sau2||||||2|381|bend,breathe,comb_hair,cough||
+bend|action|bend|彎腰|waan1 jiu1||||||2|442|breathe,comb_hair,cough,get_dressed|img/bend.jpg|see LICENSES.tsv
+stretch|action|stretch|伸手|san1 sau2||||||2|381|bend,breathe,comb_hair,cough|img/stretch.jpg|see LICENSES.tsv
 nod|action|nod|點頭|dim2 tau4||||||2|569|bend,breathe,comb_hair,cough||
 shake_head|action|shake head|搖頭|jiu4 tau4||||||2|393|bend,breathe,comb_hair,cough||
 shake_hands|action|shake hands|握手|ak1 sau2||🤝||||2|401|buy,help,hug,kiss|img/shake_hands.jpg|CC BY-SA 4.0 (OpenMoji)
 stir|action|stir|攪|gaau2||🥄||||2|503|bake,boil,chop,cut|img/stir.jpg|CC BY-SA 4.0 (OpenMoji)
-peel|action|peel|剝皮|mok1 pei4||||||2|555|bake,boil,chop,cut||
-chop|action|chop|斬|zaam2||||||2|562|bake,boil,cut,fold||
-boil|action|boil|滾水|gwan2 seoi2||||||2|543|bake,chop,cut,fold||
+peel|action|peel|剝皮|mok1 pei4||||||2|555|bake,boil,chop,cut|img/peel.jpg|see LICENSES.tsv
+chop|action|chop|斬|zaam2||||||2|562|bake,boil,cut,fold|img/chop.jpg|see LICENSES.tsv
+boil|action|boil|滾水|gwan2 seoi2||||||2|543|bake,chop,cut,fold|img/boil.jpg|see LICENSES.tsv
 fry|action|fry|煎|zin1||🍳||||2|522|bake,boil,chop,cut|img/fry.jpg|CC BY-SA 4.0 (OpenMoji)
 steam|action|steam|蒸|zing1||||||2|314|bake,boil,chop,cut||
-bake|action|bake|焗|guk6||||||2|514|boil,chop,cut,fold||
-fold|action|fold|摺衫|zip3 saam1||||||2|460|bake,boil,chop,cut||
-hang_clothes|action|hang clothes|晾衫|long6 saam1||||||2|379|bake,boil,chop,cut||
+bake|action|bake|焗|guk6||||||2|514|boil,chop,cut,fold|img/bake.jpg|see LICENSES.tsv
+fold|action|fold|摺衫|zip3 saam1||||||2|460|bake,boil,chop,cut|img/fold.jpg|see LICENSES.tsv
+hang_clothes|action|hang clothes|晾衫|long6 saam1||||||2|379|bake,boil,chop,cut|img/hang_clothes.jpg|see LICENSES.tsv
 iron_clothes|action|iron clothes|燙衫|tong3 saam1||||||2|352|bake,boil,chop,cut||
 get_dressed|action|get dressed|著衫|zoek3 saam1||👕||||2|358|bend,breathe,comb_hair,cough|img/get_dressed.jpg|CC BY-SA 4.0 (OpenMoji)
-undress|action|undress|除衫|ceoi4 saam1||||||2|704|bend,breathe,comb_hair,cough||
-wear|action|wear|戴|daai3||||||2|170|bend,breathe,comb_hair,cough||
+undress|action|undress|除衫|ceoi4 saam1||||||2|704|bend,breathe,comb_hair,cough|img/undress.jpg|see LICENSES.tsv
+wear|action|wear|戴|daai3||||||2|170|bend,breathe,comb_hair,cough|img/wear.jpg|see LICENSES.tsv
 tie_v|action|tie|綁|bong2||||||2|319|break,button,carry,catch||
 button|action|button up|扣鈕|kau3 nau2||||||2|303|break,carry,catch,choose||
-scratch|action|scratch|抓|zaau2||||||2|431|bend,breathe,comb_hair,cough||
+scratch|action|scratch|抓|zaau2||||||2|431|bend,breathe,comb_hair,cough|img/scratch.jpg|see LICENSES.tsv
 comb_hair|action|comb hair|梳頭|so1 tau4||||||2|628|bend,breathe,cough,get_dressed||
-shave|action|shave|剃鬚|tai3 sou1||||||2|545|bend,breathe,comb_hair,cough||
-cough|action|cough|咳|kat1||||||2|504|bend,breathe,comb_hair,get_dressed||
-sneeze|action|sneeze|打噴嚏|daa2 pan3 tai3||||||3|679|exercise,yawn,bend,breathe||
+shave|action|shave|剃鬚|tai3 sou1||||||2|545|bend,breathe,comb_hair,cough|img/shave.jpg|see LICENSES.tsv
+cough|action|cough|咳|kat1||||||2|504|bend,breathe,comb_hair,get_dressed|img/cough.jpg|see LICENSES.tsv
+sneeze|action|sneeze|打噴嚏|daa2 pan3 tai3||||||3|679|exercise,yawn,bend,breathe|img/sneeze.jpg|see LICENSES.tsv
 yawn|action|yawn|打呵欠|daa2 ho1 hin3||🥱||||3|688|exercise,sneeze,bend,breathe|img/yawn.jpg|CC BY-SA 4.0 (OpenMoji)
-breathe|action|breathe|呼吸|fu1 kap1||||||2|402|bend,comb_hair,cough,get_dressed||
+breathe|action|breathe|呼吸|fu1 kap1||||||2|402|bend,comb_hair,cough,get_dressed|img/breathe.jpg|see LICENSES.tsv
 smile|action|smile|微笑|mei4 siu3||😊||||2|277|buy,help,hug,kiss|img/smile.jpg|CC BY-SA 4.0 (OpenMoji)
 shout|action|shout|嗌|aai3||📢||||2|468|answer,ask,call,count|img/shout.jpg|CC BY-SA 4.0 (OpenMoji)
 ask|action|ask|問|man6||❓||||2|67|answer,call,count,forget|img/ask.jpg|CC BY-SA 4.0 (OpenMoji)
-answer|action|answer|答|daap3||||||2|103|ask,call,count,forget||
+answer|action|answer|答|daap3||||||2|103|ask,call,count,forget|img/answer.jpg|see LICENSES.tsv
 say|action|say|講|gong2||🗣️||||2|18|answer,ask,call,count|img/say.jpg|CC BY-SA 4.0 (OpenMoji)
 help|action|help|幫手|bong1 sau2||🤲||||2|26|buy,hug,kiss,like|img/help.jpg|CC BY-SA 4.0 (OpenMoji)
-learn|action|learn|學|hok6||||||2|101|answer,ask,call,count||
-teach|action|teach|教|gaau3||||||2|264|answer,ask,call,count||
+learn|action|learn|學|hok6||||||2|101|answer,ask,call,count|img/learn.jpg|see LICENSES.tsv
+teach|action|teach|教|gaau3||||||2|264|answer,ask,call,count|img/teach.jpg|see LICENSES.tsv
 count|action|count|數數|sou2 sou3||🔢||||2|208|answer,ask,call,forget|img/count.jpg|CC BY-SA 4.0 (OpenMoji)
 draw|action|draw|畫畫|waa6 waa2||🎨||||2|213|break,button,carry,catch|img/draw.jpg|CC BY-SA 4.0 (OpenMoji)
 type|action|type|打字|daa2 zi6||⌨️||||2|85|break,button,carry,catch|img/type.jpg|CC BY-SA 4.0 (OpenMoji)
 fix|action|fix|整|zing2||🔧||||2|229|break,button,carry,catch|img/fix.jpg|CC BY-SA 4.0 (OpenMoji)
 break|action|break|打爛|daa2 laan6||💥||||2|100|button,carry,catch,choose|img/break.jpg|CC BY-SA 4.0 (OpenMoji)
-pick_up|action|pick up|執|zap1||||||2|132|break,button,carry,catch||
-put|action|put|放|fong3||||||2|31|break,button,carry,catch||
+pick_up|action|pick up|執|zap1||||||2|132|break,button,carry,catch|img/pick_up.jpg|see LICENSES.tsv
+put|action|put|放|fong3||||||2|31|break,button,carry,catch|img/put.jpg|see LICENSES.tsv
 find|action|find|搵|wan2||🔍||||2|24|break,button,carry,catch|img/find.jpg|CC BY-SA 4.0 (OpenMoji)
-choose|action|choose|揀|gaan2||||||2|175|break,button,carry,catch||
-bring|action|bring|帶|daai3||||||2|84|climb,come,enter,fall||
-follow|action|follow|跟|gan1||||||2|108|bring,climb,come,enter||
-lead|action|lead|帶路|daai3 lou6||||||2|96|bring,climb,come,enter||
-turn|action|turn|轉|zyun3||||||2|74|bring,climb,come,enter||
-jump|action|jump|跳|tiu3||||||2|258|bring,climb,come,enter||
-lie_down|action|lie down|瞓低|fan3 dai1||||||2|219|bring,climb,come,enter||
-get_up|action|get up|起身|hei2 san1||||||2|14|bring,climb,come,enter||
-come|action|come|嚟|lai4||||||2|23|bring,climb,enter,fall||
-go|action|go|去|heoi3||||||2|13|bring,climb,come,enter||
-enter|action|enter|入|jap6||||||2|212|bring,climb,come,fall||
-go_out|action|go out|出去|ceot1 heoi3||||||2|19|bring,climb,come,enter||
+choose|action|choose|揀|gaan2||||||2|175|break,button,carry,catch|img/choose.jpg|see LICENSES.tsv
+bring|action|bring|帶|daai3||||||2|84|climb,come,enter,fall|img/bring.jpg|see LICENSES.tsv
+follow|action|follow|跟|gan1||||||2|108|bring,climb,come,enter|img/follow.jpg|see LICENSES.tsv
+lead|action|lead|帶路|daai3 lou6||||||2|96|bring,climb,come,enter|img/lead.jpg|see LICENSES.tsv
+turn|action|turn|轉|zyun3||||||2|74|bring,climb,come,enter|img/turn.jpg|see LICENSES.tsv
+jump|action|jump|跳|tiu3||||||2|258|bring,climb,come,enter|img/jump.jpg|see LICENSES.tsv
+lie_down|action|lie down|瞓低|fan3 dai1||||||2|219|bring,climb,come,enter|img/lie_down.jpg|see LICENSES.tsv
+get_up|action|get up|起身|hei2 san1||||||2|14|bring,climb,come,enter|img/get_up.jpg|see LICENSES.tsv
+come|action|come|嚟|lai4||||||2|23|bring,climb,enter,fall|img/come.jpg|see LICENSES.tsv
+go|action|go|去|heoi3||||||2|13|bring,climb,come,enter|img/go.jpg|see LICENSES.tsv
+enter|action|enter|入|jap6||||||2|212|bring,climb,come,fall|img/enter.jpg|see LICENSES.tsv
+go_out|action|go out|出去|ceot1 heoi3||||||2|19|bring,climb,come,enter|img/go_out.jpg|see LICENSES.tsv
 go_home|action|go home|返屋企|faan1 uk1 kei2||||||3|35|cross,bring,climb,come||
-cross|action|cross|過馬路|gwo3 maa5 lou6||||||3|156|go_home,bring,climb,come||
+cross|action|cross|過馬路|gwo3 maa5 lou6||||||3|156|go_home,bring,climb,come|img/cross.jpg|see LICENSES.tsv
 fly|action|fly|飛|fei1||🕊️||||2|230|bring,climb,come,enter|img/fly.jpg|CC BY-SA 4.0 (OpenMoji)
 sew|action|sew|縫衫|fung4 saam1||🧵||||2|639|break,button,carry,catch|img/sew.jpg|CC BY-SA 4.0 (OpenMoji)
 knit|action|knit|織冷衫|zik1 laang5 saam1||🧶||||3|592|break,button,carry,catch|img/knit.jpg|CC BY-SA 4.0 (OpenMoji)
-wake_up|action|wake up|醒|seng2||||||2|231|bend,breathe,comb_hair,cough||
+wake_up|action|wake up|醒|seng2||||||2|231|bend,breathe,comb_hair,cough|img/wake_up.jpg|see LICENSES.tsv
 play|action|play|玩|waan2||🎮||||2|33|buy,help,hug,kiss|img/play.jpg|CC BY-SA 4.0 (OpenMoji)
-exercise|action|exercise|做運動|zou6 wan6 dung6||||||3|262|sneeze,yawn,bend,breathe||
-rest|action|rest|休息|jau1 sik1||||||2|90|bend,breathe,comb_hair,cough||
-worry|action|worry|擔心|daam1 sam1||||||2|203|buy,help,hug,kiss||
+exercise|action|exercise|做運動|zou6 wan6 dung6||||||3|262|sneeze,yawn,bend,breathe|img/exercise.jpg|see LICENSES.tsv
+rest|action|rest|休息|jau1 sik1||||||2|90|bend,breathe,comb_hair,cough|img/rest.jpg|see LICENSES.tsv
+worry|action|worry|擔心|daam1 sam1||||||2|203|buy,help,hug,kiss|img/worry.jpg|see LICENSES.tsv
 like|action|like|鍾意|zung1 ji3||❤️||||2|1|buy,help,hug,kiss|img/like.jpg|CC BY-SA 4.0 (OpenMoji)
-want|action|want|想要|soeng2 jiu3||||||2|12|buy,help,hug,kiss||
+want|action|want|想要|soeng2 jiu3||||||2|12|buy,help,hug,kiss|img/want.jpg|see LICENSES.tsv
 know|action|know|知道|zi1 dou3||||||2|9|answer,ask,call,count||
-understand|action|understand|明白|ming4 baak6||||||2|63|answer,ask,call,count||
-remember|action|remember|記得|gei3 dak1||||||2|61|answer,ask,call,count||
-forget|action|forget|忘記|mong4 gei3||||||2|133|answer,ask,call,count||
+understand|action|understand|明白|ming4 baak6||||||2|63|answer,ask,call,count|img/understand.jpg|see LICENSES.tsv
+remember|action|remember|記得|gei3 dak1||||||2|61|answer,ask,call,count|img/remember.jpg|see LICENSES.tsv
+forget|action|forget|忘記|mong4 gei3||||||2|133|answer,ask,call,count|img/forget.jpg|see LICENSES.tsv
 wash_hands|action|wash hands|洗手|sai2 sau2||🧼||||2|371|bend,breathe,comb_hair,cough|img/wash_hands.jpg|CC BY-SA 4.0 (OpenMoji)
 big|adjective|big|大|daai6||🐘||||1|30|deep,far,fat,heavy|img/big.jpg|CC BY-SA 4.0 (OpenMoji)
 small|adjective|small|細|sai3||🐜||||1|44|big,deep,far,fat|img/small.jpg|CC BY-SA 4.0 (OpenMoji)
-long|adjective|long|長|coeng4||||||1|21|big,deep,far,fat||
-short|adjective|short|短|dyun2||||||1|69|big,deep,far,fat||
-tall|adjective|tall|高|gou1||||||1|311|big,deep,far,fat||
+long|adjective|long|長|coeng4||||||1|21|big,deep,far,fat|img/long.jpg|see LICENSES.tsv
+short|adjective|short|短|dyun2||||||1|69|big,deep,far,fat|img/short.jpg|see LICENSES.tsv
+tall|adjective|tall|高|gou1||||||1|311|big,deep,far,fat|img/tall.jpg|see LICENSES.tsv
 low|adjective|low|矮|ngai2||||||1|71|big,deep,far,fat||
-thick|adjective|thick|厚|hau5||||||1|340|big,deep,far,fat||
-thin|adjective|thin|薄|bok6||||||1|334|big,deep,far,fat||
-wide|adjective|wide|闊|fut3||||||2|164|lightweight,shallow,skinny,big||
-narrow|adjective|narrow|窄|zaak3||||||1|368|big,deep,far,fat||
+thick|adjective|thick|厚|hau5||||||1|340|big,deep,far,fat|img/thick.jpg|see LICENSES.tsv
+thin|adjective|thin|薄|bok6||||||1|334|big,deep,far,fat|img/thin.jpg|see LICENSES.tsv
+wide|adjective|wide|闊|fut3||||||2|164|lightweight,shallow,skinny,big|img/wide.jpg|see LICENSES.tsv
+narrow|adjective|narrow|窄|zaak3||||||1|368|big,deep,far,fat|img/narrow.jpg|see LICENSES.tsv
 deep|adjective|deep|深|sam1||||||1|135|big,far,fat,heavy||
 shallow|adjective|shallow|淺|cin2||||||2|476|lightweight,skinny,wide,big||
-fat|adjective|fat|肥|fei4||||||1|196|big,deep,far,heavy||
-skinny|adjective|skinny|瘦|sau3||||||2|491|lightweight,shallow,wide,big||
-heavy|adjective|heavy|重|cung5||||||1|161|big,deep,far,fat||
+fat|adjective|fat|肥|fei4||||||1|196|big,deep,far,heavy|img/fat.jpg|see LICENSES.tsv
+skinny|adjective|skinny|瘦|sau3||||||2|491|lightweight,shallow,wide,big|img/skinny.jpg|see LICENSES.tsv
+heavy|adjective|heavy|重|cung5||||||1|161|big,deep,far,fat|img/heavy.jpg|see LICENSES.tsv
 lightweight|adjective|lightweight|輕|hing1||||||2|559|shallow,skinny,wide,big||
-near|adjective|near|近|gan6||||||1|79|big,deep,far,fat||
-far|adjective|far|遠|jyun5||||||1|47|big,deep,fat,heavy||
+near|adjective|near|近|gan6||||||1|79|big,deep,far,fat|img/near.jpg|see LICENSES.tsv
+far|adjective|far|遠|jyun5||||||1|47|big,deep,fat,heavy|img/far.jpg|see LICENSES.tsv
 fast|adjective|fast|快|faai3||🐇||||1|111|slow,bad,beautiful,big|img/fast.jpg|CC BY-SA 4.0 (OpenMoji)
 slow|adjective|slow|慢|maan6||🐢||||1|197|fast,bad,beautiful,big|img/slow.jpg|CC BY-SA 4.0 (OpenMoji)
-warm|adjective|warm|暖|nyun5||||||1|251|cool,bad,beautiful,big||
+warm|adjective|warm|暖|nyun5||||||1|251|cool,bad,beautiful,big|img/warm.jpg|see LICENSES.tsv
 cool|adjective|cool|涼|loeng4||||||1|107|warm,bad,beautiful,big||
 sugary|adjective|sweet taste|甜|tim4||||||1|315|bitter,salty,sour,spicy||
 sour|adjective|sour|酸|syun1||🍋||||2|526|bitter,salty,spicy,sugary|img/sour.jpg|CC BY-SA 4.0 (OpenMoji)
-bitter|adjective|bitter|苦|fu2||||||2|415|salty,sour,spicy,sugary||
-salty|adjective|salty|鹹|haam4||||||2|572|bitter,sour,spicy,sugary||
+bitter|adjective|bitter|苦|fu2||||||2|415|salty,sour,spicy,sugary|img/bitter.jpg|see LICENSES.tsv
+salty|adjective|salty|鹹|haam4||||||2|572|bitter,sour,spicy,sugary|img/salty.jpg|see LICENSES.tsv
 spicy|adjective|spicy|辣|laat6||🌶️||||2|549|bitter,salty,sour,sugary|img/spicy.jpg|CC BY-SA 4.0 (OpenMoji)
-soft|adjective|soft|軟|jyun5||||||1|261|hard,rough,smooth,bad||
+soft|adjective|soft|軟|jyun5||||||1|261|hard,rough,smooth,bad|img/soft.jpg|see LICENSES.tsv
 hard|adjective|hard|硬|ngaang6||||||1|42|rough,soft,smooth,bad||
-smooth|adjective|smooth|滑|waat6||||||2|365|hard,rough,soft,bitter||
-rough|adjective|rough|粗糙|cou1 cou3||||||1|326|hard,soft,smooth,bad||
+smooth|adjective|smooth|滑|waat6||||||2|365|hard,rough,soft,bitter|img/smooth.jpg|see LICENSES.tsv
+rough|adjective|rough|粗糙|cou1 cou3||||||1|326|hard,soft,smooth,bad|img/rough.jpg|see LICENSES.tsv
 clean|adjective|clean|乾淨|gon1 zeng6||✨||||1|159|bad,beautiful,cheap,difficult|img/clean.jpg|CC BY-SA 4.0 (OpenMoji)
-dirty|adjective|dirty|污糟|wu1 zou1||||||1|302|bad,beautiful,cheap,clean||
-wet|adjective|wet|濕|sap1||||||2|306|empty,old_age,weak,bad||
-dry|adjective|dry|乾|gon1||||||1|236|bad,beautiful,cheap,clean||
-full|adjective|full|滿|mun5||||||1|39|bad,beautiful,cheap,clean||
-empty|adjective|empty|空|hung1||||||2|294|old_age,weak,wet,bad||
+dirty|adjective|dirty|污糟|wu1 zou1||||||1|302|bad,beautiful,cheap,clean|img/dirty.jpg|see LICENSES.tsv
+wet|adjective|wet|濕|sap1||||||2|306|empty,old_age,weak,bad|img/wet.jpg|see LICENSES.tsv
+dry|adjective|dry|乾|gon1||||||1|236|bad,beautiful,cheap,clean|img/dry.jpg|see LICENSES.tsv
+full|adjective|full|滿|mun5||||||1|39|bad,beautiful,cheap,clean|img/full.jpg|see LICENSES.tsv
+empty|adjective|empty|空|hung1||||||2|294|old_age,weak,wet,bad|img/empty.jpg|see LICENSES.tsv
 full_tummy|adjective|full up|飽|baau2||||||1|51|scared,angry,cold,happy||
 old|adjective|old|舊|gau6||||||1|25|bad,beautiful,cheap,clean||
-new|adjective|new|新|san1||||||1|6|bad,beautiful,cheap,clean||
-old_age|adjective|elderly|老|lou5||||||2|432|empty,weak,wet,bad||
-young|adjective|young|後生|hau6 saang1||||||1|56|bad,beautiful,cheap,clean||
+new|adjective|new|新|san1||||||1|6|bad,beautiful,cheap,clean|img/new.jpg|see LICENSES.tsv
+old_age|adjective|elderly|老|lou5||||||2|432|empty,weak,wet,bad|img/old_age.jpg|see LICENSES.tsv
+young|adjective|young|後生|hau6 saang1||||||1|56|bad,beautiful,cheap,clean|img/young.jpg|see LICENSES.tsv
 loud|adjective|loud|嘈|cou4||||||1|308|bad,beautiful,cheap,clean||
-quiet|adjective|quiet|靜|zing6||||||1|274|bad,beautiful,cheap,clean||
+quiet|adjective|quiet|靜|zing6||||||1|274|bad,beautiful,cheap,clean|img/quiet.jpg|see LICENSES.tsv
 cheap|adjective|cheap|平|peng4||||||1|248|bad,beautiful,clean,difficult||
 expensive|adjective|expensive|貴|gwai3||||||1|257|bad,beautiful,cheap,clean||
 good|adjective|good|好|hou2||👍||||1|8|bad,beautiful,cheap,clean|img/good.jpg|CC BY-SA 4.0 (OpenMoji)
 bad|adjective|bad|壞|waai6||👎||||1|41|beautiful,cheap,clean,difficult|img/bad.jpg|CC BY-SA 4.0 (OpenMoji)
-beautiful|adjective|beautiful|靚|leng3||||||1|92|bad,cheap,clean,difficult||
-ugly|adjective|ugly|醜|cau2||||||1|356|bad,beautiful,cheap,clean||
-easy|adjective|easy|容易|jung4 ji6||||||1|80|bad,beautiful,cheap,clean||
-difficult|adjective|difficult|難|naan4||||||1|125|bad,beautiful,cheap,clean||
+beautiful|adjective|beautiful|靚|leng3||||||1|92|bad,cheap,clean,difficult|img/beautiful.jpg|see LICENSES.tsv
+ugly|adjective|ugly|醜|cau2||||||1|356|bad,beautiful,cheap,clean|img/ugly.jpg|see LICENSES.tsv
+easy|adjective|easy|容易|jung4 ji6||||||1|80|bad,beautiful,cheap,clean|img/easy.jpg|see LICENSES.tsv
+difficult|adjective|difficult|難|naan4||||||1|125|bad,beautiful,cheap,clean|img/difficult.jpg|see LICENSES.tsv
 strong|adjective|strong|勁|ging6||💪||||1|93|bad,beautiful,cheap,clean|img/strong.jpg|CC BY-SA 4.0 (OpenMoji)
-weak|adjective|weak|冇力|mou5 lik6||||||2|273|empty,old_age,wet,bad||
+weak|adjective|weak|冇力|mou5 lik6||||||2|273|empty,old_age,wet,bad|img/weak.jpg|see LICENSES.tsv
 sick|adjective|sick|病|beng6||🤒||||1|187|bad,beautiful,cheap,clean|img/sick.jpg|CC BY-SA 4.0 (OpenMoji)
-healthy|adjective|healthy|健康|gin6 hong1||||||1|215|bad,beautiful,cheap,clean||
+healthy|adjective|healthy|健康|gin6 hong1||||||1|215|bad,beautiful,cheap,clean|img/healthy.jpg|see LICENSES.tsv
 sleepy|adjective|sleepy|眼瞓|ngaan5 fan3||😴||||2|587|angry,cold,happy,hot|img/sleepy.jpg|CC BY-SA 4.0 (OpenMoji)
 scared|adjective|scared|驚|geng1||😨||||1|288|full_tummy,angry,cold,happy|img/scared.jpg|CC BY-SA 4.0 (OpenMoji)
 good_night|social|good night|早抖|zou2 tau2||🌙||||2|49|mine,yours,here,how|img/good_night.jpg|CC BY-SA 4.0 (OpenMoji)
 who|social|who|邊個|bin1 go3||||||1|4|how,what,when,where||
-what|social|what|咩|me1||||||1|2|how,when,where,who||
-where|social|where|邊度|bin1 dou6||||||1|15|how,what,when,who||
-when|social|when|幾時|gei2 si4||||||1|3|how,what,where,who||
-why|social|why|點解|dim2 gaai2||||||1|17|how,what,when,where||
+what|social|what|咩|me1||||||1|2|how,when,where,who|img/what.jpg|see LICENSES.tsv
+where|social|where|邊度|bin1 dou6||||||1|15|how,what,when,who|img/where.jpg|see LICENSES.tsv
+when|social|when|幾時|gei2 si4||||||1|3|how,what,where,who|img/when.jpg|see LICENSES.tsv
+why|social|why|點解|dim2 gaai2||||||1|17|how,what,when,where|img/why.jpg|see LICENSES.tsv
 how|social|how|點樣|dim2 joeng2||||||1|7|what,when,where,who||
-how_much|social|how much|幾多錢|gei2 do1 cin2||||||3|22|how,what,when,where||
+how_much|social|how much|幾多錢|gei2 do1 cin2||||||3|22|how,what,when,where|img/how_much.jpg|see LICENSES.tsv
 here|social|here|呢度|ni1 dou6||📍||||1|16|there,how,what,when|img/here.jpg|CC BY-SA 4.0 (OpenMoji)
-there|social|there|嗰度|go2 dou6||||||1|5|here,how,what,when||
+there|social|there|嗰度|go2 dou6||||||1|5|here,how,what,when|img/there.jpg|see LICENSES.tsv
 mine|social|mine|我嘅|ngo5 ge3||||||2|141|yours,good_night,here,how||
-yours|social|yours|你嘅|nei5 ge3||||||2|234|mine,good_night,here,how||
+yours|social|yours|你嘅|nei5 ge3||||||2|234|mine,good_night,here,how|img/yours.jpg|see LICENSES.tsv
