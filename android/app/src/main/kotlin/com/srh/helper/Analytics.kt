@@ -162,11 +162,8 @@ private class Ser(val name: String, val color: Color, val pts: List<Pt>)
     val surface = MaterialTheme.colorScheme.surface
     val n = weeks.size
     val barMax = series.flatMap { it.pts }.mapNotNull { it.bar }.maxOrNull() ?: 0.0
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        Column(Modifier.height(height).width(38.dp).padding(end = 4.dp, top = 2.dp, bottom = 2.dp), verticalArrangement = Arrangement.SpaceBetween, horizontalAlignment = Alignment.End) {
-            for (i in 0..4) Text(fmt(yMin + (yMax - yMin) * (4 - i) / 4.0), fontSize = 10.sp, color = muted)
-        }
-        Canvas(Modifier.weight(1f).height(height).pointerInput(n) { detectTapGestures { o -> if (n > 0) { val i = (o.x / (size.width.toFloat() / n)).toInt().coerceIn(0, n - 1); sel = if (sel == i) null else i } } }) {
+    Box(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(height).pointerInput(n) { detectTapGestures { o -> if (n > 0) { val i = (o.x / (size.width.toFloat() / n)).toInt().coerceIn(0, n - 1); sel = if (sel == i) null else i } } }) {
             val pad = 10.dp.toPx(); val w = size.width; val ph = size.height - 2 * pad
             fun x(i: Int) = if (n <= 1) w / 2 else w * (i + 0.5f) / n
             fun y(v: Double) = pad + ph * (1f - ((v - yMin) / (yMax - yMin)).coerceIn(0.0, 1.0).toFloat())
@@ -193,12 +190,15 @@ private class Ser(val name: String, val color: Color, val pts: List<Pt>)
                     if (p.few) drawCircle(s.color, 5f, Offset(x(i), y(v)), style = Stroke(2f)) else drawCircle(s.color, 5f, Offset(x(i), y(v))) }
             }
         }
+        // y-axis labels sit inside the plot, just above their gridline, so nothing is clipped at the edge
+        val padDp = 10.dp; val phDp = height - padDp * 2
+        for (i in 0..4) Text(fmt(yMin + (yMax - yMin) * (4 - i) / 4.0), fontSize = 10.sp, color = muted, modifier = Modifier.align(Alignment.TopStart).offset(x = 2.dp, y = padDp + phDp * i / 4 + (if (i == 0) 1.dp else (-13).dp)))
     }
     // x axis: about five dated ticks
-    Row(Modifier.fillMaxWidth().padding(start = 38.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         if (n > 0) { val step = maxOf(1, (n - 1) / 4); (0 until n step step).forEach { Text(Dates.short(Stats.weekStartDay(weeks[it])), fontSize = 10.sp, color = muted) } }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(start = 38.dp, top = 2.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 2.dp)) {
         series.forEach { Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(9.dp).background(it.color, CircleShape)); Text(" " + it.name, fontSize = 11.sp, color = muted) } }
         Text("○ few attempts", fontSize = 11.sp, color = muted)
     }
