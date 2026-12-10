@@ -35,11 +35,11 @@ class SpeechCheckActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val bank = Store(this).bank()
-        service = SpeechService(applicationContext, bank.lexicon())
+        service = SpeechService.shared(applicationContext, bank.lexicon())
         val words = bank.words
         setContent { MaterialTheme { Surface { Screen(service, words.map { it.id to (it.yue to it.english) }) } } }
     }
-    override fun onDestroy() { service.cancel(); service.release(); super.onDestroy() }
+    override fun onDestroy() { service.cancel(); super.onDestroy() }
 
     @Composable private fun Screen(s: SpeechService, words: List<Pair<String, Pair<String, String>>>) {
         val ctx = androidx.compose.ui.platform.LocalContext.current

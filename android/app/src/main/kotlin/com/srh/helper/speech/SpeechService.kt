@@ -31,7 +31,7 @@ enum class SpeechStatus { READY, NO_ENGINE, NO_MODEL, NO_CHAR_TABLE }
  * RECORD_AUDIO must already be granted. [stop] ends the recording now (a "Done" button); [cancel] discards it.
  */
 class SpeechService(private val app: Context, private var lexicon: Lexicon) {
-    interface Callback { fun onLevel(db: Double) {}; fun onListening() {}; fun onOutcome(o: SpeechOutcome, clip: Audio) }
+    interface Callback { fun onLevel(db: Double) {}; fun onListening() {}; fun onOutcome(o: SpeechOutcome, clip: Audio) {} }
 
     private val main = Handler(Looper.getMainLooper())
     private val worker = Executors.newSingleThreadExecutor()
@@ -49,7 +49,7 @@ class SpeechService(private val app: Context, private var lexicon: Lexicon) {
     }
 
     /** The bank changed (carer added a word). */
-    fun setLexicon(l: Lexicon) { lexicon = l; judge = null }
+    fun setLexicon(l: Lexicon) { if (l !== lexicon) { lexicon = l; judge = null } }
 
     private fun charPron(): CharPron = pron ?: CharPron.parse(app.assets.open("chars_jyutping.tsv").bufferedReader().use { it.readText() }).also { pron = it }
 
@@ -65,18 +65,19 @@ class SpeechService(private val app: Context, private var lexicon: Lexicon) {
     fun stop() { stopNow.set(true) }
     fun cancel() { cancelled.set(true); stopNow.set(true) }
 
+    /** Record until the person stops, the endpointer hears the end, or [maxMs]. Runs on the worker; [done] gets the clip (null if the microphone failed or it was cancelled). */
     @SuppressLint("MissingPermission")
-    fun listen(task: Task, ctx: ClsContext = ClsContext(), scope: Set<String>? = null, cb: Callback) {
+    private fun capture(maxMs: Int, cb: Callback, done: (Audio?) -> Unit) {
         stopNow.set(false); cancelled.set(false)
         worker.execute {
             val rate = 16000
             val frame = rate / 50
             val minBuf = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
             val rec = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(minBuf, frame * 8))
-            if (rec.state != AudioRecord.STATE_INITIALIZED) { rec.release(); main.post { cb.onOutcome(failed("microphone not available"), Audio(FloatArray(0))) }; return@execute }
+            if (rec.state != AudioRecord.STATE_INITIALIZED) { rec.release(); done(null); return@execute }
             val all = ArrayList<Short>(rate * 6)
             val buf = ShortArray(frame)
-            val ep = Endpointer()
+            val ep = Endpointer(maxMs = maxMs)
             rec.startRecording(); main.post { cb.onListening() }
             try {
                 while (!stopNow.get()) {
@@ -91,11 +92,33 @@ class SpeechService(private val app: Context, private var lexicon: Lexicon) {
                 }
             } finally { try { rec.stop() } catch (_: Exception) {}; rec.release() }
             if (cancelled.get()) return@execute
-            val pcm = ShortArray(all.size) { all[it] }
-            val clip = audioOfPcm16(pcm, rate)
+            done(audioOfPcm16(ShortArray(all.size) { all[it] }, rate))
+        }
+    }
+
+    /** Listen for one word and score it against [task]. */
+    fun listen(task: Task, ctx: ClsContext = ClsContext(), scope: Set<String>? = null, cb: Callback) = capture(12000, cb) { clip ->
+        if (clip == null) main.post { cb.onOutcome(failed("microphone not available"), Audio(FloatArray(0))) }
+        else {
             val outcome = try { judge().judge(clip, task, ctx, scope) } catch (t: Throwable) { failed("speech engine error: ${t.message}") }
             if (!cancelled.get()) main.post { cb.onOutcome(outcome, clip) }
         }
+    }
+
+    interface ReadCallback : Callback { fun onRead(o: ReadOutcome, clip: Audio) }
+
+    /** Listen to a reading (word, phrase or sentence, up to 25 s) and score it word by word against the written text. */
+    fun read(item: ReadItem, cb: ReadCallback) = capture(25000, cb) { clip ->
+        val o = if (clip == null) null else try { readJudge().judge(clip, item) } catch (t: Throwable) { null }
+        if (!cancelled.get()) main.post {
+            if (clip == null || o == null) cb.onRead(ReadOutcome(ReadRoute.SELF_RATE, "", null, Fluency(0, 0, emptyList()), 0.0, AudioReport(0, 0, -120.0, -120.0, 0.0, 0.0, AudioIssue.SILENT, 0.0), reason = "microphone or engine problem"), Audio(FloatArray(0)))
+            else cb.onRead(o, clip)
+        }
+    }
+
+    @Synchronized private fun readJudge(): ReadAloudJudge {
+        val s = scorer ?: Engine.create(ModelStore.find(app)!!).also { scorer = it }
+        return ReadAloudJudge(s, charPron())
     }
 
     private fun failed(why: String) = SpeechOutcome(Route.SELF_RATE, "", null, 0.0, 0.0, null,
@@ -104,6 +127,10 @@ class SpeechService(private val app: Context, private var lexicon: Lexicon) {
     fun release() { worker.shutdownNow() }
 
     companion object {
+        @Volatile private var shared: SpeechService? = null
+        /** One service per process: the model is large, so every screen shares it. */
+        fun shared(app: Context, lexicon: Lexicon): SpeechService = (shared ?: synchronized(this) { shared ?: SpeechService(app.applicationContext, lexicon).also { shared = it } }).also { it.setLexicon(lexicon) }
+
         /** Write a clip as 16 kHz mono WAV. */
         fun writeWav(file: File, a: Audio) {
             val pcm = a.toPcm16(); val n = pcm.size * 2

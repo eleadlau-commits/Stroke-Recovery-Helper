@@ -58,3 +58,14 @@ if (speech.status() == SpeechStatus.READY) speech.listen(Task(conceptId, lang), 
 })
 ```
 `speech.stop()` is the Done button; `speech.cancel()` leaves the screen. RECORD_AUDIO must be granted first.
+
+## Read aloud
+Module `read` (patient) and `readtogether` (carer-led, with a detail panel). The patient sees a word, phrase or short sentence (Cantonese characters with Jyutping, or English), can hear it, and reads it. `ReadAloudJudge` (core, `srh/speech/ReadAloud.kt`) then:
+
+- aligns what was heard with the written text unit by unit (a Chinese character or an English word): read as written, **slip** (same sound other tone in Cantonese, near spelling in English), another word, or missed, plus extra words;
+- measures fluency from the audio alone: time to start, speed in characters or words per minute (pauses in or out), number and length of pauses of 0.4 s or more;
+- uses the same confidence gate as word scoring. Unsure goes to self-rating (the person, or the carer in the together version); fluency is still logged.
+
+The patient only ever sees the words read well shaded, then the model played for the rest, and "Try again" or "Next". No marks for errors, no numbers. The carer panel shows accuracy, speed, pauses and what was heard. Tone slips are only detectable when the recogniser writes a different-tone character, so a tone error that the engine silently repairs shows as correct.
+
+Logging (`type:"read"` lines in `attempts.jsonl`): `concept, lang, text, units, ok, slip, sub, omit, ins, accuracy, credit, source (ASR|SELF|CARER), rating, confidence, unitsPerMin, pauses, pauseMs, longestPauseMs, onsetMs, level, latencyMs`. `Progress.reading(lines)` gives one `ReadStat` per session (mean accuracy, median speed, pauses per item) for charts. Difficulty steps up after two good readings in a row (0.8 or better) and down after two weak ones (under 0.5); the level is remembered per language.
