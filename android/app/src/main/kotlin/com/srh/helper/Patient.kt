@@ -125,7 +125,7 @@ enum class Kind { MATCH, SAY, REPEAT, BUILD, PHRASES, BOARD, TOGETHER, CHAT }
             if (together && p.stage != SupportStage.ERRORLESS && !p.modelOnly) {
                 // Discreet prompt for the carer only: wait, then the next cue.
                 Surface(color = CarerBg, shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
-                    Text("Carer: wait about 10 seconds, then tap Hint for the next cue (${p.cue.name.lowercase().replace('_', ' ')}). Judge what you hear.", fontSize = 14.sp, color = CarerInk, modifier = Modifier.padding(10.dp))
+                    Text("Carer: " + coach(p.cue, c.wordOf(p.conceptId, lang)), fontSize = 15.sp, color = CarerInk, modifier = Modifier.padding(10.dp))
                 }
                 Spacer(Modifier.height(8.dp))
             }
@@ -297,4 +297,15 @@ private fun fb(key: String, lang: Lang) = "⭐ " + TextBank.ui(key, lang)
             BigButton(c.uiText("next", lang), modifier = Modifier.weight(2f)) { i++; q = 0 }
         }
     }
+}
+
+/** Coaching line for the carer: what to do for the current cue level. The patient sees only the picture and the cue text. */
+private fun coach(cue: Cue, word: String) = when (cue) {
+    Cue.NONE -> "Show the picture and wait about 10 seconds. Don't finish their word. Then tap Hint."
+    Cue.SEMANTIC -> "Say what group it belongs to, then wait."
+    Cue.CARRIER_PHRASE -> "Start the sentence and stop before the word, then wait."
+    Cue.FIRST_SOUND, Cue.FIRST_SYLLABLE -> "Say only the first sound of \"$word\", then wait."
+    Cue.TONE -> "Say the word slowly with the tone shown, then wait."
+    Cue.WRITTEN_FORM -> "Point to the written word and read it with them."
+    Cue.MODEL -> "Say the whole word together, slowly. Praise the effort."
 }
