@@ -164,6 +164,12 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
         }
         SettingRow("◐", "High contrast", "Black on white, darker buttons", trailing = { Switch(hc, { hc = it; c.store.highContrast = it }) })
         var tg by remember { mutableIntStateOf(c.store.tapGuardMs) }; var ao by remember { mutableStateOf(c.store.audioOnly) }
+        var ab by remember { mutableIntStateOf(c.store.anchorBar) }; var ns by remember { mutableStateOf(c.store.noSpeech) }
+        SettingRow("◀", "Start-here bar (neglect support)", "A bright bar on one edge of every activity, as a place to begin looking", trailing = {})
+        androidx.compose.foundation.layout.FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(0 to "Off", 1 to "Left edge", 2 to "Right edge").forEach { (v, t) -> FilterChip(ab == v, { ab = v; c.store.anchorBar = v }, { Text(t) }) }
+        }
+        SettingRow("🤐", "No-speech mode in Say it", "Yes / No questions about each picture instead of naming it", trailing = { Switch(ns, { ns = it; c.store.noSpeech = it }) })
         SettingRow("✋", "Ignore repeat taps", "For tremor or spasticity: a second tap within this time is ignored", trailing = {})
         androidx.compose.foundation.layout.FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(0 to "Off", 400 to "Short", 900 to "Long").forEach { (v, t) -> FilterChip(tg == v, { tg = v; c.store.tapGuardMs = v }, { Text(t) }) }

@@ -60,6 +60,14 @@ class Store(private val ctx: Context) {
     var audioOnly: Boolean
         get() = prefs.getBoolean("audioonly", false)
         set(v) { prefs.edit().putBoolean("audioonly", v).apply() }
+    /** Neglect support: a bright bar on this edge of every activity screen as a place to start looking. 0 = off, 1 = left, 2 = right. */
+    var anchorBar: Int
+        get() = prefs.getInt("anchorbar", 0)
+        set(v) { prefs.edit().putInt("anchorbar", v).apply() }
+    /** Say it without speech: yes/no questions instead of naming. */
+    var noSpeech: Boolean
+        get() = prefs.getBoolean("nospeech", false)
+        set(v) { prefs.edit().putBoolean("nospeech", v).apply() }
     /** Most pictures shown at once in Match (2 to 4). */
     var matchMax: Int
         get() = prefs.getInt("matchmax", 4).coerceIn(2, 4)

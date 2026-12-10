@@ -239,11 +239,11 @@ import java.util.UUID
                 p.stage == SupportStage.ERRORLESS || p.modelOnly ->
                     BigButton(c.uiText("next", lang), modifier = Modifier.fillMaxWidth()) { e.advance(); save(); revealed = false; tick++ }
                 carer -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    HandRow(10.dp) {
                         BigButton(c.uiText("carer.right", lang), modifier = Modifier.weight(1f)) { praise = fb(e.record(Verdict.RIGHT), lang); save(); revealed = false; tick++ }
                         BigButton(c.uiText("carer.close", lang), modifier = Modifier.weight(1f), soft = true) { praise = fb(e.record(Verdict.CLOSE), lang); save(); revealed = false; tick++ }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    HandRow(10.dp) {
                         BigButton(c.uiText("carer.notyet", lang), modifier = Modifier.weight(1f), soft = true) { praise = fb(e.record(Verdict.NOT_YET), lang); save(); revealed = false; tick++ }
                         BigButton(c.uiText("hint", lang), "💡", modifier = Modifier.weight(1f), soft = true) { e.giveCue(); tick++ }
                     }
@@ -257,12 +257,12 @@ import java.util.UUID
                 !revealed -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (retryNote) Text(c.uiText("read.again", lang), fontSize = 22.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                     if (speechReady) BigButton(c.uiText("say.go", lang), "🎙️", modifier = Modifier.fillMaxWidth()) { listen() }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    HandRow(10.dp) {
                         BigButton(c.uiText("hint", lang), "💡", modifier = Modifier.weight(1f), soft = true) { e.giveCue(); tick++ }
                         BigButton(c.uiText("showme", lang), "👁️", modifier = Modifier.weight(1f), soft = true) { revealed = true; c.say(p.conceptId, lang); tick++ }
                     }
                 }
-                else -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                else -> HandRow(8.dp) {
                     BigButton(c.uiText("self.got", lang), modifier = Modifier.weight(1f)) { praise = fb(selfRate(SelfRating.GOT_IT), lang); save(); revealed = false; tick++ }
                     BigButton(c.uiText("self.near", lang), modifier = Modifier.weight(1f), soft = true) { praise = fb(selfRate(SelfRating.NEARLY), lang); save(); revealed = false; tick++ }
                     BigButton(c.uiText("self.not", lang), modifier = Modifier.weight(1f), soft = true) { praise = fb(selfRate(SelfRating.NOT_YET), lang); save(); revealed = false; tick++ }
@@ -348,7 +348,7 @@ import java.util.UUID
             }
             Spacer(Modifier.weight(1f))
             if (e.complete) BigButton(c.uiText("next", lang), modifier = Modifier.fillMaxWidth()) { e.next(); save(); hint = null; tick++ }
-            else Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            else HandRow(10.dp) {
                 BigButton(c.uiText("undo", lang), "↩️", Modifier.weight(1f), soft = true) { e.undo(); tick++ }
                 BigButton(c.uiText("hint", lang), "💡", Modifier.weight(1f), soft = true) { hint = e.hint(); tick++ }
             }
@@ -469,5 +469,50 @@ private fun coach(cue: Cue, word: String) = when (cue) {
         BigButton(c.uiText("who.patient", lang), "🙂", Modifier.fillMaxWidth().weight(1f)) { onPatient() }
         BigButton(c.uiText("who.together", lang), "🤝", Modifier.fillMaxWidth().weight(1f), soft = true) { onTogether() }
         BigButton(c.uiText("who.carer", lang), "🗂️", Modifier.fillMaxWidth().weight(1f), soft = true) { onCarer() }
+    }
+}
+
+/**
+ * Yes / No: "Is this a cup?" with the picture. For people who cannot name aloud. Half the questions show the right word, half a word from the same group.
+ * Auto-scored, logged as a two-choice answer (picture matching totals include it). Right and wrong answers get the same calm response.
+ */
+@Composable fun YesNoScreen(c: Ctx, lang: Lang, onExit: () -> Unit) {
+    val total = 10
+    val ids = remember { c.pick(total, lang) }
+    val rnd = remember { kotlin.random.Random(System.nanoTime()) }
+    val sid = remember { UUID.randomUUID().toString() }
+    val pairs = remember {
+        ids.map { id ->
+            val cat = c.lex.concept(id).category
+            val other = c.practiceIds().filter { it != id && c.lex.concept(it).category == cat }.ifEmpty { c.practiceIds().filter { it != id } }.random(rnd)
+            id to (if (rnd.nextBoolean()) id else other)
+        }
+    }
+    var i by remember { mutableIntStateOf(0) }
+    var flash by remember { mutableStateOf(false) }
+    BackHandler { onExit() }
+    LaunchedEffect(flash) { if (flash) { delay(900); flash = false; i++ } }
+    if (i >= pairs.size) { DoneScreen(c, lang, onExit); return }
+    val (pic, word) = pairs[i]
+    LaunchedEffect(i) { c.say(word, lang) }
+    fun answer(yes: Boolean) {
+        val ok = yes == (pic == word)
+        c.store.append(listOf("{\"type\":\"choice\",\"session\":\"$sid\",\"at\":${c.now()},\"concept\":\"$pic\",\"lang\":\"$lang\",\"picked\":\"${if (yes) word else "no"}\",\"options\":2,\"correct\":$ok,\"class\":\"${if (ok) "CORRECT" else "SEMANTIC"}\",\"latencyMs\":0,\"again\":false,\"task\":\"yesno\"}"))
+        flash = true
+    }
+    Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        TopBar(c.uiText("stop", lang), onExit)
+        Dots(i, pairs.size)
+        Spacer(Modifier.height(10.dp))
+        Pic(c, pic, 260.dp)
+        Spacer(Modifier.height(10.dp))
+        if (!LocalAccess.current.audioOnly) Text(c.wordOf(word, lang), fontSize = 48.sp, textAlign = TextAlign.Center)
+        BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.say(word, lang) }
+        Spacer(Modifier.weight(1f))
+        if (flash) Text("⭐", fontSize = 56.sp)
+        else HandRow(10.dp) {
+            BigButton(c.wordOf("p_yes", lang), "👍", Modifier.weight(1f).heightIn(min = 110.dp)) { answer(true) }
+            BigButton(c.wordOf("p_no", lang), "👎", Modifier.weight(1f).heightIn(min = 110.dp), soft = true) { answer(false) }
+        }
     }
 }

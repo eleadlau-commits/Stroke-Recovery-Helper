@@ -29,7 +29,7 @@ object Modules {
     /** Order here is the order of tiles on the patient home screen. */
     val all: List<ActivityModule> = listOf(
         Simple("match", "🖼️", "m.match") { e, l, x -> MatchScreen(e.ctx, l, x) },
-        Simple("say", "🗣️", "m.say") { e, l, x -> SayScreen(e.ctx, l, x, requestMic = e.requestMic) },
+        Simple("say", "🗣️", "m.say") { e, l, x -> if (e.ctx.store.noSpeech) YesNoScreen(e.ctx, l, x) else SayScreen(e.ctx, l, x, requestMic = e.requestMic) },
         Simple("repeat", "🔁", "m.repeat") { e, l, x -> RepeatScreen(e.ctx, l, false, x, e.requestMic) },
         Simple("read", "📖", "m.read") { e, l, x -> ReadScreen(e.ctx, l, false, x, e.requestMic) },
         Simple("readtogether", "📖", "m.read", onHome = false) { e, l, x -> ReadScreen(e.ctx, l, true, x, e.requestMic) },

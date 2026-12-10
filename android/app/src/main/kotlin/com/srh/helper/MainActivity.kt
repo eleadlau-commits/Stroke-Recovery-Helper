@@ -8,10 +8,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import srh.core.*
 
@@ -77,6 +80,7 @@ private sealed interface Screen {
     val body: @Composable () -> Unit = {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Box(Modifier.safeDrawingPadding()) {
+                if (s is Screen.Play && c.store.anchorBar != 0) Box(Modifier.align(if (c.store.anchorBar == 1) Alignment.CenterStart else Alignment.CenterEnd).fillMaxHeight().width(10.dp).background(Gold))
                 when (s) {
                     Screen.Who -> WhoScreen(c, { screen = Screen.Home }, { screen = Screen.Group("together", c.store.lang) }, { if (c.store.pin.length == 4) pinAsk = true else screen = Screen.Carer })
                     Screen.Home -> PatientHome(c, { k, l -> screen = Screen.Play(k, l) }, { g, l -> screen = Screen.Group(g, l) },
@@ -91,7 +95,7 @@ private sealed interface Screen {
         }
     }
     TapGuard.ms = c.store.tapGuardMs
-    val access = Access(c.store.textScale, c.store.tileScale, c.store.highContrast, c.store.tapGuardMs, c.store.audioOnly)
+    val access = Access(c.store.textScale, c.store.tileScale, c.store.highContrast, c.store.tapGuardMs, c.store.audioOnly, c.store.hand)
     CompositionLocalProvider(LocalAccess provides access) { if (inCarer) CarerTheme(body) else PatientTheme(body) }
     if (pinAsk) AlertDialog(onDismissRequest = { pinAsk = false; pinTry = "" }, title = { Text("Carer PIN") },
         text = { OutlinedTextField(pinTry, { pinTry = it.filter { ch -> ch.isDigit() }.take(4) }, singleLine = true, label = { Text("4 digits") }) },

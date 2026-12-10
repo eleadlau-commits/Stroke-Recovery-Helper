@@ -45,7 +45,7 @@ private val PatientType = Typography().let { t ->
         bodySmall = st(t.bodySmall), labelLarge = st(t.labelLarge), labelMedium = st(t.labelMedium), labelSmall = st(t.labelSmall))
 }
 /** Accessibility settings applied to the patient side: text size, tile size, high contrast. */
-data class Access(val textScale: Float = 1f, val tileScale: Float = 1f, val highContrast: Boolean = false, val tapGuardMs: Int = 0, val audioOnly: Boolean = false)
+data class Access(val textScale: Float = 1f, val tileScale: Float = 1f, val highContrast: Boolean = false, val tapGuardMs: Int = 0, val audioOnly: Boolean = false, val hand: Hand = Hand.EITHER)
 val LocalAccess = compositionLocalOf { Access() }
 
 @Composable fun PatientTheme(content: @Composable () -> Unit) {
@@ -114,6 +114,12 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
 }
 
 /** Big button: line icon + word, fixed position, soft press with a light haptic tick. `icon` is an emoji key from the registry; it is drawn as a line icon when one exists. */
+/** A row of action buttons that mirrors for left-handed users, so the main action sits under the left thumb. */
+@Composable fun HandRow(spacing: Dp, content: @Composable RowScope.() -> Unit) {
+    val dir = if (LocalAccess.current.hand == Hand.LEFT) androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.platform.LocalLayoutDirection.current
+    CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides dir) { Row(horizontalArrangement = Arrangement.spacedBy(spacing), content = content) }
+}
+
 /** Global tap guard for code that is not a composable button (games): same setting as rememberTapGuard. */
 object TapGuard {
     @Volatile var ms = 0
