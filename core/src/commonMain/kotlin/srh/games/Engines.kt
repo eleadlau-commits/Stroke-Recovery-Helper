@@ -254,7 +254,7 @@ class ScanEngine(
     }
 }
 
-/** Watch squares light up, then tap them in the same order. A first slip replays the pattern and lets the person finish it with no further slips counted. */
+/** Watch squares light up, then tap them in the same order. A slip replays the pattern (only the first one counts in the log), so the person is never stuck. */
 class SequenceEngine(
     lang: Lang, startLevel: Int, val rounds: Int = 4, seed: Int = 1, clock: () -> Long = { 0L }, sessionId: String = "seq",
 ) : GameBase(Game.SEQUENCE, lang, startLevel, clock, sessionId) {
@@ -290,7 +290,7 @@ class SequenceEngine(
             return Tap.STEP
         }
         if (!retry) { result(false, clock() - shownAt, ",\"length\":${pattern.size}"); retry = true; pos = 0; return Tap.MISS }
-        return Tap.STEP
+        pos = 0; return Tap.MISS   // a slip after the replay: show the pattern again, never leave the person stuck
     }
     fun next() { pattern = emptyList(); if (!finished) deal() }
 }

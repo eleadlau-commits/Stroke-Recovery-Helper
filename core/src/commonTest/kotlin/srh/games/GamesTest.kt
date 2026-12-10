@@ -276,7 +276,8 @@ class GamesTest {
                 if (p.size >= 3) assertTrue(p.any { it % e.cols == 0 } && p.any { it % e.cols == e.cols - 1 })
                 val wrong = (0 until e.cells).first { it != p[0] }
                 assertEquals(Tap.MISS, e.tap(wrong)); assertTrue(e.retry)
-                assertEquals(Tap.STEP, e.tap(wrong))                  // after the replay a slip is ignored, not counted
+                assertEquals(Tap.MISS, e.tap(wrong))                  // another slip replays again, but is not logged twice
+                assertEquals(1, e.drainLog().count { it.contains("\"correct\":false") })
                 p.forEachIndexed { i, c -> assertEquals(if (i == p.size - 1) Tap.RIGHT else Tap.STEP, e.tap(c)) }
                 assertTrue(e.complete); e.next()
             }

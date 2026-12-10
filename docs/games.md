@@ -9,7 +9,7 @@ Code: `core/src/commonMain/kotlin/srh/games` (pure Kotlin, JVM-tested: `gradle :
 | Find them (SCAN) | attention | grid 3x4 to 6x7, 3 to 6 targets spread over both halves incl. both edge columns; level 3+ uses look-alikes; optional bold left bar |
 | Who is this (FAMILY) | memory (people) | the carer's own photos of people (category people/family with a photo; hidden until two exist): photo to name, then name to photo; 2 to 4 choices |
 | Shopping list (SHOPPING) | memory | look at 2, 3, 4, 5 items, press Ready, they disappear, pick them out of 4 to 9 in any order |
-| Watch and tap (SEQUENCE) | memory | squares light up, repeat the order: 2x2 with 2 or 3, 3x3 with 4 or 5; a slip replays the pattern and lets them finish without penalty; both sides always used |
+| Watch and tap (SEQUENCE) | memory | squares light up, repeat the order: 2x2 with 2 or 3, 3x3 with 4 or 5; a slip replays the pattern (logged once); both sides always used |
 | Memory pairs (PAIRS) | memory | 3, 4, 6, 8 pairs; level 1 shows the cards first |
 | What fits (PATTERN) | patterns | AB, AAB/ABB, ABC, ABCD/AABB; gap moves from the end to anywhere |
 | Odd one out (ODD) | patterns | picture vs shape, similar shapes, different group, near group |
