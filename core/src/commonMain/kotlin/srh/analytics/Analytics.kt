@@ -83,7 +83,13 @@ class CatStat(val category: String, val yue: Rate, val en: Rate) { val total get
 class ErrorRow(val bucket: ErrorBucket, val count: Int, val share: Double, val earlyShare: Double?, val lateShare: Double?)
 class ErrorProfile(val lang: Lang, val attempts: Int, val errors: Int, val rows: List<ErrorRow>)
 class Generalisation(val lang: Lang, val practised: List<CheckIn>, val probe: List<CheckIn>, val verdict: String)
-class Volume(val sessionsByWeek: Map<Long, Int>, val eventsByWeek: Map<Long, Int>, val daysByWeek: Map<Long, Int>, val perDay: Map<Long, Int>, val activeDays: Int, val currentStreak: Int, val longestStreak: Int, val lastDay: Long?)
+class Volume(val sessionsByWeek: Map<Long, Int>, val eventsByWeek: Map<Long, Int>, val daysByWeek: Map<Long, Int>, val perDay: Map<Long, Int>, val activeDays: Int, val currentStreak: Int, val longestStreak: Int, val lastDay: Long?,
+    /** Time on task in ms, from start/end marks: each activity capped at 30 minutes, activities under 30 seconds ignored. */
+    val timeByDay: Map<Long, Long> = emptyMap(), val timeByWeek: Map<Long, Long> = emptyMap(), val timeByModule: Map<String, Long> = emptyMap(),
+    val timedActivities: Int = 0, /** Started with no end recorded (app closed or crashed): time unknown, not counted. */ val unfinishedStarts: Int = 0,
+) { val totalTimeMs get() = timeByDay.values.sum() }
+fun fmtMinutes(ms: Long): String = (ms / 60_000).let { m -> if (m < 1) "<1 min" else if (m < 60) "$m min" else "${m / 60} h ${m % 60} min" }
+
 class GameWeek(val week: Long, val n: Int, val correct: Int, val meanLevel: Double, val leftMs: Long?, val rightMs: Long?) { val rate get() = Rate(correct, n) }
 class GameTrend(val game: Game, val weeks: List<GameWeek>, val firstLevel: Int?, val lastLevel: Int?, val maxLevel: Int?, val sessions: Int, val note: String, val sideGapNote: String?)
 enum class WordStatus(val label: String) { MASTERED("Secure"), IMPROVING("Improving"), LEARNING("Learning"), STRUGGLING("Struggling") }
@@ -125,6 +131,8 @@ object Analytics {
     }
     /** A latency over a minute is a carer or patient pause, not a response time. */
     const val LATENCY_CAP = 60_000L
+    const val MIN_ACTIVITY_MS = 30_000L
+    const val MAX_ACTIVITY_MS = 30 * 60_000L
 
     private fun langStats(practice: List<Att>, env: AnalyticsEnv): List<LangStat> = Lang.values().map { l ->
         val xs = practice.filter { it.lang == l }; val (a, b) = halves(xs)
@@ -168,12 +176,23 @@ object Analytics {
         val f = Regex("\"(session|at)\":(\"([^\"]*)\"|[0-9]+)")
         val evs = lines.mapNotNull { l ->
             if (!l.contains("\"type\":\"")) return@mapNotNull null
-            if (l.contains("\"type\":\"override\"")) return@mapNotNull null
+            if (l.contains("\"type\":\"override\"") || l.contains("\"type\":\"sessionmark\"")) return@mapNotNull null
             val m = f.findAll(l).associate { it.groupValues[1] to (it.groupValues[3].ifEmpty { it.groupValues[2] }) }
             val at = m["at"]?.toLongOrNull() ?: return@mapNotNull null
             Ev(m["session"] ?: "", at)
         }
-        val perDay = evs.groupingBy { Stats.day(it.at, env.tzOffsetMs) }.eachCount()
+        // Time on task: an end mark with a duration over 30 s is a real activity; a start with no end is unknown.
+        class Mark(val id: String, val module: String, val at: Long, val ms: Long)
+        val mf = Regex("\"(event|id|module)\":\"([^\"]*)\"|\"(at|durationMs)\":([0-9]+)")
+        val starts = HashSet<String>(); val ends = ArrayList<Mark>(); val endIds = HashSet<String>()
+        for (l in lines) {
+            if (!l.contains("\"type\":\"sessionmark\"")) continue
+            val m = HashMap<String, String>(); mf.findAll(l).forEach { g -> m[if (g.groupValues[1].isNotEmpty()) g.groupValues[1] else g.groupValues[3]] = if (g.groupValues[1].isNotEmpty()) g.groupValues[2] else g.groupValues[4] }
+            val id = m["id"] ?: continue; val at = m["at"]?.toLongOrNull() ?: continue
+            if (m["event"] == "start") starts += id
+            else if (m["event"] == "end") { endIds += id; val d = m["durationMs"]?.toLongOrNull() ?: continue; if (d > MIN_ACTIVITY_MS) ends += Mark(id, m["module"] ?: "", at, minOf(d, MAX_ACTIVITY_MS)) }
+        }
+        val perDay = (evs.map { Stats.day(it.at, env.tzOffsetMs) } + ends.map { Stats.day(it.at, env.tzOffsetMs) }).groupingBy { it }.eachCount()
         val days = perDay.keys.sorted()
         var longest = 0; var run = 0; var prev = Long.MIN_VALUE
         for (d in days) { run = if (d == prev + 1) run + 1 else 1; longest = maxOf(longest, run); prev = d }
@@ -183,7 +202,10 @@ object Analytics {
         return Volume(
             evs.groupBy { Stats.week(it.at, env.tzOffsetMs) }.mapValues { (_, v) -> v.map { it.session }.distinct().size }.toSortedMap(),
             evs.groupingBy { Stats.week(it.at, env.tzOffsetMs) }.eachCount().toSortedMap(),
-            days.groupingBy { Stats.week(it * DAY_MS, 0) }.eachCount().toSortedMap(), perDay, days.size, cur, longest, days.lastOrNull())
+            days.groupingBy { Stats.week(it * DAY_MS, 0) }.eachCount().toSortedMap(), perDay, days.size, cur, longest, days.lastOrNull(),
+            ends.groupBy { Stats.day(it.at, env.tzOffsetMs) }.mapValues { (_, v) -> v.sumOf { it.ms } },
+            ends.groupBy { Stats.week(it.at, env.tzOffsetMs) }.mapValues { (_, v) -> v.sumOf { it.ms } }.toSortedMap(),
+            ends.groupBy { it.module }.mapValues { (_, v) -> v.sumOf { it.ms } }, ends.size, (starts - endIds).size)
     }
 
     private fun games(lines: List<String>, env: AnalyticsEnv): List<GameTrend> {

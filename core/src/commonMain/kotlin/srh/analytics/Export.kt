@@ -36,6 +36,8 @@ object Export {
         b.append("# Practice report, ").append(Dates.iso(Stats.day(e.nowMs, e.tzOffsetMs))).append('\n')
         b.append("Counts are shown with every percentage. Small samples are marked and are not read as trends. Not a clinical assessment.\n")
         h("This week"); r.summary.forEach { b.append("- ").append(it).append('\n') }
+        h("Time on task")
+        b.append("Total ${fmtMinutes(r.volume.totalTimeMs)} over ${r.volume.timedActivities} activities; " + r.volume.timeByModule.entries.sortedByDescending { it.value }.joinToString(", ") { "${it.key} ${fmtMinutes(it.value)}" } + "\n")
         h("By language")
         for (s in r.langs) b.append("${s.lang.display()}: ${s.all.label()} named in full; last 14 days ${s.recent.label()}; trend ${s.trend.word}; mean cues ${s.meanCues?.let { r3(it) } ?: "n/a"}; median time ${s.medianLatencyMs?.let { "${it / 1000.0}s" } ?: "n/a"}\n")
         h("Check-ins and carry-over")

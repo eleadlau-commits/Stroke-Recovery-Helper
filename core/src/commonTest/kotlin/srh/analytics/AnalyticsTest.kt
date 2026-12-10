@@ -126,4 +126,35 @@ class AnalyticsTest {
         val g = "{\"type\":\"game\",\"session\":\"g\",\"at\":$t0,\"concept\":\"SCAN\",\"lang\":\"YUE\",\"game\":\"SCAN\",\"level\":2,\"correct\":true,\"latencyMs\":900,\"left\":3,\"right\":3,\"leftMs\":4000,\"rightMs\":1500}"
         val r = Analytics.build(listOf(g), env(t0 + day)); assertEquals(1, r.games.first { it.game.name == "SCAN" }.weeks.size); assertEquals(1, r.volume.activeDays)
     }
+
+    private fun mark(event: String, id: String, module: String, at: Long, dur: Long? = null) =
+        "{\"type\":\"sessionmark\",\"event\":\"$event\",\"id\":\"$id\",\"module\":\"$module\",\"lang\":\"YUE\",\"at\":$at" + (dur?.let { ",\"durationMs\":$it" } ?: "") + "}"
+
+    @Test fun timeOnTaskCapsIgnoresShortAndUnknown() {
+        val min = 60_000L
+        val lines = listOf(
+            mark("start", "a", "match", t0), mark("end", "a", "match", t0 + 5 * min, 5 * min),              // 5 min
+            mark("start", "b", "games", t0 + day), mark("end", "b", "games", t0 + day + 90 * min, 90 * min), // capped to 30
+            mark("start", "c", "say", t0 + 2 * day), mark("end", "c", "say", t0 + 2 * day + 10_000, 10_000),  // under 30 s: ignored
+            mark("start", "d", "chat", t0 + 3 * day))                                                           // no end: unknown
+        val v = Analytics.build(lines, env(t0 + 4 * day)).volume
+        assertEquals(35 * min, v.totalTimeMs); assertEquals(2, v.timedActivities); assertEquals(1, v.unfinishedStarts)
+        assertEquals(mapOf("match" to 5 * min, "games" to 30 * min), v.timeByModule)
+        assertEquals(setOf(t0 / day, t0 / day + 1), v.timeByDay.keys)
+        assertEquals(2, v.activeDays, "only long-enough pairs make a practised day")
+    }
+
+    @Test fun sessionmarksAloneAreNotASessionOrDay() {
+        val lines = listOf(mark("start", "c", "say", t0), mark("end", "c", "say", t0 + 10_000, 10_000), mark("start", "d", "chat", t0 + day))
+        val r = Analytics.build(lines, env(t0 + 2 * day))
+        assertEquals(0, r.volume.activeDays); assertEquals(0, r.volume.currentStreak); assertTrue(r.volume.sessionsByWeek.isEmpty()); assertTrue(r.volume.eventsByWeek.isEmpty())
+        assertTrue(r.summary.single().startsWith("Nothing has been practised"))
+    }
+
+    @Test fun timeAppearsInSummaryAndReport() {
+        val now = t0 + 10 * day + 12 * 3_600_000L
+        val lines = listOf(mark("end", "a", "match", now - 3_600_000L, 12 * 60_000L), att("a1", Lang.YUE, now - 3_600_000L, "FULL"))
+        val r = Analytics.build(lines, env(now))
+        assertTrue(r.summary.any { it.startsWith("Time on task this week: 12 min") }, r.summary.joinToString("\n")); assertTrue(Export.reportText(r).contains("match 12 min"))
+    }
 }

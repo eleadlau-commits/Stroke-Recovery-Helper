@@ -157,6 +157,13 @@ private fun trendMark(t: Trend) = when (t) { Trend.UP -> "↑ rising"; Trend.DOW
         Tile("Days practised", "${r.volume.activeDays}", null, null, Modifier.weight(1f))
         Tile("Words secure", "${r.words.secure.size}", "struggling ${r.words.struggling.size}", null, Modifier.weight(1f))
     }
+    if (r.volume.timedActivities > 0) {
+        val tw = Stats.week(r.env.nowMs, r.env.tzOffsetMs)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Tile("Time this week", fmtMinutes(r.volume.timeByWeek[tw] ?: 0L), "last week ${fmtMinutes(r.volume.timeByWeek[tw - 1] ?: 0L)}", null, Modifier.weight(1f))
+            Tile("Time, all", fmtMinutes(r.volume.totalTimeMs), "${r.volume.timedActivities} activities", null, Modifier.weight(1f))
+        }
+    }
     Note("Percentages come with their counts. “Full” means the whole target word, as rated; near-misses are not counted as full. Trends are only called when the 95% intervals separate.")
     r.sources.caveat?.let { Note("⚠ $it") }
 }
@@ -315,9 +322,10 @@ private fun trendMark(t: Trend) = when (t) { Trend.UP -> "↑ rising"; Trend.DOW
     }
     H("Per week")
     Card {
-        TRow("Week", "Sessions", "Days", "Events", bold = true)
-        (end downTo maxOf(end - 11, v.sessionsByWeek.keys.minOrNull() ?: end)).forEach { w -> TRow(Dates.short(Stats.weekStartDay(w)), "${v.sessionsByWeek[w] ?: 0}", "${v.daysByWeek[w] ?: 0}", "${v.eventsByWeek[w] ?: 0}") }
-        Note("Events are every logged answer in any activity or game. Time on task is not recorded, so none is claimed.")
+        TRow("Week", "Sessions", "Days", "Events", "Time", bold = true)
+        (end downTo maxOf(end - 11, v.sessionsByWeek.keys.minOrNull() ?: end)).forEach { w -> TRow(Dates.short(Stats.weekStartDay(w)), "${v.sessionsByWeek[w] ?: 0}", "${v.daysByWeek[w] ?: 0}", "${v.eventsByWeek[w] ?: 0}", v.timeByWeek[w]?.let { fmtMinutes(it) } ?: "–") }
+        Note("Events are every logged answer in any activity or game. Time is from activity start/end marks: each activity capped at 30 minutes, under 30 seconds ignored" + (if (v.unfinishedStarts > 0) ", and ${v.unfinishedStarts} activities with no end recorded are not counted." else "."))
+        if (v.timeByModule.isNotEmpty()) { H("Time by activity"); v.timeByModule.entries.sortedByDescending { it.value }.forEach { TRow(it.key, fmtMinutes(it.value)) } }
     }
     H("Who rated the answers")
     Card {
