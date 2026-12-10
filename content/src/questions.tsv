@@ -1,0 +1,120 @@
+q001|yn|火係咪熱嘅？|Is fire hot?|係|yes
+q002|yn|火係咪凍嘅？|Is fire cold?|唔係|no
+q003|yn|水係咪濕嘅？|Is water wet?|係|yes
+q004|yn|糖係咪鹹嘅？|Is sugar salty?|唔係|no
+q005|yn|冰係咪凍嘅？|Is ice cold?|係|yes
+q006|yn|貓係咪鳥？|Is a cat a bird?|唔係|no
+q007|yn|蘋果係咪生果？|Is an apple a fruit?|係|yes
+q008|yn|熱水係咪凍嘅？|Is hot water cold?|唔係|no
+q009|yn|雪糕係咪凍嘅？|Is ice cream cold?|係|yes
+q010|yn|香蕉係咪藍色嘅？|Are bananas blue?|唔係|no
+q011|yn|牛奶係咪白色嘅？|Is milk white?|係|yes
+q012|yn|鹽係咪甜嘅？|Is salt sweet?|唔係|no
+q013|yn|貓係咪動物？|Is a cat an animal?|係|yes
+q014|yn|魚係咪喺樹上面住？|Do fish live up in trees?|唔係|no
+q015|yn|我哋用眼睇嘢，係咪？|We see with our eyes, don't we?|係|yes
+q016|yn|我哋用耳仔睇嘢，係咪？|We see with our ears, don't we?|唔係|no
+q017|yn|太陽係咪喺日頭出嚟？|Does the sun come out in the daytime?|係|yes
+q018|yn|太陽係咪夜晚出嚟？|Does the sun come out at night?|唔係|no
+q019|yn|電話係咪用嚟打俾人？|Is a phone for calling people?|係|yes
+q020|yn|手機係咪用嚟煮飯？|Is a mobile phone for cooking?|唔係|no
+q021|yn|鐘係咪用嚟睇時間？|Is a clock for telling the time?|係|yes
+q022|yn|時鐘係咪用嚟量體重？|Is a clock for weighing yourself?|唔係|no
+q023|yn|夏天係咪好熱？|Is summer very hot?|係|yes
+q024|yn|雪係咪好熱？|Is snow very hot?|唔係|no
+q025|yn|魚係咪游水嘅？|Do fish swim?|係|yes
+q026|yn|汽車係咪喺天上飛？|Do cars fly in the sky?|唔係|no
+q027|yn|醫生係咪幫病人睇病？|Does a doctor treat patients?|係|yes
+q028|yn|醫院係咪賣菜嘅地方？|Is a hospital a place that sells vegetables?|唔係|no
+q029|yn|天黑咗係咪夜晚？|When it's dark, is it night?|係|yes
+q030|yn|鞋係咪著喺頭度？|Do you wear shoes on your head?|唔係|no
+q031|yn|你用手執筷子，係咪？|You hold chopsticks with your hand, don't you?|係|yes
+q032|yn|你用腳食飯，係咪？|You eat with your feet, don't you?|唔係|no
+q033|yn|一個星期有七日，係咪？|Does a week have seven days?|係|yes
+q034|yn|一個星期有十日，係咪？|Does a week have ten days?|唔係|no
+q035|yn|米飯係咪食物？|Is rice food?|係|yes
+q036|yn|牙刷係咪用嚟洗面？|Is a toothbrush for washing your face?|唔係|no
+q037|yn|香港係咪喺中國？|Is Hong Kong in China?|係|yes
+q038|yn|冬天係咪比夏天熱？|Is winter hotter than summer?|唔係|no
+q039|yn|雨傘係咪落雨先用？|Do you use an umbrella when it rains?|係|yes
+q040|yn|蘋果係咪蔬菜？|Is an apple a vegetable?|唔係|no
+q041|wh_what|你用咩杯嚟飲水？|What do you drink water from?|杯|a cup
+q042|wh_what|紅色嘅生果有咩？|Name a red fruit.|蘋果|an apple
+q043|wh_what|落雨要帶咩？|What do you take when it rains?|遮|an umbrella
+q044|wh_what|你用咩嚟刷牙？|What do you use to brush your teeth?|牙刷|a toothbrush
+q045|wh_what|日頭天上面有乜嘢發光？|What shines in the sky in the daytime?|太陽|the sun
+q046|wh_what|天氣凍嗰陣著咩？|What do you wear when it's cold?|褸|a coat
+q047|wh_what|乜嘢動物會汪汪叫？|Which animal goes woof?|狗|a dog
+q048|wh_what|你用咩睇時間？|What do you use to tell the time?|鐘|a clock
+q049|wh_what|你用咩飲湯？|What do you use to drink soup?|匙羹|a spoon
+q050|wh_what|你食飯用咩？|What do you eat rice with?|筷子|chopsticks
+q051|wh_what|乜嘢係白色嘅飲品？|What is a white drink?|牛奶|milk
+q052|wh_what_personal|你早餐通常食咩？|What do you usually have for breakfast?|麵包|bread
+q053|wh_who|邊個幫你睇病？|Who treats you when you are ill?|醫生|the doctor
+q054|wh_who|邊個教學生讀書？|Who teaches the pupils?|老師|a teacher
+q055|wh_who|邊個開車載乘客？|Who drives the passengers?|司機|the driver
+q056|wh_who|邊個喺餐廳煮餸？|Who cooks the food in a restaurant?|廚師|the cook
+q057|wh_who|邊個幫你剪頭髮？|Who cuts your hair?|髮型師|the hairdresser
+q058|wh_who|爸爸嘅爸爸係邊個？|Who is your father's father?|阿爺|grandfather
+q059|wh_who|邊個幫你打針？|Who gives you an injection?|護士|the nurse
+q060|wh_who|邊個負責送信？|Who delivers the post?|郵差|the postman
+q061|wh_who|邊個捉賊？|Who catches thieves?|警察|the police
+q062|wh_who|邊個喺學校讀書？|Who studies at school?|學生|the pupils
+q063|wh_who_personal|邊個煮飯俾你食？|Who cooks your meals?|家人|my family
+q064|wh_who_personal|你生病嗰陣，邊個照顧你？|Who looks after you when you are ill?|家人|my family
+q065|wh_where|魚住喺邊度？|Where do fish live?|水入面|in the water
+q066|wh_where|你喺邊度買餸？|Where do you buy groceries?|街市|the market
+q067|wh_where|醫生喺邊度睇病？|Where does the doctor see patients?|醫院|the hospital
+q068|wh_where|你喺邊度買藥？|Where do you buy medicine?|藥房|the pharmacy
+q069|wh_where|邊度可以攞錢？|Where can you get money out?|銀行|the bank
+q070|wh_where|你喺邊度搭地鐵？|Where do you catch the MTR?|地鐵站|the MTR station
+q071|wh_where|鳥喺邊度築巢？|Where do birds build nests?|樹上面|in a tree
+q072|wh_where|邊度有書借？|Where can you borrow books?|圖書館|the library
+q073|wh_where_personal|你喺邊度食飯？|Where do you eat?|屋企|at home
+q074|wh_where_personal|你喺邊度瞓覺？|Where do you sleep?|睡房|in the bedroom
+q075|wh_where_personal|你喺邊度洗澡？|Where do you wash?|浴室|the bathroom
+q076|wh_where_personal|你喺邊度睇電視？|Where do you watch telly?|客廳|the living room
+q077|wh_when|太陽幾時出嚟？|When does the sun come up?|朝早|in the morning
+q078|wh_when|你幾時睇到星星？|When can you see the stars?|夜晚|at night
+q079|wh_when|一年入面幾時最熱？|When is it hottest in the year?|夏天|summer
+q080|wh_when|今日之後係邊日？|Which day comes after today?|聽日|tomorrow
+q081|wh_when|你幾時著褸？|When do you wear a coat?|冬天|in winter
+q082|wh_when|幾時會放煙花賀歲？|When are there fireworks to celebrate?|新年|New Year
+q083|wh_when|聖誕節喺幾月？|Which month is Christmas?|十二月|December
+q084|wh_when_personal|你幾時食早餐？|When do you have breakfast?|朝早|in the morning
+q085|wh_when_personal|你幾時瞓覺？|When do you go to sleep?|夜晚|at night
+q086|wh_when_personal|你幾時刷牙？|When do you brush your teeth?|朝早同夜晚|morning and night
+q087|wh_when_personal|你幾時食晚飯？|When do you have dinner?|夜晚|in the evening
+q088|wh_why|點解要食飯？|Why do we eat?|因為肚餓|because we are hungry
+q089|wh_why|點解要飲水？|Why do we drink water?|因為口渴|because we are thirsty
+q090|wh_why|點解夜晚要開燈？|Why do we turn on the light at night?|因為好黑|because it's dark
+q091|wh_why|點解要瞓覺？|Why do we sleep?|因為好攰|because we are tired
+q092|wh_why|點解天氣凍要著褸？|Why wear a coat when it's cold?|因為凍|because it's cold
+q093|wh_why|點解落雨要帶遮？|Why take an umbrella when it rains?|唔想濕身|to stay dry
+q094|wh_why|點解病咗要睇醫生？|Why see a doctor when you are ill?|想快啲好|to get better
+q095|wh_why|點解要食藥？|Why do we take medicine?|幫病快啲好|to help us get better
+q096|wh_why|點解要刷牙？|Why do we brush our teeth?|要保持牙齒乾淨|to keep our teeth clean
+q097|wh_why|點解要洗手？|Why do we wash our hands?|洗走細菌|to get rid of germs
+q098|wh_why|點解紅燈要停低？|Why stop at a red light?|為咗安全|for safety
+q099|wh_how|你點樣打電話？|How do you make a phone call?|撥號碼|dial the number
+q100|wh_how|你點樣開門？|How do you open the door?|用鎖匙|with a key
+q101|wh_how|你點樣沖茶？|How do you make tea?|用熱水|with hot water
+q102|wh_how|你點樣過馬路？|How do you cross the road?|睇燈|check the lights
+q103|wh_how|你點樣煮飯？|How do you cook rice?|用電飯煲|with a rice cooker
+q104|wh_how|你點樣知道幾點鐘？|How do you know what time it is?|睇鐘|look at the clock
+q105|wh_how|你點樣刷牙？|How do you brush your teeth?|用牙刷同牙膏|with a toothbrush and toothpaste
+q106|wh_how|你點樣洗衫？|How do you wash clothes?|用洗衣機|with a washing machine
+q107|wh_how|你點樣保持健康？|How do you stay healthy?|食得健康，多啲運動|eat well and exercise
+q108|wh_how|點樣先可以煲開水？|How do you boil water?|用水壺|with a kettle
+q109|wh_how_personal|你點樣去醫院？|How do you get to the hospital?|坐車|by taxi or bus
+q110|wh_how_personal|你今日覺得點呀？|How are you feeling today?|幾好|fine
+q111|choice|冰係凍定係熱？|Is ice cold or hot?|凍|cold
+q112|choice|太陽喺日頭定係夜晚出現？|Does the sun appear in the day or at night?|日頭|in the day
+q113|choice|雪糕係甜定係鹹？|Is ice cream sweet or salty?|甜|sweet
+q114|choice|貓係動物定係植物？|Is a cat an animal or a plant?|動物|an animal
+q115|choice|夜晚係光猛定係黑？|Is night bright or dark?|黑|dark
+q116|choice|蘋果係生果定係蔬菜？|Is an apple a fruit or a vegetable?|生果|a fruit
+q117|choice|你用眼定係用耳聽嘢？|Do you hear with your eyes or your ears?|用耳|ears
+q118|choice|飲湯用匙羹定係用刀？|Do you drink soup with a spoon or a knife?|匙羹|a spoon
+q119|choice|一個星期有七日定係十日？|Does a week have seven or ten days?|七日|seven
+q120|choice|夏天係熱定係凍？|Is summer hot or cold?|熱|hot

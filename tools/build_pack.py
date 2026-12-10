@@ -10,7 +10,7 @@ from collections import Counter, defaultdict
 root = pathlib.Path(__file__).resolve().parent.parent
 C = root / "content"; SRC = C / "src"; PACK = C / "pack"
 MEDIA = "--no-media" not in sys.argv
-PACK_VERSION = "1.0.0"; SCHEMA_VERSION = 1
+PACK_VERSION = "1.1.0"; SCHEMA_VERSION = 1
 
 # ---------- load items ----------
 def rows(p):
@@ -25,6 +25,11 @@ for r in rows(SRC / "new_items.tsv"):
     assert len(r) == 10, r
     items.append(dict(id=r[0], cat=r[1], en=r[2], yue=r[3], jp=r[4], written="", emoji=r[5], use_yue="", use_en="", loan="",
                       function=r[6], location=r[7], prop=r[8], group=r[9], src="ext"))
+for fn in ("words_nouns.tsv", "words_verbs_adj.tsv"):   # extension 2 (pack 1.1): appended after all earlier rows; never used for baseline/probe sets
+    for r in rows(SRC / fn):
+        assert len(r) == 10, (fn, r)
+        items.append(dict(id=r[0], cat=r[1], en=r[2], yue=r[3], jp=r[4], written="", emoji=r[5], use_yue="", use_en="", loan="",
+                          function=r[6], location=r[7], prop=r[8], group=r[9], src="ext2"))
 ids = [i["id"] for i in items]; assert len(ids) == len(set(ids)), "duplicate id"
 byid = {i["id"]: i for i in items}
 for i in items:
@@ -83,7 +88,7 @@ def sim_en(a, b):
     if pa[-2:] == pb[-2:]: sc += 3   # rhyme
     return sc
 def ident(a, b): return a["jp"] == b["jp"] or a["en"] == b["en"]
-act = {"action", "feeling"}
+act = {"action", "feeling", "adjective", "social"}
 for t in items:
     others = [o for o in items if o["id"] != t["id"] and not ident(t, o) and (o["cat"] in act) == (t["cat"] in act)]
     sem = [o for o in others if o["group"] == t["group"]] + [o for o in others if o["cat"] == t["cat"] and o["group"] != t["group"]]
@@ -175,7 +180,7 @@ if MEDIA:
 
 # ---------- baselines & probes ----------
 # Concrete, picture-ready nouns only; stratified over categories; same list in both languages so they can be compared.
-ELIG = [i for i in items if i["cat"] not in act and i["img"] and i["id"] not in ("tv", "mtr", "bathroom", "kitchen_room", "livingroom", "bedroom")] if MEDIA or any(i["img"] for i in items) else []
+ELIG = [i for i in items if i["cat"] not in act and i["src"] != "ext2" and i["img"] and i["id"] not in ("tv", "mtr", "bathroom", "kitchen_room", "livingroom", "bedroom")] if MEDIA or any(i["img"] for i in items) else []
 quota = {"food": 6, "animal": 4, "household": 5, "kitchen": 2, "clothes": 3, "body": 4, "people": 3, "place": 2, "transport": 2, "nature": 3, "drink": 1, "other": 5}
 DCAP = {1: 14, 2: 16, 3: 10}
 def stratified(pool, seed, n=40):
@@ -197,6 +202,34 @@ for k, v in sets.items(): assert len(set(v)) == len(v)
 for name, v in sets.items():
     for x in v: byid[x].setdefault("sets", []).append(name)
 
+# ---------- text content: sentences, questions, scripts, passages, links ----------
+def jp_text(zh):
+    return " ".join(j for _, j in ToJyutping.get_jyutping_list(zh) if j)
+wordkeys = sorted({(i["written"] or i["yue"]): i["id"] for i in items if len(i["written"] or i["yue"]) >= 2}.items(), key=lambda kv: -len(kv[0]))
+def concepts_in(zh):   # concept ids whose Cantonese word occurs in the text (words of 2+ characters only)
+    found = []
+    for w, cid in wordkeys:
+        if w in zh and cid not in found: found.append(cid)
+    return found
+sentences = [dict(id=r[0], level=int(r[1]), yue=r[2], jp=jp_text(r[2]), en=r[3], concepts=concepts_in(r[2])) for r in rows(SRC / "sentences.tsv")]
+questions = [dict(id=r[0], kind=r[1], yue=r[2], jp=jp_text(r[2]), en=r[3], ans_yue=r[4], ans_jp=jp_text(r[4]), ans_en=r[5], concepts=concepts_in(r[2])) for r in rows(SRC / "questions.tsv")]
+turns = [dict(script=r[0], title_yue=r[1], title_en=r[2], level=int(r[3]), n=int(r[4]), speaker=r[5], yue=r[6], jp=jp_text(r[6]), en=r[7]) for r in rows(SRC / "scripts.tsv")]
+passages = [dict(id=r[0], level=int(r[1]), title_yue=r[2], title_en=r[3], yue=r[4], jp=jp_text(r[4]), en=r[5]) for r in rows(SRC / "passages.tsv")]
+pqs = [dict(passage=r[0], n=int(r[1]), kind=r[2], yue=r[3], jp=jp_text(r[3]), en=r[4], ans_yue=r[5], ans_en=r[6]) for r in rows(SRC / "passage_questions.tsv")]
+links = [dict(a=r[0], b=r[1], rel=r[2], note=r[3] if len(r) > 3 else "") for r in rows(SRC / "links.tsv")]
+for l in links: assert l["a"] in byid and l["b"] in byid, l
+assert {t["script"] for t in turns} and all(q["passage"] in {p["id"] for p in passages} for q in pqs)
+texts = {"s": [(x["id"], x["yue"]) for x in sentences], "q": [(x["id"], x["yue"]) for x in questions],
+         "t": [(f"{x['script']}_{x['n']}", x["yue"]) for x in turns], "p": [(x["id"], x["yue"]) for x in passages]}
+if MEDIA:
+    (AUD / "t").mkdir(exist_ok=True); tmp = pathlib.Path(tempfile.mkdtemp())
+    for kind, lst in texts.items():
+        for tid, zh in lst:
+            subprocess.run(["espeak-ng", "-v", "yue", "-s", "125", zh, "-w", str(tmp / "a.wav")], check=True)
+            m4a(tmp / "a.wav", AUD / "t" / f"{kind}_{tid}.yue.m4a")
+    shutil.rmtree(tmp)
+audio_t = lambda kind, tid: f"audio/t/{kind}_{tid}.yue.m4a"
+
 # ---------- write outputs ----------
 PACK.mkdir(exist_ok=True)
 cols = ["id", "cat", "en", "yue", "jp", "written", "emoji", "use_yue", "use_en", "loan", "difficulty", "freq_rank", "distractors", "picture", "licence"]
@@ -214,13 +247,13 @@ pack = dict(pack_version=PACK_VERSION, schema_version=SCHEMA_VERSION, languages=
             items=[{k: i.get(k) for k in ("id", "cat", "en", "yue", "jp", "written", "emoji", "difficulty", "freq_rank", "zipf_en", "hk_count", "jp_check",
                     "function", "location", "prop", "group", "sem", "pho_yue", "pho_en", "visual", "unrelated", "img", "yue_audio", "en_audio", "sets", "use_yue", "use_en", "loan", "src")}
                    | {"yue_audio_file": f"audio/{i['id']}.yue.m4a", "en_audio_file": f"audio/{i['id']}.en.m4a"} for i in items],
-            sets=sets, phrases=[dict(id=r[0], yue=r[1], jp=r[2], en=r[3], emoji=r[4]) for r in phr])
+            sets=sets, sentences=sentences, questions=questions, script_turns=turns, passages=passages, passage_questions=pqs, links=links, phrases=[dict(id=r[0], yue=r[1], jp=r[2], en=r[3], emoji=r[4]) for r in phr])
 (PACK / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 db = PACK / "pack.sqlite"
 if db.exists(): db.unlink()
 con = sqlite3.connect(db); con.executescript((root / "db" / "pack_schema.sql").read_text(encoding="utf-8"))
 con.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
-con.execute("INSERT INTO pack_meta VALUES (?,?,?)", (PACK_VERSION, SCHEMA_VERSION, "OpenMoji illustrations CC BY-SA 4.0; espeak-ng placeholder audio"))
+con.execute("INSERT INTO pack_meta VALUES (?,?,?)", (PACK_VERSION, SCHEMA_VERSION, "ARASAAC pictograms CC BY-NC-SA, OpenMoji CC BY-SA 4.0; espeak-ng placeholder audio"))
 for i in items:
     con.execute("INSERT INTO concept VALUES (?,?,?,?,?,?,?,?,?,?,?)", (i["id"], i["cat"], i["group"], i["difficulty"], i["freq_rank"], i["emoji"], i["img"] or None, i["function"], i["location"], i["prop"], i["src"]))
     con.execute("INSERT INTO lexeme VALUES (?,?,?,?,?,?,?,?,?)", (i["id"] + ":yue", i["id"], "yue", i["yue"], i["written"] or i["yue"], i["jp"], f"audio/{i['id']}.yue.m4a", i["hk_count"], i["jp_check"]))
@@ -229,9 +262,15 @@ for i in items:
         for n, d in enumerate(i[kind]): con.execute("INSERT INTO distractor VALUES (?,?,?,?)", (i["id"], d, kind, n))
 for name, v in sets.items():
     for n, x in enumerate(v): con.execute("INSERT INTO item_set VALUES (?,?,?)", (name, x, n))
+for x in sentences: con.execute("INSERT INTO sentence VALUES (?,?,?,?,?,?,?)", (x["id"], x["level"], x["yue"], x["jp"], x["en"], ",".join(x["concepts"]), audio_t("s", x["id"])))
+for x in questions: con.execute("INSERT INTO question VALUES (?,?,?,?,?,?,?,?,?,?)", (x["id"], x["kind"], x["yue"], x["jp"], x["en"], x["ans_yue"], x["ans_jp"], x["ans_en"], ",".join(x["concepts"]), audio_t("q", x["id"])))
+for x in turns: con.execute("INSERT INTO script_turn VALUES (?,?,?,?,?,?,?,?,?,?,?)", (x["script"], x["title_yue"], x["title_en"], x["level"], x["n"], x["speaker"], x["yue"], x["jp"], x["en"], audio_t("t", f"{x['script']}_{x['n']}"), None))
+for x in passages: con.execute("INSERT INTO passage VALUES (?,?,?,?,?,?,?,?)", (x["id"], x["level"], x["title_yue"], x["title_en"], x["yue"], x["jp"], x["en"], audio_t("p", x["id"])))
+for x in pqs: con.execute("INSERT INTO passage_question VALUES (?,?,?,?,?,?,?,?)", (x["passage"], x["n"], x["kind"], x["yue"], x["jp"], x["en"], x["ans_yue"], x["ans_en"]))
+for x in links: con.execute("INSERT INTO link VALUES (?,?,?,?)", (x["a"], x["b"], x["rel"], x["note"]))
 con.commit(); con.execute("VACUUM"); con.close()
 n_img = sum(1 for i in items if i["img"])
-manifest = dict(pack_version=PACK_VERSION, schema_version=SCHEMA_VERSION, items=len(items), with_picture=n_img, sets={k: len(v) for k, v in sets.items()},
+manifest = dict(pack_version=PACK_VERSION, schema_version=SCHEMA_VERSION, items=len(items), with_picture=n_img, sentences=len(sentences), questions=len(questions), scripts=len({t["script"] for t in turns}), script_turns=len(turns), passages=len(passages), passage_questions=len(pqs), links=len(links), sets={k: len(v) for k, v in sets.items()},
                 jp_manual_check=sum(1 for i in items if i["jp_check"] == "manual"))
 (PACK / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
 print(manifest)

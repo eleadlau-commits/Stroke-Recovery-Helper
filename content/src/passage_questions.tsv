@@ -1,0 +1,64 @@
+p01|1|yn|我朝早七點起身，係咪？|Do I get up at seven in the morning?|係|Yes
+p01|2|yn|我喺茶樓食早餐，係咪？|Do I have breakfast at a tea house?|唔係|No
+p01|3|wh|我幾點起身？|What time do I get up?|七點|Seven o'clock
+p01|4|wh|食完早餐之後我做咩？|What do I do after breakfast?|睇報紙|Read the newspaper
+p02|1|yn|我今日去咗街市，係咪？|Did I go to the market today?|係|Yes
+p02|2|yn|我買咗肉，係咪？|Did I buy meat?|唔係|No
+p02|3|wh|我買咗啲咩？|What did I buy?|魚同菜|Fish and vegetables
+p02|4|wh|我點樣返屋企？|How do I get home?|搭巴士|By bus
+p03|1|yn|今日落雨，係咪？|Is it raining today?|係|Yes
+p03|2|yn|我今日出街，係咪？|Do I go out today?|唔係|No
+p03|3|wh|我喺屋企做咩？|What do I do at home?|飲茶|Drink tea
+p03|4|wh|窗外點樣？|What is it like outside the window?|好靜|Very quiet
+p04|1|yn|今日好熱，係咪？|Is it very hot today?|係|Yes
+p04|2|yn|我開咗冷氣，係咪？|Did I turn on the air conditioning?|唔係|No
+p04|3|wh|我開咗乜嘢？|What did I turn on?|風扇|The fan
+p04|4|wh|我飲咗好多乜嘢？|What did I drink a lot of?|水|Water
+p05|1|yn|我今日煲粥，係咪？|Did I cook congee today?|係|Yes
+p05|2|yn|我煲咗兩個鐘，係咪？|Did it cook for two hours?|唔係|No
+p05|3|wh|我食咗幾多碗粥？|How many bowls of congee did I eat?|兩碗|Two bowls
+p05|4|wh|粥煲咗幾耐？|How long did the congee cook?|一個鐘|One hour
+p06|1|yn|有人讓座畀我，係咪？|Does someone give me a seat?|係|Yes
+p06|2|yn|巴士冇人，係咪？|Is the bus empty?|唔係|No
+p06|3|wh|邊個讓座畀我？|Who gives me a seat?|後生仔|A young man
+p06|4|wh|我喺邊度等巴士？|Where do I wait for the bus?|車站|At the bus stop
+p07|1|yn|孫仔七歲，係咪？|Is my grandson seven years old?|係|Yes
+p07|2|yn|孫女六歲，係咪？|Is my granddaughter six years old?|唔係|No
+p07|3|wh|佢哋帶咗咩嚟？|What did they bring?|生果|Fruit
+p07|4|wh|孫女送咗乜嘢畀我？|What did my granddaughter give me?|一張畫|A picture
+p08|1|yn|我今朝去診所，係咪？|Did I go to the clinic this morning?|係|Yes
+p08|2|yn|我個頭好痛，係咪？|Does my head hurt a lot?|唔係|No
+p08|3|wh|我邊度痛？|Where does it hurt?|膝頭|The knee
+p08|4|wh|藥幾時食？|When do I take the medicine?|飯後|After meals
+p09|1|yn|我打電話畀我個女，係咪？|Did I phone my daughter?|係|Yes
+p09|2|yn|我個女住喺澳洲，係咪？|Does my daughter live in Australia?|唔係|No
+p09|3|wh|我個女住喺邊度？|Where does my daughter live?|英國|England
+p09|4|wh|我哋傾咗幾耐？|How long did we chat?|二十分鐘|Twenty minutes
+p10|1|yn|我朝早去公園，係咪？|Did I go to the park in the morning?|係|Yes
+p10|2|yn|我行咗一個鐘，係咪？|Did I walk for an hour?|唔係|No
+p10|3|wh|有啲人做咩？|What do some people do?|打太極|Tai chi
+p10|4|wh|我坐喺邊度休息？|Where do I sit to rest?|長櫈|On a bench
+p11|1|yn|我種咗玫瑰，係咪？|Did I grow roses?|係|Yes
+p11|2|yn|我個花園喺公園，係咪？|Is my garden in the park?|唔係|No
+p11|3|wh|我幾時淋水？|When do I water the plants?|朝早|In the morning
+p11|4|wh|我影咗相畀邊個睇？|Who do I show the photos to?|朋友|My friends
+p12|1|yn|我嘅鄰居姓陳，係咪？|Is my neighbour's surname Chan?|係|Yes
+p12|2|yn|陳太太買咗藥畀我，係咪？|Did Mrs Chan buy medicine for me?|唔係|No
+p12|3|wh|陳太太煲咗乜嘢畀我？|What did Mrs Chan make for me?|湯|Soup
+p12|4|wh|我送咗乜嘢畀佢？|What did I give her?|一盒蛋撻|A box of egg tarts
+p13|1|yn|我同家人去飲茶，係咪？|Did I go for dim sum with my family?|係|Yes
+p13|2|yn|我哋要咗菊花茶，係咪？|Did we order chrysanthemum tea?|唔係|No
+p13|3|wh|我最鍾意食咩？|What do I like to eat most?|蝦餃同燒賣|Prawn dumplings and siu mai
+p13|4|wh|邊個埋單？|Who paid the bill?|我個仔|My son
+p14|1|yn|今日係我生日，係咪？|Is today my birthday?|係|Yes
+p14|2|yn|我今年六十歲，係咪？|Am I sixty this year?|唔係|No
+p14|3|wh|朝早邊個打電話嚟？|Who phoned in the morning?|個女|My daughter
+p14|4|wh|我哋食咗啲咩？|What did we eat?|長壽麵同壽桃|Longevity noodles and longevity buns
+p15|1|yn|年三十晚食團年飯，係咪？|Do we eat the reunion dinner on New Year's Eve?|係|Yes
+p15|2|yn|我哋買咗一盆水仙，係咪？|Did we buy a pot of narcissus?|唔係|No
+p15|3|wh|後生仔收咗啲咩？|What did the young ones receive?|利是|Red packets
+p15|4|wh|我哋買咗乜嘢花？|What flower did we buy?|桃花|Peach blossom
+p16|1|yn|我搵唔到鎖匙，係咪？|Could I not find my key?|係|Yes
+p16|2|yn|鎖匙喺袋入面，係咪？|Was the key in the bag?|唔係|No
+p16|3|wh|我哋喺邊度搵到鎖匙？|Where did we find the key?|沙發下面|Under the sofa
+p16|4|wh|以後我將鎖匙放喺邊度？|Where will I put the key from now on?|門口個盒入面|In the box by the door

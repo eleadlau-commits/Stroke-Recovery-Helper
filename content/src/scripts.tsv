@@ -1,0 +1,322 @@
+r01|茶餐廳叫奶茶|Ordering milk tea|1|1|other|你好，想飲啲咩？|Hello, what would you like to drink?
+r01|茶餐廳叫奶茶|Ordering milk tea|1|2|patient|我要一杯熱奶茶。|I would like a hot milk tea.
+r01|茶餐廳叫奶茶|Ordering milk tea|1|3|other|要唔要加糖？|Would you like sugar?
+r01|茶餐廳叫奶茶|Ordering milk tea|1|4|patient|少少糖，唔該。|A little sugar, please.
+r02|茶餐廳叫早餐|Ordering breakfast at a tea restaurant|2|1|other|早晨，幾位呀？|Good morning, how many of you?
+r02|茶餐廳叫早餐|Ordering breakfast at a tea restaurant|2|2|patient|淨係我一個。|Just me.
+r02|茶餐廳叫早餐|Ordering breakfast at a tea restaurant|2|3|other|想食啲咩？|What would you like to eat?
+r02|茶餐廳叫早餐|Ordering breakfast at a tea restaurant|2|4|patient|我要一個早餐。|I would like a breakfast set.
+r02|茶餐廳叫早餐|Ordering breakfast at a tea restaurant|2|5|other|飲咩呀？|And to drink?
+r02|茶餐廳叫早餐|Ordering breakfast at a tea restaurant|2|6|patient|凍檸茶，唔該。|Iced lemon tea, please.
+r03|茶餐廳食午餐同埋單|Ordering lunch and paying the bill|3|1|other|你好，睇下食咩。|Hello, have a look at what you would like.
+r03|茶餐廳食午餐同埋單|Ordering lunch and paying the bill|3|2|patient|我要叉燒飯。|I would like barbecued pork rice.
+r03|茶餐廳食午餐同埋單|Ordering lunch and paying the bill|3|3|other|要唔要湯呀？|Would you like soup?
+r03|茶餐廳食午餐同埋單|Ordering lunch and paying the bill|3|4|patient|要，唔該。|Yes, please.
+r03|茶餐廳食午餐同埋單|Ordering lunch and paying the bill|3|5|other|好，叉燒飯加湯，等一陣。|Fine, pork rice with soup, please wait a moment.
+r03|茶餐廳食午餐同埋單|Ordering lunch and paying the bill|3|6|patient|唔該，埋單。|Thank you, the bill please.
+r03|茶餐廳食午餐同埋單|Ordering lunch and paying the bill|3|7|other|一共六十八蚊。|That is sixty-eight dollars in total.
+r03|茶餐廳食午餐同埋單|Ordering lunch and paying the bill|3|8|patient|畀你一百蚊。|Here is one hundred dollars.
+r04|街市買菜|Buying vegetables at the market|1|1|other|你好，買咩呀？|Hello, what are you buying?
+r04|街市買菜|Buying vegetables at the market|1|2|patient|我要啲菜心。|I would like some choy sum.
+r04|街市買菜|Buying vegetables at the market|1|3|other|要幾多呀？|How much do you want?
+r04|街市買菜|Buying vegetables at the market|1|4|patient|一斤，唔該。|One catty, please.
+r05|街市買魚|Buying fish at the market|2|1|other|今日條魚好新鮮！|The fish is very fresh today!
+r05|街市買魚|Buying fish at the market|2|2|patient|呢條幾錢呀？|How much is this one?
+r05|街市買魚|Buying fish at the market|2|3|other|四十蚊一條。|Forty dollars each.
+r05|街市買魚|Buying fish at the market|2|4|patient|平啲得唔得？|Can you make it cheaper?
+r05|街市買魚|Buying fish at the market|2|5|other|好啦，三十五蚊。|All right, thirty-five dollars.
+r05|街市買魚|Buying fish at the market|2|6|patient|好，我要一條。|Good, I will take one.
+r06|買生果|Buying fruit|3|1|other|靚橙呀，試下啦！|Lovely oranges, have a taste!
+r06|買生果|Buying fruit|3|2|patient|呢啲甜唔甜？|Are these sweet?
+r06|買生果|Buying fruit|3|3|other|好甜㗎，包你滿意。|Very sweet, I promise you will like them.
+r06|買生果|Buying fruit|3|4|patient|我要四個。|I will take four.
+r06|買生果|Buying fruit|3|5|other|仲要啲咩呀？|Anything else?
+r06|買生果|Buying fruit|3|6|patient|要兩斤提子。|Two catties of grapes.
+r06|買生果|Buying fruit|3|7|other|一共八十蚊。|Eighty dollars in total.
+r06|買生果|Buying fruit|3|8|patient|袋起佢，唔該。|Bag them up, please.
+r07|問價錢|Asking the price|1|1|patient|呢個幾錢呀？|How much is this?
+r07|問價錢|Asking the price|1|2|other|二十蚊。|Twenty dollars.
+r07|問價錢|Asking the price|1|3|patient|平啲得唔得？|Can it be cheaper?
+r07|問價錢|Asking the price|1|4|other|好啦，十八蚊。|All right, eighteen dollars.
+r08|買嘢畀錢|Paying at the shop|2|1|patient|唔該，幫我埋單。|Excuse me, could you ring this up for me?
+r08|買嘢畀錢|Paying at the shop|2|2|other|一共五十二蚊。|Fifty-two dollars in total.
+r08|買嘢畀錢|Paying at the shop|2|3|patient|我用八達通。|I will use my Octopus card.
+r08|買嘢畀錢|Paying at the shop|2|4|other|好，嘟一下啦。|Fine, please tap it.
+r08|買嘢畀錢|Paying at the shop|2|5|patient|多謝晒。|Thank you very much.
+r08|買嘢畀錢|Paying at the shop|2|6|other|多謝光顧，再見！|Thank you for shopping, goodbye!
+r09|搭巴士|Taking the bus|1|1|patient|我去旺角。|I am going to Mong Kok.
+r09|搭巴士|Taking the bus|1|2|other|嘟八達通啦。|Tap your Octopus card.
+r09|搭巴士|Taking the bus|1|3|patient|好，多謝。|Fine, thank you.
+r09|搭巴士|Taking the bus|1|4|other|坐好啦，開車喇。|Take a seat, we are moving off.
+r10|搭地鐵|Taking the MTR|2|1|patient|唔該，點樣去尖沙咀？|Excuse me, how do I get to Tsim Sha Tsui?
+r10|搭地鐵|Taking the MTR|2|2|other|搭呢條線，坐三個站。|Take this line for three stops.
+r10|搭地鐵|Taking the MTR|2|3|patient|係咪呢邊上車？|Do I board on this side?
+r10|搭地鐵|Taking the MTR|2|4|other|係呀，月台喺下面。|Yes, the platform is downstairs.
+r10|搭地鐵|Taking the MTR|2|5|patient|多謝你。|Thank you.
+r10|搭地鐵|Taking the MTR|2|6|other|唔使客氣。|You are welcome.
+r11|搭的士|Taking a taxi|3|1|patient|師傅，我要去醫院。|Driver, I need to go to the hospital.
+r11|搭的士|Taking a taxi|3|2|other|好，邊間醫院呀？|Fine, which hospital?
+r11|搭的士|Taking a taxi|3|3|patient|瑪麗醫院，唔該。|Queen Mary Hospital, please.
+r11|搭的士|Taking a taxi|3|4|other|好，扣好安全帶呀。|Fine, fasten your seat belt.
+r11|搭的士|Taking a taxi|3|5|patient|大概幾耐到呀？|About how long will it take?
+r11|搭的士|Taking a taxi|3|6|other|大約二十分鐘。|About twenty minutes.
+r11|搭的士|Taking a taxi|3|7|patient|就喺前面落車。|Drop me just up ahead.
+r11|搭的士|Taking a taxi|3|8|other|好，一共六十五蚊。|Fine, sixty-five dollars in total.
+r12|睇醫生講頭痛|Telling the doctor about a headache|1|1|other|邊度唔舒服呀？|Where does it not feel well?
+r12|睇醫生講頭痛|Telling the doctor about a headache|1|2|patient|我個頭好痛。|My head hurts a lot.
+r12|睇醫生講頭痛|Telling the doctor about a headache|1|3|other|痛咗幾耐呀？|How long has it hurt?
+r12|睇醫生講頭痛|Telling the doctor about a headache|1|4|patient|痛咗兩日。|Two days.
+r13|講個痛處|Describing pain to the doctor|2|1|other|你好，邊度唔舒服呀？|Hello, what is troubling you?
+r13|講個痛處|Describing pain to the doctor|2|2|patient|我隻腳好痛。|My leg hurts a lot.
+r13|講個痛處|Describing pain to the doctor|2|3|other|邊隻腳呀？|Which leg?
+r13|講個痛處|Describing pain to the doctor|2|4|patient|左腳，膝頭痛。|The left leg, the knee hurts.
+r13|講個痛處|Describing pain to the doctor|2|5|other|行路會唔會更痛？|Does walking make it worse?
+r13|講個痛處|Describing pain to the doctor|2|6|patient|會，好難行路。|Yes, it is hard to walk.
+r14|喺藥房攞藥|Collecting medicine at the pharmacy|3|1|other|呢個係你嘅藥。|This is your medicine.
+r14|喺藥房攞藥|Collecting medicine at the pharmacy|3|2|patient|要點食呀？|How do I take it?
+r14|喺藥房攞藥|Collecting medicine at the pharmacy|3|3|other|一日食三次，飯後食。|Three times a day, after meals.
+r14|喺藥房攞藥|Collecting medicine at the pharmacy|3|4|patient|一次食幾粒呀？|How many at a time?
+r14|喺藥房攞藥|Collecting medicine at the pharmacy|3|5|other|一次一粒。|One at a time.
+r14|喺藥房攞藥|Collecting medicine at the pharmacy|3|6|patient|要食幾多日呀？|How many days do I take it?
+r14|喺藥房攞藥|Collecting medicine at the pharmacy|3|7|other|食七日。|Seven days.
+r14|喺藥房攞藥|Collecting medicine at the pharmacy|3|8|patient|好，我明白，多謝。|Good, I understand, thank you.
+r15|食藥步驟|Steps for taking medicine|2|1|step|我坐好。|I sit down properly.
+r15|食藥步驟|Steps for taking medicine|2|2|step|我倒一杯水。|I pour a glass of water.
+r15|食藥步驟|Steps for taking medicine|2|3|step|我拎出藥。|I take out the medicine.
+r15|食藥步驟|Steps for taking medicine|2|4|step|我將藥放入口。|I put the medicine in my mouth.
+r15|食藥步驟|Steps for taking medicine|2|5|step|我飲一啖水。|I drink a mouthful of water.
+r15|食藥步驟|Steps for taking medicine|2|6|step|我食咗藥喇。|I have taken my medicine.
+r16|打電話畀親戚|Phone call to a relative|2|1|patient|喂，係我呀。|Hello, it is me.
+r16|打電話畀親戚|Phone call to a relative|2|2|other|喂，你好嗎？|Hello, how are you?
+r16|打電話畀親戚|Phone call to a relative|2|3|patient|我幾好，你呢？|I am quite well, and you?
+r16|打電話畀親戚|Phone call to a relative|2|4|other|我都好，得閒嚟食飯啦。|I am well too, come for a meal when you are free.
+r16|打電話畀親戚|Phone call to a relative|2|5|patient|好呀，到時見。|Sure, see you then.
+r16|打電話畀親戚|Phone call to a relative|2|6|other|好，到時見，再見。|Good, see you then, goodbye.
+r17|打電話畀個女|Phone call to my daughter|3|1|patient|喂，女呀，係我。|Hello, daughter, it is me.
+r17|打電話畀個女|Phone call to my daughter|3|2|other|喂，你好嗎？|Hello, how are you?
+r17|打電話畀個女|Phone call to my daughter|3|3|patient|我今日幾好。|I am quite well today.
+r17|打電話畀個女|Phone call to my daughter|3|4|other|食咗飯未呀？|Have you eaten yet?
+r17|打電話畀個女|Phone call to my daughter|3|5|patient|食咗喇，食咗粥。|Yes, I had congee.
+r17|打電話畀個女|Phone call to my daughter|3|6|other|好呀，星期六我返嚟睇你。|Good, I will come and see you on Saturday.
+r17|打電話畀個女|Phone call to my daughter|3|7|patient|好，我等你。|Good, I will wait for you.
+r17|打電話畀個女|Phone call to my daughter|3|8|other|好，早啲瞓，再見。|Good, sleep early, goodbye.
+r18|同鄰居打招呼|Greeting a neighbour|1|1|other|早晨呀！出去呀？|Good morning! Going out?
+r18|同鄰居打招呼|Greeting a neighbour|1|2|patient|早晨，我去買餸。|Good morning, I am going to buy food.
+r18|同鄰居打招呼|Greeting a neighbour|1|3|other|今日天氣好好呀。|The weather is lovely today.
+r18|同鄰居打招呼|Greeting a neighbour|1|4|patient|係呀，你保重。|Yes, take care.
+r19|請人再講一次|Asking someone to say it again|1|1|other|我哋聽日去公園啦。|Let us go to the park tomorrow.
+r19|請人再講一次|Asking someone to say it again|1|2|patient|唔好意思，再講一次。|Sorry, please say it again.
+r19|請人再講一次|Asking someone to say it again|1|3|other|聽日去公園呀！|Tomorrow, to the park!
+r19|請人再講一次|Asking someone to say it again|1|4|patient|好，我明白。|Good, I understand.
+r20|我需要幫手|Saying I need help|1|1|patient|唔該，我要幫手。|Excuse me, I need help.
+r20|我需要幫手|Saying I need help|1|2|other|好呀，咩事呀？|Sure, what is the matter?
+r20|我需要幫手|Saying I need help|1|3|patient|我企唔穩。|I cannot stand steadily.
+r20|我需要幫手|Saying I need help|1|4|other|唔使驚，我扶你。|Do not worry, I will support you.
+r21|朝早起身|Morning routine|2|1|step|我起身喇。|I am getting up.
+r21|朝早起身|Morning routine|2|2|step|我去廁所。|I go to the toilet.
+r21|朝早起身|Morning routine|2|3|step|我刷牙。|I brush my teeth.
+r21|朝早起身|Morning routine|2|4|step|我洗面。|I wash my face.
+r21|朝早起身|Morning routine|2|5|step|我食早餐。|I eat breakfast.
+r21|朝早起身|Morning routine|2|6|step|我食藥。|I take my medicine.
+r22|夜晚嘅事|Evening routine|2|1|step|我食晚飯。|I eat dinner.
+r22|夜晚嘅事|Evening routine|2|2|step|我洗碗碟。|I wash the dishes.
+r22|夜晚嘅事|Evening routine|2|3|step|我睇新聞。|I watch the news.
+r22|夜晚嘅事|Evening routine|2|4|step|我飲杯熱茶。|I drink a cup of hot tea.
+r22|夜晚嘅事|Evening routine|2|5|step|我換睡衣。|I change into pyjamas.
+r22|夜晚嘅事|Evening routine|2|6|step|我準備瞓覺。|I get ready for bed.
+r23|沖涼|Bathing|2|1|step|我入浴室。|I go into the bathroom.
+r23|沖涼|Bathing|2|2|step|我開暖水。|I turn on the warm water.
+r23|沖涼|Bathing|2|3|step|我坐好先。|I sit down first.
+r23|沖涼|Bathing|2|4|step|我洗頭。|I wash my hair.
+r23|沖涼|Bathing|2|5|step|我洗身。|I wash my body.
+r23|沖涼|Bathing|2|6|step|我抹乾身。|I dry myself.
+r24|着衫|Getting dressed|1|1|step|我拎件衫。|I take my shirt.
+r24|着衫|Getting dressed|1|2|step|我着上衣。|I put on my top.
+r24|着衫|Getting dressed|1|3|step|我着條褲。|I put on my trousers.
+r24|着衫|Getting dressed|1|4|step|我着對襪。|I put on my socks.
+r25|食飯|Mealtime|1|1|step|我洗手。|I wash my hands.
+r25|食飯|Mealtime|1|2|step|我坐低。|I sit down.
+r25|食飯|Mealtime|1|3|step|我食飯。|I eat my meal.
+r25|食飯|Mealtime|1|4|step|我飲湯。|I drink my soup.
+r26|瞓覺前|Bedtime routine|3|1|step|我鎖好門。|I lock the door.
+r26|瞓覺前|Bedtime routine|3|2|step|我熄電視。|I turn off the television.
+r26|瞓覺前|Bedtime routine|3|3|step|我刷牙。|I brush my teeth.
+r26|瞓覺前|Bedtime routine|3|4|step|我食藥。|I take my medicine.
+r26|瞓覺前|Bedtime routine|3|5|step|我着睡衣。|I put on my pyjamas.
+r26|瞓覺前|Bedtime routine|3|6|step|我上床。|I get into bed.
+r26|瞓覺前|Bedtime routine|3|7|step|我熄燈。|I turn off the light.
+r26|瞓覺前|Bedtime routine|3|8|step|我瞓覺喇。|I am going to sleep.
+r27|煮飯|Cooking rice|2|1|step|我拎兩杯米。|I take two cups of rice.
+r27|煮飯|Cooking rice|2|2|step|我洗乾淨米。|I wash the rice clean.
+r27|煮飯|Cooking rice|2|3|step|我加水落煲。|I add water to the pot.
+r27|煮飯|Cooking rice|2|4|step|我蓋好個蓋。|I put the lid on.
+r27|煮飯|Cooking rice|2|5|step|我㩒開關。|I press the switch.
+r27|煮飯|Cooking rice|2|6|step|飯煮好喇。|The rice is ready.
+r28|淋花|Watering the plants|1|1|step|我拎水壺。|I pick up the watering can.
+r28|淋花|Watering the plants|1|2|step|我裝滿水。|I fill it with water.
+r28|淋花|Watering the plants|1|3|step|我淋花。|I water the flowers.
+r28|淋花|Watering the plants|1|4|step|我放返水壺。|I put the can back.
+r29|同孫仔視像通話|Video call with a grandchild|3|1|other|喂！睇到你喇！|Hello! I can see you!
+r29|同孫仔視像通話|Video call with a grandchild|3|2|patient|乖孫，你好呀！|Hello, dear grandchild!
+r29|同孫仔視像通話|Video call with a grandchild|3|3|other|你好呀！我今日去咗學校。|Hello! I went to school today.
+r29|同孫仔視像通話|Video call with a grandchild|3|4|patient|學校好唔好玩呀？|Is school fun?
+r29|同孫仔視像通話|Video call with a grandchild|3|5|other|好好玩，我畫咗畫。|Very fun, I drew a picture.
+r29|同孫仔視像通話|Video call with a grandchild|3|6|patient|畫咗乜嘢呀？|What did you draw?
+r29|同孫仔視像通話|Video call with a grandchild|3|7|other|畫咗你呀！|I drew you!
+r29|同孫仔視像通話|Video call with a grandchild|3|8|patient|好叻呀，我好開心。|How clever, I am very happy.
+r30|生日|Birthday|2|1|other|生日快樂呀！|Happy birthday!
+r30|生日|Birthday|2|2|patient|多謝，多謝你哋。|Thank you, thank you all.
+r30|生日|Birthday|2|3|other|嚟，食蛋糕啦！|Come, let us eat cake!
+r30|生日|Birthday|2|4|patient|好呀，好好食！|Yes, it is delicious!
+r30|生日|Birthday|2|5|other|許個願啦！|Make a wish!
+r30|生日|Birthday|2|6|patient|我希望大家平安。|I hope everyone stays safe and well.
+r31|農曆新年|Lunar New Year|3|1|other|新年快樂呀！|Happy New Year!
+r31|農曆新年|Lunar New Year|3|2|patient|新年快樂，恭喜發財！|Happy New Year, wishing you prosperity!
+r31|農曆新年|Lunar New Year|3|3|other|利是逗來呀！|Red packet please!
+r31|農曆新年|Lunar New Year|3|4|patient|呢個利是畀你。|This red packet is for you.
+r31|農曆新年|Lunar New Year|3|5|other|多謝！枱面有年糕呀。|Thank you! There is New Year cake on the table.
+r31|農曆新年|Lunar New Year|3|6|patient|我哋食年糕啦。|Let us eat the New Year cake.
+r31|農曆新年|Lunar New Year|3|7|other|好呀，今年好熱鬧。|Yes, it is lively this year.
+r31|農曆新年|Lunar New Year|3|8|patient|祝大家身體健康。|Wishing everyone good health.
+r32|中秋節|Mid-Autumn Festival|3|1|other|今晚係中秋節呀！|Tonight is Mid-Autumn Festival!
+r32|中秋節|Mid-Autumn Festival|3|2|patient|去睇月亮啦。|Let us go and see the moon.
+r32|中秋節|Mid-Autumn Festival|3|3|other|好呀，我帶燈籠。|Yes, I will bring a lantern.
+r32|中秋節|Mid-Autumn Festival|3|4|patient|月亮好圓呀！|The moon is so round!
+r32|中秋節|Mid-Autumn Festival|3|5|other|嚟，食月餅啦。|Come, let us eat mooncake.
+r32|中秋節|Mid-Autumn Festival|3|6|patient|我要蓮蓉月餅。|I would like lotus seed paste mooncake.
+r32|中秋節|Mid-Autumn Festival|3|7|other|好唔好食呀？|Is it nice?
+r32|中秋節|Mid-Autumn Festival|3|8|patient|好食，好甜呀。|Delicious, very sweet.
+r33|傾天氣|Chatting about the weather|1|1|other|今日天氣點呀？|How is the weather today?
+r33|傾天氣|Chatting about the weather|1|2|patient|今日好熱呀。|It is very hot today.
+r33|傾天氣|Chatting about the weather|1|3|other|係呀，記得飲水。|Yes, remember to drink water.
+r33|傾天氣|Chatting about the weather|1|4|patient|好，我知道。|Good, I know.
+r34|問路|Asking for directions|2|1|patient|請問藥房喺邊度？|Excuse me, where is the pharmacy?
+r34|問路|Asking for directions|2|2|other|一直行，轉右就到。|Go straight, then turn right.
+r34|問路|Asking for directions|2|3|patient|要行幾耐呀？|How long will it take to walk?
+r34|問路|Asking for directions|2|4|other|大約五分鐘。|About five minutes.
+r34|問路|Asking for directions|2|5|patient|多謝你。|Thank you.
+r34|問路|Asking for directions|2|6|other|唔使客氣。|You are welcome.
+r35|搭電梯|Using the lift|1|1|patient|我去八樓。|I am going to the eighth floor.
+r35|搭電梯|Using the lift|1|2|other|好，我幫你㩒。|Fine, I will press it for you.
+r35|搭電梯|Using the lift|1|3|patient|多謝你。|Thank you.
+r35|搭電梯|Using the lift|1|4|other|八樓到喇，小心啲。|Eighth floor, mind your step.
+r36|應門|Answering the door|2|1|other|叮噹！送貨呀！|Ding dong! Delivery!
+r36|應門|Answering the door|2|2|patient|邊位呀？|Who is it?
+r36|應門|Answering the door|2|3|other|我係送貨嘅。|I am the delivery person.
+r36|應門|Answering the door|2|4|patient|等一等，我開門。|Wait a moment, I will open the door.
+r36|應門|Answering the door|2|5|other|唔該，請簽個名。|Thank you, please sign here.
+r36|應門|Answering the door|2|6|patient|好，我簽名。|Fine, I will sign.
+r37|買衫|Shopping for clothes|3|1|other|歡迎光臨，睇下啲咩？|Welcome, what are you looking for?
+r37|買衫|Shopping for clothes|3|2|patient|我想買件外套。|I would like to buy a jacket.
+r37|買衫|Shopping for clothes|3|3|other|呢件好唔好？|How about this one?
+r37|買衫|Shopping for clothes|3|4|patient|有冇大啲嘅？|Do you have a bigger one?
+r37|買衫|Shopping for clothes|3|5|other|有，你試下啦。|Yes, try it on.
+r37|買衫|Shopping for clothes|3|6|patient|試身室喺邊度？|Where is the fitting room?
+r37|買衫|Shopping for clothes|3|7|other|喺嗰邊，請。|Over there, please.
+r37|買衫|Shopping for clothes|3|8|patient|呢件啱我，我要。|This one fits me, I will take it.
+r38|喺銀行|At the bank|3|1|other|你好，有咩幫到你？|Hello, how can I help you?
+r38|喺銀行|At the bank|3|2|patient|我想攞錢。|I would like to withdraw money.
+r38|喺銀行|At the bank|3|3|other|請問攞幾多？|How much would you like?
+r38|喺銀行|At the bank|3|4|patient|攞一千蚊，唔該。|One thousand dollars, please.
+r38|喺銀行|At the bank|3|5|other|請出示身份證。|Please show your ID card.
+r38|喺銀行|At the bank|3|6|patient|喺呢度，請。|Here you are.
+r38|喺銀行|At the bank|3|7|other|好，請等一等。|Fine, please wait a moment.
+r38|喺銀行|At the bank|3|8|patient|好，我等你。|Fine, I will wait.
+r39|剪頭髮|At the barber|2|1|other|想點剪呀？|How would you like it cut?
+r39|剪頭髮|At the barber|2|2|patient|剪短啲，唔該。|Shorter, please.
+r39|剪頭髮|At the barber|2|3|other|兩邊剪多少少？|Shall I take a bit off the sides?
+r39|剪頭髮|At the barber|2|4|patient|好，剪少少就得。|Yes, just a little is fine.
+r39|剪頭髮|At the barber|2|5|other|剪好喇，你睇下。|All done, have a look.
+r39|剪頭髮|At the barber|2|6|patient|好靚，多謝你。|It looks great, thank you.
+r40|講多謝|Saying thank you|1|1|other|我幫你拎袋啦。|Let me carry the bag for you.
+r40|講多謝|Saying thank you|1|2|patient|多謝你呀！|Thank you!
+r40|講多謝|Saying thank you|1|3|other|唔使客氣。|You are welcome.
+r40|講多謝|Saying thank you|1|4|patient|你真係好人。|You are really kind.
+r41|唔好意思|Excuse me and sorry|1|1|patient|唔好意思，借借。|Excuse me, may I pass?
+r41|唔好意思|Excuse me and sorry|1|2|other|請，請。|Please, go ahead.
+r41|唔好意思|Excuse me and sorry|1|3|patient|對唔住，撞到你。|Sorry, I bumped into you.
+r41|唔好意思|Excuse me and sorry|1|4|other|冇事，冇事。|It is fine, no problem.
+r42|想飲水|Asking for water|1|1|patient|我想飲水。|I would like some water.
+r42|想飲水|Asking for water|1|2|other|熱水定凍水？|Hot or cold water?
+r42|想飲水|Asking for water|1|3|patient|熱水，唔該。|Hot water, please.
+r42|想飲水|Asking for water|1|4|other|嚟，小心燙呀。|Here, careful, it is hot.
+r43|問時間|Asking the time|2|1|patient|唔該，而家幾點？|Excuse me, what time is it now?
+r43|問時間|Asking the time|2|2|other|三點半喇。|Half past three.
+r43|問時間|Asking the time|2|3|patient|幾時食晚飯呀？|When is dinner?
+r43|問時間|Asking the time|2|4|other|六點鐘。|Six o'clock.
+r43|問時間|Asking the time|2|5|patient|好，多謝你。|Good, thank you.
+r43|問時間|Asking the time|2|6|other|唔使客氣。|You are welcome.
+r44|郵局寄信|Posting a letter|2|1|patient|我想寄封信。|I would like to post a letter.
+r44|郵局寄信|Posting a letter|2|2|other|寄去邊度呀？|Where to?
+r44|郵局寄信|Posting a letter|2|3|patient|寄去英國。|To England.
+r44|郵局寄信|Posting a letter|2|4|other|四十蚊。|Forty dollars.
+r44|郵局寄信|Posting a letter|2|5|patient|畀你，唔該。|Here you are, thank you.
+r44|郵局寄信|Posting a letter|2|6|other|好，大約七日到。|Fine, it will arrive in about seven days.
+r45|覺得頭暈|Telling my carer I feel dizzy|3|1|patient|我有啲頭暈。|I feel a bit dizzy.
+r45|覺得頭暈|Telling my carer I feel dizzy|3|2|other|你坐低先，慢慢呼吸。|Sit down first and breathe slowly.
+r45|覺得頭暈|Telling my carer I feel dizzy|3|3|patient|我好攰。|I am very tired.
+r45|覺得頭暈|Telling my carer I feel dizzy|3|4|other|我陪住你，量下血壓。|I will stay with you and check your blood pressure.
+r45|覺得頭暈|Telling my carer I feel dizzy|3|5|patient|好，唔該你。|Good, thank you.
+r45|覺得頭暈|Telling my carer I feel dizzy|3|6|other|仲有冇邊度痛呀？|Is there any pain anywhere else?
+r45|覺得頭暈|Telling my carer I feel dizzy|3|7|patient|冇，淨係攰。|No, just tired.
+r45|覺得頭暈|Telling my carer I feel dizzy|3|8|other|好，你休息，我喺度。|Fine, you rest, I am here.
+r46|超級市場搵米|Finding rice at the supermarket|2|1|patient|唔該，邊度有米？|Excuse me, where is the rice?
+r46|超級市場搵米|Finding rice at the supermarket|2|2|other|第三行，喺右邊。|Third aisle, on the right.
+r46|超級市場搵米|Finding rice at the supermarket|2|3|patient|呢袋幾錢呀？|How much is this bag?
+r46|超級市場搵米|Finding rice at the supermarket|2|4|other|六十八蚊。|Sixty-eight dollars.
+r46|超級市場搵米|Finding rice at the supermarket|2|5|patient|好，我要呢袋。|Good, I will take this bag.
+r46|超級市場搵米|Finding rice at the supermarket|2|6|other|好，嗰邊畀錢。|Fine, pay over there.
+r47|麵包舖|At the bakery|1|1|patient|我要一個菠蘿包。|I would like a pineapple bun.
+r47|麵包舖|At the bakery|1|2|other|要唔要牛油呀？|Would you like butter?
+r47|麵包舖|At the bakery|1|3|patient|要，唔該。|Yes, please.
+r47|麵包舖|At the bakery|1|4|other|十二蚊，多謝。|Twelve dollars, thank you.
+r48|公園傾偈|Chatting in the park|2|1|other|早晨，今日又嚟散步呀？|Good morning, out for a walk again?
+r48|公園傾偈|Chatting in the park|2|2|patient|係呀，天氣好好。|Yes, the weather is lovely.
+r48|公園傾偈|Chatting in the park|2|3|other|你行得好好喎！|You are walking very well!
+r48|公園傾偈|Chatting in the park|2|4|patient|我每日都行一陣。|I walk for a while every day.
+r48|公園傾偈|Chatting in the park|2|5|other|好呀，聽日再見！|Good, see you tomorrow!
+r48|公園傾偈|Chatting in the park|2|6|patient|聽日見。|See you tomorrow.
+r49|同朋友食飯|Dinner with friends|3|1|other|今晚想食咩呀？|What would you like to eat tonight?
+r49|同朋友食飯|Dinner with friends|3|2|patient|我想食魚同菜。|I would like fish and vegetables.
+r49|同朋友食飯|Dinner with friends|3|3|other|好呀，我哋叫個蒸魚。|Good, let us order a steamed fish.
+r49|同朋友食飯|Dinner with friends|3|4|patient|再叫個炒菜心。|And a stir-fried choy sum.
+r49|同朋友食飯|Dinner with friends|3|5|other|飲啲咩呀？|What to drink?
+r49|同朋友食飯|Dinner with friends|3|6|patient|我飲茶就得。|Tea is fine for me.
+r49|同朋友食飯|Dinner with friends|3|7|other|嚟，以茶代酒，乾杯！|Come, tea instead of wine, cheers!
+r49|同朋友食飯|Dinner with friends|3|8|patient|乾杯！身體健康！|Cheers! Good health!
+r50|聽電話|Answering the phone|1|1|patient|喂，邊位呀？|Hello, who is calling?
+r50|聽電話|Answering the phone|1|2|other|我係你個仔呀。|It is your son.
+r50|聽電話|Answering the phone|1|3|patient|阿仔呀，你好。|Oh, hello, son.
+r50|聽電話|Answering the phone|1|4|other|我今晚返嚟食飯。|I am coming home for dinner tonight.
+r51|出去散步|Going out for a walk|2|1|step|我着好對鞋。|I put on my shoes properly.
+r51|出去散步|Going out for a walk|2|2|step|我拎支手杖。|I take my walking stick.
+r51|出去散步|Going out for a walk|2|3|step|我拎部電話。|I take my phone.
+r51|出去散步|Going out for a walk|2|4|step|我鎖好門。|I lock the door.
+r51|出去散步|Going out for a walk|2|5|step|我落樓。|I go downstairs.
+r51|出去散步|Going out for a walk|2|6|step|我出去行行。|I go out for a walk.
+r52|沖茶|Making tea|3|1|step|我燒開水。|I boil the water.
+r52|沖茶|Making tea|3|2|step|我洗淨茶壺。|I rinse the teapot.
+r52|沖茶|Making tea|3|3|step|我放啲茶葉。|I put in some tea leaves.
+r52|沖茶|Making tea|3|4|step|我倒滾水落壺。|I pour hot water into the pot.
+r52|沖茶|Making tea|3|5|step|我蓋好蓋。|I put the lid on.
+r52|沖茶|Making tea|3|6|step|我等三分鐘。|I wait three minutes.
+r52|沖茶|Making tea|3|7|step|我倒茶落杯。|I pour tea into the cup.
+r52|沖茶|Making tea|3|8|step|我慢慢飲茶。|I drink the tea slowly.
+r53|洗手|Washing hands|1|1|step|我開水喉。|I turn on the tap.
+r53|洗手|Washing hands|1|2|step|我搽番梘。|I lather soap.
+r53|洗手|Washing hands|1|3|step|我沖乾淨。|I rinse them clean.
+r53|洗手|Washing hands|1|4|step|我抹乾手。|I dry my hands.
+r54|做運動|Gentle exercise|2|1|step|我坐喺櫈度。|I sit on the chair.
+r54|做運動|Gentle exercise|2|2|step|我伸高雙手。|I raise both arms.
+r54|做運動|Gentle exercise|2|3|step|我慢慢放低。|I slowly lower them.
+r54|做運動|Gentle exercise|2|4|step|我郁郁隻腳。|I move my legs.
+r54|做運動|Gentle exercise|2|5|step|我深呼吸。|I breathe deeply.
+r54|做運動|Gentle exercise|2|6|step|我做完喇。|I am finished.
+r55|約覆診|Booking a follow-up appointment|3|1|other|你好，覆診嗎？|Hello, a follow-up visit?
+r55|約覆診|Booking a follow-up appointment|3|2|patient|係，我想約醫生。|Yes, I would like to see the doctor.
+r55|約覆診|Booking a follow-up appointment|3|3|other|想約幾時呀？|When would you like?
+r55|約覆診|Booking a follow-up appointment|3|4|patient|下個禮拜，得唔得？|Next week, is that possible?
+r55|約覆診|Booking a follow-up appointment|3|5|other|星期三下晝兩點得唔得？|Wednesday at two in the afternoon?
+r55|約覆診|Booking a follow-up appointment|3|6|patient|得，星期三兩點。|Yes, Wednesday at two.
+r55|約覆診|Booking a follow-up appointment|3|7|other|好，請帶備醫療卡。|Fine, please bring your medical card.
+r55|約覆診|Booking a follow-up appointment|3|8|patient|多謝，我記住喇。|Thank you, I will remember.
