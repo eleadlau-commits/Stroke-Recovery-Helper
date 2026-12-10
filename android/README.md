@@ -9,3 +9,6 @@ If the build fails, copy the first error into the project thread.
 
 ## Photos
 Placeholder emoji are shown until real photos exist. On the start screen, tap "Add photo" next to each word and pick a photo from the phone (use the patient's own kettle, cup, fork and so on). Photos are shrunk and kept in the app's private folder. No computer needed.
+
+## Speech scoring (offline)
+A second launcher icon, **Speech check**, tests the microphone, the speech model and the scoring on the phone. Setup and measurement steps are in `docs/speech.md`. Without the sherpa-onnx `.aar` in `android/app/libs/` the app still builds.

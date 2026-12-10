@@ -160,7 +160,7 @@ class Classifier(private val lex: Lexicon, private val rulings: Rulings = Ruling
     }
 
     /** [whole text, text without function words, ...script runs of short code-mixed answers, ...Chinese core after stripping]. Index 1 is the cleaned text. */
-    private fun candidates(text: String): List<String> {
+    internal fun candidates(text: String): List<String> {
         if (text.isEmpty()) return emptyList()
         val f = lex.fillers
         val tokens = text.split(Regex("\\s+")).filter { it.isNotEmpty() }

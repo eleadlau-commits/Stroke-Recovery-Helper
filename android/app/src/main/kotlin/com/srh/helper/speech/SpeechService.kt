@@ -1,0 +1,118 @@
+package com.srh.helper.speech
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.media.AudioFormat
+import android.media.AudioRecord
+import android.media.MediaRecorder
+import android.os.Handler
+import android.os.Looper
+import srh.core.Context as ClsContext
+import srh.core.Lexicon
+import srh.core.Task
+import srh.speech.*
+import java.io.File
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
+
+enum class SpeechStatus { READY, NO_ENGINE, NO_MODEL, NO_CHAR_TABLE }
+
+/**
+ * The one entry point for the UI. Everything stays on the phone.
+ *
+ *     val speech = SpeechService(context, lexicon)             // once; lexicon = bank.lexicon()
+ *     if (speech.status() == SpeechStatus.READY) {              // else keep the manual verdict buttons
+ *         speech.listen(Task(conceptId, lang), ctx, scope, object : SpeechService.Callback {
+ *             override fun onLevel(db: Double) { ... }            // 20 ms microphone level, for a level bar
+ *             override fun onOutcome(o: SpeechOutcome) { ... }    // main thread
+ *         })
+ *     }
+ *
+ * RECORD_AUDIO must already be granted. [stop] ends the recording now (a "Done" button); [cancel] discards it.
+ */
+class SpeechService(private val app: Context, private var lexicon: Lexicon) {
+    interface Callback { fun onLevel(db: Double) {}; fun onListening() {}; fun onOutcome(o: SpeechOutcome, clip: Audio) }
+
+    private val main = Handler(Looper.getMainLooper())
+    private val worker = Executors.newSingleThreadExecutor()
+    private val stopNow = AtomicBoolean(false)
+    private val cancelled = AtomicBoolean(false)
+    private var judge: SpeechJudge? = null
+    private var scorer: SpeechScorer? = null
+    private var pron: CharPron? = null
+    var policy = SpeechPolicy()
+
+    fun status(): SpeechStatus = when {
+        !Engine.AVAILABLE -> SpeechStatus.NO_ENGINE
+        ModelStore.find(app) == null -> SpeechStatus.NO_MODEL
+        else -> SpeechStatus.READY
+    }
+
+    /** The bank changed (carer added a word). */
+    fun setLexicon(l: Lexicon) { lexicon = l; judge = null }
+
+    private fun charPron(): CharPron = pron ?: CharPron.parse(app.assets.open("chars_jyutping.tsv").bufferedReader().use { it.readText() }).also { pron = it }
+
+    @Synchronized private fun judge(): SpeechJudge {
+        judge?.let { return it }
+        val s = scorer ?: Engine.create(ModelStore.find(app)!!).also { scorer = it }
+        return SpeechJudge(lexicon, s, charPron(), policy).also { judge = it }
+    }
+
+    /** Load the model in the background so the first word is not slow (a few seconds). Call when the Say screen opens. */
+    fun warmUp() { if (status() == SpeechStatus.READY) worker.execute { try { judge() } catch (_: Throwable) {} } }
+
+    fun stop() { stopNow.set(true) }
+    fun cancel() { cancelled.set(true); stopNow.set(true) }
+
+    @SuppressLint("MissingPermission")
+    fun listen(task: Task, ctx: ClsContext = ClsContext(), scope: Set<String>? = null, cb: Callback) {
+        stopNow.set(false); cancelled.set(false)
+        worker.execute {
+            val rate = 16000
+            val frame = rate / 50
+            val minBuf = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+            val rec = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(minBuf, frame * 8))
+            if (rec.state != AudioRecord.STATE_INITIALIZED) { rec.release(); main.post { cb.onOutcome(failed("microphone not available"), Audio(FloatArray(0))) }; return@execute }
+            val all = ArrayList<Short>(rate * 6)
+            val buf = ShortArray(frame)
+            val ep = Endpointer()
+            rec.startRecording(); main.post { cb.onListening() }
+            try {
+                while (!stopNow.get()) {
+                    var got = 0
+                    while (got < frame && !stopNow.get()) { val n = rec.read(buf, got, frame - got); if (n <= 0) { stopNow.set(true); break }; got += n }
+                    if (got < frame) break
+                    var s = 0.0; for (i in 0 until frame) { all.add(buf[i]); val f = buf[i] / 32768.0; s += f * f }
+                    val db = AudioAnalyzer.db(Math.sqrt(s / frame))
+                    main.post { cb.onLevel(db) }
+                    val st = ep.onLevel(db)
+                    if (st == Endpointer.State.DONE_SPEECH || st == Endpointer.State.DONE_NO_SPEECH) break
+                }
+            } finally { try { rec.stop() } catch (_: Exception) {}; rec.release() }
+            if (cancelled.get()) return@execute
+            val pcm = ShortArray(all.size) { all[it] }
+            val clip = audioOfPcm16(pcm, rate)
+            val outcome = try { judge().judge(clip, task, ctx, scope) } catch (t: Throwable) { failed("speech engine error: ${t.message}") }
+            if (!cancelled.get()) main.post { cb.onOutcome(outcome, clip) }
+        }
+    }
+
+    private fun failed(why: String) = SpeechOutcome(Route.SELF_RATE, "", null, 0.0, 0.0, null,
+        AudioReport(0, 0, -120.0, -120.0, 0.0, 0.0, AudioIssue.SILENT, 0.0), reason = why)
+
+    fun release() { worker.shutdownNow() }
+
+    companion object {
+        /** Write a clip as 16 kHz mono WAV. */
+        fun writeWav(file: File, a: Audio) {
+            val pcm = a.toPcm16(); val n = pcm.size * 2
+            file.parentFile?.mkdirs()
+            file.outputStream().buffered().use { o ->
+                fun le(v: Int, b: Int) { for (i in 0 until b) o.write((v shr (8 * i)) and 0xff) }
+                o.write("RIFF".toByteArray()); le(36 + n, 4); o.write("WAVEfmt ".toByteArray()); le(16, 4); le(1, 2); le(1, 2); le(a.sampleRate, 4); le(a.sampleRate * 2, 4); le(2, 2); le(16, 2)
+                o.write("data".toByteArray()); le(n, 4); for (s in pcm) le(s.toInt(), 2)
+            }
+        }
+    }
+}

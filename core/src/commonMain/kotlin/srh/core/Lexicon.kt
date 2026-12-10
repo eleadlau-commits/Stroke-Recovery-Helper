@@ -37,6 +37,9 @@ class Lexicon(
     fun lexeme(id: String) = lexemes[id]
     fun find(text: String): List<Lexeme> = index[norm(text)] ?: emptyList()
     fun findJyutping(syls: List<Syl>): List<Lexeme> = index[Jyutping.key(syls)] ?: emptyList()
+    private val byLang = lexemes.groupBy { it.lang }
+    /** Every lexeme of a language: the closed set that speech is checked against. */
+    fun lexemesOf(lang: Lang): List<Lexeme> = byLang[lang].orEmpty()
     fun lexemeFor(conceptId: String, lang: Lang): Lexeme? = byConcept[conceptId]?.firstOrNull { it.lang == lang }
 
     /** Relation of the response concept to the target concept ("response is the <kind> of target"). Same category = coordinate. */

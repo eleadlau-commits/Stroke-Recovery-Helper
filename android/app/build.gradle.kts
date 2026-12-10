@@ -3,6 +3,13 @@ plugins {
     kotlin("android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+// sherpa-onnx is a native library that is not on Maven Central. Drop its AAR in android/app/libs (docs/speech.md) and it is picked up here;
+// without it the app still builds and Speech check says what is missing.
+val sherpaAar: File? = file("libs").listFiles { f -> f.name.startsWith("sherpa-onnx") && f.extension == "aar" }?.maxByOrNull { it.name }
+// Only the character-to-Jyutping table is bundled as an asset (the model is far too big and goes on the phone separately).
+val copySpeechAssets = tasks.register<Copy>("copySpeechAssets") {
+    from("../../content/chars_jyutping.tsv"); into(layout.buildDirectory.dir("generated/speechAssets"))
+}
 android {
     namespace = "com.srh.helper"
     compileSdk = 35
@@ -10,6 +17,8 @@ android {
     buildFeatures { compose = true }
     // Share the engine source with the KMP core module until the core is consumed as a library.
     sourceSets["main"].java.srcDir("../../core/src/commonMain/kotlin")
+    sourceSets["main"].java.srcDir(if (sherpaAar != null) "src/sherpa/kotlin" else "src/nosherpa/kotlin")
+    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/speechAssets"))
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 }
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
@@ -20,4 +29,8 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.exifinterface:exifinterface:1.3.7")
     implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.documentfile:documentfile:1.0.1")
+    if (sherpaAar != null) implementation(files(sherpaAar))
 }
+
+tasks.configureEach { if (name.startsWith("merge") && name.endsWith("Assets")) dependsOn(copySpeechAssets) }
