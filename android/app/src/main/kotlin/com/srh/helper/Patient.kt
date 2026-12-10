@@ -44,7 +44,7 @@ import java.util.UUID
 /** Word to picture. The word is heard and shown; tap the picture. A miss shows the right picture, never a "wrong" message. */
 @Composable fun MatchScreen(c: Ctx, lang: Lang, onExit: () -> Unit) {
     val total = 12
-    val pool = remember { c.practiceIds() }
+    val pool = remember { c.matchPool() }
     val e = remember { ChoiceEngine(c.bank, c.lex, c.pick(total, lang, pool), lang, seed = (System.nanoTime() % 100000).toInt(), startSize = c.store.matchSize(lang), distractorPool = pool, clock = { c.now() }, sessionId = UUID.randomUUID().toString()) }
     var flash by remember { mutableStateOf<String?>(null) }
     var tick by remember { mutableIntStateOf(0) }

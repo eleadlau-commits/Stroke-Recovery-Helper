@@ -42,10 +42,13 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
     var clf: Classifier = Classifier(lex); private set
     fun reload() { bank = store.bank(); lex = bank.lexicon(); clf = Classifier(lex); version++ }
     /** Words in practice: switched on, category on, and with a real picture or emoji (no blank pictures in picture exercises). */
+    /** Items whose picture is misleading or near-identical to another item's: never used as Match targets or options until a better picture is added. */
+    val weakPictures = setOf("fridge", "pot", "cup", "tea", "vegetable", "mug", "cola", "drink_v", "wok", "cook_v", "shower", "wash", "eat", "restaurant", "open", "close")
+    fun matchPool(): List<String> = practiceIds().filter { it !in weakPictures || store.photoFile(it).exists() }
     fun practiceIds(): List<String> = bank.trainable.filter { id -> id !in store.disabled && bank.find(id)?.category !in store.disabledCats && store.hasRealPicture(id).or(TextBank.picture(id) != "❓") }
     val charPron: srh.speech.CharPron? by lazy { runCatching { srh.speech.CharPron.parse(appContext.assets.open("chars_jyutping.tsv").bufferedReader().use { it.readText() }) }.getOrNull() }
     /** Jyutping suggestion for Cantonese characters, one reading per character: the carer should check it. */
-    fun suggestJyutping(text: String): String = charPron?.pronounce(text.filter { isHan(it) })?.joinToString(" ") { it.sound + it.tone } ?: 
+    fun suggestJyutping(text: String): String = charPron?.pronounce(text.filter { isHan(it) })?.joinToString(" ") { it.sound + it.tone } ?: ""
     fun now() = System.currentTimeMillis()
     val log get() = store.readLog()
 
@@ -63,8 +66,10 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
     fun say(id: String, lang: Lang) {
         val own = store.audioFile(id, lang)
         if (own.exists() && own.length() > 0) { audio.play(own, null, lang); return }
+        // Phone voice beats the bundled placeholder voice, unless the carer prefers the bundled one for this word.
+        if (audio.ttsHas(lang) && id !in store.bundledPreferred) { audio.play(null, wordOf(id, lang), lang); return }
         val asset = store.assetAudioPath(id, lang)
-        if (asset != null && audio.playAsset(asset)) return
+        if (asset != null && id !in store.badVoice && audio.playAsset(asset)) return
         audio.play(null, wordOf(id, lang), lang)
     }
     fun hasVoice(id: String, lang: Lang) = store.audioFile(id, lang).let { it.exists() && it.length() > 0 } || store.assetAudioPath(id, lang) != null || audio.ttsHas(lang)

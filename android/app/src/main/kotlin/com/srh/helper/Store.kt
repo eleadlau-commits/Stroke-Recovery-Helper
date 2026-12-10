@@ -32,6 +32,11 @@ class Store(private val ctx: Context) {
     var favourites: Set<String>
         get() = prefs.getStringSet("fav", emptySet()) ?: emptySet()
         set(v) { prefs.edit().putStringSet("fav", v).apply() }
+    /** Words whose bundled (placeholder) voice the carer flagged as bad: never played. */
+    var badVoice: Set<String>
+        get() = prefs.getStringSet("badvoice", emptySet()) ?: emptySet()
+        set(v) { prefs.edit().putStringSet("badvoice", v).apply() }
+    val bundledPreferred: Set<String> get() = emptySet()
     var disabledCats: Set<String>
         get() = prefs.getStringSet("offcats", emptySet()) ?: emptySet()
         set(v) { prefs.edit().putStringSet("offcats", v).apply() }
@@ -65,7 +70,7 @@ class Store(private val ctx: Context) {
                             .putStringSet("disabled", set("disabled")).putStringSet("fav", set("fav")).putStringSet("offcats", set("offcats")).putString("custom", j.optString("custom")).apply() }
                     name.startsWith("photos/") -> { File(photoDir, File(name).name).writeBytes(bytes); n++ }
                     name.startsWith("audio/") -> { File(audioDir, File(name).name).writeBytes(bytes); n++ }
-                    name == "attempts.jsonl" -> { logFile.appendText(String(bytes).let { if (it.endsWith("\n")) it else it + "\n" }); }
+                    name == "attempts.jsonl" -> { val have = readLog().toHashSet(); val add = String(bytes).lines().filter { it.isNotBlank() && it !in have }; if (add.isNotEmpty()) append(add) }
                 }
             }
         }

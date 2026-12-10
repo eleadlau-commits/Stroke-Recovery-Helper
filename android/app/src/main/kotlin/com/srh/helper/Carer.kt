@@ -11,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -19,7 +20,7 @@ import androidx.core.content.FileProvider
 import srh.core.*
 import java.util.UUID
 
-enum class CarerRoute { HOME, SETTINGS, WORDS, ADD, CHECKIN, PROGRESS, BACKUP, HELP }
+enum class CarerRoute { HOME, SETTINGS, WORDS, ADD, CHECKIN, PROGRESS, BACKUP, CREDITS, HELP }
 
 /** Carer area: efficient lists and plain controls. Separate colours so it is obvious whose side you are on. */
 @Composable fun CarerArea(c: Ctx, onExit: () -> Unit, pickPhoto: (String, Boolean, () -> Unit) -> Unit, requestMic: ((Boolean) -> Unit) -> Unit, startCheck: (SessionMode, List<String>, Lang) -> Unit) {
@@ -35,7 +36,7 @@ enum class CarerRoute { HOME, SETTINGS, WORDS, ADD, CHECKIN, PROGRESS, BACKUP, H
         Spacer(Modifier.height(8.dp))
         when (route) {
             CarerRoute.HOME -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                listOf("Settings" to CarerRoute.SETTINGS, "Word library (search, photos, voices, on/off)" to CarerRoute.WORDS, "Add a word" to CarerRoute.ADD, "Check-in (measure, no hints)" to CarerRoute.CHECKIN, "Progress" to CarerRoute.PROGRESS, "Backup and restore" to CarerRoute.BACKUP, "How to use" to CarerRoute.HELP)
+                listOf("Settings" to CarerRoute.SETTINGS, "Word library (search, photos, voices, on/off)" to CarerRoute.WORDS, "Add a word" to CarerRoute.ADD, "Check-in (measure, no hints)" to CarerRoute.CHECKIN, "Progress" to CarerRoute.PROGRESS, "Backup and restore" to CarerRoute.BACKUP, "Credits and licences" to CarerRoute.CREDITS, "How to use" to CarerRoute.HELP)
                     .forEach { (t, r) -> Button(onClick = { editId = null; route = r }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(t, fontSize = 18.sp) } }
                 OutlinedButton(onClick = { shareLog(c) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Share practice log", fontSize = 18.sp) }
             }
@@ -43,6 +44,12 @@ enum class CarerRoute { HOME, SETTINGS, WORDS, ADD, CHECKIN, PROGRESS, BACKUP, H
             CarerRoute.WORDS -> WordsPane(c, pickPhoto, requestMic) { editId = it; route = CarerRoute.ADD }
             CarerRoute.ADD -> AddPane(c, editId) { editId = null; route = CarerRoute.WORDS }
             CarerRoute.BACKUP -> BackupPane(c)
+            CarerRoute.CREDITS -> Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Pictures: OpenMoji (CC BY-SA 4.0, openmoji.org). Some pictures may be ARASAAC pictograms (CC BY-NC-SA, non-commercial use only, by Gobierno de Aragón / Sergio Palao). Jyutping: ToJyutping, pycantonese, HKCanCor (CC BY 4.0). English sounds: CMU Pronouncing Dictionary. Placeholder voices: eSpeak NG (GPL). Full list: content/LICENSES.tsv in the project.", fontSize = 15.sp)
+                Text("This is a personal, non-commercial prototype. If it is ever sold, the non-commercial pictures must be replaced.", fontSize = 15.sp)
+                val ctx = LocalContext.current
+                OutlinedButton(onClick = { ctx.startActivity(Intent(ctx, com.srh.helper.speech.SpeechCheckActivity::class.java)) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Speech check (setup and test)", fontSize = 18.sp) }
+            }
             CarerRoute.CHECKIN -> CheckInPane(c, startCheck)
             CarerRoute.PROGRESS -> ProgressPane(c)
             CarerRoute.HELP -> Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -127,6 +134,7 @@ enum class CarerRoute { HOME, SETTINGS, WORDS, ADD, CHECKIN, PROGRESS, BACKUP, H
                                 }) { Text(if (rec) "Stop" else (if (l == Lang.YUE) "廣東話" else "English") + (if (own) " ✓" else " 🎙")) }
                                 TextButton(onClick = { c.say(w.id, l) }) { Text("▶ " + if (l == Lang.YUE) "粵" else "EN") }
                             }
+                            TextButton(onClick = { c.store.badVoice = if (w.id in c.store.badVoice) c.store.badVoice - w.id else c.store.badVoice + w.id; tick++ }) { Text(if (w.id in c.store.badVoice) "Voice flagged ✓" else "Flag bad voice") }
                             if (mine) { TextButton(onClick = { edit(w.id) }) { Text("Edit") }; TextButton(onClick = { confirmDelete = w.id }) { Text("Delete") } }
                         }
                     }
