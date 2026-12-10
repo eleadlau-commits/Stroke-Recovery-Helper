@@ -59,6 +59,10 @@ class GameSettings(ctx: Context) {
     var leftCue: Boolean
         get() = prefs.getBoolean("leftCue", true)
         set(v) { prefs.edit().putBoolean("leftCue", v).apply() }
+    /** Which script the Writing game practises: "AUTO" follows the patient's language, or "YUE" (Chinese) or "EN" (English letters). */
+    var writeLang: String
+        get() = prefs.getString("writeLang", "AUTO") ?: "AUTO"
+        set(v) { prefs.edit().putString("writeLang", v).apply() }
     /** Severe difficulty: two choices only on every pick question. */
     var gentle: Boolean
         get() = prefs.getBoolean("gentle", false)
@@ -68,7 +72,7 @@ class GameSettings(ctx: Context) {
 
 private fun todayNow(): Today { val cal = java.util.Calendar.getInstance(); return Today(cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH) + 1, cal.get(java.util.Calendar.DAY_OF_MONTH)) }
 /** Games whose answers are written words or numbers: hidden from the home when the person works by sound and pictures only. */
-private val readingGames = setOf(Game.SCRIPT, Game.ORIENT, Game.STORY, Game.CALC, Game.SENTENCE, Game.CLOCK, Game.MONEY, Game.MATCHCLOCK, Game.WRITE, Game.DESCRIBE)
+private val readingGames = setOf(Game.ANSWER, Game.SCRIPT, Game.ORIENT, Game.STORY, Game.CALC, Game.SENTENCE, Game.CLOCK, Game.MONEY, Game.MATCHCLOCK, Game.WRITE, Game.DESCRIBE)
 private fun startLevel(c: Ctx, g: Game) = GameLog.levels(c.log)[g] ?: 1
 private fun seed() = (System.nanoTime() % 1_000_000).toInt()
 
@@ -128,7 +132,7 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
         Family.PAIRS -> PairsScreen(c, lang, onExit, if (short) 1 else 2)
         Family.SCAN -> ScanScreen(c, lang, gs, onExit, if (short) 1 else 3)
         Family.SEQ -> SequenceScreen(c, lang, onExit, if (short) 2 else 4)
-        Family.WRITE -> WriteScreen(c, lang, onExit, if (short) 3 else 5)
+        Family.WRITE -> WriteScreen(c, lang, onExit, if (short) 3 else 5, when (gs.writeLang) { "YUE" -> Lang.YUE; "EN" -> Lang.EN; else -> lang })
         Family.RATE -> DescribeScreen(c, lang, onExit, if (short) 2 else 5)
     }
 }
@@ -174,16 +178,16 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
     Canvas(Modifier.size(dp)) {
         val r = this.size.minDimension / 2f; val ctr = center
         drawCircle(Color.White, r); drawCircle(Ink, r, style = Stroke(6f))
-        val paint = android.graphics.Paint().apply { color = 0xFF22303C.toInt(); textSize = r * 0.24f; textAlign = android.graphics.Paint.Align.CENTER; isAntiAlias = true }
+        val paint = android.graphics.Paint().apply { color = 0xFF22303C.toInt(); textSize = r * 0.17f; textAlign = android.graphics.Paint.Align.CENTER; isAntiAlias = true }
         for (n in 1..12) {
             val a = Math.toRadians(n * 30.0)
-            drawContext.canvas.nativeCanvas.drawText("$n", ctr.x + (r * 0.78f * sin(a)).toFloat(), ctr.y - (r * 0.78f * cos(a)).toFloat() + paint.textSize / 3f, paint)
+            drawContext.canvas.nativeCanvas.drawText("$n", ctr.x + (r * 0.83f * sin(a)).toFloat(), ctr.y - (r * 0.83f * cos(a)).toFloat() + paint.textSize / 3f, paint)
         }
         fun hand(deg: Double, len: Float, w: Float) {
             val a = Math.toRadians(deg)
             drawLine(Ink, ctr, Offset(ctr.x + (len * sin(a)).toFloat(), ctr.y - (len * cos(a)).toFloat()), strokeWidth = w, cap = StrokeCap.Round)
         }
-        hand(((h % 12) + m / 60.0) * 30.0, r * 0.5f, 14f); hand(m * 6.0, r * 0.75f, 9f)
+        hand(((h % 12) + m / 60.0) * 30.0, r * 0.42f, 14f); hand(m * 6.0, r * 0.62f, 9f)
         drawCircle(Ink, 9f, ctr)
     }
 }
@@ -220,7 +224,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
 // ---------------------------------------------------------------- pick games
 
 @Composable fun PickScreen(c: Ctx, g: Game, lang: Lang, gs: GameSettings, onExit: () -> Unit, total: Int = 10) {
-    val e = remember { PickEngine(g, lang, startLevel(c, g), total, seed(), { c.now() }, UUID.randomUUID().toString(), gs.currency, if (g == Game.FAMILY) peopleCells(c) else emptyList(), todayNow(), gs.gentle) }
+    val e = remember { PickEngine(g, lang, startLevel(c, g), total, seed(), { c.now() }, UUID.randomUUID().toString(), gs.currency, if (g == Game.FAMILY) peopleCells(c) else emptyList(), todayNow(), gs.gentle, PackStore.get(c.appContext)) }
     var tick by remember { mutableIntStateOf(0) }
     var studied by remember { mutableStateOf<PickQ?>(null) }   // the shopping list or story the person has said they have read
     var again by remember { mutableStateOf(false) }           // show a hidden story again
@@ -297,7 +301,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
 // ---------------------------------------------------------------- order games
 
 @Composable fun OrderScreen(c: Ctx, g: Game, lang: Lang, onExit: () -> Unit, total: Int = 5) {
-    val e = remember { OrderEngine(g, lang, startLevel(c, g), total, seed(), { c.now() }, UUID.randomUUID().toString()) }
+    val e = remember { OrderEngine(g, lang, startLevel(c, g), total, seed(), { c.now() }, UUID.randomUUID().toString(), PackStore.get(c.appContext)) }
     var tick by remember { mutableIntStateOf(0) }
     var hint by remember { mutableStateOf<Int?>(null) }
     fun save() = c.store.append(e.drainLog())
@@ -515,6 +519,12 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
 
 // ---------------------------------------------------------------- writing
 
+/** The content pack's language tables (sentences, questions, role-plays, passages, links), read once from assets/pack.json; null if it cannot be read, and the games fall back to their own generated content. */
+object PackStore {
+    private var cache: PackContent? = null
+    fun get(ctx: Context): PackContent? = cache ?: runCatching { PackContent.parse(ctx.assets.open("pack.json").bufferedReader().use { it.readText() }) }.getOrNull().also { cache = it }
+}
+
 /** Stroke outlines for Traditional Chinese, read once from assets/strokes.txt (Make Me a Hanzi, Arphic Public License; see docs/writing.md). */
 object GlyphStore {
     private var cache: Map<String, GlyphData>? = null
@@ -540,9 +550,9 @@ private fun DrawScope.drawGlyph(g: GlyphData, paths: List<Path>, which: Collecti
 }
 
 /** Write by finger: trace with the next stroke lit, copy from a faint model, or write from memory. Nothing is marked wrong: a stroke that does not fit is just not kept. */
-@Composable fun WriteScreen(c: Ctx, lang: Lang, onExit: () -> Unit, total: Int = 5) {
-    val glyphs = remember { if (lang == Lang.YUE) GlyphStore.hanzi(c.appContext) else Strokes.letters }
-    val e = remember { WritingEngine(lang, startLevel(c, Game.WRITE), writeItems(c, lang), glyphs, total, seed(), { c.now() }, UUID.randomUUID().toString()) }
+@Composable fun WriteScreen(c: Ctx, lang: Lang, onExit: () -> Unit, total: Int = 5, script: Lang = lang) {
+    val glyphs = remember { if (script == Lang.YUE) GlyphStore.hanzi(c.appContext) else Strokes.letters }
+    val e = remember { WritingEngine(script, startLevel(c, Game.WRITE), writeItems(c, script), glyphs, total, seed(), { c.now() }, UUID.randomUUID().toString()) }
     var tick by remember { mutableIntStateOf(0) }
     var flash by remember { mutableIntStateOf(-1) }       // stroke just filled in for the person
     var showModel by remember { mutableStateOf(false) }
@@ -575,7 +585,8 @@ private fun DrawScope.drawGlyph(g: GlyphData, paths: List<Path>, which: Collecti
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Pic(c, q.item.concept, 96.dp)
                 Column {
-                    Text(if (e.wordComplete) q.item.text else q.item.text.take(e.charIndex) + "＿".repeat(q.glyphs.size - e.charIndex), fontSize = 30.sp)
+                    val hint = if (script == Lang.YUE && q.mode != WriteMode.RECALL) c.jyutpingOf(q.item.concept) else if (q.mode != WriteMode.RECALL) q.item.text else null
+                    if (hint != null) Text(hint, fontSize = 26.sp) else Text("○".repeat(q.glyphs.size - e.charIndex), fontSize = 26.sp)
                     BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.say(q.item.concept, lang) }
                 }
             }
@@ -615,6 +626,9 @@ private fun DrawScope.drawGlyph(g: GlyphData, paths: List<Path>, which: Collecti
 
 // ---------------------------------------------------------------- carer side
 
+/** The carer sets where a game starts: written to the log like a finished session, so it is the level used next time. */
+private fun levelEvent(c: Ctx, g: Game, level: Int) = "{\"type\":\"gamelevel\",\"session\":\"carer\",\"at\":${c.now()},\"concept\":\"${g.name}\",\"lang\":\"${c.store.lang}\",\"game\":\"${g.name}\",\"level\":$level,\"asked\":0,\"correct\":0}"
+
 /** Carer: switch games on or off, choose currency and the left cue, and see how each game is going. */
 @Composable fun GamesCarerPane(c: Ctx) {
     val gs = remember { GameSettings(c.appContext) }
@@ -622,7 +636,9 @@ private fun DrawScope.drawGlyph(g: GlyphData, paths: List<Path>, which: Collecti
     var cur by remember { mutableStateOf(gs.currency) }
     var cue by remember { mutableStateOf(gs.leftCue) }
     var gentle by remember { mutableStateOf(gs.gentle) }
-    val summary = remember { GameLog.summary(c.log).associateBy { it.game } }
+    var wl by remember { mutableStateOf(gs.writeLang) }
+    var ver by remember { mutableIntStateOf(0) }
+    val summary = remember(ver) { GameLog.summary(c.log).associateBy { it.game } }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Switch off any game that is not suitable. Levels adapt by themselves and are remembered per game. These are practice tasks; do not expect them to improve daily-life ability unless they resemble what the person needs to do.", fontSize = 14.sp)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -639,6 +655,12 @@ private fun DrawScope.drawGlyph(g: GlyphData, paths: List<Path>, which: Collecti
             Text("Gentle mode: two choices only (for severe difficulty)", fontSize = 15.sp, modifier = Modifier.weight(1f))
             Switch(checked = gentle, onCheckedChange = { gentle = it; gs.gentle = it })
         }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Writing in:", fontSize = 15.sp)
+            listOf("AUTO" to "Patient's language", "YUE" to "Chinese", "EN" to "English").forEach { (k, label) ->
+                if (k == wl) Button(onClick = {}) { Text(label, fontSize = 13.sp) } else OutlinedButton(onClick = { wl = k; gs.writeLang = k }) { Text(label, fontSize = 13.sp) }
+            }
+        }
         HorizontalDivider()
         Section.values().forEach { sec ->
             Text(sec.title.en, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
@@ -649,6 +671,12 @@ private fun DrawScope.drawGlyph(g: GlyphData, paths: List<Path>, which: Collecti
                         Text("${g.emoji} ${g.title.en}", fontSize = 16.sp)
                         if (s != null && s.questions > 0) Text("Level ${s.level}/4 · ${s.sessions} sessions · ${s.recentPercent}% · ${s.note}" + (if (s.leftSec != null && s.rightSec != null) " · L %.1fs R %.1fs".format(s.leftSec, s.rightSec) else ""), fontSize = 12.sp)
                         else Text("Not played yet", fontSize = 12.sp)
+                    }
+                    val lv = (summary[g]?.level ?: 1)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { if (lv > 1) { c.store.append(listOf(levelEvent(c, g, lv - 1))); ver++ } }) { Text("−", fontSize = 20.sp) }
+                        Text("L$lv", fontSize = 15.sp)
+                        TextButton(onClick = { if (lv < g.maxLevel) { c.store.append(listOf(levelEvent(c, g, lv + 1))); ver++ } }) { Text("+", fontSize = 20.sp) }
                     }
                     Switch(checked = g !in off, onCheckedChange = { on -> off = if (on) off - g else off + g; gs.disabled = off })
                 }

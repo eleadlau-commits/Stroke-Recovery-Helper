@@ -38,7 +38,7 @@ abstract class GameBase(val game: Game, val lang: Lang, startLevel: Int, protect
 /** Pick-the-right-picture games: pattern, odd one out, categories, links, webs, actions, yes/no, instructions, role-plays, clock, money. */
 class PickEngine(
     game: Game, lang: Lang, startLevel: Int, val total: Int = 10, seed: Int = 1, clock: () -> Long = { 0L }, sessionId: String = "pick",
-    private val currency: Currency = Currency.HKD, private val people: List<Cell> = emptyList(), private val today: Today = Today.DEFAULT, private val gentle: Boolean = false,
+    private val currency: Currency = Currency.HKD, private val people: List<Cell> = emptyList(), private val today: Today = Today.DEFAULT, private val gentle: Boolean = false, private val pack: PackContent? = null,
 ) : GameBase(game, lang, startLevel, clock, sessionId) {
     init { require(game.family == Family.PICK) }
     private val rng = Random(seed)
@@ -56,8 +56,8 @@ class PickEngine(
     fun current(): PickQ? {
         if (finished) return null
         cur?.let { return it }
-        var q = Gen.make(game, level, rng, currency, web, people, today).let { if (gentle) Gen.gentle(it, rng) else it }; var tries = 0
-        while (tries++ < 6 && sig(q) in recent) q = Gen.make(game, level, rng, currency, web, people, today).let { if (gentle) Gen.gentle(it, rng) else it }
+        var q = Gen.make(game, level, rng, currency, web, people, today, pack).let { if (gentle) Gen.gentle(it, rng) else it }; var tries = 0
+        while (tries++ < 6 && sig(q) in recent) q = Gen.make(game, level, rng, currency, web, people, today, pack).let { if (gentle) Gen.gentle(it, rng) else it }
         recent.addLast(sig(q)); if (recent.size > 4) recent.removeFirst()
         cur = q; step = 0; done.clear(); shownAt = clock()
         return q
@@ -85,7 +85,7 @@ class OrderQ(val title: T, val hero: String, val tokens: List<Cell>, val say: T 
 
 /** Put tiles in order: daily routines and sentences. A wrong tile just springs back; "show me" lights the next one. */
 class OrderEngine(
-    game: Game, lang: Lang, startLevel: Int, val total: Int = 5, seed: Int = 1, clock: () -> Long = { 0L }, sessionId: String = "order",
+    game: Game, lang: Lang, startLevel: Int, val total: Int = 5, seed: Int = 1, clock: () -> Long = { 0L }, sessionId: String = "order", private val pack: PackContent? = null,
 ) : GameBase(game, lang, startLevel, clock, sessionId) {
     init { require(game.family == Family.ORDER) }
     private val rng = Random(seed)
@@ -118,7 +118,8 @@ class OrderEngine(
             last = r.key
             return OrderQ(T("${r.title.yue}：排好步驟", "${r.title.en}: put the steps in order"), r.hero, r.steps)
         }
-        val pool = Content.sentences.filter { it.level == level }.ifEmpty { Content.sentences.filter { it.level <= level } }.filter { it.hero != last }.ifEmpty { Content.sentences }
+        val own = Content.sentences + (pack?.buildable(level.coerceAtMost(4), lang) ?: emptyList())
+        val pool = own.filter { it.level == level }.ifEmpty { own.filter { it.level <= level } }.filter { it.hero != last || it.hero == "💬" }.ifEmpty { own }
         val s = pool.pick(rng); last = s.hero
         val toks = (if (lang == Lang.YUE) s.yue else s.en).map { Cell("", it, it) }
         return OrderQ(T("砌好個句子", "Build the sentence"), s.hero, toks, T(s.yue.joinToString(""), s.en.joinToString(" ")))

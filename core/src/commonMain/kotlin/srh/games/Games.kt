@@ -16,6 +16,7 @@ enum class Game(val emoji: String, val title: T, val domain: String, val family:
     PATTERN("🔷", T("跟住係乜", "What fits"), "Patterns and reasoning", Family.PICK, "Complete a repeating pattern."),
     ODD("🧩", T("邊個唔同", "Odd one out"), "Patterns and reasoning", Family.PICK, "Find the one that is different."),
     CATEGORY("🗂️", T("邊個係", "Which one is"), "Semantic links", Family.PICK, "Pick the picture that belongs to a named group."),
+    ANSWER("❓", T("答問題", "Answer questions"), "Reading and conversation", Family.PICK, "Answer everyday questions: yes or no first, then who, what, where, why, how and when (content pack questions)."),
     LINK("🔗", T("邊個啱", "What goes with it"), "Semantic links", Family.PICK, "Pick what goes with a picture: use, place, pair or part."),
     WEB("🕸️", T("詞語網", "Word web"), "Semantic links", Family.PICK, "Build links around a word: what it is for, where it is, what goes with it."),
     ACTION("🏃", T("動作", "Actions"), "Language beyond nouns", Family.PICK, "Hear an action word and pick its picture."),
@@ -114,24 +115,25 @@ object Gen {
 
     private fun far(rng: Random, not: Set<String>, n: Int) = Content.words.values.filter { it.key !in not && !it.key.startsWith("a_") && !it.key.startsWith("p_") }.shuffled(rng).take(n)
 
-    fun make(game: Game, level: Int, rng: Random, cur: Currency, web: WebState, people: List<Cell> = emptyList(), today: Today = Today.DEFAULT): PickQ = when (game) {
+    fun make(game: Game, level: Int, rng: Random, cur: Currency, web: WebState, people: List<Cell> = emptyList(), today: Today = Today.DEFAULT, pack: PackContent? = null): PickQ = when (game) {
         Game.PATTERN -> {
             val p = pattern(level, rng)
             PickQ(game, level, T("乜嘢啱放喺空位？", "What fits in the gap?"), Stim.Row(p.full.mapIndexed { i, c -> if (i == p.gap) null else c }), p.options, listOf(p.answerIndex), labels = false)
         }
         Game.ODD -> odd(level, rng)
         Game.CATEGORY -> category(level, rng)
-        Game.LINK -> link(level, rng)
+        Game.LINK -> (if (pack != null && rng.nextInt(3) > 0) pack.link(level, rng) else null) ?: link(level, rng)
+        Game.ANSWER -> pack?.answer(level, rng) ?: yesno(level, rng)
         Game.WEB -> webQ(level, rng, web)
         Game.ACTION -> action(level, rng)
         Game.YESNO -> yesno(level, rng)
         Game.FOLLOW -> follow(level, rng)
-        Game.SCRIPT -> script(level, rng)
+        Game.SCRIPT -> script(level, rng, pack)
         Game.CLOCK -> clock(level, rng)
         Game.MATCHCLOCK -> matchClock(level, rng)
         Game.ORIENT -> Gen2.orient(level, rng, today)
         Game.CALC -> Gen2.calc(level, rng)
-        Game.STORY -> Gen2.story(level, rng)
+        Game.STORY -> (if (pack != null && rng.nextBoolean()) pack.passageQuestion(level, rng) else null) ?: Gen2.story(level, rng)
         Game.FAMILY -> family(level, rng, people)
         Game.SHOPPING -> shopping(level, rng)
         Game.MONEY -> money(level, rng, cur)
@@ -252,9 +254,10 @@ object Gen {
         return PickQ(Game.FOLLOW, level, T(yue, en), Stim.None, opts, ans, labels = level < 4)
     }
 
-    private fun script(level: Int, rng: Random): PickQ {
-        val e = Content.exchanges.pick(rng)
-        val far = Content.exchanges.filter { it !== e }.map { it.ok }.shuffled(rng)
+    private fun script(level: Int, rng: Random, pack: PackContent? = null): PickQ {
+        val exs = Content.exchanges + (pack?.exchanges(when (level) { 1 -> 1; 2 -> 2; else -> 3 }) ?: emptyList())
+        val e = exs.pick(rng)
+        val far = exs.filter { it !== e && it.ok.en != e.ok.en }.map { it.ok }.shuffled(rng)
         val wrong = when (level) { 1 -> far.take(1); 2 -> listOf(e.near); 3 -> listOf(e.near) + far.take(1); else -> listOf(e.near) + far.take(2) }
         val all = (listOf(e.ok) + wrong).map { Cell("", it.en, it.yue) }
         val order = all.indices.shuffled(rng)
