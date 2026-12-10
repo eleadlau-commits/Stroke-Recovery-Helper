@@ -18,11 +18,10 @@ import kotlinx.coroutines.delay
 import srh.core.*
 import java.util.UUID
 
-enum class Kind { MATCH, SAY, REPEAT, BUILD, PHRASES, BOARD, TOGETHER, CHAT }
 
 /** The patient's home: a few big tiles, nothing to set up. A long press on the small lock opens the carer area. */
 @OptIn(ExperimentalFoundationApi::class)
-@Composable fun PatientHome(c: Ctx, onStart: (Kind, Lang) -> Unit, onCarer: () -> Unit) {
+@Composable fun PatientHome(c: Ctx, onStart: (String, Lang) -> Unit, onCarer: () -> Unit) {
     var lang by remember { mutableStateOf(c.store.lang) }
     Column(Modifier.fillMaxSize().padding(20.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -30,9 +29,8 @@ enum class Kind { MATCH, SAY, REPEAT, BUILD, PHRASES, BOARD, TOGETHER, CHAT }
             BigButton("English", modifier = Modifier.weight(1f), soft = lang != Lang.EN) { lang = Lang.EN; c.store.lang = lang }
         }
         Spacer(Modifier.height(6.dp))
-        Kind.values().forEach { k ->
-            val (key, icon) = when (k) { Kind.MATCH -> "m.match" to "🖼️"; Kind.SAY -> "m.say" to "🗣️"; Kind.REPEAT -> "m.repeat" to "🔁"; Kind.BUILD -> "m.build" to "🔤"; Kind.PHRASES -> "m.phrases" to "💬"; Kind.BOARD -> "m.board" to "📣"; Kind.TOGETHER -> "m.together" to "🤝"; Kind.CHAT -> "m.chat" to "📷" }
-            BigButton(c.uiText(key, lang), icon, Modifier.fillMaxWidth().heightIn(min = 92.dp)) { onStart(k, lang) }
+        Modules.all.filter { it.onHome }.forEach { m ->
+            BigButton(c.uiText(m.titleKey, lang), m.icon, Modifier.fillMaxWidth().heightIn(min = 92.dp)) { onStart(m.id, lang) }
         }
         Spacer(Modifier.height(12.dp))
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {

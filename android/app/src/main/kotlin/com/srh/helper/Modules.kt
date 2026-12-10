@@ -1,0 +1,41 @@
+package com.srh.helper
+
+import androidx.compose.runtime.Composable
+import srh.core.Lang
+
+/** What a module needs from the shell: storage, audio, bank, engines, mic permission. */
+class Env(val ctx: Ctx, val requestMic: ((Boolean) -> Unit) -> Unit)
+
+/**
+ * One self-contained activity (game or exercise). To add one: implement this, add it to [Modules.all]; the home screen,
+ * navigation and logging pick it up. A module logs through the engines in core (append-only JSON lines) and must not
+ * touch other modules. `together` modules are carer-led and carry carer coaching on screen; they log as carer-rated.
+ */
+interface ActivityModule {
+    val id: String
+    val icon: String
+    /** Key in TextBank for the tile label (Cantonese and English). */
+    val titleKey: String
+    /** Shown on the patient home as a tile. */
+    val onHome: Boolean get() = true
+    @Composable fun Run(env: Env, lang: Lang, onExit: () -> Unit)
+}
+
+private class Simple(override val id: String, override val icon: String, override val titleKey: String, val body: @Composable (Env, Lang, () -> Unit) -> Unit) : ActivityModule {
+    @Composable override fun Run(env: Env, lang: Lang, onExit: () -> Unit) = body(env, lang, onExit)
+}
+
+object Modules {
+    /** Order here is the order of tiles on the patient home screen. */
+    val all: List<ActivityModule> = listOf(
+        Simple("match", "🖼️", "m.match") { e, l, x -> MatchScreen(e.ctx, l, x) },
+        Simple("say", "🗣️", "m.say") { e, l, x -> SayScreen(e.ctx, l, x) },
+        Simple("repeat", "🔁", "m.repeat") { e, l, x -> RepeatScreen(e.ctx, l, false, x, e.requestMic) },
+        Simple("build", "🔤", "m.build") { e, l, x -> BuildScreen(e.ctx, l, x) },
+        Simple("phrases", "💬", "m.phrases") { e, l, x -> RepeatScreen(e.ctx, l, true, x, e.requestMic) },
+        Simple("together", "🤝", "m.together") { e, l, x -> SayScreen(e.ctx, l, x, together = true) },
+        Simple("chat", "📷", "m.chat") { e, l, x -> ChatScreen(e.ctx, l, x) },
+        Simple("board", "📣", "m.board") { e, l, x -> BoardScreen(e.ctx, l, x) },
+    )
+    fun byId(id: String) = all.first { it.id == id }
+}

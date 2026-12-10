@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity() {
 
 private sealed interface Screen {
     data object Home : Screen
-    data class Play(val kind: Kind, val lang: Lang) : Screen
+    data class Play(val module: String, val lang: Lang) : Screen
     data object Carer : Screen
     data class Check(val mode: SessionMode, val items: List<String>, val lang: Lang) : Screen
 }
@@ -74,16 +74,7 @@ private sealed interface Screen {
             Box(Modifier.safeDrawingPadding()) {
                 when (s) {
                     Screen.Home -> PatientHome(c, { k, l -> screen = Screen.Play(k, l) }, { confirm = true })
-                    is Screen.Play -> when (s.kind) {
-                        Kind.MATCH -> MatchScreen(c, s.lang, exit)
-                        Kind.SAY -> SayScreen(c, s.lang, exit)
-                        Kind.REPEAT -> RepeatScreen(c, s.lang, false, exit, requestMic)
-                        Kind.PHRASES -> RepeatScreen(c, s.lang, true, exit, requestMic)
-                        Kind.BUILD -> BuildScreen(c, s.lang, exit)
-                        Kind.BOARD -> BoardScreen(c, s.lang, exit)
-                        Kind.TOGETHER -> SayScreen(c, s.lang, exit, together = true)
-                        Kind.CHAT -> ChatScreen(c, s.lang, exit)
-                    }
+                    is Screen.Play -> Modules.byId(s.module).Run(Env(c, requestMic), s.lang, exit)
                     Screen.Carer -> CarerArea(c, exit, pickPhoto, requestMic) { m, items, l -> screen = Screen.Check(m, items, l) }
                     is Screen.Check -> CheckSession(c, s.mode, s.items, s.lang) { screen = Screen.Carer }
                 }
