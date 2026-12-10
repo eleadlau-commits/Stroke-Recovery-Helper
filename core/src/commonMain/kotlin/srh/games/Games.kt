@@ -28,6 +28,21 @@ enum class Game(val emoji: String, val title: T, val domain: String, val family:
     MATCHCLOCK("⏰", T("邊個鐘", "Which clock"), "Number, money, time", Family.PICK, "Given a time in numbers, pick the clock that shows it."),
     MONEY("💰", T("數銀紙", "Count money"), "Number, money, time", Family.PICK, "Add up coins and notes (HKD or GBP, set by the carer).");
     val maxLevel get() = 4
+    /** Section on the patient's games screen. */
+    val section: Section get() = when (domain) {
+        "Attention" -> Section.ATTENTION
+        "Memory", "Memory (people)" -> Section.MEMORY
+        "Patterns and reasoning" -> Section.PATTERNS
+        "Semantic links" -> Section.WORDS
+        "Language beyond nouns" -> Section.LANGUAGE
+        "Daily-life sequencing" -> Section.DAILY
+        else -> Section.NUMBERS
+    }
+}
+
+enum class Section(val title: T) {
+    ATTENTION(T("留心", "Attention")), MEMORY(T("記憶", "Memory")), PATTERNS(T("圖案同推理", "Patterns and puzzles")),
+    WORDS(T("詞語同意思", "Words and meaning")), LANGUAGE(T("語言", "Language")), DAILY(T("日常生活", "Daily life")), NUMBERS(T("數字、錢、時間", "Numbers, money, time")),
 }
 
 sealed interface Stim {

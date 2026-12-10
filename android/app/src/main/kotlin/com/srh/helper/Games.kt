@@ -68,18 +68,24 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
     val order = remember(round) { GameLog.suggestOrder(c.log, gs.enabled()).filter { it != Game.FAMILY || peopleCells(c).size >= 2 } }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         TopBar(c.uiText("back", lang), onExit)
-        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            order.chunked(2).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    row.forEach { game ->
-                        Surface(onClick = { playing = game }, shape = RoundedCornerShape(24.dp), color = Sand, modifier = Modifier.weight(1f).heightIn(min = 124.dp)) {
-                            Column(Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                                Text(game.emoji, fontSize = 44.sp)
-                                Text(game.title.of(lang), fontSize = 22.sp, textAlign = TextAlign.Center)
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Section.values().forEach { sec ->
+                val inSec = order.filter { it.section == sec }
+                if (inSec.isNotEmpty()) {
+                    Text(sec.title.of(lang), fontSize = 22.sp, modifier = Modifier.padding(top = 8.dp))
+                    inSec.chunked(2).forEach { row ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            row.forEach { game ->
+                                Surface(onClick = { playing = game }, shape = RoundedCornerShape(20.dp), color = Sand, modifier = Modifier.weight(1f).heightIn(min = 84.dp)) {
+                                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        Text(game.emoji, fontSize = 32.sp)
+                                        Text(game.title.of(lang), fontSize = 20.sp)
+                                    }
+                                }
                             }
+                            if (row.size == 1) Spacer(Modifier.weight(1f))
                         }
                     }
-                    if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
         }
@@ -452,30 +458,31 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
     var cur by remember { mutableStateOf(gs.currency) }
     var cue by remember { mutableStateOf(gs.leftCue) }
     val summary = remember { GameLog.summary(c.log).associateBy { it.game } }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Games. Switch off any that are not suitable. Levels adapt by themselves and are remembered per game. These are practice tasks; do not expect them to improve daily-life ability unless they resemble what the person needs to do.", fontSize = 15.sp)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("Switch off any game that is not suitable. Levels adapt by themselves and are remembered per game. These are practice tasks; do not expect them to improve daily-life ability unless they resemble what the person needs to do.", fontSize = 14.sp)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Money in:", fontSize = 16.sp)
+            Text("Money in:", fontSize = 15.sp)
             Currency.values().forEach { k ->
                 if (k == cur) Button(onClick = {}) { Text(k.name) } else OutlinedButton(onClick = { cur = k; gs.currency = k }) { Text(k.name) }
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            Text("Bold bar down the left edge in Find them (helps with left-side neglect)", fontSize = 16.sp, modifier = Modifier.weight(1f))
+            Text("Bold left-edge bar in Find them (left-side neglect)", fontSize = 15.sp, modifier = Modifier.weight(1f))
             Switch(checked = cue, onCheckedChange = { cue = it; gs.leftCue = it })
         }
         HorizontalDivider()
-        Game.values().forEach { g ->
-            val s = summary[g]
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                Text(g.emoji, fontSize = 28.sp)
-                Column(Modifier.weight(1f)) {
-                    Text("${g.title.en}  ·  ${g.domain}", fontSize = 16.sp)
-                    Text(g.blurb, fontSize = 13.sp)
-                    if (s != null && s.questions > 0) Text("Level ${s.level} of 4 · ${s.sessions} sessions · last 20: ${s.recentPercent}% · ${s.note}", fontSize = 13.sp)
-                    if (s?.leftSec != null && s.rightSec != null) Text("Scanning time to clear: left %.1f s, right %.1f s".format(s.leftSec, s.rightSec), fontSize = 13.sp)
+        Section.values().forEach { sec ->
+            Text(sec.title.en, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
+            Game.values().filter { it.section == sec }.forEach { g ->
+                val s = summary[g]
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Column(Modifier.weight(1f)) {
+                        Text("${g.emoji} ${g.title.en}", fontSize = 16.sp)
+                        if (s != null && s.questions > 0) Text("Level ${s.level}/4 · ${s.sessions} sessions · ${s.recentPercent}% · ${s.note}" + (if (s.leftSec != null && s.rightSec != null) " · L %.1fs R %.1fs".format(s.leftSec, s.rightSec) else ""), fontSize = 12.sp)
+                        else Text("Not played yet", fontSize = 12.sp)
+                    }
+                    Switch(checked = g !in off, onCheckedChange = { on -> off = if (on) off - g else off + g; gs.disabled = off })
                 }
-                Switch(checked = g !in off, onCheckedChange = { on -> off = if (on) off - g else off + g; gs.disabled = off })
             }
         }
     }
