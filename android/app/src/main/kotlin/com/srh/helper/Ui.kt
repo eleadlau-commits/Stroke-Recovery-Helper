@@ -35,7 +35,7 @@ import srh.core.*
 
 /** Calm palette: soft cream and blue, no red or green anywhere, so nothing reads as right or wrong. */
 val Cream = Pal.Paper; val Ink = Pal.Ink; val Blue = Pal.Teal; val BlueSoft = Pal.TealSoft
-val Sand = Color(0xFFE8E0D0); val Gold = Color(0xFFE6B422); val CarerBg = Color(0xFFE9ECEF); val CarerInk = Color(0xFF3B4650)
+val Sand = Color(0xFFE8E0D0); val Gold = Color(0xFFEBCB8B); val CarerBg = Color(0xFFE9ECEF); val CarerInk = Color(0xFF3B4650)
 
 private val PatientType = Typography().let { t ->
     fun st(x: androidx.compose.ui.text.TextStyle) = x.copy(fontFamily = AtkinsonFamily)

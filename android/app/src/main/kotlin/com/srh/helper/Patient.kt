@@ -59,7 +59,7 @@ import java.util.UUID
                 contentAlignment = Alignment.Center) { LineIcon("🔒", 24.dp, Pal.Mute) }
         }
         var hint by remember { mutableStateOf(!c.store.hintSeen) }
-        if (hint) Surface(color = CarerBg, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+        if (hint) Surface(color = Pal.ClaySoft, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
             Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Carer: press and hold the lock to set up words, photos and voices.", fontSize = 15.sp, color = CarerInk, modifier = Modifier.weight(1f))
                 TextButton(onClick = { hint = false; c.store.hintSeen = true }) { Text("OK") }
@@ -192,7 +192,7 @@ import java.util.UUID
             Spacer(Modifier.weight(1f))
             if (together && p.stage != SupportStage.ERRORLESS && !p.modelOnly) {
                 // Discreet prompt for the carer only: wait, then the next cue.
-                Surface(color = CarerBg, shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                Surface(color = Pal.ClaySoft, shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                     Text("Carer: " + coach(p.cue, c.wordOf(p.conceptId, lang)), fontSize = 15.sp, color = CarerInk, modifier = Modifier.padding(10.dp))
                 }
                 Spacer(Modifier.height(8.dp))
@@ -353,7 +353,7 @@ private fun fb(key: String, lang: Lang) = TextBank.ui(key, lang)
         Text(c.wordOf(id, lang), fontSize = 44.sp, textAlign = TextAlign.Center)
         BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.say(id, lang) }
         Spacer(Modifier.height(10.dp))
-        Surface(color = CarerBg, shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+        Surface(color = Pal.ClaySoft, shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp)) {
                 Text("Carer: ask, then wait. Don't finish their word.", fontSize = 13.sp, color = CarerInk)
                 Text(prompts[q % prompts.size], fontSize = 22.sp, color = CarerInk)
