@@ -1,0 +1,64 @@
+package srh.core
+
+/** Cue ladder, next-support choice and scheduler rating. Rules, not an LLM: predictable and safe for vulnerable users. */
+
+enum class Cue { NONE, SEMANTIC, CARRIER_PHRASE, FIRST_SOUND, FIRST_SYLLABLE, TONE, WRITTEN_FORM, MODEL }
+enum class Exercise { NAMING, FEATURE_ANALYSIS, CONTRAST_PAIR, SOUND_NAMING, REPEAT, SENTENCE, REREAD, CARER_CHECK, BREAK }
+enum class SupportStage { ERRORLESS, VANISHING, CUED, EFFORTFUL }
+enum class Rating { AGAIN, HARD, GOOD, EASY }
+
+class Support(val cue: Cue, val exercise: Exercise, val messageKey: String)
+
+object Policy {
+    /** Cue ladder per language: Cantonese cues by syllable and tone, English by first sound. */
+    fun ladder(lang: Lang): List<Cue> = when (lang) {
+        Lang.YUE -> listOf(Cue.NONE, Cue.SEMANTIC, Cue.CARRIER_PHRASE, Cue.FIRST_SYLLABLE, Cue.WRITTEN_FORM, Cue.MODEL)
+        Lang.EN -> listOf(Cue.NONE, Cue.SEMANTIC, Cue.CARRIER_PHRASE, Cue.FIRST_SOUND, Cue.WRITTEN_FORM, Cue.MODEL)
+    }
+
+    fun nextCue(lang: Lang, cuesUsed: Int): Cue = ladder(lang).let { it[minOf(cuesUsed + 1, it.lastIndex)] }
+
+    /** What to do after an attempt. Message keys are looked up in the (SLT-approved) text bank, never generated. */
+    fun support(r: Result, lang: Lang, cuesUsed: Int = 0): Support = when (r.primary) {
+        ErrorClass.CORRECT, ErrorClass.ACCEPTED_VARIANT -> Support(Cue.NONE, Exercise.NAMING, "praise.specific")
+        ErrorClass.TRANSLATION_EQUIVALENT -> Support(Cue.NONE, Exercise.NAMING, "praise.other_language")
+        ErrorClass.TONE_ERROR -> Support(Cue.TONE, Exercise.SOUND_NAMING, "near.tone")
+        ErrorClass.PHONOLOGICAL -> Support(if (lang == Lang.YUE) Cue.FIRST_SYLLABLE else Cue.FIRST_SOUND, Exercise.SOUND_NAMING, "near.sound")
+        ErrorClass.MIXED -> Support(Cue.SEMANTIC, Exercise.CONTRAST_PAIR, "near.mixed")
+        ErrorClass.SEMANTIC -> when (r.relation) {
+            RelKind.COORDINATE, RelKind.SUBORDINATE -> Support(Cue.SEMANTIC, Exercise.CONTRAST_PAIR, "near.same_group")
+            else -> Support(Cue.SEMANTIC, Exercise.FEATURE_ANALYSIS, "near.related")
+        }
+        ErrorClass.SHARED_MORPHEME -> Support(Cue.SEMANTIC, Exercise.CONTRAST_PAIR, "near.shared_part")
+        ErrorClass.VISUAL -> Support(Cue.WRITTEN_FORM, Exercise.CONTRAST_PAIR, "near.look_alike")
+        ErrorClass.ORTHOGRAPHIC -> Support(Cue.WRITTEN_FORM, Exercise.REREAD, "near.writing")
+        ErrorClass.CIRCUMLOCUTION -> Support(Cue.CARRIER_PHRASE, Exercise.FEATURE_ANALYSIS, "credit.features")
+        ErrorClass.PERSEVERATION -> Support(Cue.NONE, Exercise.BREAK, "pause.switch")
+        ErrorClass.NEOLOGISM, ErrorClass.UNRELATED, ErrorClass.NO_RESPONSE -> Support(nextCue(lang, cuesUsed), Exercise.NAMING, "support.next_cue")
+        ErrorClass.UNRESOLVED -> Support(Cue.NONE, Exercise.CARER_CHECK, "carer.confirm")
+    }
+
+    /** Fast threshold from the person's own recent correct, uncued answers; null until there is enough data. */
+    fun fastThresholdMs(recentCorrectUncuedLatenciesMs: List<Long>): Long? =
+        recentCorrectUncuedLatenciesMs.takeLast(20).takeIf { it.size >= 5 }?.sorted()?.let { s ->
+            val med = if (s.size % 2 == 1) s[s.size / 2].toDouble() else (s[s.size / 2 - 1] + s[s.size / 2]) / 2.0
+            (1.5 * med).toLong()
+        }
+
+    const val DEFAULT_FAST_MS = 8000L
+
+    /**
+     * Scheduler rating for FSRS. Returns null when the attempt must not move the review interval:
+     * errorless-stage repeats are practice, not recall; unresolved attempts wait for a carer.
+     */
+    fun rating(r: Result, cuesUsed: Int, latencyMs: Long, stage: SupportStage, fastThresholdMs: Long? = null): Rating? {
+        if (stage == SupportStage.ERRORLESS || r.primary == ErrorClass.UNRESOLVED || r.needsConfirmation) return null
+        val fast = latencyMs <= (fastThresholdMs ?: DEFAULT_FAST_MS)
+        return when {
+            r.credit == Credit.FULL && cuesUsed == 0 -> if (fast) Rating.EASY else Rating.GOOD
+            r.credit == Credit.FULL && cuesUsed <= 2 -> Rating.HARD
+            r.credit == Credit.NEAR && cuesUsed <= 2 -> Rating.HARD
+            else -> Rating.AGAIN
+        }
+    }
+}
