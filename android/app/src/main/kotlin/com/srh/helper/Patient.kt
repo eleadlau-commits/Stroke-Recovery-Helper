@@ -161,7 +161,8 @@ import java.util.UUID
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable private fun PicButton(c: Ctx, id: String, size: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
-    Surface(onClick = onClick, shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp), color = Pal.Card, border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), shadowElevation = 2.dp, modifier = Modifier.padding(2.dp)) {
+    val guard = rememberTapGuard()
+    Surface(onClick = { if (guard()) onClick() }, shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp), color = Pal.Card, border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), shadowElevation = 2.dp, modifier = Modifier.padding(2.dp)) {
         Box(Modifier.padding(8.dp)) { Pic(c, id, size) }
     }
 }
