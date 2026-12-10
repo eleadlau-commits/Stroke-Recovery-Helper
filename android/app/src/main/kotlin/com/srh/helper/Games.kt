@@ -320,7 +320,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
             Surface(color = Sand, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 84.dp)) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(10.dp)) {
                     val shown = e.placed.map { q.tokens[it] }
-                    val text = if (shown.isEmpty()) "＿ ".repeat(q.tokens.size.coerceAtMost(6))
+                    val text = if (shown.isEmpty()) "○ ".repeat(q.tokens.size.coerceAtMost(6))
                     else shown.joinToString(if (g == Game.STEPS) "  ➜  " else if (lang == Lang.YUE) "" else " ") { it.glyph.ifEmpty { it.label(lang) } }
                     Text(text, fontSize = 34.sp, textAlign = TextAlign.Center)
                 }
@@ -630,6 +630,7 @@ private fun DrawScope.drawGlyph(g: GlyphData, paths: List<Path>, which: Collecti
 private fun levelEvent(c: Ctx, g: Game, level: Int) = "{\"type\":\"gamelevel\",\"session\":\"carer\",\"at\":${c.now()},\"concept\":\"${g.name}\",\"lang\":\"${c.store.lang}\",\"game\":\"${g.name}\",\"level\":$level,\"asked\":0,\"correct\":0}"
 
 /** Carer: switch games on or off, choose currency and the left cue, and see how each game is going. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable fun GamesCarerPane(c: Ctx) {
     val gs = remember { GameSettings(c.appContext) }
     var off by remember { mutableStateOf(gs.disabled) }
@@ -655,9 +656,9 @@ private fun levelEvent(c: Ctx, g: Game, level: Int) = "{\"type\":\"gamelevel\",\
             Text("Gentle mode: two choices only (for severe difficulty)", fontSize = 15.sp, modifier = Modifier.weight(1f))
             Switch(checked = gentle, onCheckedChange = { gentle = it; gs.gentle = it })
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Writing in:", fontSize = 15.sp)
-            listOf("AUTO" to "Patient's language", "YUE" to "Chinese", "EN" to "English").forEach { (k, label) ->
+        FlowRow(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Writing in:", fontSize = 15.sp, modifier = Modifier.align(Alignment.CenterVertically))
+            listOf("AUTO" to "Patient's", "YUE" to "Chinese", "EN" to "English").forEach { (k, label) ->
                 if (k == wl) Button(onClick = {}) { Text(label, fontSize = 13.sp) } else OutlinedButton(onClick = { wl = k; gs.writeLang = k }) { Text(label, fontSize = 13.sp) }
             }
         }
@@ -668,8 +669,11 @@ private fun levelEvent(c: Ctx, g: Game, level: Int) = "{\"type\":\"gamelevel\",\
                 val s = summary[g]
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                     Column(Modifier.weight(1f)) {
-                        Text("${g.emoji} ${g.title.en}", fontSize = 16.sp)
-                        if (s != null && s.questions > 0) Text("Level ${s.level}/4 · ${s.sessions} sessions · ${s.recentPercent}% · ${s.note}" + (if (s.leftSec != null && s.rightSec != null) " · L %.1fs R %.1fs".format(s.leftSec, s.rightSec) else ""), fontSize = 12.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            if (hasLineIcon(g.emoji)) LineIcon(g.emoji, 22.dp, Pal.TealDeep) else Text(g.emoji, fontSize = 18.sp)
+                            Text(g.title.en, fontSize = 16.sp)
+                        }
+                        if (s != null && s.questions > 0) Text("Level ${s.level}/${g.maxLevel} · ${s.sessions} sessions · ${s.recentPercent}% · ${s.note}" + (if (s.leftSec != null && s.rightSec != null) " · L %.1fs R %.1fs".format(s.leftSec, s.rightSec) else ""), fontSize = 12.sp)
                         else Text("Not played yet", fontSize = 12.sp)
                     }
                     val lv = (summary[g]?.level ?: 1)

@@ -45,7 +45,7 @@ object GameLog {
             val lv = mine.filter { it.type == "gamelevel" }.sortedBy { it.at }
             val recent = q.takeLast(20)
             val scan = if (g == Game.SCAN) q.takeLast(10).filter { it.left > 0 && it.right > 0 } else emptyList()
-            Summary(g, lv.count { it.asked > 0 }, q.size, q.count { it.correct == true }, lv.lastOrNull()?.level ?: 1, (q.lastOrNull()?.at ?: 0L),
+            Summary(g, maxOf(lv.count { it.asked > 0 }, if (q.isEmpty()) 0 else 1), q.size, q.count { it.correct == true }, (lv + q).maxByOrNull { it.at }?.level ?: 1, (q.lastOrNull()?.at ?: 0L),
                 if (recent.isEmpty()) 0 else recent.count { it.correct == true } * 100 / recent.size,
                 if (scan.isEmpty()) null else scan.map { it.leftMs }.average() / 1000.0, if (scan.isEmpty()) null else scan.map { it.rightMs }.average() / 1000.0)
         }
