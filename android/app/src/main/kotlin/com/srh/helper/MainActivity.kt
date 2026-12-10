@@ -3,7 +3,9 @@ package com.srh.helper
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
 import android.net.Uri
+import androidx.exifinterface.media.ExifInterface
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -74,7 +76,17 @@ private fun App(activity: ComponentActivity) {
         val id = pickFor
         if (uri != null && id != null && photoDir != null) {
             photoDir.mkdirs()
-            decodeScaled { activity.contentResolver.openInputStream(uri) }?.let { bmp ->
+            decodeScaled { activity.contentResolver.openInputStream(uri) }?.let { raw ->
+                // Phone photos carry a rotation flag that BitmapFactory ignores: apply it before saving.
+                val degrees = activity.contentResolver.openInputStream(uri)?.use {
+                    when (ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
+                        ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                        ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                        ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                        else -> 0f
+                    }
+                } ?: 0f
+                val bmp = if (degrees == 0f) raw else Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, Matrix().apply { postRotate(degrees) }, true)
                 File(photoDir, "$id.jpg").outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 90, it) }
                 photoTick++
             }
@@ -135,6 +147,8 @@ private fun HomeScreen(s: Settings, onChange: (Settings) -> Unit, @Suppress("UNU
             for (m in listOf(5, 10, 15, 20)) BigButton("$m", { onChange(Settings(s.targetLang, s.cueLang, s.uiLang, s.hand, m, s.strictLanguage)) }, Modifier.weight(1f), s.sessionMinutes != m)
         }
         Text("Photos (use the person's own things where possible)", fontSize = 18.sp)
+        val missing = DEFAULT_ITEMS.count { !hasPhoto(it) }
+        if (missing > 0) Text("$missing of ${DEFAULT_ITEMS.size} words still show a placeholder picture. Add real photos before the first session.", fontSize = 16.sp)
         for (id in DEFAULT_ITEMS) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("${TextBank.picture(id)}  $id" + if (hasPhoto(id)) "  ✓ photo" else "  (placeholder)", fontSize = 18.sp, modifier = Modifier.weight(1f))
             TextButton({ onPick(id) }, Modifier.heightIn(min = 48.dp)) { Text(if (hasPhoto(id)) "Replace photo" else "Add photo") }
