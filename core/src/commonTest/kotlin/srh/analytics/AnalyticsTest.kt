@@ -178,4 +178,28 @@ class AnalyticsTest {
         val s = Analytics.build(lines, env(now)).summary.joinToString("\n")
         assertTrue(s.contains("word mix changes")); assertFalse(s.contains("clearly")); assertFalse(Trend.values().any { it.word == "rising" || it.word == "falling" })
     }
+
+    @Test fun rangeFilterKeepsOverridesAndDropsOldLines() {
+        val old = att("a1", Lang.YUE, t0, "NONE"); val recent = att("a1", Lang.YUE, t0 + 10 * day, "NONE")
+        val ov = "{\"type\":\"override\",\"session\":\"s${(t0 + 10 * day) / day}\",\"id\":${n - 1},\"at\":${t0 + 11 * day},\"class\":\"CORRECT\",\"credit\":\"FULL\"}"
+        val kept = Insights.since(listOf(old, recent, ov), t0 + 5 * day); assertEquals(2, kept.size)
+        assertEquals(Credit.FULL, AttemptLog.parse(kept).single().credit); assertEquals(3, Insights.since(listOf(old, recent, ov), 0).size)
+    }
+
+    @Test fun kpisHaveSparklinesAndHonestCounts() {
+        val now = t0 + 10 * day
+        val lines = (0 until 25).map { att("a1", Lang.YUE, now - (it % 5) * day, if (it < 15) "FULL" else "NONE", cues = 1) }
+        val r = Analytics.build(lines, env(now)); val k = Insights.kpis(r)
+        val y = k.first { it.id == "named-YUE" }; assertEquals("60", y.value); assertTrue(y.sub.startsWith("15 of 25 · 95% CI")); assertEquals(12, y.spark.size); assertNotNull(y.spark.last())
+        assertEquals("–", k.first { it.id == "named-EN" }.value); assertEquals("1.0", k.first { it.id == "cues" }.value)
+    }
+
+    @Test fun findingsAreShortAndFlagWhatNeedsALook() {
+        val empty = Insights.findings(Analytics.build(emptyList(), env(t0))); assertEquals("No practice yet", empty.single().head)
+        val now = t0 + 10 * day
+        val lines = (0 until 5).map { att("a2", Lang.YUE, now - day + it, "NONE", "PHONOLOGICAL") }
+        val f = Insights.findings(Analytics.build(lines, env(now)))
+        assertTrue(f.any { it.tone == Tone.WATCH && it.head == "No check-in yet" }); assertTrue(f.any { it.head == "Words to focus on" && it.body.contains("a2") })
+        assertTrue(f.all { it.head.length < 80 })
+    }
 }

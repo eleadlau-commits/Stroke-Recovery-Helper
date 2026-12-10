@@ -3,6 +3,7 @@ package com.srh.helper
 import android.content.Intent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,7 +16,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -27,51 +34,87 @@ import srh.core.*
 import srh.games.Game
 
 /*
- * Carer analytics. Deliberately unlike the patient side: dense, numeric, every percentage next to its count,
- * small samples marked, no colour that says good or bad. All arithmetic is in core (srh.analytics, JVM-tested);
- * this file only lays it out. Two series colours only: Cantonese blue, English orange.
+ * Carer analytics, laid out like a clinical dashboard: filters on top, then KPI cards with sparklines, short findings,
+ * charts (axes, units, 95% bands, tap for the week's numbers), and tables. All arithmetic is in core (srh.analytics,
+ * JVM-tested); this file only draws it. Two series colours (validated blue/orange, never red/green); a legend and
+ * readout always name the series, so colour is never the only cue.
  */
-private val YueColor = Color(0xFF2F6690)
-private val EnColor = Color(0xFFB8631A)
+private val YueColor = Color(0xFF257DE0)
+private val EnColor = Color(0xFFF47230)
+private val Amber = Color(0xFF9A6700)
 private fun langColor(l: Lang) = if (l == Lang.YUE) YueColor else EnColor
 
-private enum class ATab(val label: String) { SUMMARY("Summary"), NAMING("Naming"), CHECKINS("Check-ins"), ERRORS("Errors"), WORDS("Words"), GAMES("Games"), PRACTICE("Practice"), EXPORT("Export") }
+private enum class ATab(val label: String) { OVERVIEW("Overview"), CHARTS("Charts"), CHECKINS("Check-ins"), TABLES("Tables"), WORDS("Words"), GAMES("Games"), EXPORT("Export") }
+private enum class Range(val label: String, val weeks: Int?) { W4("4 weeks", 4), W12("12 weeks", 12), ALL("All", null) }
 
 @Composable fun AnalyticsHome(c: Ctx) {
     val tz = remember { java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis()).toLong() }
-    val report by produceState<Report?>(null, c.version) {
+    var range by remember { mutableStateOf(Range.W12) }
+    var langSel by remember { mutableStateOf<Lang?>(null) }
+    var tab by remember { mutableStateOf(ATab.OVERVIEW) }
+    val report by produceState<Report?>(null, c.version, range) {
         val lines = c.log; val now = c.now()
+        val from = range.weeks?.let { w -> (Stats.weekStartDay(Stats.week(now, tz) - w + 1) * DAY_MS) - tz } ?: 0L
         value = withContext(Dispatchers.Default) {
-            Analytics.build(lines, AnalyticsEnv(now, tz, { id -> c.bank.find(id)?.category ?: "other" }, { id, l -> c.wordOf(id, l) }, c.bank.probes.toSet(), c.practiceIds()))
+            Analytics.build(Insights.since(lines, from), AnalyticsEnv(now, tz, { id -> c.bank.find(id)?.category ?: "other" }, { id, l -> c.wordOf(id, l) }, c.bank.probes.toSet(), c.practiceIds()))
         }
     }
-    var tab by remember { mutableStateOf(ATab.SUMMARY) }
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            ATab.values().forEach { t -> FilterChip(selected = tab == t, onClick = { tab = t }, label = { Text(t.label, fontSize = 14.sp) }) }
+        FadeRow {
+          Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Range.values().forEach { FilterChip(selected = range == it, onClick = { range = it }, label = { Text(it.label, fontSize = 13.sp) }) }
+            Text("│", color = muted)
+            FilterChip(selected = langSel == null, onClick = { langSel = null }, label = { Text("Both languages", fontSize = 13.sp) })
+            FilterChip(selected = langSel == Lang.YUE, onClick = { langSel = Lang.YUE }, label = { Text("廣東話", fontSize = 13.sp) })
+            FilterChip(selected = langSel == Lang.EN, onClick = { langSel = Lang.EN }, label = { Text("English", fontSize = 13.sp) })
+          }
         }
+        FadeRow {
+          Row(Modifier.horizontalScroll(rememberScrollState())) {
+            ATab.values().forEach { t -> TextButton(onClick = { tab = t }) { Text(t.label, fontSize = 14.sp, fontWeight = if (tab == t) FontWeight.Bold else FontWeight.Normal, color = if (tab == t) MaterialTheme.colorScheme.primary else muted) } }
+          }
+        }
+        HorizontalDivider()
         Spacer(Modifier.height(6.dp))
         val r = report
         if (r == null) { Text("Reading the practice log…", fontSize = 14.sp); return@Column }
-        if (r.attempts.isEmpty() && r.volume.activeDays == 0) { Text("Nothing has been practised yet. Analytics fills in as the patient practises and as check-ins are done.", fontSize = 15.sp); return@Column }
+        if (r.attempts.isEmpty() && r.volume.activeDays == 0) { Text("Nothing in this range yet. Analytics fills in as the patient practises and as check-ins are done.", fontSize = 15.sp); return@Column }
+        val langs = if (langSel == null) Lang.values().toList() else listOf(langSel!!)
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
-            when (tab) {
-                ATab.SUMMARY -> item { SummaryTab(r) }
-                ATab.NAMING -> item { NamingTab(r) }
-                ATab.CHECKINS -> item { CheckInsTab(r) }
-                ATab.ERRORS -> item { ErrorsTab(r) }
-                ATab.WORDS -> item { WordsTab(r) }
-                ATab.GAMES -> item { GamesTab(r) }
-                ATab.PRACTICE -> item { PracticeTab(r) }
-                ATab.EXPORT -> item { ExportTab(c, r) }
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    when (tab) {
+                        ATab.OVERVIEW -> OverviewTab(r, langs)
+                        ATab.CHARTS -> ChartsTab(r, langs)
+                        ATab.CHECKINS -> CheckInsTab(r.copyLangs(langs))
+                        ATab.TABLES -> TablesTab(r, langs)
+                        ATab.WORDS -> WordsTab(r, langs)
+                        ATab.GAMES -> GamesTab(r)
+                        ATab.EXPORT -> ExportTab(c, r)
+                    }
+                }
             }
         }
     }
 }
 
 // ---------- small building blocks ----------
+/** A scrolling row with a fade on the right edge, so it is clear there is more to swipe to. */
+@Composable private fun FadeRow(content: @Composable () -> Unit) = Box(Modifier.fillMaxWidth()) {
+    content()
+    Box(Modifier.align(Alignment.CenterEnd).width(28.dp).height(40.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, MaterialTheme.colorScheme.background))))
+}
 private val muted @Composable get() = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.65f)
 
+/** The check-in tab shows only the languages selected. */
+private class Shown(val generalisation: List<Generalisation>, val env: AnalyticsEnv)
+private fun Report.copyLangs(l: List<Lang>) = Shown(generalisation.filter { it.lang in l }, env)
+
+@Composable private fun Section(t: String, sub: String? = null) = Column(Modifier.padding(top = 8.dp)) {
+    Text(t, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+    if (sub != null) Text(sub, fontSize = 12.sp, color = muted)
+    HorizontalDivider(Modifier.padding(top = 4.dp), color = muted.copy(alpha = 0.3f))
+}
 @Composable private fun H(t: String) = Text(t.uppercase(), fontSize = 12.sp, color = muted, modifier = Modifier.padding(top = 6.dp))
 @Composable private fun Note(t: String) = Text(t, fontSize = 12.sp, color = muted)
 @Composable private fun Card(content: @Composable ColumnScope.() -> Unit) = Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(8.dp), tonalElevation = 2.dp, modifier = Modifier.fillMaxWidth()) {
@@ -85,8 +128,10 @@ private val muted @Composable get() = MaterialTheme.colorScheme.onBackground.cop
         if (sub != null) Text(sub, fontSize = 11.sp, color = muted)
     }
 }
-@Composable private fun TRow(vararg cells: String, bold: Boolean = false, weights: List<Float> = cells.map { 1f }) = Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-    cells.forEachIndexed { i, s -> Text(s, fontSize = 13.sp, color = if (bold) muted else MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(weights[i])) }
+/** Table row: first column left, the rest right-aligned so numbers line up. Odd rows are shaded. */
+@Composable private fun TRow(vararg cells: String, bold: Boolean = false, weights: List<Float> = cells.map { 1f }, shade: Boolean = false) = Row(
+    Modifier.fillMaxWidth().then(if (shade) Modifier.background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f)) else Modifier).padding(vertical = 3.dp, horizontal = 2.dp)) {
+    cells.forEachIndexed { i, s -> Text(s, fontSize = 13.sp, fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal, color = if (bold) muted else MaterialTheme.colorScheme.onBackground, textAlign = if (i == 0) TextAlign.Start else TextAlign.End, modifier = Modifier.weight(weights[i])) }
 }
 
 /** A rate as a bar with its 95% interval as a whisker. The count is always printed beside it. */
@@ -102,217 +147,146 @@ private val muted @Composable get() = MaterialTheme.colorScheme.onBackground.cop
     }
 }
 
-private class Series(val name: String, val color: Color, val values: List<Double?>, val few: List<Boolean> = values.map { false }, val lo: List<Double?>? = null, val hi: List<Double?>? = null)
+// ---------- charts ----------
+/** One week on a chart: value, optional 95% band, hollow when under MIN_N attempts, optional volume bar. */
+private class Pt(val v: Double?, val lo: Double? = null, val hi: Double? = null, val few: Boolean = false, val bar: Double? = null)
+private class Ser(val name: String, val color: Color, val pts: List<Pt>)
 
-/** Weekly points (hollow when the week has few attempts), optional 95% interval bars, and an exponentially smoothed line. */
-@Composable private fun LineChart(weeks: List<Long>, series: List<Series>, yMin: Double, yMax: Double, fmt: (Double) -> String, height: Dp = 130.dp) {
-    val grid = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.12f)
-    Row(Modifier.fillMaxWidth()) {
-        Column(Modifier.height(height).width(34.dp), verticalArrangement = Arrangement.SpaceBetween) { Text(fmt(yMax), fontSize = 10.sp, color = muted); Text(fmt(yMin), fontSize = 10.sp, color = muted) }
-        Canvas(Modifier.weight(1f).height(height)) {
-            val n = weeks.size; val w = size.width; val h = size.height
+/**
+ * Weekly chart: y axis with units, light grid, 95% band, smoothed line, points (hollow = few attempts), optional volume bars on the
+ * baseline. Tap a week to read its exact numbers under the chart.
+ */
+@Composable private fun Chart(weeks: List<Long>, series: List<Ser>, yMin: Double, yMax: Double, fmt: (Double) -> String, height: Dp = 130.dp, detail: (Int) -> String) {
+    var sel by remember { mutableStateOf<Int?>(null) }
+    val grid = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.12f); val axis = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f)
+    val surface = MaterialTheme.colorScheme.surface
+    val n = weeks.size
+    val barMax = series.flatMap { it.pts }.mapNotNull { it.bar }.maxOrNull() ?: 0.0
+    Box(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(height).pointerInput(n) { detectTapGestures { o -> if (n > 0) { val i = (o.x / (size.width.toFloat() / n)).toInt().coerceIn(0, n - 1); sel = if (sel == i) null else i } } }) {
+            val pad = 10.dp.toPx(); val w = size.width; val ph = size.height - 2 * pad
             fun x(i: Int) = if (n <= 1) w / 2 else w * (i + 0.5f) / n
-            fun y(v: Double) = h - (((v - yMin) / (yMax - yMin)).coerceIn(0.0, 1.0)).toFloat() * h
-            for (t in 0..4) drawLine(grid, Offset(0f, h * t / 4), Offset(w, h * t / 4), 1f)
+            fun y(v: Double) = pad + ph * (1f - ((v - yMin) / (yMax - yMin)).coerceIn(0.0, 1.0).toFloat())
+            for (t in 0..4) drawLine(if (t == 4) axis else grid, Offset(0f, pad + ph * t / 4), Offset(w, pad + ph * t / 4), if (t == 4) 2f else 1f)
+            sel?.let { drawLine(axis, Offset(x(it), pad), Offset(x(it), pad + ph), 2f) }
+            if (barMax > 0) for (s in series) s.pts.forEachIndexed { i, p -> p.bar?.let { b ->
+                val bw = minOf(w / n * 0.4f, 10.dp.toPx()); val bh = (b / barMax).toFloat() * ph * 0.22f
+                drawRect(s.color.copy(alpha = 0.22f), Offset(x(i) - bw / 2 + (if (series.size > 1) (if (s === series.first()) -bw / 2 else bw / 2) else 0f), pad + ph - bh), Size(bw, bh))
+            } }
             for (s in series) {
-                val sm = Stats.ema(s.values); var prev: Offset? = null
-                for (i in 0 until n) {
-                    val v = s.values.getOrNull(i); val m = sm.getOrNull(i)
-                    if (m != null) { val p = Offset(x(i), y(m)); prev?.let { drawLine(s.color, it, p, 3f) }; prev = p }
-                    if (v != null) {
-                        val lo = s.lo?.getOrNull(i); val hi = s.hi?.getOrNull(i)
-                        if (lo != null && hi != null) drawLine(s.color.copy(alpha = 0.3f), Offset(x(i), y(hi)), Offset(x(i), y(lo)), 5f)
-                        if (s.few.getOrElse(i) { false }) drawCircle(s.color, 5f, Offset(x(i), y(v)), style = Stroke(2f)) else drawCircle(s.color, 5f, Offset(x(i), y(v)))
-                    }
+                // 95% band over runs of consecutive weeks; a lone week gets a vertical bar
+                var run = ArrayList<Int>()
+                fun flush() {
+                    if (run.size == 1) { val i = run[0]; drawLine(s.color.copy(alpha = 0.3f), Offset(x(i), y(s.pts[i].hi!!)), Offset(x(i), y(s.pts[i].lo!!)), 5f) }
+                    else if (run.size > 1) { val p = Path(); run.forEachIndexed { k, i -> if (k == 0) p.moveTo(x(i), y(s.pts[i].hi!!)) else p.lineTo(x(i), y(s.pts[i].hi!!)) }; run.reversed().forEach { i -> p.lineTo(x(i), y(s.pts[i].lo!!)) }; p.close(); drawPath(p, s.color.copy(alpha = 0.16f)) }
+                    run = ArrayList()
                 }
+                for (i in 0 until n) { val p = s.pts.getOrNull(i); if (p?.v != null && p.lo != null && p.hi != null) run.add(i) else flush() }
+                flush()
+                val sm = Stats.ema(s.pts.map { it.v }); var prev: Offset? = null
+                for (i in 0 until n) sm.getOrNull(i)?.let { m -> val o = Offset(x(i), y(m)); prev?.let { drawLine(s.color, it, o, 3f) }; prev = o }
+                for (i in 0 until n) { val p = s.pts.getOrNull(i) ?: continue; val v = p.v ?: continue
+                    drawCircle(surface, 6.5f, Offset(x(i), y(v)))
+                    if (p.few) drawCircle(s.color, 5f, Offset(x(i), y(v)), style = Stroke(2f)) else drawCircle(s.color, 5f, Offset(x(i), y(v))) }
             }
         }
+        // y-axis labels sit inside the plot, just above their gridline, so nothing is clipped at the edge
+        val padDp = 10.dp; val phDp = height - padDp * 2
+        for (i in 0..4) Text(fmt(yMin + (yMax - yMin) * (4 - i) / 4.0), fontSize = 10.sp, color = muted, modifier = Modifier.align(Alignment.TopStart).offset(x = 2.dp, y = padDp + phDp * i / 4 + (if (i == 0) 1.dp else (-13).dp)))
     }
-    Row(Modifier.fillMaxWidth().padding(start = 34.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(if (weeks.isEmpty()) "" else Dates.short(Stats.weekStartDay(weeks.first())), fontSize = 10.sp, color = muted)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { series.forEach { Text("● ${it.name}", fontSize = 10.sp, color = it.color) } }
-        Text(if (weeks.isEmpty()) "" else Dates.short(Stats.weekStartDay(weeks.last())), fontSize = 10.sp, color = muted)
+    // x axis: about five dated ticks
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        if (n > 0) { val step = maxOf(1, (n - 1) / 4); (0 until n step step).forEach { Text(Dates.short(Stats.weekStartDay(weeks[it])), fontSize = 10.sp, color = muted) } }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 2.dp)) {
+        series.forEach { Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(9.dp).background(it.color, CircleShape)); Text(" " + it.name, fontSize = 11.sp, color = muted) } }
+        Text("○ few attempts", fontSize = 11.sp, color = muted)
+    }
+    Text(sel?.let { detail(it) } ?: "Tap a week for its numbers.", fontSize = 12.sp, color = if (sel == null) muted else MaterialTheme.colorScheme.onBackground)
+}
+
+@Composable private fun Spark(values: List<Double?>, color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier.fillMaxWidth().height(28.dp)) {
+        val pts = values.mapIndexedNotNull { i, v -> v?.let { i to it } }
+        if (pts.isEmpty()) return@Canvas
+        val lo = pts.minOf { it.second }; val hi = pts.maxOf { it.second }; val n = values.size
+        fun o(i: Int, v: Double) = Offset(if (n <= 1) size.width / 2 else size.width * i / (n - 1), if (hi == lo) size.height / 2 else size.height - 3f - (size.height - 6f) * ((v - lo) / (hi - lo)).toFloat())
+        for (k in 1 until pts.size) drawLine(color, o(pts[k - 1].first, pts[k - 1].second), o(pts[k].first, pts[k].second), 3f)
+        drawCircle(color, 4f, o(pts.last().first, pts.last().second))
     }
 }
 
-private fun weekRange(r: Report, last: Int = 26): List<Long> {
-    val all = r.weekly.values.flatten().map { it.week } + r.games.flatMap { g -> g.weeks.map { it.week } }
-    if (all.isEmpty()) return emptyList()
-    val end = Stats.week(r.env.nowMs, r.env.tzOffsetMs); return (maxOf(all.min(), end - last + 1)..end).toList()
+@Composable private fun KpiCard(k: Kpi, modifier: Modifier) = Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp, shape = RoundedCornerShape(8.dp), modifier = modifier) {
+    Column(Modifier.padding(10.dp)) {
+        Text(k.label, fontSize = 11.sp, color = muted, maxLines = 2)
+        Row(verticalAlignment = Alignment.Bottom) { Text(k.value, fontSize = 26.sp, fontWeight = FontWeight.SemiBold); if (k.unit.isNotEmpty()) Text(" " + k.unit, fontSize = 13.sp, color = muted, modifier = Modifier.padding(bottom = 4.dp)) }
+        Spark(k.spark, k.lang?.let { langColor(it) } ?: MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f))
+        Text(k.sub, fontSize = 11.sp, color = muted)
+    }
 }
-private fun trendMark(t: Trend) = when (t) { Trend.UP -> "↑ higher later"; Trend.DOWN -> "↓ lower later"; Trend.FLAT -> "→ similar"; Trend.UNCLEAR -> "· too little data" }
-private fun cueMark(t: Trend) = when (t) { Trend.UP -> "↓ fewer cues needed later"; Trend.DOWN -> "↑ more cues needed later"; Trend.FLAT -> "→ similar"; Trend.UNCLEAR -> "· too little data" }
+
+@Composable private fun FindingRow(f: Finding) = Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Text(if (f.tone == Tone.WATCH) "◆" else "•", color = if (f.tone == Tone.WATCH) Amber else muted, fontSize = 14.sp, modifier = Modifier.width(14.dp))
+    Column {
+        if (f.tone == Tone.WATCH) Text("WORTH A LOOK", fontSize = 9.sp, color = Amber, fontWeight = FontWeight.Bold)
+        Text(f.head, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        if (f.body.isNotBlank()) Text(f.body, fontSize = 13.sp, color = muted)
+    }
+}
 
 // ---------- tabs ----------
-@Composable private fun SummaryTab(r: Report) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    Card { H("This week, in plain words"); r.summary.forEach { Text(it, fontSize = 14.sp) } }
-    H("Naming, practised words (cued practice)")
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        r.langs.forEach { s -> Tile(s.lang.display(), s.all.label().substringBefore(" ("), "${s.all.k} of ${s.all.n} · ${trendMark(s.trend)}", langColor(s.lang), Modifier.weight(1f)) }
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        r.langs.forEach { s -> Tile("${s.lang.display()} · last 14 days", if (s.recent.n == 0) "—" else "${s.recent.pct}%", if (s.recent.n == 0) "no practice" else "${s.recent.k} of ${s.recent.n}${if (s.recent.few) ", few data" else ""}", null, Modifier.weight(1f)) }
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Tile("Streak", "${r.volume.currentStreak} d", "longest ${r.volume.longestStreak}", null, Modifier.weight(1f))
-        Tile("Days practised", "${r.volume.activeDays}", null, null, Modifier.weight(1f))
-        Tile("Words secure", "${r.words.secure.size}", "struggling ${r.words.struggling.size}", null, Modifier.weight(1f))
-    }
-    if (r.volume.timedActivities > 0) {
-        val tw = Stats.week(r.env.nowMs, r.env.tzOffsetMs)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Tile("Time this week", fmtMinutes(r.volume.timeByWeek[tw] ?: 0L), "last week ${fmtMinutes(r.volume.timeByWeek[tw - 1] ?: 0L)}", null, Modifier.weight(1f))
-            Tile("Time, all", fmtMinutes(r.volume.totalTimeMs), "${r.volume.timedActivities} activities", null, Modifier.weight(1f))
+@Composable private fun OverviewTab(r: Report, langs: List<Lang>) {
+    Section("Key measures", "Within the selected range. Percentages come with counts; sparklines are weekly, last 12 weeks.")
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Insights.kpis(r).filter { it.lang?.let { l -> l in langs } ?: true }.chunked(2).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { KpiCard(it, Modifier.weight(1f)) }; if (row.size == 1) Spacer(Modifier.weight(1f)) }
         }
     }
-    Note("Percentages come with their counts. “Full” means the whole target word, as rated; near-misses are not counted as full. Trends are only called when the 95% intervals separate.")
-    r.sources.caveat?.let { Note("⚠ $it") }
-}
-
-@Composable private fun NamingTab(r: Report) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    val weeks = weekRange(r)
+    Section("Key findings", "Short, with counts. “Worth a look” is a prompt to check, not a judgement.")
+    Card { Insights.findings(r).forEach { FindingRow(it) } }
+    var open by remember { mutableStateOf(false) }
+    Section("Weekly narrative")
+    TextButton(onClick = { open = !open }) { Text(if (open) "Hide" else "Show the full written summary", fontSize = 13.sp) }
+    if (open) Card { r.summary.forEach { Text(it, fontSize = 13.sp) } }
     Note("Practice accuracy is a guide, not progress: the same words come round and the app favours weak ones. Check-ins on repeated word lists are the real measure.")
-    fun ser(l: Lang, f: (WeekPoint) -> Double?) = weeks.map { w -> r.weekly[l]?.firstOrNull { it.week == w }?.let(f) }
-    H("Named in full, per week (dots = weeks, bars = 95% interval, line = smoothed; hollow = under ${Stats.MIN_N} attempts)")
-    Card {
-        LineChart(weeks, Lang.values().map { l ->
-            val pts = weeks.map { w -> r.weekly[l]?.firstOrNull { it.week == w } }
-            Series(l.display(), langColor(l), pts.map { it?.rate?.p }, pts.map { it != null && it.n < Stats.MIN_N }, pts.map { it?.rate?.lo }, pts.map { it?.rate?.hi })
-        }, 0.0, 1.0, { "${(it * 100).toInt()}%" })
-    }
-    H("Cues needed per attempt (falling means more independent)")
-    Card { LineChart(weeks, Lang.values().map { l -> Series(l.display(), langColor(l), ser(l) { it.meanCues }) }, 0.0, maxOf(1.0, r.weekly.values.flatten().maxOfOrNull { it.meanCues ?: 0.0 } ?: 1.0), { it.toString().take(3) }) }
-    r.langs.forEach { Note("${it.lang.display()}: cues ${cueMark(it.cueTrend)} (mean ${it.meanCues?.let { m -> (kotlin.math.round(m * 10) / 10.0).toString() } ?: "n/a"})") }
-    H("Median time to a full answer (seconds; includes carer rating time when carer-rated)")
-    val maxL = (r.weekly.values.flatten().mapNotNull { it.medianLatencyMs }.maxOrNull() ?: 5000L) / 1000.0
-    Card { LineChart(weeks, Lang.values().map { l -> Series(l.display(), langColor(l), ser(l) { it.medianLatencyMs?.let { m -> m / 1000.0 } }) }, 0.0, maxOf(2.0, maxL), { "${it.toInt()}s" }) }
-    H("Week by week")
-    Card {
-        TRow("Week", "Lang", "Tries", "Full", "Cues", "Time", bold = true, weights = listOf(1.2f, 1f, .7f, 1.6f, .7f, .8f))
-        Lang.values().flatMap { l -> (r.weekly[l] ?: emptyList()).map { l to it } }.sortedWith(compareByDescending<Pair<Lang, WeekPoint>> { it.second.week }.thenBy { it.first }).take(24).forEach { (l, p) ->
-            TRow(Dates.short(p.startDay), if (l == Lang.YUE) "粵" else "EN", "${p.n}", "${p.full}/${p.n} ${p.rate.pct}%${if (p.n < Stats.MIN_N) "*" else ""}", p.meanCues?.let { (kotlin.math.round(it * 10) / 10.0).toString() } ?: "", p.medianLatencyMs?.let { "${it / 1000}s" } ?: "", weights = listOf(1.2f, 1f, .7f, 1.6f, .7f, .8f))
-        }
-        Note("* under ${Stats.MIN_N} attempts: an impression, not a measure.")
-    }
-    H("By category (practised words)")
-    Card {
-        TRow("Category", "Cantonese", "English", bold = true, weights = listOf(1.2f, 1.4f, 1.4f))
-        r.categories.take(20).forEach { c -> TRow(c.category, if (c.yue.n == 0) "–" else "${c.yue.pct}% (${c.yue.k}/${c.yue.n})", if (c.en.n == 0) "–" else "${c.en.pct}% (${c.en.k}/${c.en.n})", weights = listOf(1.2f, 1.4f, 1.4f)) }
-        Note("Categories with under ${Stats.MIN_N} attempts in a language are not comparable.")
-    }
-    H("Cantonese against English")
-    Card {
-        val y = r.langs.first { it.lang == Lang.YUE }; val e = r.langs.first { it.lang == Lang.EN }
-        Text(when {
-            y.all.n < Stats.MIN_N || e.all.n < Stats.MIN_N -> "Too few attempts in one language to compare."
-            y.all.clearlyAbove(e.all) -> "Practice accuracy is higher in Cantonese than English so far (the word mix differs)."
-            e.all.clearlyAbove(y.all) -> "Practice accuracy is higher in English than Cantonese so far (the word mix differs)."
-            else -> "No clear difference between the languages."
-        }, fontSize = 14.sp)
-        Note("Different word sets and amounts of practice in each language can create a gap on their own; check-ins on matched lists are the fair comparison.")
-    }
 }
 
-@Composable private fun CheckInsTab(r: Report) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    Note("Check-ins use no hints and no teaching, so they are the firm measure. Probe words are never practised: a rise there is the real carry-over signal.")
-    r.generalisation.forEach { g ->
+private fun pct(p: Double) = "${(p * 100).toInt()}%"
+
+@Composable private fun ChartsTab(r: Report, langs: List<Lang>) {
+    val weeks = remember(r) { Insights.weeks(r.env, 12).let { w -> val first = r.weekly.values.flatten().minOfOrNull { it.week } ?: w.first(); w.filter { it >= first }.ifEmpty { w } } }
+    fun pt(l: Lang, w: Long) = r.weekly[l]?.firstOrNull { it.week == w }
+    Section("Naming accuracy", "Share of attempts named in full, per week. Shaded band: 95% interval. Bars: attempts that week. Same 0–100% scale in each panel.")
+    langs.forEach { l ->
         Card {
-            Text(g.lang.display(), fontSize = 16.sp, color = langColor(g.lang))
-            Text(g.verdict, fontSize = 14.sp)
-            for ((title, all) in listOf("Practised words" to g.practised, "Probe words (never practised)" to g.probe)) {
-                H(title)
-                if (all.isEmpty()) Note("none yet")
-                for ((no, list) in all.groupBy { it.listNo }.toSortedMap()) {
-                    if (all.any { it.listNo != no }) Note("Word list $no (${list.first().n} words) · only check-ins on the same list are compared")
-                    list.forEachIndexed { i, ci ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(Dates.short(Stats.day(ci.at, r.env.tzOffsetMs)), fontSize = 13.sp, modifier = Modifier.width(56.dp))
-                            RateBar(Rate(ci.full, ci.n), langColor(g.lang), Modifier.weight(1f))
-                            Text("  ${ci.full}/${ci.n}" + if (ci.near > 0) " (+${ci.near} near)" else "", fontSize = 13.sp, modifier = Modifier.width(96.dp))
-                        }
-                        if (i > 0) { val d = ci.full - list[i - 1].full; val need = Progress.changeNeeded(minOf(ci.n, list[i - 1].n))
-                            Text("      " + (if (d >= need) "More named than last time" else if (d <= -need) "Fewer named than last time (a bad day can do this)" else "About the same as last time"), fontSize = 12.sp, color = muted) }
-                    }
-                    if (list.size >= 2) Note("A change of ${Progress.changeNeeded(minOf(list.first().n, list.last().n))} or more words is needed before it counts as more than chance.")
-                }
+            Text(l.display(), fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            Chart(weeks, listOf(Ser(l.display(), langColor(l), weeks.map { w -> pt(l, w)?.let { p -> Pt(p.rate.p, p.rate.lo, p.rate.hi, p.n < Stats.MIN_N, p.n.toDouble()) } ?: Pt(null) })), 0.0, 1.0, ::pct) { i ->
+                val p = pt(l, weeks[i]); if (p == null) "Week of ${Dates.short(Stats.weekStartDay(weeks[i]))}: no practice" else "Week of ${Dates.short(p.startDay)}: ${p.full} of ${p.n} = ${p.rate.pct}% (95% ${pct(p.rate.lo)}–${pct(p.rate.hi)})" + (if (p.n < Stats.MIN_N) " · few attempts" else "")
             }
         }
     }
-}
-
-@Composable private fun ErrorsTab(r: Report) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    Note("What the not-fully-correct answers were, as classified and as the carer corrected. Descriptive only; not a diagnosis.")
-    r.errors.forEach { p ->
-        Card {
-            Text("${p.lang.display()}: ${p.errors} of ${p.attempts} attempts were not fully correct", fontSize = 14.sp, color = langColor(p.lang))
-            if (p.errors == 0) Note("None yet.")
-            p.rows.forEach { row ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(row.bucket.label, fontSize = 13.sp, modifier = Modifier.weight(1.3f))
-                    RateBar(Rate(row.count, p.errors), langColor(p.lang), Modifier.weight(1f))
-                    Text("  ${row.count} (${(row.share * 100).toInt()}%)", fontSize = 13.sp, modifier = Modifier.width(80.dp))
-                }
-                if (row.earlyShare != null && row.lateShare != null) Note("      earlier ${(row.earlyShare!! * 100).toInt()}% → later ${(row.lateShare!! * 100).toInt()}% of errors")
-            }
-            if (p.errors in 1 until 2 * Stats.MIN_N) Note("Under ${2 * Stats.MIN_N} errors: shifts between earlier and later are not meaningful yet.")
-            if (p.rows.any { it.bucket == ErrorBucket.UNCONFIRMED }) Note("“Not yet confirmed” answers need a carer to confirm or correct them.")
-        }
-    }
-}
-
-@Composable private fun WordsTab(r: Report) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    val w = r.words
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Tile("Secure", "${w.secure.size}", "last 3 full, no cues", null, Modifier.weight(1f))
-        Tile("Struggling", "${w.struggling.size}", "≤ 2 of last 5", null, Modifier.weight(1f))
-        Tile("Not tried", "${w.untried}", "in practice set", null, Modifier.weight(1f))
-    }
-    H("Suggested next (struggling, worst first)")
+    Section("Cues per attempt", "Mean number of cues used. Falling means more independent.")
+    val maxCue = maxOf(1.0, r.weekly.values.flatten().maxOfOrNull { it.meanCues ?: 0.0 } ?: 1.0).let { kotlin.math.ceil(it) }
     Card {
-        if (w.struggling.isEmpty()) Note("No struggling words flagged. A word needs at least 3 tries before it is judged.")
-        w.struggling.take(15).forEach { x ->
-            Text("${r.env.word(x.concept, x.lang)} · ${x.lang.display()} · ${x.recentFull} of last ${x.recent} · ${x.attempts} tries", fontSize = 14.sp, color = langColor(x.lang))
-            Note("   ${x.topError?.label ?: ""}  ${x.suggestion ?: ""}")
+        Chart(weeks, langs.map { l -> Ser(l.display(), langColor(l), weeks.map { w -> Pt(pt(l, w)?.meanCues, few = (pt(l, w)?.n ?: 0) < Stats.MIN_N) }) }, 0.0, maxCue, { it.toString().take(3) }, 110.dp) { i ->
+            "Week of ${Dates.short(Stats.weekStartDay(weeks[i]))}: " + langs.joinToString(" · ") { l -> pt(l, weeks[i])?.let { p -> "${l.display()} ${p.meanCues?.let { m -> (kotlin.math.round(m * 10) / 10.0).toString() } ?: "–"} cues (${p.n} attempts)" } ?: "${l.display()} –" }
         }
     }
-    val imp = w.rows.filter { it.status == WordStatus.IMPROVING }
-    if (imp.isNotEmpty()) { H("Improving"); Card { imp.forEach { Text("${r.env.word(it.concept, it.lang)} · ${it.lang.display()} · ${it.recentFull} of last ${it.recent}", fontSize = 13.sp) } } }
-    val stale = w.secure.filter { it.stale }
-    if (stale.isNotEmpty()) { H("Secure but not seen for 3+ weeks: worth a recheck"); Card { Text(stale.joinToString(", ") { r.env.word(it.concept, it.lang) }, fontSize = 13.sp) } }
-    H("Secure words")
-    Card { Text(if (w.secure.isEmpty()) "None yet." else w.secure.joinToString(", ") { r.env.word(it.concept, it.lang) + if (it.lang == Lang.EN) " (EN)" else "" }, fontSize = 13.sp) }
-    Note("Judged from cued and effortful practice only, with carer corrections applied. Few tries means a word stays “learning”.")
-}
-
-@Composable private fun GamesTab(r: Report) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    val played = r.games.filter { it.weeks.isNotEmpty() }
-    if (played.isEmpty()) Note("No games played yet.")
-    played.forEach { g ->
-        Card {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("${g.game.emoji} ${g.game.title.en}", fontSize = 15.sp); Text(g.game.domain, fontSize = 12.sp, color = muted)
-            }
-            Text("Level ${g.firstLevel ?: 1} → ${g.lastLevel ?: 1} (best ${g.maxLevel ?: 1}) over ${g.sessions} session${if (g.sessions == 1) "" else "s"}", fontSize = 13.sp)
-            val weeks = weekRange(r)
-            LineChart(weeks, listOf(Series("right answers", YueColor, weeks.map { w -> g.weeks.firstOrNull { it.week == w }?.rate?.p }, weeks.map { w -> (g.weeks.firstOrNull { it.week == w }?.n ?: 0) < Stats.MIN_N },
-                weeks.map { w -> g.weeks.firstOrNull { it.week == w }?.rate?.lo }, weeks.map { w -> g.weeks.firstOrNull { it.week == w }?.rate?.hi })), 0.0, 1.0, { "${(it * 100).toInt()}%" }, 90.dp)
-            Note(g.note)
-            g.sideGapNote?.let { Text(it, fontSize = 13.sp) }
-            if (g.game == Game.SCAN) {
-                val sw = g.weeks.filter { it.leftMs != null && it.rightMs != null }.takeLast(6)
-                if (sw.isNotEmpty()) { TRow("Week", "Left", "Right", bold = true); sw.forEach { TRow(Dates.short(Stats.weekStartDay(it.week)), "${it.leftMs!! / 1000.0}s", "${it.rightMs!! / 1000.0}s") }; Note("Median seconds to clear each side. A persistent one-sided gap is worth mentioning to the therapist; one slow round is not.") }
-            }
+    Section("Time to a full answer", "Median seconds. Includes carer rating time when carer-rated.")
+    val maxT = maxOf(2.0, (r.weekly.values.flatten().mapNotNull { it.medianLatencyMs }.maxOrNull() ?: 4000L) / 1000.0).let { kotlin.math.ceil(it) }
+    Card {
+        Chart(weeks, langs.map { l -> Ser(l.display(), langColor(l), weeks.map { w -> Pt(pt(l, w)?.medianLatencyMs?.let { it / 1000.0 }, few = (pt(l, w)?.n ?: 0) < Stats.MIN_N) }) }, 0.0, maxT, { "${it.toInt()}s" }, 110.dp) { i ->
+            "Week of ${Dates.short(Stats.weekStartDay(weeks[i]))}: " + langs.joinToString(" · ") { l -> "${l.display()} ${pt(l, weeks[i])?.medianLatencyMs?.let { (it / 1000.0).toString().take(4) + "s" } ?: "–"}" }
         }
     }
+    Section("Error mix", "What the not-fully-correct answers were, as classified and corrected. Descriptive, not a diagnosis.")
+    ErrorsBlock(r, langs)
+    Section("Practice calendar", "Each square a day, last 12 weeks; darker = more activity.")
+    Heatmap(r)
 }
 
-@Composable private fun PracticeTab(r: Report) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+@Composable private fun Heatmap(r: Report) {
     val v = r.volume; val end = Stats.week(r.env.nowMs, r.env.tzOffsetMs)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Tile("Current streak", "${v.currentStreak} d", null, null, Modifier.weight(1f)); Tile("Longest", "${v.longestStreak} d", null, null, Modifier.weight(1f))
-        Tile("Days practised", "${v.activeDays}", v.lastDay?.let { "last ${Dates.short(it)}" }, null, Modifier.weight(1f))
-    }
-    H("Last 12 weeks (each square a day; darker = more activity)")
     Card {
         val ink = MaterialTheme.colorScheme.onBackground
         Row { Column { listOf("M", "T", "W", "T", "F", "S", "S").forEach { Text(it, fontSize = 9.sp, color = muted, modifier = Modifier.height(16.dp)) } }
@@ -326,18 +300,150 @@ private fun cueMark(t: Trend) = when (t) { Trend.UP -> "↓ fewer cues needed la
             }
         }
     }
-    H("Per week")
+}
+
+@Composable private fun TablesTab(r: Report, langs: List<Lang>) {
+    val wts = listOf(1.2f, 1f, .8f, 1.7f, .8f, .9f)
+    Section("Week by week", "* under ${Stats.MIN_N} attempts: an impression, not a measure.")
     Card {
-        TRow("Week", "Sessions", "Days", "Events", "Time", bold = true)
-        (end downTo maxOf(end - 11, v.sessionsByWeek.keys.minOrNull() ?: end)).forEach { w -> TRow(Dates.short(Stats.weekStartDay(w)), "${v.sessionsByWeek[w] ?: 0}", "${v.daysByWeek[w] ?: 0}", "${v.eventsByWeek[w] ?: 0}", v.timeByWeek[w]?.let { fmtMinutes(it) } ?: "–") }
-        Note("Events are every logged answer in any activity or game. Time is from activity start/end marks: each activity capped at 30 minutes, under 30 seconds ignored" + (if (v.unfinishedStarts > 0) ", and ${v.unfinishedStarts} activities with no end recorded are not counted." else "."))
-        if (v.timeByModule.isNotEmpty()) { H("Time by activity"); v.timeByModule.entries.sortedByDescending { it.value }.forEach { TRow(it.key, fmtMinutes(it.value)) } }
+        TRow("Week", "Lang", "Tries", "Full", "Cues", "Time", bold = true, weights = wts)
+        langs.flatMap { l -> (r.weekly[l] ?: emptyList()).map { l to it } }.sortedWith(compareByDescending<Pair<Lang, WeekPoint>> { it.second.week }.thenBy { it.first }).take(30).forEachIndexed { i, (l, p) ->
+            TRow(Dates.short(p.startDay), if (l == Lang.YUE) "粵" else "EN", "${p.n}", "${p.full}/${p.n} ${p.rate.pct}%${if (p.n < Stats.MIN_N) "*" else ""}", p.meanCues?.let { (kotlin.math.round(it * 10) / 10.0).toString() } ?: "", p.medianLatencyMs?.let { "${it / 1000}s" } ?: "", weights = wts, shade = i % 2 == 1)
+        }
     }
-    H("Who rated the answers")
+    Section("By category", "Categories under ${Stats.MIN_N} attempts in a language are not comparable.")
+    Card {
+        TRow("Category", "Cantonese", "English", bold = true, weights = listOf(1.2f, 1.4f, 1.4f))
+        r.categories.take(25).forEachIndexed { i, c -> TRow(c.category, if (c.yue.n == 0 || Lang.YUE !in langs) "–" else "${c.yue.pct}% (${c.yue.k}/${c.yue.n})", if (c.en.n == 0 || Lang.EN !in langs) "–" else "${c.en.pct}% (${c.en.k}/${c.en.n})", weights = listOf(1.2f, 1.4f, 1.4f), shade = i % 2 == 1) }
+    }
+    Section("Cantonese against English")
+    Card {
+        val y = r.langs.first { it.lang == Lang.YUE }; val e = r.langs.first { it.lang == Lang.EN }
+        Text(when {
+            y.all.n < Stats.MIN_N || e.all.n < Stats.MIN_N -> "Too few attempts in one language to compare."
+            y.all.clearlyAbove(e.all) -> "Practice accuracy is higher in Cantonese than English so far (the word mix differs)."
+            e.all.clearlyAbove(y.all) -> "Practice accuracy is higher in English than Cantonese so far (the word mix differs)."
+            else -> "No clear difference between the languages."
+        }, fontSize = 14.sp)
+        Note("Different word sets and amounts of practice can create a gap on their own; check-ins on matched lists are the fair comparison.")
+    }
+    Section("Who rated the answers")
     Card {
         val s = r.sources
-        listOf("Carer" to s.carer, "Patient (self-rated)" to s.self, "Speech check" to s.auto, "Other" to s.other).filter { it.second > 0 }.forEach { (n, k) -> Row(verticalAlignment = Alignment.CenterVertically) { Text(n, fontSize = 13.sp, modifier = Modifier.weight(1.2f)); RateBar(Rate(k, s.total), YueColor, Modifier.weight(1f)); Text("  $k", fontSize = 13.sp, modifier = Modifier.width(48.dp)) } }
+        listOf("Carer" to s.carer, "Patient (self-rated)" to s.self, "Speech check" to s.auto, "Other" to s.other).filter { it.second > 0 }.forEach { (n, k) -> Row(verticalAlignment = Alignment.CenterVertically) { Text(n, fontSize = 13.sp, modifier = Modifier.weight(1.2f)); RateBar(Rate(k, s.total), MaterialTheme.colorScheme.primary, Modifier.weight(1f)); Text("  $k", fontSize = 13.sp, modifier = Modifier.width(48.dp)) } }
         s.caveat?.let { Note("⚠ $it") }
+    }
+    Section("Time on task", "From activity start/end marks: each capped at 30 minutes, under 30 seconds ignored.")
+    Card {
+        val v = r.volume; val end = Stats.week(r.env.nowMs, r.env.tzOffsetMs)
+        TRow("Week", "Sessions", "Days", "Events", "Time", bold = true)
+        (end downTo maxOf(end - 11, v.sessionsByWeek.keys.minOrNull() ?: end)).forEachIndexed { i, w -> TRow(Dates.short(Stats.weekStartDay(w)), "${v.sessionsByWeek[w] ?: 0}", "${v.daysByWeek[w] ?: 0}", "${v.eventsByWeek[w] ?: 0}", v.timeByWeek[w]?.let { fmtMinutes(it) } ?: "–", shade = i % 2 == 1) }
+        if (v.unfinishedStarts > 0) Note("${v.unfinishedStarts} activities have no end recorded and are not counted.")
+        v.timeByModule.entries.sortedByDescending { it.value }.forEach { Note("${it.key}: ${fmtMinutes(it.value)}") }
+    }
+}
+
+private enum class WSort(val label: String) { WORST("Needs most work"), TRIES("Most tries"), ALPHA("A–Z") }
+
+@Composable private fun WordsTab(r: Report, langs: List<Lang>) {
+    val w = r.words; var sort by remember { mutableStateOf(WSort.WORST) }; var all by remember { mutableStateOf(false) }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Tile("Secure", "${w.secure.count { it.lang in langs }}", "last 3 full, no cues", null, Modifier.weight(1f))
+        Tile("Struggling", "${w.struggling.count { it.lang in langs }}", "≤ 2 of last 5", null, Modifier.weight(1f))
+        Tile("Not tried", "${w.untried}", "in practice set", null, Modifier.weight(1f))
+    }
+    Section("Suggested next", "Struggling words, worst first, with a suggestion by main error type.")
+    Card {
+        val st = w.struggling.filter { it.lang in langs }
+        if (st.isEmpty()) Note("No struggling words flagged. A word needs at least 3 tries before it is judged.")
+        st.take(12).forEach { x ->
+            Text("${r.env.word(x.concept, x.lang)} · ${x.lang.display()} · ${x.recentFull} of last ${x.recent} · ${x.attempts} tries", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            Note(listOfNotNull(x.topError?.label, x.suggestion).joinToString(" · "))
+        }
+    }
+    val stale = w.secure.filter { it.stale && it.lang in langs }
+    if (stale.isNotEmpty()) { Section("Secure but unseen for 3+ weeks", "Worth a recheck."); Card { Text(stale.joinToString(", ") { r.env.word(it.concept, it.lang) }, fontSize = 13.sp) } }
+    Section("All words")
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { WSort.values().forEach { FilterChip(selected = sort == it, onClick = { sort = it }, label = { Text(it.label, fontSize = 12.sp) }) } }
+    val rows = w.rows.filter { it.lang in langs }.let { l -> when (sort) {
+        WSort.WORST -> l.sortedWith(compareBy({ it.status.ordinal.let { o -> 3 - o } }, { it.recentFull.toDouble() / it.recent }, { -it.attempts }))
+        WSort.TRIES -> l.sortedByDescending { it.attempts }
+        WSort.ALPHA -> l.sortedBy { r.env.word(it.concept, it.lang) } } }
+    Card {
+        val cw = listOf(1.6f, .6f, .6f, .9f, 1.1f)
+        TRow("Word", "Lang", "Tries", "Last 5", "Status", bold = true, weights = cw)
+        rows.take(if (all) rows.size else 40).forEachIndexed { i, x -> TRow(r.env.word(x.concept, x.lang), if (x.lang == Lang.YUE) "粵" else "EN", "${x.attempts}", "${x.recentFull}/${x.recent}", x.status.label, weights = cw, shade = i % 2 == 1) }
+        if (rows.size > 40 && !all) TextButton(onClick = { all = true }) { Text("Show all ${rows.size}") }
+        if (rows.isEmpty()) Note("No words practised in this range.")
+    }
+    Note("Judged from cued and effortful practice only, with carer corrections applied. Few tries means a word stays “learning”.")
+}
+
+@Composable private fun GamesTab(r: Report) {
+    val played = r.games.filter { it.weeks.isNotEmpty() }
+    if (played.isEmpty()) Note("No games played in this range.")
+    val weeks = remember(r) { Insights.weeks(r.env, 12) }
+    played.forEach { g ->
+        Section("${g.game.emoji} ${g.game.title.en}", g.game.domain)
+        Card {
+            Text("Level ${g.firstLevel ?: 1} → ${g.lastLevel ?: 1} (best ${g.maxLevel ?: 1})" + if (g.sessions > 0) " over ${g.sessions} session${if (g.sessions == 1) "" else "s"}" else "", fontSize = 13.sp)
+            Chart(weeks, listOf(Ser("right answers", YueColor, weeks.map { w -> g.weeks.firstOrNull { it.week == w }?.let { Pt(it.rate.p, it.rate.lo, it.rate.hi, it.n < Stats.MIN_N, it.n.toDouble()) } ?: Pt(null) })), 0.0, 1.0, ::pct, 100.dp) { i ->
+                g.weeks.firstOrNull { it.week == weeks[i] }?.let { "Week of ${Dates.short(Stats.weekStartDay(it.week))}: ${it.correct} of ${it.n} right = ${it.rate.pct}%, mean level ${(kotlin.math.round(it.meanLevel * 10) / 10.0)}" } ?: "Week of ${Dates.short(Stats.weekStartDay(weeks[i]))}: not played"
+            }
+            Note(g.note)
+            g.sideGapNote?.let { Text(it, fontSize = 13.sp) }
+            if (g.game == Game.SCAN) {
+                val sw = g.weeks.filter { it.leftMs != null && it.rightMs != null }.takeLast(6)
+                if (sw.isNotEmpty()) { TRow("Week", "Left", "Right", bold = true); sw.forEachIndexed { i, it -> TRow(Dates.short(Stats.weekStartDay(it.week)), "${it.leftMs!! / 1000.0}s", "${it.rightMs!! / 1000.0}s", shade = i % 2 == 1) }; Note("Median seconds to clear each side. A persistent one-sided gap is worth mentioning to the therapist; one slow round is not.") }
+            }
+        }
+    }
+}
+
+@Composable private fun CheckInsTab(r: Shown) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Note("Check-ins use no hints and no teaching, so they are the firm measure. Probe words are never practised: a rise there is the real carry-over signal.")
+    r.generalisation.forEach { g ->
+        Card {
+            Text("● " + g.lang.display(), fontSize = 16.sp)
+            Text(g.verdict, fontSize = 14.sp)
+            for ((title, all) in listOf("Practised words" to g.practised, "Probe words (never practised)" to g.probe)) {
+                H(title)
+                if (all.isEmpty()) Note("none yet")
+                for ((no, list) in all.groupBy { it.listNo }.toSortedMap()) {
+                    if (list.any { it.near > 0 }) Note("“+n” = n more named nearly (not counted as full)")
+                    if (all.any { it.listNo != no }) Note("Word list $no (${list.first().n} words) · only check-ins on the same list are compared")
+                    list.forEachIndexed { i, ci ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(Dates.short(Stats.day(ci.at, r.env.tzOffsetMs)), fontSize = 13.sp, modifier = Modifier.width(56.dp))
+                            RateBar(Rate(ci.full, ci.n), langColor(g.lang), Modifier.weight(1f))
+                            Text("  ${ci.full}/${ci.n}" + if (ci.near > 0) " +${ci.near}" else "", fontSize = 13.sp, maxLines = 1, softWrap = false, modifier = Modifier.width(84.dp))
+                        }
+                        if (i > 0) { val d = ci.full - list[i - 1].full; val need = Progress.changeNeeded(minOf(ci.n, list[i - 1].n))
+                            Text("      " + (if (d >= need) "More named than last time" else if (d <= -need) "Fewer named than last time (a bad day can do this)" else "About the same as last time"), fontSize = 12.sp, color = muted) }
+                    }
+                    if (list.size >= 2) Note("A change of ${Progress.changeNeeded(minOf(list.first().n, list.last().n))} or more words is needed before it counts as more than chance.")
+                }
+            }
+        }
+    }
+}
+
+@Composable private fun ErrorsBlock(r: Report, langs: List<Lang>) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    r.errors.filter { it.lang in langs }.forEach { p ->
+        Card {
+            Text("${p.lang.display()}: ${p.errors} of ${p.attempts} attempts were not fully correct", fontSize = 14.sp)
+            if (p.errors == 0) Note("None yet.")
+            p.rows.forEach { row ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(row.bucket.label, fontSize = 13.sp, modifier = Modifier.weight(1.3f))
+                    RateBar(Rate(row.count, p.errors), langColor(p.lang), Modifier.weight(1f))
+                    Text("  ${row.count} (${(row.share * 100).toInt()}%)", fontSize = 13.sp, modifier = Modifier.width(80.dp))
+                }
+                if (row.earlyShare != null && row.lateShare != null) Note("      earlier ${(row.earlyShare!! * 100).toInt()}% → later ${(row.lateShare!! * 100).toInt()}% of errors")
+            }
+            if (p.errors in 1 until 2 * Stats.MIN_N) Note("Under ${2 * Stats.MIN_N} errors: shifts between earlier and later are not meaningful yet.")
+            if (p.rows.any { it.bucket == ErrorBucket.UNCONFIRMED }) Note("“Not yet confirmed” answers need a carer to confirm or correct them.")
+        }
     }
 }
 
