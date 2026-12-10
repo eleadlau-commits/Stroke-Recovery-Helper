@@ -82,7 +82,9 @@ class LangStat(val lang: Lang, val all: Rate, val recent: Rate, val meanCues: Do
 class CatStat(val category: String, val yue: Rate, val en: Rate) { val total get() = yue.n + en.n }
 class ErrorRow(val bucket: ErrorBucket, val count: Int, val share: Double, val earlyShare: Double?, val lateShare: Double?)
 class ErrorProfile(val lang: Lang, val attempts: Int, val errors: Int, val rows: List<ErrorRow>)
-class Generalisation(val lang: Lang, val practised: List<CheckIn>, val probe: List<CheckIn>, val verdict: String)
+/** One check-in session. [listNo] numbers the distinct word lists (1, 2, ...) within a mode and language; only check-ins on the same list are comparable. */
+class Check(val mode: String, val lang: Lang, val at: Long, val setKey: String, val listNo: Int, val n: Int, val full: Int, val near: Int)
+class Generalisation(val lang: Lang, val practised: List<Check>, val probe: List<Check>, val verdict: String)
 class Volume(val sessionsByWeek: Map<Long, Int>, val eventsByWeek: Map<Long, Int>, val daysByWeek: Map<Long, Int>, val perDay: Map<Long, Int>, val activeDays: Int, val currentStreak: Int, val longestStreak: Int, val lastDay: Long?,
     /** Time on task in ms, from start/end marks: each activity capped at 30 minutes, activities under 30 seconds ignored. */
     val timeByDay: Map<Long, Long> = emptyMap(), val timeByWeek: Map<Long, Long> = emptyMap(), val timeByModule: Map<String, Long> = emptyMap(),
@@ -116,7 +118,7 @@ object Analytics {
         val vol = volume(lines, env); val weekly = Lang.values().associateWith { weekly(practice.filter { a -> a.lang == it }, env) }
         val words = words(practice, env)
         val games = games(lines, env)
-        val gen = Lang.values().map { generalisation(it, checks) }
+        val gen = Lang.values().map { generalisation(it, atts) }
         val src = SourceMix(practice.count { it.source == "CARER" }, practice.count { it.source == "SELF" }, practice.count { it.source == "ASR" }, practice.count { it.source !in setOf("CARER", "SELF", "ASR") })
         val partial = Report(env, atts, vol, weekly, langStats(practice, env), gen, categories(practice, env), errorProfiles(practice), games, words, src, checks, practice.count { it.concept in env.probeIds }, emptyList())
         return Report(env, atts, vol, weekly, partial.langs, gen, partial.categories, partial.errors, games, words, src, checks, partial.probeLeak, Summary.weekly(partial))
@@ -153,20 +155,33 @@ object Analytics {
         ErrorProfile(l, xs.size, errs.size, errs.groupBy { ErrorBucket.of(it.cls)!! }.map { (k, v) -> ErrorRow(k, v.size, v.size.toDouble() / errs.size, share(a, k), share(b, k)) }.sortedByDescending { it.count })
     }
 
-    /** Practised check-ins (no hints, practised words) against probe check-ins (never practised), first to latest. */
-    fun generalisation(l: Lang, all: List<CheckIn>): Generalisation {
-        val pr = all.filter { it.lang == l && it.mode == "BASELINE" }; val pb = all.filter { it.lang == l && it.mode == "PROBE" }
-        fun moved(v: List<CheckIn>): Int? = if (v.size < 2) null else (v.last().full - v.first().full).let { d -> val need = Progress.changeNeeded(minOf(v.first().n, v.last().n)); if (d >= need) 1 else if (d <= -need) -1 else 0 }
+    /** Check-in sessions of one mode and language, each tagged with which word list it used. */
+    fun checks(atts: List<Att>, l: Lang, mode: String): List<Check> {
+        val sessions = atts.filter { it.isCheck && it.lang == l && it.mode == mode }.groupBy { it.session }.values
+            .map { v -> v.sortedBy { it.at }.let { Triple(it.first().at, v.map { x -> x.concept }.sorted().joinToString("|"), v) } }.sortedBy { it.first }
+        val numbers = LinkedHashMap<String, Int>()
+        return sessions.map { (at, key, v) -> Check(mode, l, at, key, numbers.getOrPut(key) { numbers.size + 1 }, v.size, v.count { it.full }, v.count { it.credit == Credit.NEAR }) }
+    }
+
+    /** Practised check-ins against probe check-ins, first to latest on the SAME word list only. Different lists are never compared. */
+    fun generalisation(l: Lang, atts: List<Att>): Generalisation {
+        val pr = checks(atts, l, "BASELINE"); val pb = checks(atts, l, "PROBE")
+        fun moved(v: List<Check>): Int? {
+            val g = v.groupBy { it.setKey }.values.filter { it.size >= 2 }.maxWithOrNull(compareBy({ it.size }, { it.last().at })) ?: return null
+            val d = g.last().full - g.first().full; val need = Progress.changeNeeded(minOf(g.first().n, g.last().n))
+            return if (d >= need) 1 else if (d <= -need) -1 else 0
+        }
         val a = moved(pr); val b = moved(pb)
         val verdict = when {
             pr.isEmpty() && pb.isEmpty() -> "No check-ins yet. Do a practised-word and a probe-word check-in to set the starting point."
-            a == null && b == null -> "One check-in so far: this is the starting point. Repeat in about two weeks."
-            a == 1 && b == 1 -> "Both rose beyond chance: gains are reaching words that were never practised."
-            a == 1 && (b == 0 || b == null) -> "Practised words rose; untrained probe words have not clearly changed. Gains may be specific to the practised words, which is common early on."
+            a == null && b == null -> if (pr.size > 1 || pb.size > 1) "The check-ins so far used different word lists, so they are not comparable. Repeat the same list (for example Words 1\u201320) to see a like-for-like change."
+                else "One check-in so far: this is the starting point. Repeat the same word list in about two weeks."
+            a == 1 && b == 1 -> "Both rose beyond chance on repeated lists: gains are reaching words that were never practised."
+            a == 1 && (b == 0 || b == null) -> "Practised words rose; untrained probe words have not clearly changed (or have not been repeated yet). Gains may be specific to the practised words, which is common early on."
             a == 1 && b == -1 -> "Practised words rose but probe words fell. Repeat the probe check-in before reading much into it."
             (a == 0 || a == null) && b == 1 -> "Probe words rose without a clear change in practised words. Unusual; check the check-ins were done in similar conditions."
             a == -1 || b == -1 -> "A fall beyond chance on at least one list. A tired or unsettled day can do this; repeat before drawing conclusions."
-            else -> "No change beyond chance between check-ins yet."
+            else -> "No change beyond chance between repeated check-ins yet."
         }
         return Generalisation(l, pr, pb, verdict)
     }
@@ -220,7 +235,7 @@ object Analytics {
             val sc = q.filter { it.left > 0 && it.right > 0 }.takeLast(12)
             val gap = if (g == Game.SCAN && sc.size >= 6) {
                 val l = Stats.median(sc.map { it.leftMs })!!; val r = Stats.median(sc.map { it.rightMs })!!
-                when { l > r * 1.4 + 800 -> "Left side is slower: ${l / 1000}s against ${r / 1000}s on the right (last ${sc.size} rounds)"; r > l * 1.4 + 800 -> "Right side is slower than the left (last ${sc.size} rounds)"; else -> "Left and right sides are similar (last ${sc.size} rounds)" }
+                when { l > r * 1.4 + 800 -> "Left side is slower: ${l / 1000}s against ${r / 1000}s on the right (last ${sc.size} rounds). Can also reflect which hand is used"; r > l * 1.4 + 800 -> "Right side is slower than the left (last ${sc.size} rounds). Can also reflect which hand is used"; else -> "Left and right sides are similar (last ${sc.size} rounds)" }
             } else null
             GameTrend(g, weeks, lv.firstOrNull()?.level, lv.lastOrNull()?.level, lv.maxOfOrNull { it.level }, lv.size, sums[g]?.note ?: "Not played yet", gap)
         }

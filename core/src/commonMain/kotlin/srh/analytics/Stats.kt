@@ -16,7 +16,7 @@ class Rate(val k: Int, val n: Int) {
     fun clearlyAbove(o: Rate) = n >= Stats.MIN_N && o.n >= Stats.MIN_N && lo > o.hi
 }
 
-enum class Trend(val word: String) { UP("rising"), DOWN("falling"), FLAT("steady"), UNCLEAR("too little data to say") }
+enum class Trend(val word: String) { UP("higher in the later half"), DOWN("lower in the later half"), FLAT("similar throughout"), UNCLEAR("too little data to say") }
 
 object Stats {
     /** Fewest attempts before a rate is treated as more than an impression. */

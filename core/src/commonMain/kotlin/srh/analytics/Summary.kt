@@ -26,9 +26,9 @@ object Summary {
             out += when {
                 b == null || b.n == 0 -> "$head. No ${l.display()} practice last week to compare." + if (a.n < Stats.MIN_N) " Few attempts, so treat as an impression." else ""
                 a.n < Stats.MIN_N || b.n < Stats.MIN_N -> "$head (last week ${b.full} of ${b.n}). Too few attempts to say whether this changed."
-                a.rate.clearlyAbove(b.rate) -> "$head (last week ${b.full} of ${b.n}): clearly higher."
-                b.rate.clearlyAbove(a.rate) -> "$head (last week ${b.full} of ${b.n}): clearly lower. A tired week can do this; look at cues and check-ins before worrying."
-                else -> "$head (last week ${b.full} of ${b.n}): within normal week-to-week variation."
+                a.rate.clearlyAbove(b.rate) -> "$head (last week ${b.full} of ${b.n}): higher than last week (practice accuracy; the word mix changes, so this is not progress by itself)."
+                b.rate.clearlyAbove(a.rate) -> "$head (last week ${b.full} of ${b.n}): lower than last week (practice accuracy; the word mix changes). A tired week can do this; look at cues and check-ins before worrying."
+                else -> "$head (last week ${b.full} of ${b.n}): about the same (within normal week-to-week variation)."
             }
             if (a.meanCues != null && b?.meanCues != null && a.n >= Stats.MIN_N && b.n >= Stats.MIN_N) {
                 val d = a.meanCues - b.meanCues
@@ -40,6 +40,7 @@ object Summary {
         val last = r.checkIns.maxByOrNull { it.at }
         out += if (last == null) "No check-in yet. A check-in of practised words and probe words gives the firm baseline."
         else { val ago = ((env.nowMs - last.at) / DAY_MS).toInt(); if (ago > 14) "Last check-in was $ago days ago: a repeat is due." else "Last check-in $ago days ago." }
+        out += "Check-ins on repeated word lists are the real measure of progress; practice accuracy is only a guide."
         for (g in r.generalisation) if (g.practised.size + g.probe.size >= 2) out += "${g.lang.display()}: ${g.verdict}"
 
         for (g in r.games) {

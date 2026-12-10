@@ -71,7 +71,7 @@ class AnalyticsTest {
         fun ci(mode: String, session: String, at: Long, full: Int, n: Int) = (0 until n).map { att("w$it", Lang.YUE, at, if (it < full) "FULL" else "NONE", mode = mode, stage = "EFFORTFUL", session = session) }
         val lines = ci("BASELINE", "b1", t0, 6, 20) + ci("BASELINE", "b2", t0 + 14 * day, 14, 20) + ci("PROBE", "p1", t0, 5, 20) + ci("PROBE", "p2", t0 + 14 * day, 6, 20)
         val g = Analytics.build(lines, env(t0 + 15 * day)).generalisation.first { it.lang == Lang.YUE }
-        assertTrue(g.verdict.contains("Practised words rose; untrained"), g.verdict)
+        assertTrue(g.verdict.contains("Practised words rose; untrained"), g.verdict); assertEquals(1, g.practised.last().listNo)
         val one = Analytics.generalisation(Lang.EN, emptyList()); assertTrue(one.verdict.startsWith("No check-ins"))
     }
 
@@ -99,7 +99,7 @@ class AnalyticsTest {
     @Test fun summaryCallsRealChangeClearlyHigher() {
         val now = t0 + 10 * day; val thisW = Stats.week(now, 0); val cur = Stats.weekStartDay(thisW) * day; val prev = Stats.weekStartDay(thisW - 1) * day
         val lines = (0 until 40).map { att("a1", Lang.EN, cur + day + it, if (it < 35) "FULL" else "NONE") } + (0 until 40).map { att("a2", Lang.EN, prev + day + it, if (it < 10) "FULL" else "NONE") }
-        assertTrue(Analytics.build(lines, env(now)).summary.joinToString("\n").contains("clearly higher"))
+        assertTrue(Analytics.build(lines, env(now)).summary.joinToString("\n").contains("higher than last week"))
     }
 
     @Test fun selfRatedCaveatAndProbeLeak() {
@@ -156,5 +156,26 @@ class AnalyticsTest {
         val lines = listOf(mark("end", "a", "match", now - 3_600_000L, 12 * 60_000L), att("a1", Lang.YUE, now - 3_600_000L, "FULL"))
         val r = Analytics.build(lines, env(now))
         assertTrue(r.summary.any { it.startsWith("Time on task this week: 12 min") }, r.summary.joinToString("\n")); assertTrue(Export.reportText(r).contains("match 12 min"))
+    }
+
+    @Test fun differentWordListsAreNotCompared() {
+        fun ci(session: String, at: Long, prefix: String, full: Int) = (0 until 20).map { att("$prefix$it", Lang.YUE, at, if (it < full) "FULL" else "NONE", mode = "BASELINE", stage = "EFFORTFUL", session = session) }
+        val lines = ci("b1", t0, "w", 4) + ci("b2", t0 + 14 * day, "x", 18)   // big jump, but different 20 words
+        val g = Analytics.build(lines, env(t0 + 15 * day)).generalisation.first { it.lang == Lang.YUE }
+        assertTrue(g.verdict.contains("not comparable"), g.verdict); assertEquals(listOf(1, 2), g.practised.map { it.listNo })
+    }
+
+    @Test fun csvCellsCannotRunAsFormulas() {
+        val r = Analytics.build(listOf(att("a1", Lang.EN, t0, "FULL")), AnalyticsEnv(t0 + day, 0, { "=HYPERLINK(1)" }, { _, _ -> "@SUM(A1)" }, emptySet()))
+        val row = Export.attemptsCsv(r).lines()[1]
+        assertTrue(row.contains("'=HYPERLINK(1)") && row.contains("'@SUM(A1)"), row); assertFalse(row.contains(",=") || row.contains(",@"))
+        assertTrue(Export.wordsCsv(r).contains("'@SUM(A1)"))
+    }
+
+    @Test fun practiceAccuracyIsNotCalledProgress() {
+        val now = t0 + 10 * day; val thisW = Stats.week(now, 0); val cur = Stats.weekStartDay(thisW) * day; val prev = Stats.weekStartDay(thisW - 1) * day
+        val lines = (0 until 40).map { att("a1", Lang.EN, cur + day + it, if (it < 35) "FULL" else "NONE") } + (0 until 40).map { att("a2", Lang.EN, prev + day + it, if (it < 10) "FULL" else "NONE") }
+        val s = Analytics.build(lines, env(now)).summary.joinToString("\n")
+        assertTrue(s.contains("word mix changes")); assertFalse(s.contains("clearly")); assertFalse(Trend.values().any { it.word == "rising" || it.word == "falling" })
     }
 }

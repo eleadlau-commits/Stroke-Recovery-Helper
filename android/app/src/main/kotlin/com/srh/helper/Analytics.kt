@@ -140,7 +140,8 @@ private fun weekRange(r: Report, last: Int = 26): List<Long> {
     if (all.isEmpty()) return emptyList()
     val end = Stats.week(r.env.nowMs, r.env.tzOffsetMs); return (maxOf(all.min(), end - last + 1)..end).toList()
 }
-private fun trendMark(t: Trend) = when (t) { Trend.UP -> "↑ rising"; Trend.DOWN -> "↓ falling"; Trend.FLAT -> "→ steady"; Trend.UNCLEAR -> "· too little data" }
+private fun trendMark(t: Trend) = when (t) { Trend.UP -> "↑ higher later"; Trend.DOWN -> "↓ lower later"; Trend.FLAT -> "→ similar"; Trend.UNCLEAR -> "· too little data" }
+private fun cueMark(t: Trend) = when (t) { Trend.UP -> "↓ fewer cues needed later"; Trend.DOWN -> "↑ more cues needed later"; Trend.FLAT -> "→ similar"; Trend.UNCLEAR -> "· too little data" }
 
 // ---------- tabs ----------
 @Composable private fun SummaryTab(r: Report) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -170,6 +171,7 @@ private fun trendMark(t: Trend) = when (t) { Trend.UP -> "↑ rising"; Trend.DOW
 
 @Composable private fun NamingTab(r: Report) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     val weeks = weekRange(r)
+    Note("Practice accuracy is a guide, not progress: the same words come round and the app favours weak ones. Check-ins on repeated word lists are the real measure.")
     fun ser(l: Lang, f: (WeekPoint) -> Double?) = weeks.map { w -> r.weekly[l]?.firstOrNull { it.week == w }?.let(f) }
     H("Named in full, per week (dots = weeks, bars = 95% interval, line = smoothed; hollow = under ${Stats.MIN_N} attempts)")
     Card {
@@ -180,7 +182,7 @@ private fun trendMark(t: Trend) = when (t) { Trend.UP -> "↑ rising"; Trend.DOW
     }
     H("Cues needed per attempt (falling means more independent)")
     Card { LineChart(weeks, Lang.values().map { l -> Series(l.display(), langColor(l), ser(l) { it.meanCues }) }, 0.0, maxOf(1.0, r.weekly.values.flatten().maxOfOrNull { it.meanCues ?: 0.0 } ?: 1.0), { it.toString().take(3) }) }
-    r.langs.forEach { Note("${it.lang.display()}: cues ${trendMark(it.cueTrend)} (mean ${it.meanCues?.let { m -> (kotlin.math.round(m * 10) / 10.0).toString() } ?: "n/a"})") }
+    r.langs.forEach { Note("${it.lang.display()}: cues ${cueMark(it.cueTrend)} (mean ${it.meanCues?.let { m -> (kotlin.math.round(m * 10) / 10.0).toString() } ?: "n/a"})") }
     H("Median time to a full answer (seconds; includes carer rating time when carer-rated)")
     val maxL = (r.weekly.values.flatten().mapNotNull { it.medianLatencyMs }.maxOrNull() ?: 5000L) / 1000.0
     Card { LineChart(weeks, Lang.values().map { l -> Series(l.display(), langColor(l), ser(l) { it.medianLatencyMs?.let { m -> m / 1000.0 } }) }, 0.0, maxOf(2.0, maxL), { "${it.toInt()}s" }) }
@@ -203,8 +205,8 @@ private fun trendMark(t: Trend) = when (t) { Trend.UP -> "↑ rising"; Trend.DOW
         val y = r.langs.first { it.lang == Lang.YUE }; val e = r.langs.first { it.lang == Lang.EN }
         Text(when {
             y.all.n < Stats.MIN_N || e.all.n < Stats.MIN_N -> "Too few attempts in one language to compare."
-            y.all.clearlyAbove(e.all) -> "Cantonese is clearly higher than English so far."
-            e.all.clearlyAbove(y.all) -> "English is clearly higher than Cantonese so far."
+            y.all.clearlyAbove(e.all) -> "Practice accuracy is higher in Cantonese than English so far (the word mix differs)."
+            e.all.clearlyAbove(y.all) -> "Practice accuracy is higher in English than Cantonese so far (the word mix differs)."
             else -> "No clear difference between the languages."
         }, fontSize = 14.sp)
         Note("Different word sets and amounts of practice in each language can create a gap on their own; check-ins on matched lists are the fair comparison.")
@@ -217,18 +219,22 @@ private fun trendMark(t: Trend) = when (t) { Trend.UP -> "↑ rising"; Trend.DOW
         Card {
             Text(g.lang.display(), fontSize = 16.sp, color = langColor(g.lang))
             Text(g.verdict, fontSize = 14.sp)
-            for ((title, list) in listOf("Practised words" to g.practised, "Probe words (never practised)" to g.probe)) {
+            for ((title, all) in listOf("Practised words" to g.practised, "Probe words (never practised)" to g.probe)) {
                 H(title)
-                if (list.isEmpty()) Note("none yet")
-                list.forEachIndexed { i, ci ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(Dates.short(Stats.day(ci.at, r.env.tzOffsetMs)), fontSize = 13.sp, modifier = Modifier.width(56.dp))
-                        RateBar(Rate(ci.full, ci.n), langColor(g.lang), Modifier.weight(1f))
-                        Text("  ${ci.full}/${ci.n}" + if (ci.near > 0) " (+${ci.near} near)" else "", fontSize = 13.sp, modifier = Modifier.width(96.dp))
+                if (all.isEmpty()) Note("none yet")
+                for ((no, list) in all.groupBy { it.listNo }.toSortedMap()) {
+                    if (all.any { it.listNo != no }) Note("Word list $no (${list.first().n} words) · only check-ins on the same list are compared")
+                    list.forEachIndexed { i, ci ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(Dates.short(Stats.day(ci.at, r.env.tzOffsetMs)), fontSize = 13.sp, modifier = Modifier.width(56.dp))
+                            RateBar(Rate(ci.full, ci.n), langColor(g.lang), Modifier.weight(1f))
+                            Text("  ${ci.full}/${ci.n}" + if (ci.near > 0) " (+${ci.near} near)" else "", fontSize = 13.sp, modifier = Modifier.width(96.dp))
+                        }
+                        if (i > 0) { val d = ci.full - list[i - 1].full; val need = Progress.changeNeeded(minOf(ci.n, list[i - 1].n))
+                            Text("      " + (if (d >= need) "More named than last time" else if (d <= -need) "Fewer named than last time (a bad day can do this)" else "About the same as last time"), fontSize = 12.sp, color = muted) }
                     }
-                    if (i > 0) Text("      " + Progress.change(list[i - 1], ci), fontSize = 12.sp, color = muted)
+                    if (list.size >= 2) Note("A change of ${Progress.changeNeeded(minOf(list.first().n, list.last().n))} or more words is needed before it counts as more than chance.")
                 }
-                if (list.size >= 2) Note("A change of ${Progress.changeNeeded(minOf(list.first().n, list.last().n))} or more words is needed before it counts as more than chance.")
             }
         }
     }
@@ -338,14 +344,17 @@ private fun trendMark(t: Trend) = when (t) { Trend.UP -> "↑ rising"; Trend.DOW
 @Composable private fun ExportTab(c: Ctx, r: Report) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     Note("Files are made on this phone and shared only through the share sheet you choose. They contain names of words and dates, not audio or photos.")
     val stamp = Dates.iso(Stats.day(r.env.nowMs, r.env.tzOffsetMs))
-    OutlinedButton(onClick = { shareFile(c, "report-$stamp.pdf", "application/pdf") { writePdf(it, Export.reportText(r)) } }, modifier = Modifier.fillMaxWidth()) { Text("Report for the therapist (PDF)") }
-    OutlinedButton(onClick = { shareFile(c, "attempts-$stamp.csv", "text/csv") { it.writeText(Export.attemptsCsv(r)) } }, modifier = Modifier.fillMaxWidth()) { Text("Every attempt (CSV)") }
-    OutlinedButton(onClick = { shareFile(c, "weekly-$stamp.csv", "text/csv") { it.writeText(Export.weeklyCsv(r)) } }, modifier = Modifier.fillMaxWidth()) { Text("Weekly naming summary (CSV)") }
-    OutlinedButton(onClick = { shareFile(c, "words-$stamp.csv", "text/csv") { it.writeText(Export.wordsCsv(r)) } }, modifier = Modifier.fillMaxWidth()) { Text("Per-word status (CSV)") }
+    OutlinedButton(onClick = { shareFile(c, "report-$stamp.pdf", "application/pdf") { writePdf(it, Export.reportText(r)) } }, modifier = Modifier.fillMaxWidth()) { Text("Report (PDF)") }
+    OutlinedButton(onClick = { shareFile(c, "attempts-$stamp.csv", "text/csv") { it.writeText("\uFEFF" + Export.attemptsCsv(r)) } }, modifier = Modifier.fillMaxWidth()) { Text("Every attempt (CSV)") }
+    OutlinedButton(onClick = { shareFile(c, "weekly-$stamp.csv", "text/csv") { it.writeText("\uFEFF" + Export.weeklyCsv(r)) } }, modifier = Modifier.fillMaxWidth()) { Text("Weekly naming summary (CSV)") }
+    OutlinedButton(onClick = { shareFile(c, "words-$stamp.csv", "text/csv") { it.writeText("\uFEFF" + Export.wordsCsv(r)) } }, modifier = Modifier.fillMaxWidth()) { Text("Per-word status (CSV)") }
 }
 
 private fun shareFile(c: Ctx, name: String, mime: String, write: (java.io.File) -> Unit) {
-    val ctx = c.appContext; val f = java.io.File(ctx.cacheDir, name); write(f)
+    val ctx = c.appContext
+    // keep only the latest export in the cache: earlier ones hold the patient's words and dates
+    ctx.cacheDir.listFiles { x -> x.name.matches(Regex("(report|attempts|weekly|words)-.*\\.(pdf|csv)")) }?.forEach { it.delete() }
+    val f = java.io.File(ctx.cacheDir, name); write(f)
     val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
     ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Share").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }

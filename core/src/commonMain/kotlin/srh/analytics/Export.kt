@@ -4,7 +4,11 @@ import srh.core.*
 
 /** CSV and plain-text report. The text feeds the PDF writer on Android. */
 object Export {
-    private fun q(s: String) = if (s.any { it == ',' || it == '"' || it == '\n' }) "\"" + s.replace("\"", "\"\"") + "\"" else s
+    /** Quote when needed; neutralise cells a spreadsheet would run as a formula (carer-added words are free text). */
+    private fun q(raw: String): String {
+        val s = if (raw.isNotEmpty() && raw[0] in "=+-@\t\r") "'" + raw else raw
+        return if (s.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) "\"" + s.replace("\"", "\"\"") + "\"" else s
+    }
     private fun r3(x: Double) = (kotlin.math.round(x * 1000) / 1000.0).toString()
 
     fun attemptsCsv(r: Report): String {
@@ -43,8 +47,8 @@ object Export {
         h("Check-ins and carry-over")
         for (g in r.generalisation) {
             b.append("${g.lang.display()}: ${g.verdict}\n")
-            for (c in g.practised) b.append("  practised ${Dates.short(Stats.day(c.at, e.tzOffsetMs))}: ${c.full} of ${c.n}\n")
-            for (c in g.probe) b.append("  probe ${Dates.short(Stats.day(c.at, e.tzOffsetMs))}: ${c.full} of ${c.n}\n")
+            for (c in g.practised) b.append("  practised list ${c.listNo}, ${Dates.short(Stats.day(c.at, e.tzOffsetMs))}: ${c.full} of ${c.n}\n")
+            for (c in g.probe) b.append("  probe list ${c.listNo}, ${Dates.short(Stats.day(c.at, e.tzOffsetMs))}: ${c.full} of ${c.n}\n")
         }
         h("Error types")
         for (p in r.errors) { b.append("${p.lang.display()}: ${p.errors} not-fully-correct of ${p.attempts}\n"); p.rows.forEach { b.append("  ${it.bucket.label}: ${it.count} (${(it.share * 100).toInt()}%)\n") } }
