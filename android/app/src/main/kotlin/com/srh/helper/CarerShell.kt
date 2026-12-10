@@ -163,6 +163,12 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
             listOf(1f to "Normal", 1.25f to "Large", 1.5f to "Extra large").forEach { (v, t) -> FilterChip(tl == v, { tl = v; c.store.tileScale = v }, { Text(t) }) }
         }
         SettingRow("◐", "High contrast", "Black on white, darker buttons", trailing = { Switch(hc, { hc = it; c.store.highContrast = it }) })
+        var tg by remember { mutableIntStateOf(c.store.tapGuardMs) }; var ao by remember { mutableStateOf(c.store.audioOnly) }
+        SettingRow("✋", "Ignore repeat taps", "For tremor or spasticity: a second tap within this time is ignored", trailing = {})
+        androidx.compose.foundation.layout.FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(0 to "Off", 400 to "Short", 900 to "Long").forEach { (v, t) -> FilterChip(tg == v, { tg = v; c.store.tapGuardMs = v }, { Text(t) }) }
+        }
+        SettingRow("🔊", "Audio only", "Hides written words in Match and Say it; the word is heard instead (reading difficulty or low vision)", trailing = { Switch(ao, { ao = it; c.store.audioOnly = it }) })
         SettingRow("🖼️", "Most pictures at once in Match", "Use 2 for very limited attention or vision", trailing = {})
         androidx.compose.foundation.layout.FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(2, 3, 4).forEach { n -> FilterChip(mm == n, { mm = n; c.store.matchMax = n }, { Text("$n") }) }

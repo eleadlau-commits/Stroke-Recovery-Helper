@@ -42,6 +42,8 @@ class SessionEngine(
     private val clf: Classifier, private val lex: Lexicon, items: List<String>,
     val settings: Settings = Settings(), private val clock: () -> Long = { 0L }, val sessionId: String = "session",
     val mode: SessionMode = SessionMode.TRAIN,
+    /** Words the person already names reliably: asked straight away (no errorless copy first). Level goes up word by word. */
+    private val skipErrorless: Set<String> = emptySet(),
 ) {
     private class Entry(val conceptId: String, val stage: SupportStage)
     private val queue = ArrayDeque<Entry>()
@@ -64,12 +66,14 @@ class SessionEngine(
             SessionMode.REPEAT -> items.forEach { queue.add(Entry(it, SupportStage.ERRORLESS)) }
             SessionMode.BASELINE, SessionMode.PROBE -> items.forEach { queue.add(Entry(it, SupportStage.CUED)) }
             SessionMode.TRAIN -> {
-            // E1 E2 N1 E3 N2 E4 N3 ... : errorless first, then retrieval two items later.
-            items.forEachIndexed { i, id ->
+            // Secure words first, straight to naming; new or shaky words: E1 E2 N1 E3 N2 E4 N3 ... errorless first, then retrieval two items later.
+            val known = items.filter { it in skipErrorless }; val fresh = items.filter { it !in skipErrorless }
+            known.forEach { queue.add(Entry(it, SupportStage.CUED)) }
+            fresh.forEachIndexed { i, id ->
                 queue.add(Entry(id, SupportStage.ERRORLESS))
-                if (i >= 1) queue.add(Entry(items[i - 1], SupportStage.CUED))
+                if (i >= 1) queue.add(Entry(fresh[i - 1], SupportStage.CUED))
             }
-            items.lastOrNull()?.let { queue.add(Entry(it, SupportStage.CUED)) }
+            fresh.lastOrNull()?.let { queue.add(Entry(it, SupportStage.CUED)) }
             }
         }
     }

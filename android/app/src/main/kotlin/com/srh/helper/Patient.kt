@@ -136,7 +136,7 @@ import java.util.UUID
             Dots(e.total, total)
             Spacer(Modifier.height(12.dp))
             // At the highest level the word is only heard, not shown (listen-only).
-            if (e.choices < 4 || shownReveal != null) { Text(q.word, fontSize = 54.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center); if (q.jyutping != null) Text(q.jyutping!!, fontSize = 22.sp, color = Pal.Mute) }
+            if ((e.choices < 4 && !LocalAccess.current.audioOnly) || shownReveal != null) { Text(q.word, fontSize = 54.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center); if (q.jyutping != null) Text(q.jyutping!!, fontSize = 22.sp, color = Pal.Mute) }
             else LineIcon("🔊", 56.dp, Pal.Teal)
             Spacer(Modifier.height(6.dp))
             BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.say(q.target, lang) }
@@ -169,7 +169,7 @@ import java.util.UUID
 /** Say it: picture first with the word shown (errorless), then naming. On their own they tap Show me and rate themselves; with a carer the carer taps. */
 @Composable fun SayScreen(c: Ctx, lang: Lang, onExit: () -> Unit, together: Boolean = false, requestMic: (((Boolean) -> Unit) -> Unit)? = null) {
     val items = remember { c.pick(10, lang) }
-    val e = remember { SessionEngine(c.clf, c.lex, items, Settings(lang, lang, lang, Hand.EITHER, c.store.minutes), { c.now() }, UUID.randomUUID().toString()) }
+    val e = remember { SessionEngine(c.clf, c.lex, items, Settings(lang, lang, lang, Hand.EITHER, c.store.minutes), { c.now() }, UUID.randomUUID().toString(), SessionMode.TRAIN, Progress.secure(c.log, lang).intersect(items.toSet())) }
     var tick by remember { mutableIntStateOf(0) }
     var revealed by remember { mutableStateOf(false) }
     var praise by remember { mutableStateOf<String?>(null) }
@@ -218,7 +218,10 @@ import java.util.UUID
             Pic(c, p.conceptId, 280.dp)
             Spacer(Modifier.height(12.dp))
             val showWord = p.stage == SupportStage.ERRORLESS || p.modelOnly || revealed
-            if (showWord) {
+            if (showWord && LocalAccess.current.audioOnly) {
+                Text("🔊", fontSize = 64.sp)
+                BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.say(p.conceptId, lang) }
+            } else if (showWord) {
                 Text(c.wordOf(p.conceptId, lang), fontSize = 52.sp, textAlign = TextAlign.Center)
                 if (lang == Lang.YUE) c.jyutpingOf(p.conceptId)?.let { Text(it, fontSize = 22.sp) }
                 BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.say(p.conceptId, lang) }

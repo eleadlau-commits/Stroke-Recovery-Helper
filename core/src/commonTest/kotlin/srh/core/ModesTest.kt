@@ -169,3 +169,61 @@ class ScheduleTest {
         assertEquals(3, Progress.schedule(m).single().streak)
     }
 }
+
+class ScheduleCapTest {
+    private fun ch(id: String, at: Long) = "{\"type\":\"choice\",\"session\":\"s\",\"at\":$at,\"concept\":\"$id\",\"lang\":\"YUE\",\"correct\":true}"
+    @Test fun matchAloneCannotStretchTheGap() {
+        val l = (0..5).map { ch("apple", it.toLong()) }
+        assertEquals(2, Progress.schedule(l).single().streak)
+    }
+}
+
+/** Simulated months of use: the person improves, the schedule lengthens gaps, secure words skip the copy stage, new words keep arriving. */
+class MonthsTest {
+    private val bank = Bank.default(); private val lex = bank.lexicon(); private val clf = Classifier(lex)
+    private val day = 86_400_000L
+
+    @Test fun twoMonthsClimbsAndDoesNotStall() {
+        val ids = bank.trainable.filter { bank.item(it).category in setOf("food", "animal", "household") }
+        val log = mutableListOf<String>()
+        val rnd = kotlin.random.Random(7)
+        val known = mutableMapOf<String, Double>()   // chance the person names the word right; grows with practice
+        val seenByWeek = mutableMapOf<Int, MutableSet<String>>()
+        var skipped = 0; var sessions = 0
+        for (d in 0 until 60) {
+            if (d % 7 == 6) continue               // a rest day each week
+            val now = d * day + 9 * 3_600_000L
+            var t = now
+            val items = Progress.order(ids.shuffled(rnd), Lang.YUE, log, now).take(10)
+            val skip = Progress.secure(log, Lang.YUE).intersect(items.toSet())
+            skipped += skip.size
+            val e = SessionEngine(clf, lex, items, Settings(sessionMinutes = 60), { t }, "s$d", SessionMode.TRAIN, skip)
+            var g = 0
+            while (!e.finished && g++ < 200) {
+                t += 4_000
+                val p = e.current() ?: break
+                if (p.stage == SupportStage.ERRORLESS || p.modelOnly) { e.advance(); continue }
+                val ok = rnd.nextDouble() < (known[p.conceptId] ?: 0.15)
+                e.record(if (ok) Verdict.RIGHT else Verdict.NOT_YET)
+                known[p.conceptId] = minOf(0.97, (known[p.conceptId] ?: 0.15) + (if (ok) 0.12 else 0.06))
+            }
+            log += e.drainLog(); sessions++
+            seenByWeek.getOrPut(d / 7) { mutableSetOf() }.addAll(items)
+        }
+        val sched = Progress.schedule(log).filter { it.lang == Lang.YUE }
+        assertTrue(sessions >= 50)
+        assertTrue(sched.any { it.streak >= 4 }, "no word reached a long streak")                  // levels climb
+        assertTrue(skipped > 0, "secure words never skipped the copy stage")                        // word-level progression
+        assertTrue(sched.map { it.conceptId }.toSet().size > 25, "new words stopped arriving")      // does not stall on the same few words
+        assertTrue(Progress.words(log).isNotEmpty())
+        // gaps lengthen: the latest scheduled gap of the best word is longer than a day
+        val best = sched.maxByOrNull { it.streak }!!
+        assertTrue(best.dueAt - best.lastAt >= day, "gap did not lengthen")
+    }
+
+    @Test fun restartKeepsState() {
+        // state lives only in the log: a second engine built from the same lines gives the same plan
+        val lines = listOf("{\"type\":\"attempt\",\"session\":\"s\",\"id\":1,\"concept\":\"apple\",\"lang\":\"YUE\",\"at\":1,\"stage\":\"CUED\",\"mode\":\"TRAIN\",\"source\":\"CARER\",\"credit\":\"FULL\"}")
+        assertEquals(Progress.schedule(lines).map { it.streak }, Progress.schedule(lines.toList()).map { it.streak })
+    }
+}

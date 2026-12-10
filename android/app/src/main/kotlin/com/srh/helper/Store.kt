@@ -52,6 +52,14 @@ class Store(private val ctx: Context) {
     var highContrast: Boolean
         get() = prefs.getBoolean("hicontrast", false)
         set(v) { prefs.edit().putBoolean("hicontrast", v).apply() }
+    /** Ignore repeat taps within this many ms (tremor or spasticity). 0 = off. */
+    var tapGuardMs: Int
+        get() = prefs.getInt("tapguard", 0)
+        set(v) { prefs.edit().putInt("tapguard", v).apply() }
+    /** Hide written words on the patient side where the word is shown as text: for reading difficulty or low vision. Audio plays instead. */
+    var audioOnly: Boolean
+        get() = prefs.getBoolean("audioonly", false)
+        set(v) { prefs.edit().putBoolean("audioonly", v).apply() }
     /** Most pictures shown at once in Match (2 to 4). */
     var matchMax: Int
         get() = prefs.getInt("matchmax", 4).coerceIn(2, 4)

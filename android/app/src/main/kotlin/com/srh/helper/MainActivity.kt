@@ -90,7 +90,7 @@ private sealed interface Screen {
             }
         }
     }
-    val access = Access(c.store.textScale, c.store.tileScale, c.store.highContrast)
+    val access = Access(c.store.textScale, c.store.tileScale, c.store.highContrast, c.store.tapGuardMs, c.store.audioOnly)
     CompositionLocalProvider(LocalAccess provides access) { if (inCarer) CarerTheme(body) else PatientTheme(body) }
     if (pinAsk) AlertDialog(onDismissRequest = { pinAsk = false; pinTry = "" }, title = { Text("Carer PIN") },
         text = { OutlinedTextField(pinTry, { pinTry = it.filter { ch -> ch.isDigit() }.take(4) }, singleLine = true, label = { Text("4 digits") }) },

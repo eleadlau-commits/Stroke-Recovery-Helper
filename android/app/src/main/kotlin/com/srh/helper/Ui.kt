@@ -45,7 +45,7 @@ private val PatientType = Typography().let { t ->
         bodySmall = st(t.bodySmall), labelLarge = st(t.labelLarge), labelMedium = st(t.labelMedium), labelSmall = st(t.labelSmall))
 }
 /** Accessibility settings applied to the patient side: text size, tile size, high contrast. */
-data class Access(val textScale: Float = 1f, val tileScale: Float = 1f, val highContrast: Boolean = false)
+data class Access(val textScale: Float = 1f, val tileScale: Float = 1f, val highContrast: Boolean = false, val tapGuardMs: Int = 0, val audioOnly: Boolean = false)
 val LocalAccess = compositionLocalOf { Access() }
 
 @Composable fun PatientTheme(content: @Composable () -> Unit) {
@@ -114,17 +114,25 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
 }
 
 /** Big button: line icon + word, fixed position, soft press with a light haptic tick. `icon` is an emoji key from the registry; it is drawn as a line icon when one exists. */
+/** Returns a check that is false for a tap that comes too soon after the last accepted one (setting: ignore repeat taps), for tremor or spasticity. */
+@Composable fun rememberTapGuard(): () -> Boolean {
+    val ms = LocalAccess.current.tapGuardMs
+    val last = remember { longArrayOf(0L) }
+    return { val t = System.currentTimeMillis(); if (ms <= 0 || t - last[0] >= ms) { last[0] = t; true } else false }
+}
+
 @Composable fun BigButton(label: String, icon: String? = null, modifier: Modifier = Modifier, soft: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) 0.97f else 1f, tween(90), label = "press")
     val haptic = LocalHapticFeedback.current
+    val guard = rememberTapGuard()
     val bg = when { !enabled -> Pal.Track; soft -> Pal.TealSoft; else -> Pal.Teal }
     val fg = when { !enabled -> Pal.Mute; soft -> Pal.TealDeep; else -> Color.White }
     val shape = RoundedCornerShape(22.dp)
     Box(
         modifier.heightIn(min = (76f * LocalAccess.current.tileScale).dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(shape).background(bg)
-            .clickable(interactionSource = src, indication = null, enabled = enabled, role = Role.Button) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }
+            .clickable(interactionSource = src, indication = null, enabled = enabled, role = Role.Button) { if (guard()) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() } }
             .padding(horizontal = 20.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center,
     ) {

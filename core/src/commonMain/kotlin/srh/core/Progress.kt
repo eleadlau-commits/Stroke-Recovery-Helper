@@ -96,6 +96,9 @@ object Progress {
         return ev.groupBy { it.first.concept to it.first.lang }.map { (k, v) ->
             var streak = 0
             v.forEach { (_, ok, _) -> streak = if (ok) streak + 1 else 0 }
+            // Picture matching and tile building are easier than naming: they may not stretch the gap past 3 days unless the last naming attempt was right.
+            val lastNaming = v.lastOrNull { it.first.kind == "attempt" }
+            if (lastNaming == null || !lastNaming.second) streak = minOf(streak, 2)
             val last = v.last()
             val gap = intervalDays[minOf(streak, intervalDays.lastIndex)]
             Sched(k.first, k.second, streak, last.third, last.third + (gap * dayMs).toLong(), !last.second)
@@ -109,4 +112,7 @@ object Progress {
             return when { s.lastWasMiss -> 0; now >= s.dueAt -> 1; else -> 3 } }
         return ids.sortedWith(compareBy({ rank(it) }, { if (it in favourites) 0 else 1 }, { sch[it]?.dueAt ?: 0L }))
     }
+
+    /** Words that are secure enough to be asked without an errorless copy first: three successes in a row and the last naming attempt right. */
+    fun secure(lines: List<String>, lang: Lang): Set<String> = schedule(lines).filter { it.lang == lang && it.streak >= 3 && !it.lastWasMiss }.map { it.conceptId }.toSet()
 }
