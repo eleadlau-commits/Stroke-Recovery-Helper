@@ -20,6 +20,7 @@ import com.srh.helper.speech.SpeechService
 import com.srh.helper.speech.SpeechStatus
 import srh.core.*
 import srh.speech.*
+import srh.speech.SelfRating as SelfRating
 import java.util.UUID
 
 /** Items to read: everyday words and phrases from the bank (spoken Cantonese characters with Jyutping, or English). */

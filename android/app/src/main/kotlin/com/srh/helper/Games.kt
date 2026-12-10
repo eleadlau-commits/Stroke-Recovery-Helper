@@ -64,7 +64,7 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
     var round by remember { mutableIntStateOf(0) }
     BackHandler { if (playing == null) onExit() else { playing = null; round++ } }
     val g = playing
-    if (g != null) { GamePlay(c, g, lang, gs) { playing = null; round++ }; return }
+    if (g != null) { GamePlay(c, g, lang, gs, onExit = { playing = null; round++ }); return }
     val order = remember(round) { GameLog.suggestOrder(c.log, gs.enabled()).filter { it != Game.FAMILY || peopleCells(c).size >= 2 } }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         TopBar(c.uiText("back", lang), onExit)
@@ -217,8 +217,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
                 q.study.chunked(3).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { row.forEach { CellTile(it, lang, 104.dp, true, BlueSoft, c = c, photos = photos) } } }
                 BigButton(if (lang == Lang.YUE) "記住喇" else "I'm ready", modifier = Modifier.fillMaxWidth()) { studied = q; tick++ }
             }
-            return@key
-        }
+        } else
         Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
             TopBar(c.uiText("stop", lang), leave, c.uiText("tired", lang), leave)
             Dots(e.asked, e.total)

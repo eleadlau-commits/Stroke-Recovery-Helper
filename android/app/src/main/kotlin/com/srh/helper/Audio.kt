@@ -21,27 +21,32 @@ class Audio(private val ctx: Context) {
     private fun locale(l: Lang) = if (l == Lang.YUE) Locale("zh", "HK") else Locale.UK
     fun ttsHas(l: Lang): Boolean = ttsReady && (tts?.isLanguageAvailable(locale(l)) ?: TextToSpeech.LANG_NOT_SUPPORTED) >= TextToSpeech.LANG_AVAILABLE
 
+    fun stop() { stopPlayer(); try { tts?.stop() } catch (_: Exception) {} }
+
     fun play(file: File?, fallbackText: String?, l: Lang) {
-        stopPlayer()
+        stop()
         if (file != null && file.exists() && file.length() > 0) {
             try {
                 val p = MediaPlayer()
                 player = p
                 p.setDataSource(file.path); p.prepare()
-                p.setOnCompletionListener { it.release(); if (player === it) player = null }
+                p.setOnCompletionListener { try { it.release() } catch (_: Exception) {}; if (player === it) player = null }
                 p.start(); return
             } catch (e: Exception) { stopPlayer() }
         }
-        if (fallbackText != null && ttsHas(l)) { tts?.language = locale(l); tts?.speak(fallbackText, TextToSpeech.QUEUE_FLUSH, null, "u") }
+        if (fallbackText != null && fallbackText.isNotBlank() && ttsHas(l)) {
+            val r = tts?.setLanguage(locale(l))
+            if (r != null && r >= TextToSpeech.LANG_AVAILABLE) tts?.speak(fallbackText, TextToSpeech.QUEUE_FLUSH, null, "u" + System.nanoTime())
+        }
     }
     /** Play a voice bundled inside the app (assets). Returns false if it could not be played. */
     fun playAsset(path: String): Boolean {
-        stopPlayer()
+        stop()
         return try {
             val afd = ctx.assets.openFd(path)
             val p = MediaPlayer(); player = p
             p.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length); afd.close(); p.prepare()
-            p.setOnCompletionListener { it.release(); if (player === it) player = null }
+            p.setOnCompletionListener { try { it.release() } catch (_: Exception) {}; if (player === it) player = null }
             p.start(); true
         } catch (e: Exception) { stopPlayer(); false }
     }
