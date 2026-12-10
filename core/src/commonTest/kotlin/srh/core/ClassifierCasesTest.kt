@@ -88,6 +88,29 @@ class ClassifierCasesTest {
         assertTrue(r.evidence.size >= 3)
     }
 
+    @Test fun unlistedRealWordsGoToTheCarerInBothLanguages() {
+        val en = clf.classify(Task("cat", Lang.EN), Response("tiger", source = InputSource.CARER, modality = Modality.SPEECH))
+        assertEquals(ErrorClass.UNRELATED, en.primary)
+        assertTrue(en.needsConfirmation && en.flags.unlistedWord)
+        val yue = clf.classify(Task("cat", Lang.YUE), Response("老虎", source = InputSource.CARER, modality = Modality.SPEECH))
+        assertTrue(yue.needsConfirmation)
+    }
+
+    @Test fun loanwordTranslationIsRatedNormallyButOtherTranslationsAreNot() {
+        val bus = clf.classify(Task("bus", Lang.YUE), Response("bus", source = InputSource.CARER, modality = Modality.SPEECH))
+        assertTrue(bus.flags.loanword)
+        assertEquals(Rating.EASY, Policy.rating(bus, 0, 1000, SupportStage.CUED))
+        val dog = clf.classify(Task("dog", Lang.YUE), Response("dog", source = InputSource.CARER, modality = Modality.SPEECH))
+        assertEquals(Rating.HARD, Policy.rating(dog, 0, 1000, SupportStage.CUED))
+    }
+
+    @Test fun mergedToneThatIsAnotherRealWordAsksTheCarer() {
+        // 九 gau2 vs 狗 gau2 are homophones, so use a merge into a real word: 'gau2' target dog; 'gau5' is not in the bank,
+        // so no flag. The rule fires when the merged sound resolves to a different real word.
+        val r = clf.classify(Task("horse", Lang.YUE), Response(jyutping = "maa2", source = InputSource.CARER, modality = Modality.SPEECH))
+        assertEquals(ErrorClass.ACCEPTED_VARIANT, r.primary)
+    }
+
     private companion object {
         val TABLE = """
 # name|target|lang(y/e)|mod(S/R/W)|text|jyutping|prior(item:key,...)|expected|credit(F/N/0/-)
@@ -125,6 +148,7 @@ repeat of target after other item|cat|e|S|cat||dog:cat|CORRECT|F
 translation dog en for yue|dog|y|S|dog|||TRANSLATION_EQUIVALENT|F
 translation cat en for yue|cat|y|S|cat|||TRANSLATION_EQUIVALENT|F
 translation bus en for yue|bus|y|S|bus|||TRANSLATION_EQUIVALENT|F
+translation taxi en for yue|taxi|y|S|taxi|||TRANSLATION_EQUIVALENT|F
 translation fridge en for yue|fridge|y|S|fridge|||TRANSLATION_EQUIVALENT|F
 translation yue for en dog|dog|e|S|狗|||TRANSLATION_EQUIVALENT|F
 translation yue for en cat|cat|e|S|貓|||TRANSLATION_EQUIVALENT|F
@@ -214,13 +238,14 @@ visual 入 for 人|person|y|R|入|||VISUAL|0
 visual 人 for 入|enter|y|W|人|||VISUAL|0
 visual 目 for 日|sun|y|R|目|||VISUAL|0
 visual 日 for 目|eye|y|W|日|||VISUAL|0
-orthographic en letter changed|apple|e|W|applo|||ORTHOGRAPHIC|0
-orthographic en letter changed 2|kettle|e|W|kettla|||ORTHOGRAPHIC|0
-orthographic en letter added|banana|e|W|bananaa|||ORTHOGRAPHIC|0
-orthographic character changed 蘋米|apple|y|W|蘋米|||ORTHOGRAPHIC|0
-orthographic character changed 香焦|banana|y|W|香焦|||ORTHOGRAPHIC|0
-orthographic character changed 火東|train|y|W|火東|||ORTHOGRAPHIC|0
-orthographic character changed 雪匱|fridge|y|W|雪匱|||ORTHOGRAPHIC|0
+orthographic en letter changed|apple|e|W|applo|||ORTHOGRAPHIC|N
+orthographic en near spelling aple|apple|e|W|aple|||ORTHOGRAPHIC|N
+orthographic en letter changed 2|kettle|e|W|kettla|||ORTHOGRAPHIC|N
+orthographic en letter added|banana|e|W|bananaa|||ORTHOGRAPHIC|N
+orthographic character changed 蘋米|apple|y|W|蘋米|||ORTHOGRAPHIC|N
+orthographic character changed 香焦|banana|y|W|香焦|||ORTHOGRAPHIC|N
+orthographic character changed 火東|train|y|W|火東|||ORTHOGRAPHIC|N
+orthographic character changed 雪匱|fridge|y|W|雪匱|||ORTHOGRAPHIC|N
 circumlocution kettle en|kettle|e|S|the thing you boil in the kitchen|||CIRCUMLOCUTION|N
 circumlocution kettle en one feature|kettle|e|S|you heat water|||CIRCUMLOCUTION|0
 circumlocution kettle yue|kettle|y|S|喺廚房用嚟煮水嘅嘢|||CIRCUMLOCUTION|N

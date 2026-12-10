@@ -89,7 +89,7 @@ class Classifier(private val lex: Lexicon, private val rulings: Rulings = Ruling
                 if (!(jp != null && exactPron == false)) ev += ErrorClass.CORRECT to 1.0 // explicit different pronunciation overrides a matching transcript
             } else {
                 ev += ErrorClass.TRANSLATION_EQUIVALENT to 0.95
-                flags = flags.with(languageSwitch = true)
+                flags = flags.with(languageSwitch = true, loanword = hit.isLoanword || lex.lexemeFor(hit.conceptId, task.lang)?.isLoanword == true)
             }
         } else {
             if (other != null) {
@@ -110,7 +110,7 @@ class Classifier(private val lex: Lexicon, private val rulings: Rulings = Ruling
                 val judgeable = lex.realWords.isNotEmpty() && (jp != null || !hasHan || resp.modality == Modality.WRITING)
                 if (judgeable && (phon == null || phon < rulings.phonologicalMin)) {
                     val wk = if (jp != null) Jyutping.key(jp) else norm(core)
-                    if (wk in lex.realWords) { ev += ErrorClass.UNRELATED to 0.5; flags = flags.with(realWord = true) } else ev += ErrorClass.NEOLOGISM to 0.5
+                    if (wk in lex.realWords) { ev += ErrorClass.UNRELATED to 0.5; flags = flags.with(realWord = true, unlistedWord = true) } else ev += ErrorClass.NEOLOGISM to 0.5
                 }
             }
             // Perseveration: the same wrong answer as an earlier item (last 10), never a repeat within the item.
@@ -129,7 +129,7 @@ class Classifier(private val lex: Lexicon, private val rulings: Rulings = Ruling
         val credit = when (best) {
             ErrorClass.CORRECT, ErrorClass.ACCEPTED_VARIANT -> Credit.FULL
             ErrorClass.TRANSLATION_EQUIVALENT -> if (ctx.strictLanguage) Credit.NEAR else Credit.FULL
-            ErrorClass.TONE_ERROR, ErrorClass.PARTIAL_WORD, ErrorClass.HOMOPHONE_CHARACTER -> Credit.NEAR
+            ErrorClass.TONE_ERROR, ErrorClass.PARTIAL_WORD, ErrorClass.HOMOPHONE_CHARACTER, ErrorClass.ORTHOGRAPHIC -> Credit.NEAR
             ErrorClass.PHONOLOGICAL -> if ((phon ?: 0.0) >= rulings.nearCreditMin) Credit.NEAR else Credit.NONE
             ErrorClass.CIRCUMLOCUTION -> if (featHits.size >= rulings.circumlocutionNearHits) Credit.NEAR else Credit.NONE
             else -> Credit.NONE
@@ -140,13 +140,14 @@ class Classifier(private val lex: Lexicon, private val rulings: Rulings = Ruling
             relation = if (best == ErrorClass.SEMANTIC || best == ErrorClass.MIXED || best == ErrorClass.SHARED_MORPHEME) relation else null,
             matchedLexemeId = matched?.id, matchedConceptId = matched?.conceptId, matchedForm = hit?.let { formOf(it, cands, jp) },
             phonSim = phon, featuresHit = featHits, flags = flags, ambiguous = ambiguous,
-            needsConfirmation = (resp.source == InputSource.ASR && !resp.confirmed) || best == ErrorClass.UNRESOLVED || ambiguous,
+            needsConfirmation = (resp.source == InputSource.ASR && !resp.confirmed) || best == ErrorClass.UNRESOLVED || ambiguous || flags.unlistedWord && best == ErrorClass.UNRELATED ||
+                (best == ErrorClass.ACCEPTED_VARIANT && other != null), // a merged tone or relaxed sound that is another real word: ask
             key = key, evidence = ranked,
         )
     }
 
-    private fun Flags.with(codeMixed: Boolean? = null, languageSwitch: Boolean? = null, homophone: Boolean? = null, realWord: Boolean? = null, perseveration: Boolean? = null) =
-        Flags(codeMixed ?: this.codeMixed, languageSwitch ?: this.languageSwitch, homophone ?: this.homophone, realWord ?: this.realWord, perseveration ?: this.perseveration)
+    private fun Flags.with(codeMixed: Boolean? = null, languageSwitch: Boolean? = null, homophone: Boolean? = null, realWord: Boolean? = null, perseveration: Boolean? = null, loanword: Boolean? = null, unlistedWord: Boolean? = null) =
+        Flags(codeMixed ?: this.codeMixed, languageSwitch ?: this.languageSwitch, homophone ?: this.homophone, realWord ?: this.realWord, perseveration ?: this.perseveration, loanword ?: this.loanword, unlistedWord ?: this.unlistedWord)
 
     /** Lexemes of the first candidate that matches anything, plus the target concept if a later candidate finds it. */
     private fun resolve(resp: Response, cands: List<String>, jp: List<Syl>?, targetConcept: String): List<Lexeme> {

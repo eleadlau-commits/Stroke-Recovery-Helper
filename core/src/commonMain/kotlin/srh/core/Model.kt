@@ -87,6 +87,10 @@ class Flags(
     val homophone: Boolean = false,
     val realWord: Boolean = false,
     val perseveration: Boolean = false,
+    /** The matched word is a Cantonese/English loanword (bus, taxi): the two languages share the word. */
+    val loanword: Boolean = false,
+    /** A real word that is not in the item bank: a carer must confirm it is a real, unrelated word. */
+    val unlistedWord: Boolean = false,
 )
 
 class Result(

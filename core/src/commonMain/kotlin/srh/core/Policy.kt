@@ -54,8 +54,8 @@ object Policy {
      */
     fun rating(r: Result, cuesUsed: Int, latencyMs: Long, stage: SupportStage, fastThresholdMs: Long? = null): Rating? {
         if (stage == SupportStage.ERRORLESS || r.primary == ErrorClass.UNRESOLVED || r.needsConfirmation) return null
-        // A translation equivalent shows the concept, not the target word: never better than HARD for the target-language card.
-        if (r.primary == ErrorClass.TRANSLATION_EQUIVALENT) return if (cuesUsed <= 2) Rating.HARD else Rating.AGAIN
+        // A translation equivalent shows the concept, not the target word (a shared loanword like bus/巴士 is the same word, so it is rated normally): never better than HARD for the target-language card.
+        if (r.primary == ErrorClass.TRANSLATION_EQUIVALENT && !r.flags.loanword) return if (cuesUsed <= 2) Rating.HARD else Rating.AGAIN
         val fast = latencyMs <= (fastThresholdMs ?: Rulings.PROVISIONAL.defaultFastMs)
         return when {
             r.credit == Credit.FULL && cuesUsed == 0 -> if (fast) Rating.EASY else Rating.GOOD
