@@ -70,7 +70,7 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
                     Tab.PROGRESS -> Column(Modifier.fillMaxSize()) {
                         OutlinedButton(onClick = { sub = CarerRoute.CHECKIN }, modifier = Modifier.fillMaxWidth()) { Text("Start a check-in") }
                         Spacer(Modifier.height(8.dp))
-                        ProgressPane(c)
+                        AnalyticsHome(c)
                     }
                     Tab.SETTINGS -> SettingsHome(c) { sub = it }
                 }
