@@ -72,14 +72,14 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
             Section.values().forEach { sec ->
                 val inSec = order.filter { it.section == sec }
                 if (inSec.isNotEmpty()) {
-                    Text(sec.title.of(lang), fontSize = 22.sp, modifier = Modifier.padding(top = 8.dp))
+                    Text(sec.title.of(lang), fontSize = 22.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = Pal.Mute, modifier = Modifier.padding(top = 8.dp))
                     inSec.chunked(2).forEach { row ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             row.forEach { game ->
-                                Surface(onClick = { playing = game }, shape = RoundedCornerShape(20.dp), color = Sand, modifier = Modifier.weight(1f).heightIn(min = 84.dp)) {
+                                Surface(onClick = { playing = game }, shape = RoundedCornerShape(22.dp), color = Pal.Card, border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), modifier = Modifier.weight(1f).heightIn(min = 84.dp)) {
                                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                        Text(game.emoji, fontSize = 32.sp)
-                                        Text(game.title.of(lang), fontSize = 20.sp)
+                                        if (hasLineIcon(game.emoji)) LineIcon(game.emoji, 32.dp, Pal.TealDeep) else Text(game.emoji, fontSize = 32.sp)
+                                        Text(game.title.of(lang), fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                                     }
                                 }
                             }

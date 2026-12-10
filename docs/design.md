@@ -7,4 +7,4 @@ Code: `android/.../Design.kt` (palette `Pal`, fonts, line-icon set `LineIcon`) a
 - **Icons**: one line-icon style drawn from path data. The activity registry still holds emoji; `BigButton` and the home tiles map each known emoji to a line icon (`hasLineIcon`), so adding an icon means one line in `iconPaths`.
 - **Pictures**: every picture goes through `Pic`: same white tile, hairline border, same radius, for photos, pack illustrations and the emoji fallback. Remaining mismatch: items with no pack picture still show an emoji; fix by filling them in the content pack (not by styling).
 - **Feedback**: press scale 0.97 plus a light haptic tick; the praise/finish mark is `CalmCheck` (sage ring, check eases in). No stars, no flashing, no timers.
-- **Known gaps**: Games.kt game tiles still show `game.emoji`; carer theme unchanged; Cantonese-specific type tuning (line height) untested on device.
+- **Known gaps**: carer theme unchanged; Cantonese-specific type tuning (line height) untested on device.
