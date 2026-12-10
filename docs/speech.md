@@ -1,0 +1,60 @@
+# Offline speech scoring
+
+The app hears the patient's answer on the phone and scores it with the existing classifier. Nothing is sent anywhere (the app has no INTERNET permission).
+
+## How it decides
+Not "transcribe and hope". The recording goes through four gates (code in `core/src/commonMain/kotlin/srh/speech/`):
+
+1. **Audio gate** (`AudioAnalyzer`): silent, too short, too quiet, clipped or noisy clips are never scored. Bad audio means "say it again", not "wrong".
+2. **Two decoding passes** on the same model (as recorded; loudness-normalised and padded). Passes that disagree lower confidence a lot.
+3. **Target verification** (`TargetVerifier`): the transcript is turned into Jyutping (word list first, then `content/chars_jyutping.tsv`) and compared by sound and tone with the target and with every other word in the bank. So a homophone character or a carrier phrase ("係蘋果") still counts, and "a different known word" is told apart from "not clear".
+4. **Classifier** (`Classifier`, unchanged): error type and credit.
+
+`SpeechJudge.judge(...)` returns a `SpeechOutcome` with a `route`:
+
+| Route | Meaning | What the app does |
+|---|---|---|
+| ACCEPT | exact target, clean audio, passes agree | record RIGHT, no carer needed |
+| CLOSE | clearly near (first syllable only, sound-alike) | record CLOSE, play the model |
+| MISS | clearly another word, high confidence | record NOT_YET gently, show and play the model |
+| SELF_RATE | cannot tell | play the model, patient or carer taps right / close / not yet |
+| RETRY | unusable recording | ask again, not counted |
+| NO_SPEECH | silence | record NO_ANSWER |
+
+It fails safe: the speech engine's own language model often "repairs" a slip into the right word, so a sound error can look correct. ACCEPT therefore needs a clean recording and agreeing passes, and the engine can never produce a MISS by itself unless it heard another real word loud and clear. Tone and sound errors that the engine silently repairs are not detectable from speech alone; the carer's view and the repeated-attempt log still catch patterns. All thresholds are in `SpeechPolicy`, `AudioLimits` and `Rulings`, provisional until measured (below).
+
+## Engine choice
+**sherpa-onnx + SenseVoice-Small, Cantonese fine-tune (`sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09`, int8, about 226 MB).** Open source, runs fully offline through ONNX Runtime on any ARM phone, handles Cantonese and English in one model, and has a Kotlin API. Considered and not chosen: Whisper tiny/base (poor Cantonese; large is too big and slow), Paraformer (no Cantonese), Vosk (no good Cantonese model). Weak points: no per-word confidence (we build confidence from audio quality and pass agreement), trained mostly on adult typical speech, so dysarthric or very slow speech will do worse. That is why SELF_RATE exists and why the Speech check screen exists.
+
+## Setup (Windows, Android Studio)
+1. **Library.** Download the sherpa-onnx Android `.aar` from the sherpa-onnx GitHub releases (file name like `sherpa-onnx-<version>.aar`, listed in the release assets or in the Android build docs on k2-fsa.github.io/sherpa/onnx/android) and put it in `android/app/libs/`. Sync Gradle. Without it the app still builds; Speech check says the engine is missing.
+2. **Model.** Download `sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09.tar.bz2` from the sherpa-onnx `asr-models` release page and extract it (Windows 10+ `tar -xf file.tar.bz2` works). You need only `model.int8.onnx` and `tokens.txt`.
+3. **Put the model on the phone** (either way):
+   - USB debugging on: `adb push <folder-with-the-two-files> /sdcard/Android/data/com.srh.helper/files/models/sensevoice` (create the app once first so the folder exists), or
+   - Copy the folder to the phone's storage and, in the **Speech check** app icon, tap *Import model from a folder*.
+4. Open **Speech check**, pick a word, tap *Say it*. First use loads the model (a few seconds).
+
+## Measuring it (do this before a patient relies on it)
+There are no real Cantonese recordings in the build environment, so accuracy has not been measured. Use Speech check: say about 60 words yourself (some right, some deliberately close, some wrong, some in a noisy room), tapping what you really said each time. Then:
+
+    adb pull /sdcard/Android/data/com.srh.helper/files/clips clips
+    python tools/score_clips.py clips/clips.tsv
+
+It reports, per route, how often it was right, the false-accept rate (said wrong or close but ACCEPTed) and the false-miss rate (said right but MISS), and the share sent to self-rating. Targets: false accept under 3%, false miss under 2%, SELF_RATE under 30% on clean audio. If it misses these, raise `SpeechPolicy.acceptMin` / `missMin` or switch more clips to SELF_RATE. For the real patient, record them saying words with a carer's labels the same way.
+
+## For the screens (Say screen)
+```kotlin
+val speech = SpeechService(applicationContext, bank.lexicon())      // once
+speech.warmUp()                                                      // when the Say screen opens
+if (speech.status() == SpeechStatus.READY) speech.listen(Task(conceptId, lang), ctx, scope = null, cb = object : SpeechService.Callback {
+    override fun onLevel(db: Double) { /* level bar */ }
+    override fun onOutcome(o: SpeechOutcome, clip: srh.speech.Audio) {
+        when (o.route) {
+            Route.ACCEPT, Route.CLOSE, Route.MISS, Route.NO_SPEECH -> engine.record(o.verdict!!, o.classifier, o.transcript, o.jyutping, InputSource.ASR)
+            Route.SELF_RATE -> { /* play the model; patient or carer taps right / close / not yet */ }
+            Route.RETRY -> { /* "say it again", not counted */ }
+        }
+    }
+})
+```
+`speech.stop()` is the Done button; `speech.cancel()` leaves the screen. RECORD_AUDIO must be granted first.
