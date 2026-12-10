@@ -123,6 +123,15 @@ p_tree|🌳|in a tree|樹上
     val words: Map<String, Cell> = WORDS.lines().filter { it.isNotBlank() }.map { it.split("|") }.associate { it[0] to Cell(it[1], it[2], it[3], it[0]) }
     fun w(key: String): Cell = words[key] ?: error("no word $key")
 
+    /** Where a game key differs from the id of the same thing in the content pack (content/img). Keys with no pack picture keep their emoji. */
+    private val packAlias = mapOf(
+        "shoe" to "shoes", "sock" to "socks", "bath" to "bathtub", "road" to "street", "a_drink" to "drink_v", "a_eat" to "eat", "a_sleep" to "sleep",
+        "a_walk" to "walk", "a_read" to "read_v", "a_wash" to "wash", "a_run" to "run", "a_write" to "write_v", "a_call" to "talk", "a_cook" to "cook_v",
+        "a_sing" to "sing", "p_kitchen" to "kitchen_room", "p_bedroom" to "bedroom", "p_bathroom" to "bathroom", "p_house" to "house",
+        "p_school" to "school", "p_hospital" to "hospital", "p_sea" to "sea", "p_tree" to "tree", "p_road" to "street",
+    )
+    fun pictureId(key: String): String = packAlias[key] ?: key
+
     /** Category: name, members. Used by odd-one-out, category choice, scanning and pairs. */
     class Category(val key: String, val name: T, val members: List<String>)
     val categories = listOf(

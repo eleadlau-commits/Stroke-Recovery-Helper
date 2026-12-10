@@ -65,7 +65,7 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
     BackHandler { if (playing == null) onExit() else { playing = null; round++ } }
     val g = playing
     if (g != null) { GamePlay(c, g, lang, gs) { playing = null; round++ }; return }
-    val order = remember(round) { GameLog.suggestOrder(c.log, gs.enabled()) }
+    val order = remember(round) { GameLog.suggestOrder(c.log, gs.enabled()).filter { it != Game.FAMILY || peopleCells(c).size >= 2 } }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         TopBar(c.uiText("back", lang), onExit)
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -92,18 +92,33 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
         Family.ORDER -> OrderScreen(c, g, lang, onExit)
         Family.PAIRS -> PairsScreen(c, lang, onExit)
         Family.SCAN -> ScanScreen(c, lang, gs, onExit)
+        Family.SEQ -> SequenceScreen(c, lang, onExit)
     }
 }
 
 // ---------------------------------------------------------------- shared pieces
 
-@Composable fun CellTile(cell: Cell, lang: Lang, size: Dp, label: Boolean, bg: Color = Color.White, onClick: (() -> Unit)? = null, enabled: Boolean = true) {
+/** Pack photos are used only when every picture on the screen has one, so a photo never stands out among emoji. People always use the carer's photos. */
+private fun hasPic(c: Ctx, cell: Cell) = cell.key.isNotEmpty() && c.store.hasRealPicture(Content.pictureId(cell.key))
+private fun allPhotos(c: Ctx, q: PickQ): Boolean {
+    if (q.game == Game.FAMILY) return true
+    val cells = q.options + when (val s = q.stim) { is Stim.Big -> listOf(s.cell); is Stim.Web -> listOf(s.center) + s.linked; is Stim.Row -> s.cells.filterNotNull(); else -> emptyList() } + (q.study ?: emptyList())
+    val pics = cells.filter { it.glyph.isNotEmpty() && !it.glyph.startsWith("clock:") && it.glyph.none { ch -> ch.isLetterOrDigit() || ch == '$' } }
+    return pics.isNotEmpty() && pics.all { hasPic(c, it) }
+}
+/** Carer photos of people: bank items in category people or family that the carer has given a photo. */
+private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category == "people" || it.category == "family") && c.store.photoFile(it.id).exists() }
+    .map { Cell(it.emoji, it.english, it.yue, it.id) }
+
+@Composable fun CellTile(cell: Cell, lang: Lang, size: Dp, label: Boolean, bg: Color = Color.White, onClick: (() -> Unit)? = null, enabled: Boolean = true, c: Ctx? = null, photos: Boolean = false) {
     val isText = cell.glyph.any { it.isLetterOrDigit() || it == '$' || it == '£' }
     val shape = RoundedCornerShape(22.dp)
     val mod = Modifier.width(size).heightIn(min = size)
     val body: @Composable () -> Unit = {
         Column(Modifier.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            if (cell.glyph.isNotEmpty()) Text(cell.glyph, fontSize = (if (isText) size.value * 0.3f else size.value * 0.5f).sp, textAlign = TextAlign.Center)
+            if (cell.glyph.startsWith("clock:")) { val t = cell.glyph.removePrefix("clock:").split(":"); ClockFace(t[0].toInt(), t[1].toInt(), size - 12.dp) }
+            else if (photos && c != null && cell.key.isNotEmpty()) Pic(c, Content.pictureId(cell.key), size - 12.dp)
+            else if (cell.glyph.isNotEmpty()) Text(cell.glyph, fontSize = (if (isText) size.value * 0.3f else size.value * 0.5f).sp, textAlign = TextAlign.Center)
             val l = cell.label(lang)
             if (label && l.isNotEmpty() && l != cell.glyph) Text(l, fontSize = 18.sp, textAlign = TextAlign.Center)
         }
@@ -136,7 +151,7 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
     }
 }
 
-@Composable private fun StimView(s: Stim, lang: Lang) {
+@Composable private fun StimView(s: Stim, lang: Lang, c: Ctx, photos: Boolean) {
     when (s) {
         Stim.None -> {}
         is Stim.Row -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -144,17 +159,18 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     row.forEach { cell ->
                         if (cell == null) Surface(shape = RoundedCornerShape(16.dp), color = Gold.copy(alpha = 0.35f), modifier = Modifier.size(58.dp)) { Box(contentAlignment = Alignment.Center) { Text("?", fontSize = 32.sp) } }
-                        else CellTile(cell, lang, 58.dp, false)
+                        else CellTile(cell, lang, 58.dp, false, c = c, photos = photos)
                     }
                 }
             }
         }
-        is Stim.Big -> CellTile(s.cell, lang, 150.dp, true)
+        is Stim.Big -> CellTile(s.cell, lang, 150.dp, true, c = c, photos = photos)
+        is Stim.Photo -> CellTile(s.cell, lang, 220.dp, false, c = c, photos = true)
         is Stim.Clock -> ClockFace(s.h, s.m, 230.dp)
         is Stim.Web -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            CellTile(s.center, lang, 130.dp, true, BlueSoft)
+            CellTile(s.center, lang, 130.dp, true, BlueSoft, c = c, photos = photos)
             if (s.linked.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                s.linked.forEach { Text("↔", fontSize = 26.sp); CellTile(it, lang, 84.dp, true, BlueSoft) }
+                s.linked.forEach { Text("↔", fontSize = 26.sp); CellTile(it, lang, 84.dp, true, BlueSoft, c = c, photos = photos) }
             }
         }
         is Stim.Bubble -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -167,8 +183,9 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
 // ---------------------------------------------------------------- pick games
 
 @Composable fun PickScreen(c: Ctx, g: Game, lang: Lang, gs: GameSettings, onExit: () -> Unit) {
-    val e = remember { PickEngine(g, lang, startLevel(c, g), 10, seed(), { c.now() }, UUID.randomUUID().toString(), gs.currency) }
+    val e = remember { PickEngine(g, lang, startLevel(c, g), 10, seed(), { c.now() }, UUID.randomUUID().toString(), gs.currency, if (g == Game.FAMILY) peopleCells(c) else emptyList()) }
     var tick by remember { mutableIntStateOf(0) }
+    var studied by remember { mutableStateOf<PickQ?>(null) }   // the shopping list the person has said they remember
     fun save() = c.store.append(e.drainLog())
     val leave = { e.stop(); e.close(); save(); onExit() }
     BackHandler { leave() }
@@ -177,14 +194,25 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
     key(tick) {
         LaunchedEffect(q) { c.audio.play(null, q.say.of(lang), lang) }
         if (e.answeredRight) LaunchedEffect(Unit) { delay(1000); e.next(); save(); tick++ }
+        val photos = remember(q) { allPhotos(c, q) }
+        if (q.study != null && studied !== q) {
+            // shopping list: show the items, wait for Ready, then hide them
+            Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                TopBar(c.uiText("stop", lang), leave, c.uiText("tired", lang), leave)
+                Text(q.say.of(lang), fontSize = 30.sp)
+                q.study.chunked(3).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { row.forEach { CellTile(it, lang, 104.dp, true, BlueSoft, c = c, photos = photos) } } }
+                BigButton(if (lang == Lang.YUE) "記住喇" else "I'm ready", modifier = Modifier.fillMaxWidth()) { studied = q; tick++ }
+            }
+            return@key
+        }
         Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
             TopBar(c.uiText("stop", lang), leave, c.uiText("tired", lang), leave)
             Dots(e.asked, e.total)
             if (q.stim !is Stim.Bubble) Text(q.prompt.of(lang), fontSize = 28.sp, textAlign = TextAlign.Center)
             BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.audio.play(null, q.say.of(lang), lang) }
-            StimView(q.stim, lang)
+            StimView(q.stim, lang, c, photos)
             val locked = e.reveal != null || e.answeredRight
-            OptionGrid(q, lang, e, !locked) { i -> e.answer(i); save(); tick++ }
+            OptionGrid(c, photos, q, lang, e, !locked) { i -> e.answer(i); save(); tick++ }
             when {
                 e.answeredRight -> Praise(c, lang)
                 e.reveal != null -> {
@@ -196,7 +224,7 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
     }
 }
 
-@Composable private fun OptionGrid(q: PickQ, lang: Lang, e: PickEngine, enabled: Boolean, onTap: (Int) -> Unit) {
+@Composable private fun OptionGrid(c: Ctx, photos: Boolean, q: PickQ, lang: Lang, e: PickEngine, enabled: Boolean, onTap: (Int) -> Unit) {
     fun bg(i: Int): Color = when { e.reveal?.contains(i) == true -> Gold; i in e.done -> BlueSoft; else -> Color.White }
     val n = q.options.size
     if (q.options.all { it.glyph.isEmpty() }) {
@@ -214,7 +242,7 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         q.options.withIndex().toList().chunked(per).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                row.forEach { (i, o) -> CellTile(o, lang, size, q.labels, bg(i), { onTap(i) }, enabled) }
+                row.forEach { (i, o) -> CellTile(o, lang, size, q.labels, bg(i), { onTap(i) }, enabled, c, photos) }
             }
         }
     }
@@ -288,6 +316,7 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
     BackHandler { leave() }
     if (e.finished) { LaunchedEffect(Unit) { e.close(); save() }; DoneScreen(c, lang, onExit); return }
     val peeking = e.peekFirst && peekDone != e.asked
+    val photos = remember(e.cards) { e.cards.all { hasPic(c, it) } }
     LaunchedEffect(e.asked) { if (e.peekFirst) { delay(2500); peekDone = e.asked } }
     key(tick) {
         if (e.needsTurnBack) LaunchedEffect(Unit) { delay(1200); e.turnBack(); tick++ }
@@ -308,7 +337,7 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
                                 Surface(
                                     onClick = { if (!peeking) { e.flip(i); tick++ } }, enabled = !up && !e.roundComplete,
                                     shape = RoundedCornerShape(18.dp), color = if (done) BlueSoft else if (up) Color.White else Blue, modifier = Modifier.size(w),
-                                ) { Box(contentAlignment = Alignment.Center) { Text(if (up) cell.glyph else "?", fontSize = (w.value * 0.5f).sp, color = if (up) Ink else Color.White) } }
+                                ) { Box(contentAlignment = Alignment.Center) { if (up && photos) Pic(c, Content.pictureId(cell.key), w - 8.dp) else Text(if (up) cell.glyph else "?", fontSize = (w.value * 0.5f).sp, color = if (up) Ink else Color.White) } }
                             }
                         }
                     }
@@ -357,6 +386,51 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
                 }
             }
             if (e.roundComplete) Praise(c, lang)
+        }
+    }
+}
+
+// ---------------------------------------------------------------- watch and tap
+
+@Composable fun SequenceScreen(c: Ctx, lang: Lang, onExit: () -> Unit) {
+    val e = remember { SequenceEngine(lang, startLevel(c, Game.SEQUENCE), 4, seed(), { c.now() }, UUID.randomUUID().toString()) }
+    var tick by remember { mutableIntStateOf(0) }
+    var lit by remember { mutableIntStateOf(-1) }
+    var showing by remember { mutableStateOf(true) }
+    var replay by remember { mutableIntStateOf(0) }
+    fun save() = c.store.append(e.drainLog())
+    val leave = { e.stop(); e.close(); save(); onExit() }
+    BackHandler { leave() }
+    if (e.finished) { LaunchedEffect(Unit) { e.close(); save() }; DoneScreen(c, lang, onExit); return }
+    // play the pattern whenever a round starts or after a first slip
+    LaunchedEffect(e.pattern, replay) {
+        showing = true; delay(700)
+        e.pattern.forEach { lit = it; delay(750); lit = -1; delay(250) }
+        showing = false
+    }
+    key(tick) {
+        if (e.complete) LaunchedEffect(Unit) { delay(1400); e.next(); save(); tick++ }
+        Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            TopBar(c.uiText("stop", lang), leave, c.uiText("tired", lang), leave)
+            Dots(e.asked, e.rounds)
+            Text(if (showing) (if (lang == Lang.YUE) "睇住" else "Watch") else (if (lang == Lang.YUE) "輪到你" else "Your turn"), fontSize = 30.sp)
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val n = e.cols
+                val w = ((maxWidth - 12.dp * (n - 1)) / n).coerceAtMost(130.dp)
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                    (0 until e.cells).chunked(n).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            row.forEach { i ->
+                                Surface(
+                                    onClick = { if (!showing) { val t = e.tap(i); save(); if (t == Tap.MISS) replay++; tick++ } }, enabled = !showing && !e.complete,
+                                    shape = RoundedCornerShape(20.dp), color = if (lit == i) Gold else BlueSoft, modifier = Modifier.size(w),
+                                ) {}
+                            }
+                        }
+                    }
+                }
+            }
+            if (e.complete) Praise(c, lang) else if (e.retry && !showing) Text(c.uiText("together", lang), fontSize = 24.sp)
         }
     }
 }

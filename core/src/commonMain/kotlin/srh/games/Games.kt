@@ -3,12 +3,15 @@ package srh.games
 import srh.core.Lang
 import kotlin.random.Random
 
-enum class Family { PICK, ORDER, PAIRS, SCAN }
+enum class Family { PICK, ORDER, PAIRS, SCAN, SEQ }
 enum class Currency { HKD, GBP }
 
 /** Every activity. [domain] is for the carer's progress view only; the patient sees a picture and a short title. */
 enum class Game(val emoji: String, val title: T, val domain: String, val family: Family, val blurb: String) {
     SCAN("🔍", T("搵嘢", "Find them"), "Attention", Family.SCAN, "Find every one of a picture among others, across the whole screen (left and right balanced)."),
+    FAMILY("👪", T("認人", "Who is this"), "Memory (people)", Family.PICK, "Name the people in the carer's own photos (add a person with a photo in the word library, category family or people)."),
+    SHOPPING("🛒", T("買餸記憶", "Shopping list"), "Memory", Family.PICK, "Look at a short shopping list, then pick out what was on it."),
+    SEQUENCE("✨", T("跟住閃", "Watch and tap"), "Memory", Family.SEQ, "Watch squares light up, then tap them in the same order."),
     PAIRS("🃏", T("記憶配對", "Memory pairs"), "Memory", Family.PAIRS, "Turn cards over and find the matching pairs."),
     PATTERN("🔷", T("跟住係乜", "What fits"), "Patterns and reasoning", Family.PICK, "Complete a repeating pattern."),
     ODD("🧩", T("邊個唔同", "Odd one out"), "Patterns and reasoning", Family.PICK, "Find the one that is different."),
@@ -22,6 +25,7 @@ enum class Game(val emoji: String, val title: T, val domain: String, val family:
     SCRIPT("🎭", T("日常對話", "Everyday talk"), "Language beyond nouns", Family.PICK, "Choose what to say back in dim sum, shop, phone and clinic role-plays."),
     STEPS("📋", T("排步驟", "Put in order"), "Daily-life sequencing", Family.ORDER, "Put the steps of a daily routine in order (tea, bus, phone call)."),
     CLOCK("🕒", T("睇鐘", "Read the clock"), "Number, money, time", Family.PICK, "Read an analogue clock."),
+    MATCHCLOCK("⏰", T("邊個鐘", "Which clock"), "Number, money, time", Family.PICK, "Given a time in numbers, pick the clock that shows it."),
     MONEY("💰", T("數銀紙", "Count money"), "Number, money, time", Family.PICK, "Add up coins and notes (HKD or GBP, set by the carer).");
     val maxLevel get() = 4
 }
@@ -31,6 +35,8 @@ sealed interface Stim {
     /** A row of pictures; null is the gap. */
     class Row(val cells: List<Cell?>) : Stim
     class Big(val cell: Cell) : Stim
+    /** A picture with no label (the person has to supply the name). */
+    class Photo(val cell: Cell) : Stim
     class Clock(val h: Int, val m: Int) : Stim
     /** A word web: the centre and the links the person has already made. */
     class Web(val center: Cell, val linked: List<Cell>) : Stim
@@ -42,6 +48,10 @@ sealed interface Stim {
 class PickQ(
     val game: Game, val level: Int, val prompt: T, val stim: Stim, val options: List<Cell>, val answer: List<Int>,
     val say: T = prompt, val labels: Boolean = true,
+    /** False when the answers can be tapped in any order (shopping list). */
+    val ordered: Boolean = true,
+    /** Shown first with a Ready button, then hidden (shopping list). */
+    val study: List<Cell>? = null,
 )
 
 fun <X> List<X>.pick(rng: Random): X = this[rng.nextInt(size)]
@@ -79,7 +89,7 @@ object Gen {
 
     private fun far(rng: Random, not: Set<String>, n: Int) = Content.words.values.filter { it.key !in not && !it.key.startsWith("a_") && !it.key.startsWith("p_") }.shuffled(rng).take(n)
 
-    fun make(game: Game, level: Int, rng: Random, cur: Currency, web: WebState): PickQ = when (game) {
+    fun make(game: Game, level: Int, rng: Random, cur: Currency, web: WebState, people: List<Cell> = emptyList()): PickQ = when (game) {
         Game.PATTERN -> {
             val p = pattern(level, rng)
             PickQ(game, level, T("乜嘢啱放喺空位？", "What fits in the gap?"), Stim.Row(p.full.mapIndexed { i, c -> if (i == p.gap) null else c }), p.options, listOf(p.answerIndex), labels = false)
@@ -93,6 +103,9 @@ object Gen {
         Game.FOLLOW -> follow(level, rng)
         Game.SCRIPT -> script(level, rng)
         Game.CLOCK -> clock(level, rng)
+        Game.MATCHCLOCK -> matchClock(level, rng)
+        Game.FAMILY -> family(level, rng, people)
+        Game.SHOPPING -> shopping(level, rng)
         Game.MONEY -> money(level, rng, cur)
         else -> error("not a pick game: $game")
     }
@@ -213,7 +226,8 @@ object Gen {
     }
 
     private fun fmtTime(h: Int, m: Int) = "$h:${m.toString().padStart(2, '0')}"
-    private fun clock(level: Int, rng: Random): PickQ {
+    private class ClockSpec(val h: Int, val m: Int, val right: String, val wrong: List<String>)
+    private fun clockSpec(level: Int, rng: Random): ClockSpec {
         val h = 1 + rng.nextInt(12)
         val m = when (level) { 1 -> 0; 2 -> listOf(0, 30).pick(rng); 3 -> listOf(0, 15, 30, 45).pick(rng); else -> 5 * rng.nextInt(12) }
         val right = fmtTime(h, m)
@@ -224,10 +238,44 @@ object Gen {
         if (level >= 3) { add(m / 5 + if (m == 0) 12 else 0, h * 5 % 60) }   // hands swapped: the classic confusion
         if (level >= 4) { add(h, (m + 5) % 60); add(h, (m + 55) % 60) }
         cands.remove(right)
-        val n = lv(level, 3, 3, 4, 4)
-        val wrong = cands.toList().take(n - 1).map { Cell(it, it, it) }
-        val (opts, ans) = options(listOf(Cell(right, right, right)), wrong, rng)
-        return PickQ(Game.CLOCK, level, T("幾點鐘？", "What time is it?"), Stim.Clock(h, m), opts, ans)
+        return ClockSpec(h, m, right, cands.toList().take(lv(level, 3, 3, 4, 4) - 1))
+    }
+    private fun clock(level: Int, rng: Random): PickQ {
+        val c = clockSpec(level, rng)
+        val (opts, ans) = options(listOf(Cell(c.right, c.right, c.right)), c.wrong.map { Cell(it, it, it) }, rng)
+        return PickQ(Game.CLOCK, level, T("幾點鐘？", "What time is it?"), Stim.Clock(c.h, c.m), opts, ans)
+    }
+    /** Clock faces as options are written "clock:H:MM"; the Android side draws them. */
+    private fun matchClock(level: Int, rng: Random): PickQ {
+        val c = clockSpec(level, rng)
+        val (opts, ans) = options(listOf(Cell("clock:${c.right}")), c.wrong.map { Cell("clock:$it") }, rng)
+        return PickQ(Game.MATCHCLOCK, level, T("邊個鐘係${c.right}？", "Which clock shows ${c.right}?"), Stim.Big(Cell(c.right, c.right, c.right)), opts, ans, labels = false)
+    }
+
+    private val shopPool = Content.categories.first { it.key == "fruit" }.members + listOf("carrot", "egg", "chicken", "fish")
+    private fun shopping(level: Int, rng: Random): PickQ {
+        val n = lv(level, 2, 3, 4, 5); val total = lv(level, 4, 6, 8, 9)
+        val picked = shopPool.shuffled(rng).take(total); val want = picked.take(n)
+        val all = picked.map { Content.w(it) }; val order = all.indices.shuffled(rng)
+        val opts = order.map { all[it] }
+        return PickQ(Game.SHOPPING, level, T("買咗啲乜？", "What was on the list?"), Stim.None, opts, want.indices.map { order.indexOf(it) },
+            ordered = false, study = want.map { Content.w(it) }, say = T("記住張單", "Remember the list"))
+    }
+
+    /** People from the carer's own photos. Level 1 to 3: photo to name; from level 2 every other question is name to photo. */
+    private fun family(level: Int, rng: Random, people: List<Cell>): PickQ {
+        require(people.size >= 2) { "need at least two people" }
+        val target = people.pick(rng); val n = minOf(people.size, lv(level, 2, 3, 4, 4))
+        val others = people.filter { it != target }.shuffled(rng).take(n - 1)
+        val reverse = level >= 2 && rng.nextBoolean()
+        return if (!reverse) {
+            val names = (listOf(target) + others).map { Cell("", it.en, it.yue, it.key) }
+            val (opts, ans) = options(listOf(names[0]), names.drop(1), rng)
+            PickQ(Game.FAMILY, level, T("佢係邊個？", "Who is this?"), Stim.Photo(target), opts, ans)
+        } else {
+            val (opts, ans) = options(listOf(target), others, rng)
+            PickQ(Game.FAMILY, level, T("邊個係${target.yue}？", "Which one is ${target.en}?"), Stim.None, opts, ans, labels = false)
+        }
     }
 
     fun denominations(c: Currency) = if (c == Currency.HKD) listOf(100, 200, 500, 1000, 2000, 5000) else listOf(10, 20, 50, 100, 200, 500, 1000)

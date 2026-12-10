@@ -38,7 +38,7 @@ abstract class GameBase(val game: Game, val lang: Lang, startLevel: Int, protect
 /** Pick-the-right-picture games: pattern, odd one out, categories, links, webs, actions, yes/no, instructions, role-plays, clock, money. */
 class PickEngine(
     game: Game, lang: Lang, startLevel: Int, val total: Int = 10, seed: Int = 1, clock: () -> Long = { 0L }, sessionId: String = "pick",
-    private val currency: Currency = Currency.HKD,
+    private val currency: Currency = Currency.HKD, private val people: List<Cell> = emptyList(),
 ) : GameBase(game, lang, startLevel, clock, sessionId) {
     init { require(game.family == Family.PICK) }
     private val rng = Random(seed)
@@ -56,8 +56,8 @@ class PickEngine(
     fun current(): PickQ? {
         if (finished) return null
         cur?.let { return it }
-        var q = Gen.make(game, level, rng, currency, web); var tries = 0
-        while (tries++ < 6 && sig(q) in recent) q = Gen.make(game, level, rng, currency, web)
+        var q = Gen.make(game, level, rng, currency, web, people); var tries = 0
+        while (tries++ < 6 && sig(q) in recent) q = Gen.make(game, level, rng, currency, web, people)
         recent.addLast(sig(q)); if (recent.size > 4) recent.removeFirst()
         cur = q; step = 0; done.clear(); shownAt = clock()
         return q
@@ -67,7 +67,8 @@ class PickEngine(
     fun answer(i: Int): Tap {
         val q = current() ?: return Tap.MISS
         if (reveal != null || i in done) return Tap.STEP
-        if (i == q.answer[step]) {
+        val hit = if (q.ordered) i == q.answer[step] else i in q.answer
+        if (hit) {
             done += i; step++
             if (step == q.answer.size) { result(true, clock() - shownAt, ",\"steps\":${q.answer.size}"); return Tap.RIGHT }
             return Tap.STEP
@@ -251,4 +252,45 @@ class ScanEngine(
         roundsDone++
         if (!finished) deal()
     }
+}
+
+/** Watch squares light up, then tap them in the same order. A first slip replays the pattern and lets the person finish it with no further slips counted. */
+class SequenceEngine(
+    lang: Lang, startLevel: Int, val rounds: Int = 4, seed: Int = 1, clock: () -> Long = { 0L }, sessionId: String = "seq",
+) : GameBase(Game.SEQUENCE, lang, startLevel, clock, sessionId) {
+    private val rng = Random(seed)
+    var pattern: List<Int> = emptyList(); private set
+    var pos = 0; private set
+    var retry = false; private set
+    private var shownAt = clock()
+    val cols get() = if (level <= 2) 2 else 3
+    val cells get() = cols * cols
+    private val length get() = when (level) { 1 -> 2; 2 -> 3; 3 -> 4; else -> 5 }
+    val complete get() = pattern.isNotEmpty() && pos == pattern.size
+    override val finished get() = stopped || (asked >= rounds && pattern.isEmpty())
+    init { deal() }
+
+    private fun deal() {
+        val n = length
+        var p: List<Int>
+        var tries = 0
+        do {
+            val l = mutableListOf<Int>()
+            repeat(n) { var c: Int; do { c = rng.nextInt(cells) } while (l.isNotEmpty() && l.last() == c); l += c }
+            p = l; tries++
+        } while (tries < 50 && n >= 3 && !(p.any { it % cols == 0 } && p.any { it % cols == cols - 1 }))   // both sides appear
+        pattern = p; pos = 0; retry = false; shownAt = clock()
+    }
+    /** RIGHT when the whole pattern is done, STEP while it is going well, MISS on the first slip (then replay it). */
+    fun tap(i: Int): Tap {
+        if (pattern.isEmpty() || complete) return Tap.STEP
+        if (i == pattern[pos]) {
+            pos++
+            if (complete) { if (!retry) result(true, clock() - shownAt, ",\"length\":${pattern.size}"); return Tap.RIGHT }
+            return Tap.STEP
+        }
+        if (!retry) { result(false, clock() - shownAt, ",\"length\":${pattern.size}"); retry = true; pos = 0; return Tap.MISS }
+        return Tap.STEP
+    }
+    fun next() { pattern = emptyList(); if (!finished) deal() }
 }

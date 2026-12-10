@@ -6,6 +6,7 @@ import kotlin.test.*
 
 class GamesTest {
     private val pickGames = Game.values().filter { it.family == Family.PICK }
+    private val people = listOf("mum" to "媽媽", "dad" to "爸爸", "son" to "仔", "anna" to "Anna", "sam" to "Sam").map { (e, y) -> Cell("🙂", e, y, "c_$e") }
 
     @Test fun contentIsConsistent() {
         Content.links.forEach { l -> listOf(l.cue, l.answer, l.near).forEach { assertNotNull(Content.words[it], "missing $it") } }
@@ -38,7 +39,7 @@ class GamesTest {
         for (g in pickGames) for (level in 1..4) for (seed in 1..60) {
             val rng = Random(seed); val web = Gen.WebState()
             for (cur in Currency.values()) {
-                val q = Gen.make(g, level, rng, cur, web)
+                val q = Gen.make(g, level, rng, cur, web, people)
                 assertTrue(q.options.size >= 2, "$g L$level has ${q.options.size} options")
                 assertTrue(q.answer.isNotEmpty() && q.answer.all { it in q.options.indices }, "$g L$level answer range")
                 assertEquals(q.answer.size, q.answer.toSet().size, "$g answer repeats an option")
@@ -231,5 +232,55 @@ class GamesTest {
         val order = GameLog.suggestOrder(log, Game.values().toSet())
         assertTrue(order.indexOf(Game.CLOCK) > order.indexOf(Game.MONEY), "unplayed games first")
         assertEquals(Game.values().size - 1, GameLog.suggestOrder(log, Game.values().toSet() - Game.MONEY).size)
+    }
+
+    @Test fun shoppingListAnyOrder() {
+        for (level in 1..4) for (seed in 1..50) {
+            val q = Gen.make(Game.SHOPPING, level, Random(seed), Currency.HKD, Gen.WebState())
+            assertFalse(q.ordered); assertEquals(q.study!!.size, q.answer.size)
+            assertEquals(q.study.toSet(), q.answer.map { q.options[it] }.toSet())
+        }
+        val e = PickEngine(Game.SHOPPING, Lang.EN, 2, seed = 3); val q = e.current()!!
+        assertEquals(Tap.STEP, e.answer(q.answer[1])); assertEquals(Tap.STEP, e.answer(q.answer[0])); assertEquals(Tap.RIGHT, e.answer(q.answer[2]))
+        val e2 = PickEngine(Game.SHOPPING, Lang.EN, 2, seed = 3); val q2 = e2.current()!!
+        assertEquals(Tap.MISS, e2.answer(q2.options.indices.first { it !in q2.answer })); assertEquals(q2.answer, e2.reveal)
+    }
+
+    @Test fun familyUsesOnlyTheCarersPeople() {
+        for (level in 1..4) for (seed in 1..60) {
+            val q = Gen.make(Game.FAMILY, level, Random(seed), Currency.HKD, Gen.WebState(), people)
+            assertTrue(q.options.size in 2..minOf(4, people.size))
+            val right = q.options[q.answer[0]]
+            if (q.stim is Stim.Photo) { val p = (q.stim as Stim.Photo).cell; assertEquals(p.en, right.en); assertTrue(right.glyph.isEmpty()) }
+            else assertTrue(q.prompt.en.contains(right.en))
+        }
+        assertFailsWith<IllegalArgumentException> { Gen.make(Game.FAMILY, 1, Random(1), Currency.HKD, Gen.WebState(), people.take(1)) }
+    }
+
+    @Test fun matchClockOptionsAreFaces() {
+        for (level in 1..4) for (seed in 1..100) {
+            val q = Gen.make(Game.MATCHCLOCK, level, Random(seed), Currency.HKD, Gen.WebState())
+            val shown = (q.stim as Stim.Big).cell.glyph
+            assertEquals("clock:$shown", q.options[q.answer[0]].glyph)
+            assertTrue(q.options.all { it.glyph.startsWith("clock:") })
+        }
+    }
+
+    @Test fun sequenceRecallReplaysAfterASlipAndSpansBothSides() {
+        for (level in 1..4) for (seed in 1..60) {
+            val e = SequenceEngine(Lang.EN, level, rounds = 2, seed = seed)
+            repeat(2) {
+                val p = e.pattern
+                assertEquals(when (level) { 1 -> 2; 2 -> 3; 3 -> 4; else -> 5 }, p.size)
+                assertTrue(p.zipWithNext().none { (a, b) -> a == b })
+                if (p.size >= 3) assertTrue(p.any { it % e.cols == 0 } && p.any { it % e.cols == e.cols - 1 })
+                val wrong = (0 until e.cells).first { it != p[0] }
+                assertEquals(Tap.MISS, e.tap(wrong)); assertTrue(e.retry)
+                assertEquals(Tap.STEP, e.tap(wrong))                  // after the replay a slip is ignored, not counted
+                p.forEachIndexed { i, c -> assertEquals(if (i == p.size - 1) Tap.RIGHT else Tap.STEP, e.tap(c)) }
+                assertTrue(e.complete); e.next()
+            }
+            assertTrue(e.finished); assertEquals(2, e.asked); assertEquals(0, e.correct)
+        }
     }
 }
