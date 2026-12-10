@@ -42,6 +42,8 @@ private sealed interface Screen {
 @Composable private fun App(c: Ctx) {
     var screen by remember { mutableStateOf<Screen>(Screen.Home) }
     var confirm by remember { mutableStateOf(false) }
+    var pinAsk by remember { mutableStateOf(false) }
+    var pinTry by remember { mutableStateOf("") }
     val context = androidx.compose.ui.platform.LocalContext.current
 
     // microphone permission, asked only when someone first taps Record
@@ -76,7 +78,7 @@ private sealed interface Screen {
             Box(Modifier.safeDrawingPadding()) {
                 when (s) {
                     Screen.Home -> PatientHome(c, { k, l -> screen = Screen.Play(k, l) }, { g, l -> screen = Screen.Group(g, l) },
-                        { l -> screen = Screen.Play(Modules.today.first(), l, Modules.today.drop(1)) }, { confirm = true })
+                        { l -> screen = Screen.Play(Modules.today.first(), l, Modules.today.drop(1)) }, { if (c.store.pin.length == 4) pinAsk = true else confirm = true })
                     is Screen.Group -> GroupScreen(c, s.name, s.lang, { k, l -> screen = Screen.Play(k, l, emptyList()) }, exit)
                     is Screen.Between -> BetweenScreen(c, s.lang, s.rest.isNotEmpty(), { screen = Screen.Play(s.rest.first(), s.lang, s.rest.drop(1)) }, exit)
                     is Screen.Play -> Modules.byId(s.module).Run(Env(c, requestMic), s.lang) { screen = if (s.rest.isNotEmpty()) Screen.Between(s.rest, s.lang) else if (s.module in listOf("match", "say", "repeat", "phrases", "build")) Screen.Group("words", s.lang) else Screen.Home }
@@ -87,6 +89,10 @@ private sealed interface Screen {
         }
     }
     if (inCarer) CarerTheme(body) else PatientTheme(body)
+    if (pinAsk) AlertDialog(onDismissRequest = { pinAsk = false; pinTry = "" }, title = { Text("Carer PIN") },
+        text = { OutlinedTextField(pinTry, { pinTry = it.filter { ch -> ch.isDigit() }.take(4) }, singleLine = true, label = { Text("4 digits") }) },
+        confirmButton = { TextButton(onClick = { if (pinTry == c.store.pin) { screen = Screen.Carer }; pinAsk = false; pinTry = "" }) { Text("Open") } },
+        dismissButton = { TextButton(onClick = { pinAsk = false; pinTry = "" }) { Text("Cancel") } })
     if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text("Carer area") }, text = { Text("Open the carer area?") },
         confirmButton = { TextButton(onClick = { confirm = false; screen = Screen.Carer }) { Text("Open") } },
         dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } })

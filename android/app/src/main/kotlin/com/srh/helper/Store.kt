@@ -23,6 +23,12 @@ class Store(private val ctx: Context) {
     var lang: Lang
         get() = runCatching { Lang.valueOf(prefs.getString("lang", "YUE")!!) }.getOrDefault(Lang.YUE)
         set(v) { prefs.edit().putString("lang", v.name).apply() }
+    var pin: String
+        get() = prefs.getString("pin", "") ?: ""
+        set(v) { prefs.edit().putString("pin", v).apply() }
+    var hintSeen: Boolean
+        get() = prefs.getBoolean("hintseen", false)
+        set(v) { prefs.edit().putBoolean("hintseen", v).apply() }
     var carerPresent: Boolean
         get() = prefs.getBoolean("carer", false)
         set(v) { prefs.edit().putBoolean("carer", v).apply() }

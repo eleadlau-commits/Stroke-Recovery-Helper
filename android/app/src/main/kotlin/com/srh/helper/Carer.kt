@@ -35,9 +35,14 @@ enum class CarerRoute { HOME, SETTINGS, WORDS, ADD, CHECKIN, PROGRESS, GAMES, BA
         HorizontalDivider()
         Spacer(Modifier.height(8.dp))
         when (route) {
-            CarerRoute.HOME -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                listOf("Settings" to CarerRoute.SETTINGS, "Word library (search, photos, voices, on/off)" to CarerRoute.WORDS, "Add a word" to CarerRoute.ADD, "Check-in (measure, no hints)" to CarerRoute.CHECKIN, "Progress" to CarerRoute.PROGRESS, "Games (on/off, progress)" to CarerRoute.GAMES, "Backup and restore" to CarerRoute.BACKUP, "Credits and licences" to CarerRoute.CREDITS, "How to use" to CarerRoute.HELP)
-                    .forEach { (t, r) -> Button(onClick = { editId = null; route = r }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(t, fontSize = 18.sp) } }
+            CarerRoute.HOME -> Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                fun section(title: String, vararg rows: Pair<String, CarerRoute>) {
+                    Text(title, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
+                    rows.forEach { (t, r) -> Button(onClick = { editId = null; route = r }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(t, fontSize = 18.sp) } }
+                }
+                section("SET UP", "Word library (search, photos, voices, on/off)" to CarerRoute.WORDS, "Add a word or name" to CarerRoute.ADD, "Games (on/off)" to CarerRoute.GAMES)
+                section("CHECK AND PROGRESS", "Check-in (measure, no hints)" to CarerRoute.CHECKIN, "Progress" to CarerRoute.PROGRESS)
+                section("SETTINGS", "Settings and PIN" to CarerRoute.SETTINGS, "Backup and restore" to CarerRoute.BACKUP, "Credits and licences" to CarerRoute.CREDITS, "How to use" to CarerRoute.HELP)
                 OutlinedButton(onClick = { shareLog(c) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Share practice log", fontSize = 18.sp) }
             }
             CarerRoute.SETTINGS -> SettingsPane(c)
@@ -73,6 +78,9 @@ enum class CarerRoute { HOME, SETTINGS, WORDS, ADD, CHECKIN, PROGRESS, GAMES, BA
         }
         Text("Session length: $minutes minutes", fontSize = 18.sp)
         Slider(minutes.toFloat(), { minutes = it.toInt(); c.store.minutes = minutes }, valueRange = 5f..30f, steps = 4)
+        var pin by remember { mutableStateOf(c.store.pin) }
+        OutlinedTextField(pin, { v -> pin = v.filter { it.isDigit() }.take(4); c.store.pin = if (pin.length == 4) pin else "" }, label = { Text("Carer PIN (4 digits, optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+            supportingText = { Text(if (c.store.pin.length == 4) "PIN is on. The patient cannot open this area without it." else "Leave empty for no PIN. Clear the box to switch it off.") })
         Text("Cantonese text in this app is a draft; please tell us anything that sounds wrong.", fontSize = 14.sp)
     }
 }

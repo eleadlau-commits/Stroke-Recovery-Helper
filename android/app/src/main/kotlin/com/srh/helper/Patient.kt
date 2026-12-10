@@ -36,21 +36,35 @@ import java.util.UUID
                 Box(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), contentAlignment = Alignment.Center) { Text("🔒 " + c.uiText("g.carer", lang), fontSize = 16.sp) }
             }
         }
+        var hint by remember { mutableStateOf(!c.store.hintSeen) }
+        if (hint) Surface(color = CarerBg, shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Carer: press and hold 🔒 to set up words, photos and voices.", fontSize = 15.sp, color = CarerInk, modifier = Modifier.weight(1f))
+                TextButton(onClick = { hint = false; c.store.hintSeen = true }) { Text("OK") }
+            }
+        }
+        var hint by remember { mutableStateOf(!c.store.hintSeen) }
+        if (hint) Surface(color = CarerBg, shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Carer: press and hold 🔒 to set up words, photos and voices.", fontSize = 15.sp, color = CarerInk, modifier = Modifier.weight(1f))
+                TextButton(onClick = { hint = false; c.store.hintSeen = true }) { Text("OK") }
+            }
+        }
         BigButton(c.uiText("m.today", lang), "▶️", Modifier.fillMaxWidth().heightIn(min = 140.dp)) { onToday(lang) }
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CategoryCard(c.uiText("g.words", lang), "🔤", Modifier.weight(1f).fillMaxHeight()) { onGroup("words", lang) }
-            CategoryCard(c.uiText("g.games", lang), "🧩", Modifier.weight(1f).fillMaxHeight()) { onStart("games", lang) }
+            CategoryCard(c.uiText("g.words", lang), "🔤", Modifier.weight(1f).fillMaxHeight(), androidx.compose.ui.graphics.Color(0xFFDCE8F2)) { onGroup("words", lang) }
+            CategoryCard(c.uiText("g.games", lang), "🧩", Modifier.weight(1f).fillMaxHeight(), androidx.compose.ui.graphics.Color(0xFFE8E0F0)) { onStart("games", lang) }
         }
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CategoryCard(c.uiText("g.people", lang), "👪", Modifier.weight(1f).fillMaxHeight()) { onGroup("people", lang) }
-            CategoryCard(c.uiText("m.board", lang), "📣", Modifier.weight(1f).fillMaxHeight()) { onStart("board", lang) }
+            CategoryCard(c.uiText("g.people", lang), "👪", Modifier.weight(1f).fillMaxHeight(), androidx.compose.ui.graphics.Color(0xFFF3E6D3)) { onGroup("people", lang) }
+            CategoryCard(c.uiText("m.board", lang), "📣", Modifier.weight(1f).fillMaxHeight(), androidx.compose.ui.graphics.Color(0xFFDDEBE4)) { onStart("board", lang) }
         }
     }
 }
 
-@Composable private fun CategoryCard(label: String, icon: String, modifier: Modifier, onClick: () -> Unit) {
+@Composable private fun CategoryCard(label: String, icon: String, modifier: Modifier, tint: androidx.compose.ui.graphics.Color = BlueSoft, onClick: () -> Unit) {
     Button(onClick = onClick, modifier = modifier, shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = BlueSoft, contentColor = Ink)) {
+        colors = ButtonDefaults.buttonColors(containerColor = tint, contentColor = Ink)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Text(icon, fontSize = 44.sp); Spacer(Modifier.height(6.dp)); Text(label, fontSize = 26.sp, textAlign = TextAlign.Center)
         }
