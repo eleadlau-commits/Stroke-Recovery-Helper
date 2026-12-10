@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import srh.core.*
 
@@ -46,7 +47,7 @@ private val PatientType = Typography().let { t ->
 @Composable fun PatientTheme(content: @Composable () -> Unit) = MaterialTheme(
     colorScheme = lightColorScheme(primary = Pal.Teal, onPrimary = Color.White, background = Pal.Paper, surface = Pal.Paper, onBackground = Pal.Ink, onSurface = Pal.Ink, secondaryContainer = Pal.TealSoft, onSecondaryContainer = Pal.Ink),
     typography = PatientType,
-) { ProvideTextStyle(androidx.compose.ui.text.TextStyle(fontFamily = AtkinsonFamily, color = Pal.Ink, letterSpacing = 0.2.sp)) { content() } }
+) { ProvideTextStyle(androidx.compose.ui.text.TextStyle(fontFamily = AtkinsonFamily, color = Pal.Ink, letterSpacing = 0.2.sp, lineHeight = 1.3.em)) { content() } }
 @Composable fun CarerTheme(content: @Composable () -> Unit) = MaterialTheme(
     colorScheme = lightColorScheme(primary = Color(0xFF4A5A68), onPrimary = Color.White, background = CarerBg, surface = CarerBg, onBackground = CarerInk, onSurface = CarerInk, secondaryContainer = Color(0xFFD5DAE0)),
     content = content,
@@ -121,9 +122,9 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             if (icon != null) {
                 if (hasLineIcon(icon)) LineIcon(icon, 30.dp, fg) else Text(icon, fontSize = 28.sp)
-                Spacer(Modifier.width(12.dp))
+                if (label.isNotEmpty()) Spacer(Modifier.width(12.dp))
             }
-            Text(label, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = fg, textAlign = TextAlign.Center)
+            if (label.isNotEmpty()) Text(label, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = fg, textAlign = TextAlign.Center)
         }
     }
 }

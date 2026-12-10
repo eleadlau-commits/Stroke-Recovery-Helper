@@ -361,7 +361,7 @@ private fun fb(key: String, lang: Lang) = TextBank.ui(key, lang)
         }
         Spacer(Modifier.weight(1f))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            BigButton("❓", modifier = Modifier.weight(1f), soft = true) { q++ }
+            BigButton("", "❓", modifier = Modifier.weight(1f), soft = true) { q++ }
             BigButton(c.uiText("next", lang), modifier = Modifier.weight(2f)) { i++; q = 0 }
         }
     }

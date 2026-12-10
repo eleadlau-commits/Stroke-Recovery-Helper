@@ -68,7 +68,8 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
     val order = remember(round) { GameLog.suggestOrder(c.log, gs.enabled()).filter { it != Game.FAMILY || peopleCells(c).size >= 2 } }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         TopBar(c.uiText("back", lang), onExit)
-        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.weight(1f)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Section.values().forEach { sec ->
                 val inSec = order.filter { it.section == sec }
                 if (inSec.isNotEmpty()) {
@@ -88,6 +89,8 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
                     }
                 }
             }
+        }
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(36.dp).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Pal.Paper))))
         }
     }
 }
@@ -381,11 +384,11 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
             }
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 val cols = e.cols
-                val bar = if (gs.leftCue) 10.dp else 0.dp
-                val w = ((maxWidth - bar - 6.dp * (cols + 1)) / cols).coerceAtMost((maxHeight - 6.dp * (e.rows + 1)) / e.rows).coerceAtMost(72.dp)
+                val bar = if (gs.leftCue) 6.dp else 0.dp
+                val w = ((maxWidth - bar - 6.dp * (cols + 1)) / cols).coerceAtMost((maxHeight - 6.dp * (e.rows + 1)) / e.rows).coerceAtMost(110.dp)
                 Row(Modifier.fillMaxSize()) {
-                    if (gs.leftCue) Box(Modifier.width(bar).fillMaxHeight().background(Blue))
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(start = 6.dp)) {
+                    if (gs.leftCue) Box(Modifier.width(bar).fillMaxHeight().clip(RoundedCornerShape(3.dp)).background(Pal.Teal.copy(alpha = 0.35f)))
+                    Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) { Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(start = 6.dp)) {
                         e.glyphs.withIndex().toList().chunked(cols).forEach { row ->
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 row.forEach { (i, gl) ->
@@ -395,7 +398,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
                                 }
                             }
                         }
-                    }
+                    } }
                 }
             }
             if (e.roundComplete) Praise(c, lang)
