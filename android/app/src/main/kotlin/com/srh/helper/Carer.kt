@@ -70,7 +70,9 @@ enum class CarerRoute { HOME, SETTINGS, WORDS, ADD, CHECKIN, PROGRESS, HELP }
     var recordingFor by remember { mutableStateOf<String?>(null) }
     var off by remember { mutableStateOf(c.store.disabled) }
     val words = remember(c.version) { c.bank.words }
+    val silent = remember(c.version) { words.count { w -> Lang.values().any { l -> !c.audio.canSpeak(c.store.audioFile(w.id, l), l) } } }
     Text("${words.size} words. Probe words (marked ◇) are only used in check-ins.", fontSize = 14.sp)
+    if (silent > 0) Text("$silent words have no voice on this phone yet (a language shows no ✓ and the phone has no voice for it). Record your own voice for them, or install the phone's Cantonese voice.", fontSize = 13.sp)
     LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         items(words, key = { it.id }) { w ->
             val probe = w.id in c.bank.probes

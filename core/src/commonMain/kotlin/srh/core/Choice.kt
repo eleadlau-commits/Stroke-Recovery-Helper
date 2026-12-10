@@ -26,7 +26,7 @@ class ChoiceQ(val target: String, val options: List<String>, val word: String, v
  */
 class ChoiceEngine(
     private val bank: Bank, private val lex: Lexicon, items: List<String>, val lang: Lang,
-    seed: Int = 1, private val clock: () -> Long = { 0L }, val sessionId: String = "choice", private val maxMs: Long = 15 * 60_000L,
+    seed: Int = 1, startSize: Int = 2, private val distractorPool: Collection<String>? = null, private val clock: () -> Long = { 0L }, val sessionId: String = "choice", private val maxMs: Long = 15 * 60_000L,
     private val startedAt: Long = clock(),
 ) {
     private val rng = Random(seed)
@@ -35,7 +35,7 @@ class ChoiceEngine(
     private var drained = 0
     private var streakRight = 0
     private var streakMiss = 0
-    private var size = 3
+    var size = startSize.coerceIn(2, 4); private set
     private var shownAt = clock()
     private var cur: ChoiceQ? = null
     private var revealed: String? = null
@@ -61,7 +61,10 @@ class ChoiceEngine(
 
     private fun options(target: String, n: Int): List<String> {
         val cat = lex.concept(target).category
-        val pool = bank.items.filter { it.id != target && !it.isPhrase == !bank.item(target).isPhrase }.map { it.id }
+        // No two options may show the same picture; only ids in distractorPool (if given) appear as distractors.
+        val used = mutableSetOf(TextBank.picture(target))
+        val pool = bank.items.filter { it.id != target && it.isPhrase == bank.item(target).isPhrase && (distractorPool == null || it.id in distractorPool) }
+            .map { it.id }.filter { used.add(TextBank.picture(it)) }
         val level = (n - 2) + (if (streakRight >= 2) 1 else 0)
         val picked = mutableListOf<String>()
         val same = pool.filter { lex.concept(it).category == cat }

@@ -29,7 +29,7 @@ carrot|food|carrot|紅蘿蔔|hung4 lo4 baak6||🥕||||K AE R AH T
 potato|food|potato|薯仔|syu4 zai2||🥔||||P AH T EY T OW
 tomato|food|tomato|蕃茄|faan1 ke2||🍅||||T AH M EY T OW
 corn|food|corn|粟米|suk1 mai5||🌽||||K AO R N
-soup|food|soup|湯|tong1||🥣||||S UW P
+soup|food|soup|湯|tong1||🥘||||S UW P
 peanut|food|peanut|花生|faa1 sang1||🥜||||P IY N AH T
 water|drink|water|水|seoi2||💧||||W AO T ER
 tea|drink|tea|茶|caa4||🍵||||T IY

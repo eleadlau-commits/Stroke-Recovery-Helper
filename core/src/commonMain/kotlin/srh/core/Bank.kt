@@ -49,6 +49,6 @@ class Bank(val items: List<BankItem>) {
             if (phrase) BankItem(r[0], "phrase", r[3], r[1], r[2], emoji = r[4])
             else BankItem(r[0], r[1], r[2], r[3], r[4], r[5], r[6].ifEmpty { "❓" }, r[7], r[8], r[9] == "1", r.getOrNull(10)?.split(" ")?.filter { it.isNotEmpty() })
         }
-        fun default(extra: List<BankItem> = emptyList()) = Bank(parse(BankData.ITEMS, false) + parse(BankData.PHRASES, true) + extra).also { it.registerPictures() }
+        fun default(extra: List<BankItem> = emptyList(), itemsTsv: String = BankData.ITEMS, phrasesTsv: String = BankData.PHRASES) = Bank(parse(itemsTsv, false) + parse(phrasesTsv, true) + extra).also { it.registerPictures() }
     }
 }

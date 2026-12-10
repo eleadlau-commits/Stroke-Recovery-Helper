@@ -29,6 +29,8 @@ class Store(private val ctx: Context) {
     var minutes: Int
         get() = prefs.getInt("minutes", 15)
         set(v) { prefs.edit().putInt("minutes", v).apply() }
+    fun matchSize(l: Lang) = prefs.getInt("match_${l.name}", 2)
+    fun setMatchSize(l: Lang, n: Int) { prefs.edit().putInt("match_${l.name}", n).apply() }
     var disabled: Set<String>
         get() = prefs.getStringSet("disabled", emptySet()) ?: emptySet()
         set(v) { prefs.edit().putStringSet("disabled", v).apply() }
@@ -42,7 +44,13 @@ class Store(private val ctx: Context) {
 
     fun audioFile(id: String, lang: Lang) = File(audioDir, "${id}_${lang.name}.m4a")
     fun photoFile(id: String) = File(photoDir, "$id.jpg")
-    fun bank(): Bank = Bank.default(custom)
+    /** A bigger bank can be dropped in as assets/bank.tsv and assets/phrases.tsv (same columns as content/); otherwise the built-in one is used. */
+    fun bank(): Bank = runCatching {
+        val a = ctx.assets
+        val items = a.open("bank.tsv").bufferedReader().use { it.readText() }
+        val phrases = a.open("phrases.tsv").bufferedReader().use { it.readText() }
+        Bank.default(custom, items, phrases)
+    }.getOrElse { Bank.default(custom) }
 
     private val cache = object : LinkedHashMap<String, Bitmap?>(16, 0.75f, true) { override fun removeEldestEntry(e: MutableMap.MutableEntry<String, Bitmap?>?) = size > 24 }
     fun photo(id: String): Bitmap? = synchronized(cache) {

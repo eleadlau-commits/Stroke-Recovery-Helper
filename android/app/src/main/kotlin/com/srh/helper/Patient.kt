@@ -45,25 +45,31 @@ enum class Kind { MATCH, SAY, REPEAT, BUILD, PHRASES }
 /** Word to picture. The word is heard and shown; tap the picture. A miss shows the right picture, never a "wrong" message. */
 @Composable fun MatchScreen(c: Ctx, lang: Lang, onExit: () -> Unit) {
     val total = 12
-    val e = remember { ChoiceEngine(c.bank, c.lex, c.pick(total, lang, c.bank.words.map { it.id }.filter { it !in c.store.disabled || it in c.bank.probes }), lang, seed = (System.nanoTime() % 100000).toInt(), clock = { c.now() }, sessionId = UUID.randomUUID().toString()) }
+    val pool = remember { c.practiceIds() }
+    val e = remember { ChoiceEngine(c.bank, c.lex, c.pick(total, lang, pool), lang, seed = (System.nanoTime() % 100000).toInt(), startSize = c.store.matchSize(lang), distractorPool = pool, clock = { c.now() }, sessionId = UUID.randomUUID().toString()) }
+    var flash by remember { mutableStateOf<String?>(null) }
     var tick by remember { mutableIntStateOf(0) }
-    fun save() = c.store.append(e.drainLog())
+    fun save() { c.store.append(e.drainLog()); c.store.setMatchSize(lang, e.choices) }
     BackHandler { e.stop(); save(); onExit() }
-    if (e.finished) { LaunchedEffect(Unit) { save() }; DoneScreen(c, lang, onExit); return }
-    val q = e.current()!!
+    LaunchedEffect(flash) { if (flash != null) { delay(1100); flash = null; tick++ } }
+    if (e.finished && flash == null) { LaunchedEffect(Unit) { save() }; DoneScreen(c, lang, onExit); return }
+    val q = e.current() ?: ChoiceQ("", emptyList(), "", null, false)
     val shownReveal = e.reveal
     key(tick) {
-        LaunchedEffect(q.target, shownReveal) { if (shownReveal == null) c.say(q.target, lang) }
+        LaunchedEffect(q.target, shownReveal) { if (shownReveal == null && q.target.isNotEmpty() && flash == null) c.say(q.target, lang) }
         Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             TopBar(c.uiText("stop", lang), { e.stop(); save(); onExit() })
             Dots(e.total, total)
             Spacer(Modifier.height(12.dp))
-            Text(q.word, fontSize = 52.sp, textAlign = TextAlign.Center)
-            if (q.jyutping != null) Text(q.jyutping!!, fontSize = 22.sp)
+            // At the highest level the word is only heard, not shown (listen-only).
+            if (e.choices < 4 || shownReveal != null) { Text(q.word, fontSize = 52.sp, textAlign = TextAlign.Center); if (q.jyutping != null) Text(q.jyutping!!, fontSize = 22.sp) }
+            else Text("🔊", fontSize = 52.sp)
             Spacer(Modifier.height(6.dp))
             BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.say(q.target, lang) }
             Spacer(Modifier.height(14.dp))
-            if (shownReveal != null) {
+            if (flash != null) {
+                Pic(c, flash!!, 240.dp); Spacer(Modifier.height(10.dp)); Text("⭐ " + c.uiText("praise", lang), fontSize = 36.sp)
+            } else if (shownReveal != null) {
                 Pic(c, shownReveal, 240.dp)
                 Spacer(Modifier.height(16.dp))
                 BigButton(c.uiText("next", lang), modifier = Modifier.fillMaxWidth()) { e.next(); save(); tick++ }
@@ -71,7 +77,7 @@ enum class Kind { MATCH, SAY, REPEAT, BUILD, PHRASES }
                 val rows = q.options.chunked(2)
                 rows.forEach { row ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
-                        row.forEach { id -> Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { PicButton(c, id, if (q.options.size <= 2) 150.dp else 140.dp) { e.answer(id); save(); tick++ } } }
+                        row.forEach { id -> Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { PicButton(c, id, if (q.options.size <= 2) 150.dp else 140.dp) { val ok = e.answer(id); save(); if (ok) flash = id; tick++ } } }
                     }
                 }
             }
@@ -79,6 +85,7 @@ enum class Kind { MATCH, SAY, REPEAT, BUILD, PHRASES }
     }
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable private fun PicButton(c: Ctx, id: String, size: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
     Surface(onClick = onClick, shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp), color = Sand, modifier = Modifier.padding(2.dp)) {
         Box(Modifier.padding(8.dp)) { Pic(c, id, size) }
@@ -91,6 +98,8 @@ enum class Kind { MATCH, SAY, REPEAT, BUILD, PHRASES }
     val e = remember { SessionEngine(c.clf, c.lex, items, Settings(lang, lang, lang, Hand.EITHER, c.store.minutes), { c.now() }, UUID.randomUUID().toString()) }
     var tick by remember { mutableIntStateOf(0) }
     var revealed by remember { mutableStateOf(false) }
+    var praise by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(praise) { if (praise != null) { delay(1000); praise = null } }
     val carer = c.store.carerPresent
     fun save() = c.store.append(e.drainLog())
     BackHandler { e.stop(); save(); onExit() }
@@ -100,7 +109,8 @@ enum class Kind { MATCH, SAY, REPEAT, BUILD, PHRASES }
         LaunchedEffect(p.conceptId, p.modelOnly, p.stage) { if (p.stage == SupportStage.ERRORLESS || p.modelOnly) c.say(p.conceptId, lang) }
         Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             TopBar(c.uiText("stop", lang), { e.stop(); save(); onExit() }, c.uiText("tired", lang)) { e.tired(); save(); onExit() }
-            Text(p.title, fontSize = 28.sp, textAlign = TextAlign.Center)
+            Dots(e.attempts.size, items.size * 2)
+            Text(praise ?: p.title, fontSize = 28.sp, textAlign = TextAlign.Center)
             Spacer(Modifier.height(10.dp))
             Pic(c, p.conceptId, 280.dp)
             Spacer(Modifier.height(12.dp))
@@ -116,11 +126,11 @@ enum class Kind { MATCH, SAY, REPEAT, BUILD, PHRASES }
                     BigButton(c.uiText("next", lang), modifier = Modifier.fillMaxWidth()) { e.advance(); save(); revealed = false; tick++ }
                 carer -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        BigButton(c.uiText("carer.right", lang), modifier = Modifier.weight(1f)) { e.record(Verdict.RIGHT); save(); revealed = false; tick++ }
-                        BigButton(c.uiText("carer.close", lang), modifier = Modifier.weight(1f), soft = true) { e.record(Verdict.CLOSE); save(); revealed = false; tick++ }
+                        BigButton(c.uiText("carer.right", lang), modifier = Modifier.weight(1f)) { praise = fb(e.record(Verdict.RIGHT), lang); save(); revealed = false; tick++ }
+                        BigButton(c.uiText("carer.close", lang), modifier = Modifier.weight(1f), soft = true) { praise = fb(e.record(Verdict.CLOSE), lang); save(); revealed = false; tick++ }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        BigButton(c.uiText("carer.notyet", lang), modifier = Modifier.weight(1f), soft = true) { e.record(Verdict.NOT_YET); save(); revealed = false; tick++ }
+                        BigButton(c.uiText("carer.notyet", lang), modifier = Modifier.weight(1f), soft = true) { praise = fb(e.record(Verdict.NOT_YET), lang); save(); revealed = false; tick++ }
                         BigButton(c.uiText("hint", lang), "💡", modifier = Modifier.weight(1f), soft = true) { e.giveCue(); tick++ }
                     }
                 }
@@ -129,9 +139,9 @@ enum class Kind { MATCH, SAY, REPEAT, BUILD, PHRASES }
                     BigButton(c.uiText("showme", lang), "👁️", modifier = Modifier.weight(1f)) { revealed = true; c.say(p.conceptId, lang); tick++ }
                 }
                 else -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    BigButton(c.uiText("self.got", lang), modifier = Modifier.weight(1f)) { e.recordSelf(SelfRating.GOT_IT); save(); revealed = false; tick++ }
-                    BigButton(c.uiText("self.near", lang), modifier = Modifier.weight(1f), soft = true) { e.recordSelf(SelfRating.NEARLY); save(); revealed = false; tick++ }
-                    BigButton(c.uiText("self.not", lang), modifier = Modifier.weight(1f), soft = true) { e.recordSelf(SelfRating.NOT_YET); save(); revealed = false; tick++ }
+                    BigButton(c.uiText("self.got", lang), modifier = Modifier.weight(1f)) { praise = fb(e.recordSelf(SelfRating.GOT_IT), lang); save(); revealed = false; tick++ }
+                    BigButton(c.uiText("self.near", lang), modifier = Modifier.weight(1f), soft = true) { praise = fb(e.recordSelf(SelfRating.NEARLY), lang); save(); revealed = false; tick++ }
+                    BigButton(c.uiText("self.not", lang), modifier = Modifier.weight(1f), soft = true) { praise = fb(e.recordSelf(SelfRating.NOT_YET), lang); save(); revealed = false; tick++ }
                 }
             }
         }
@@ -221,3 +231,6 @@ enum class Kind { MATCH, SAY, REPEAT, BUILD, PHRASES }
         }
     }
 }
+
+/** Warm message for the key the engine returns (praise / encourage / together). Never says wrong. */
+private fun fb(key: String, lang: Lang) = "⭐ " + TextBank.ui(key, lang)

@@ -12,7 +12,7 @@ class ModesTest {
     @Test fun choiceCorrectAndMiss() {
         val e = ChoiceEngine(bank, lex, listOf("apple", "dog", "cup"), Lang.YUE)
         val q = e.current()!!
-        assertEquals(3, q.options.size); assertTrue(q.target in q.options); assertEquals(q.options.size, q.options.toSet().size)
+        assertEquals(2, q.options.size); assertTrue(q.target in q.options); assertEquals(q.options.size, q.options.toSet().size)
         val wrong = q.options.first { it != q.target }
         assertFalse(e.answer(wrong)); assertEquals(q.target, e.reveal)
         e.next(); assertNull(e.reveal)
@@ -32,7 +32,7 @@ class ModesTest {
     }
     @Test fun choiceGrowsAndShrinks() {
         val ids = bank.trainable.take(12)
-        val e = ChoiceEngine(bank, lex, ids, Lang.YUE)
+        val e = ChoiceEngine(bank, lex, ids, Lang.YUE, startSize = 3)
         repeat(3) { e.answer(e.current()!!.target) }
         assertEquals(4, e.choices)
         repeat(2) { val q = e.current()!!; e.answer(q.options.first { it != q.target }); e.next() }
@@ -121,4 +121,20 @@ class ModesTest {
         val b = CheckIn("BASELINE", Lang.YUE, 0, 40, 10, 0); val a = CheckIn("BASELINE", Lang.YUE, 1, 40, 21, 0)
         assertTrue(Progress.change(b, a).startsWith("More")); assertTrue(Progress.change(b, CheckIn("BASELINE", Lang.YUE, 1, 40, 12, 0)).startsWith("About"))
     }
+}
+
+class ChoicePoolTest {
+    private val bank = Bank.default(); private val lex = bank.lexicon()
+    @Test fun noDuplicatePicturesAndNoProbes() {
+        val pool = bank.trainable.toSet()
+        val e = ChoiceEngine(bank, lex, bank.trainable.take(40), Lang.YUE, startSize = 4, distractorPool = pool)
+        var g = 0
+        while (!e.finished && g++ < 60) {
+            val q = e.current()!!
+            assertEquals(q.options.size, q.options.map { TextBank.picture(it) }.toSet().size, q.target)
+            assertTrue(q.options.all { it in pool }, "probe used as option")
+            e.answer(q.target); if (e.reveal != null) e.next()
+        }
+    }
+    @Test fun startsAtTwo() { assertEquals(2, ChoiceEngine(bank, lex, listOf("apple"), Lang.EN).current()!!.options.size) }
 }
