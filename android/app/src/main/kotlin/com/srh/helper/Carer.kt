@@ -78,6 +78,11 @@ enum class CarerRoute { HOME, SETTINGS, WORDS, ADD, CHECKIN, PROGRESS, GAMES, BA
         }
         Text("Session length: $minutes minutes", fontSize = 18.sp)
         Slider(minutes.toFloat(), { minutes = it.toInt(); c.store.minutes = minutes }, valueRange = 5f..30f, steps = 4)
+        var locked by remember { mutableStateOf(c.store.lockPatient) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Switch(locked, { locked = it; c.store.lockPatient = it }); Spacer(Modifier.width(12.dp))
+            Column { Text("Lock to Patient mode", fontSize = 18.sp); Text("On: the app opens straight to the patient's home and skips \"Who is using it?\". You still get in by holding the lock (and the PIN, if set).", fontSize = 14.sp) }
+        }
         var pin by remember { mutableStateOf(c.store.pin) }
         OutlinedTextField(pin, { v -> pin = v.filter { it.isDigit() }.take(4); c.store.pin = if (pin.length == 4) pin else "" }, label = { Text("Carer PIN (4 digits, optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
             supportingText = { Text(if (c.store.pin.length == 4) "PIN is on. The patient cannot open this area without it." else "Leave empty for no PIN. Clear the box to switch it off.") })

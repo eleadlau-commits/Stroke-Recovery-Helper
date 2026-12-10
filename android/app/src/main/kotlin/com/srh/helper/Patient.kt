@@ -355,3 +355,18 @@ private fun coach(cue: Cue, word: String) = when (cue) {
     Cue.WRITTEN_FORM -> "Point to the written word and read it with them."
     Cue.MODEL -> "Say the whole word together, slowly. Praise the effort."
 }
+
+/** Start screen: who is using the app now? Three big choices. The carer can lock the app to Patient in Settings, which skips this screen. */
+@Composable fun WhoScreen(c: Ctx, onPatient: () -> Unit, onTogether: () -> Unit, onCarer: () -> Unit) {
+    var lang by remember { mutableStateOf(c.store.lang) }
+    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            BigButton("廣東話", modifier = Modifier.weight(1f), soft = lang != Lang.YUE) { lang = Lang.YUE; c.store.lang = lang }
+            BigButton("English", modifier = Modifier.weight(1f), soft = lang != Lang.EN) { lang = Lang.EN; c.store.lang = lang }
+        }
+        Text(c.uiText("who", lang), fontSize = 30.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp))
+        BigButton(c.uiText("who.patient", lang), "🙂", Modifier.fillMaxWidth().weight(1f)) { onPatient() }
+        BigButton(c.uiText("who.together", lang), "🤝", Modifier.fillMaxWidth().weight(1f), soft = true) { onTogether() }
+        BigButton(c.uiText("who.carer", lang), "🗂️", Modifier.fillMaxWidth().weight(1f), soft = true) { onCarer() }
+    }
+}

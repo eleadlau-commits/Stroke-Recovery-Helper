@@ -31,6 +31,7 @@ class MainActivity : ComponentActivity() {
 }
 
 private sealed interface Screen {
+    data object Who : Screen
     data object Home : Screen
     data class Play(val module: String, val lang: Lang, val rest: List<String> = emptyList()) : Screen
     data class Group(val name: String, val lang: Lang) : Screen
@@ -40,7 +41,7 @@ private sealed interface Screen {
 }
 
 @Composable private fun App(c: Ctx) {
-    var screen by remember { mutableStateOf<Screen>(Screen.Home) }
+    var screen by remember { mutableStateOf<Screen>(if (c.store.lockPatient) Screen.Home else Screen.Who) }
     var confirm by remember { mutableStateOf(false) }
     var pinAsk by remember { mutableStateOf(false) }
     var pinTry by remember { mutableStateOf("") }
@@ -77,6 +78,7 @@ private sealed interface Screen {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Box(Modifier.safeDrawingPadding()) {
                 when (s) {
+                    Screen.Who -> WhoScreen(c, { screen = Screen.Home }, { screen = Screen.Group("together", c.store.lang) }, { if (c.store.pin.length == 4) pinAsk = true else screen = Screen.Carer })
                     Screen.Home -> PatientHome(c, { k, l -> screen = Screen.Play(k, l) }, { g, l -> screen = Screen.Group(g, l) },
                         { l -> screen = Screen.Play(Modules.today.first(), l, Modules.today.drop(1)) }, { if (c.store.pin.length == 4) pinAsk = true else confirm = true })
                     is Screen.Group -> GroupScreen(c, s.name, s.lang, { k, l -> screen = Screen.Play(k, l, emptyList()) }, exit)

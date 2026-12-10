@@ -29,6 +29,10 @@ class Store(private val ctx: Context) {
     var hintSeen: Boolean
         get() = prefs.getBoolean("hintseen", false)
         set(v) { prefs.edit().putBoolean("hintseen", v).apply() }
+    /** When on, the app opens straight into patient mode (no "who is using it" screen). */
+    var lockPatient: Boolean
+        get() = prefs.getBoolean("lockpatient", false)
+        set(v) { prefs.edit().putBoolean("lockpatient", v).apply() }
     var carerPresent: Boolean
         get() = prefs.getBoolean("carer", false)
         set(v) { prefs.edit().putBoolean("carer", v).apply() }
