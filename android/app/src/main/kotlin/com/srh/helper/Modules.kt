@@ -38,5 +38,10 @@ object Modules {
         Simple("board", "📣", "m.board") { e, l, x -> BoardScreen(e.ctx, l, x) },
         Simple("games", "🎮", "m.games") { e, l, x -> GamesHome(e.ctx, l, x) },
     )
+    /** Groups on the patient home. Games and the talk board have their own cards. */
+    private val groups = mapOf("words" to listOf("match", "say", "repeat", "phrases", "build"), "people" to listOf("together", "chat", "board"))
+    fun group(name: String): List<ActivityModule> = (groups[name] ?: emptyList()).map { byId(it) }
+    /** Today: a short mixed plan, run one after another. */
+    val today = listOf("match", "say", "repeat")
     fun byId(id: String) = all.first { it.id == id }
 }

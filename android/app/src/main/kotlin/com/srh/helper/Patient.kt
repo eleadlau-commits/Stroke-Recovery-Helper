@@ -19,25 +19,59 @@ import srh.core.*
 import java.util.UUID
 
 
-/** The patient's home: a few big tiles, nothing to set up. A long press on the small lock opens the carer area. */
+/** The patient's home: language toggle and carer lock stay at the top (never scroll away); one big Today button; four category cards. */
 @OptIn(ExperimentalFoundationApi::class)
-@Composable fun PatientHome(c: Ctx, onStart: (String, Lang) -> Unit, onCarer: () -> Unit) {
+@Composable fun PatientHome(c: Ctx, onStart: (String, Lang) -> Unit, onGroup: (String, Lang) -> Unit, onToday: (Lang) -> Unit, onCarer: () -> Unit) {
     var lang by remember { mutableStateOf(c.store.lang) }
-    Column(Modifier.fillMaxSize().padding(20.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            BigButton("廣東話", modifier = Modifier.weight(1f), soft = lang != Lang.YUE) { lang = Lang.YUE; c.store.lang = lang }
-            BigButton("English", modifier = Modifier.weight(1f), soft = lang != Lang.EN) { lang = Lang.EN; c.store.lang = lang }
-        }
-        Spacer(Modifier.height(6.dp))
-        Modules.all.filter { it.onHome }.forEach { m ->
-            BigButton(c.uiText(m.titleKey, lang), m.icon, Modifier.fillMaxWidth().heightIn(min = 92.dp)) { onStart(m.id, lang) }
-        }
-        Spacer(Modifier.height(12.dp))
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-            Surface(shape = androidx.compose.foundation.shape.CircleShape, color = Sand, modifier = Modifier.size(56.dp).combinedClickable(onClick = {}, onLongClick = onCarer)) {
-                Box(contentAlignment = Alignment.Center) { Text("🔒", fontSize = 24.sp) }
+    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { lang = Lang.YUE; c.store.lang = lang }, shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), modifier = Modifier.heightIn(min = 48.dp),
+                    colors = if (lang == Lang.YUE) ButtonDefaults.buttonColors() else ButtonDefaults.buttonColors(containerColor = BlueSoft, contentColor = Ink)) { Text("廣東話", fontSize = 18.sp) }
+                Button(onClick = { lang = Lang.EN; c.store.lang = lang }, shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), modifier = Modifier.heightIn(min = 48.dp),
+                    colors = if (lang == Lang.EN) ButtonDefaults.buttonColors() else ButtonDefaults.buttonColors(containerColor = BlueSoft, contentColor = Ink)) { Text("English", fontSize = 18.sp) }
+            }
+            // Carer entrance: visible, but needs a deliberate long press so it is not hit by accident.
+            Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), color = Sand, modifier = Modifier.heightIn(min = 48.dp).combinedClickable(onClick = {}, onLongClick = onCarer)) {
+                Box(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), contentAlignment = Alignment.Center) { Text("🔒 " + c.uiText("g.carer", lang), fontSize = 16.sp) }
             }
         }
+        BigButton(c.uiText("m.today", lang), "▶️", Modifier.fillMaxWidth().heightIn(min = 140.dp)) { onToday(lang) }
+        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            CategoryCard(c.uiText("g.words", lang), "🔤", Modifier.weight(1f).fillMaxHeight()) { onGroup("words", lang) }
+            CategoryCard(c.uiText("g.games", lang), "🧩", Modifier.weight(1f).fillMaxHeight()) { onStart("games", lang) }
+        }
+        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            CategoryCard(c.uiText("g.people", lang), "👪", Modifier.weight(1f).fillMaxHeight()) { onGroup("people", lang) }
+            CategoryCard(c.uiText("m.board", lang), "📣", Modifier.weight(1f).fillMaxHeight()) { onStart("board", lang) }
+        }
+    }
+}
+
+@Composable private fun CategoryCard(label: String, icon: String, modifier: Modifier, onClick: () -> Unit) {
+    Button(onClick = onClick, modifier = modifier, shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = BlueSoft, contentColor = Ink)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Text(icon, fontSize = 44.sp); Spacer(Modifier.height(6.dp)); Text(label, fontSize = 26.sp, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+/** One group of activities (at most six tiles on a screen). */
+@Composable fun GroupScreen(c: Ctx, group: String, lang: Lang, onStart: (String, Lang) -> Unit, onBack: () -> Unit) {
+    BackHandler { onBack() }
+    Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        TopBar(c.uiText("back", lang), onBack)
+        Modules.group(group).forEach { m -> BigButton(c.uiText(m.titleKey, lang), m.icon, Modifier.fillMaxWidth().heightIn(min = 92.dp)) { onStart(m.id, lang) } }
+    }
+}
+
+/** Between steps of Today: continue or finish. One big button each, no pressure. */
+@Composable fun BetweenScreen(c: Ctx, lang: Lang, hasMore: Boolean, onContinue: () -> Unit, onFinish: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)) {
+        Text("⭐", fontSize = 80.sp)
+        if (hasMore) BigButton(c.uiText("next", lang), "▶️", Modifier.fillMaxWidth().heightIn(min = 110.dp), onClick = onContinue)
+        BigButton(c.uiText("done", lang), null, Modifier.fillMaxWidth(), soft = true, onClick = onFinish)
     }
 }
 

@@ -32,7 +32,9 @@ class MainActivity : ComponentActivity() {
 
 private sealed interface Screen {
     data object Home : Screen
-    data class Play(val module: String, val lang: Lang) : Screen
+    data class Play(val module: String, val lang: Lang, val rest: List<String> = emptyList()) : Screen
+    data class Group(val name: String, val lang: Lang) : Screen
+    data class Between(val rest: List<String>, val lang: Lang) : Screen
     data object Carer : Screen
     data class Check(val mode: SessionMode, val items: List<String>, val lang: Lang) : Screen
 }
@@ -73,8 +75,11 @@ private sealed interface Screen {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Box(Modifier.safeDrawingPadding()) {
                 when (s) {
-                    Screen.Home -> PatientHome(c, { k, l -> screen = Screen.Play(k, l) }, { confirm = true })
-                    is Screen.Play -> Modules.byId(s.module).Run(Env(c, requestMic), s.lang, exit)
+                    Screen.Home -> PatientHome(c, { k, l -> screen = Screen.Play(k, l) }, { g, l -> screen = Screen.Group(g, l) },
+                        { l -> screen = Screen.Play(Modules.today.first(), l, Modules.today.drop(1)) }, { confirm = true })
+                    is Screen.Group -> GroupScreen(c, s.name, s.lang, { k, l -> screen = Screen.Play(k, l, emptyList()) }, exit)
+                    is Screen.Between -> BetweenScreen(c, s.lang, s.rest.isNotEmpty(), { screen = Screen.Play(s.rest.first(), s.lang, s.rest.drop(1)) }, exit)
+                    is Screen.Play -> Modules.byId(s.module).Run(Env(c, requestMic), s.lang) { screen = if (s.rest.isNotEmpty()) Screen.Between(s.rest, s.lang) else if (s.module in listOf("match", "say", "repeat", "phrases", "build")) Screen.Group("words", s.lang) else Screen.Home }
                     Screen.Carer -> CarerArea(c, exit, pickPhoto, requestMic) { m, items, l -> screen = Screen.Check(m, items, l) }
                     is Screen.Check -> CheckSession(c, s.mode, s.items, s.lang) { screen = Screen.Carer }
                 }
