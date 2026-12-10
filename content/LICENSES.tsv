@@ -964,3 +964,4 @@ hot|audio/hot.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool;
 hot|audio/hot.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
 pain|audio/pain.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
 pain|audio/pain.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+strokes.txt|assets/strokes.txt|Make Me a Hanzi graphics.txt (github.com/skishore/makemeahanzi)|Arphic Public License (derived from Arphic PL KaitiM GB and UKai fonts)|Arphic Technology Co., Ltd.; Make Me a Hanzi contributors

@@ -3,6 +3,14 @@ package com.srh.helper
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -111,6 +119,7 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
         Family.PAIRS -> PairsScreen(c, lang, onExit, if (short) 1 else 2)
         Family.SCAN -> ScanScreen(c, lang, gs, onExit, if (short) 1 else 3)
         Family.SEQ -> SequenceScreen(c, lang, onExit, if (short) 2 else 4)
+        Family.WRITE -> WriteScreen(c, lang, onExit, if (short) 3 else 5)
     }
 }
 
@@ -448,6 +457,106 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
                 }
             }
             if (e.complete) Praise(c, lang) else if (e.retry && !showing) Text(c.uiText("together", lang), fontSize = 24.sp)
+        }
+    }
+}
+
+// ---------------------------------------------------------------- writing
+
+/** Stroke outlines for Traditional Chinese, read once from assets/strokes.txt (Make Me a Hanzi, Arphic Public License; see docs/writing.md). */
+object GlyphStore {
+    private var cache: Map<String, GlyphData>? = null
+    fun hanzi(ctx: Context): Map<String, GlyphData> = cache ?: runCatching { Strokes.parse(ctx.assets.open("strokes.txt").bufferedReader().use { it.readText() }) }.getOrDefault(emptyMap()).also { cache = it }
+}
+
+private fun writeItems(c: Ctx, lang: Lang): List<WriteItem> = c.practiceIds().mapNotNull { id ->
+    val b = c.bank.find(id) ?: return@mapNotNull null
+    if (lang == Lang.YUE) WriteItem(id, b.written.ifEmpty { b.yue }) else b.english.takeIf { w -> w.isNotEmpty() && w.all { it in 'a'..'z' || it in 'A'..'Z' } }?.let { WriteItem(id, it) }
+}
+
+/** Draws one glyph's outlines (Chinese) or centre lines (letters) inside the box. */
+private fun DrawScope.drawGlyph(g: GlyphData, paths: List<Path>, which: Collection<Int>, color: Color, alpha: Float) {
+    val box = this.size.minDimension
+    if (paths.isNotEmpty()) {
+        val k = box / 1024f
+        which.forEach { i -> paths.getOrNull(i)?.let { p -> withTransform({ translate(0f, 900f * k); scale(k, -k, Offset.Zero) }) { drawPath(p, color, alpha) } } }
+    } else which.forEach { i ->
+        val m = g.medians.getOrNull(i) ?: return@forEach
+        if (m.size == 2 && StrokeMatcher.length(m) < 0.1) drawCircle(color, box * 0.03f, Offset((m[0].x * box).toFloat(), (m[0].y * box).toFloat()), alpha)
+        else m.zipWithNext().forEach { (a, b) -> drawLine(color, Offset((a.x * box).toFloat(), (a.y * box).toFloat()), Offset((b.x * box).toFloat(), (b.y * box).toFloat()), strokeWidth = box * 0.045f, cap = StrokeCap.Round, alpha = alpha) }
+    }
+}
+
+/** Write by finger: trace with the next stroke lit, copy from a faint model, or write from memory. Nothing is marked wrong: a stroke that does not fit is just not kept. */
+@Composable fun WriteScreen(c: Ctx, lang: Lang, onExit: () -> Unit, total: Int = 5) {
+    val glyphs = remember { if (lang == Lang.YUE) GlyphStore.hanzi(c.appContext) else Strokes.letters }
+    val e = remember { WritingEngine(lang, startLevel(c, Game.WRITE), writeItems(c, lang), glyphs, total, seed(), { c.now() }, UUID.randomUUID().toString()) }
+    var tick by remember { mutableIntStateOf(0) }
+    var flash by remember { mutableIntStateOf(-1) }       // stroke just filled in for the person
+    var showModel by remember { mutableStateOf(false) }
+    var boxPx by remember { mutableIntStateOf(1) }
+    val pts = remember { mutableStateListOf<Offset>() }
+    fun save() = c.store.append(e.drainLog())
+    val leave = { e.stop(); e.close(); save(); onExit() }
+    BackHandler { leave() }
+    if (e.finished) { LaunchedEffect(Unit) { e.close(); save() }; DoneScreen(c, lang, onExit); return }
+    val q = e.current()!!
+    val g = e.glyph!!
+    val paths = remember(g.ch, lang) { g.paths.map { d -> PathParser().parsePathString(d).toPath() } }
+    fun submit(list: List<Pt>) {
+        val r = e.submit(list); pts.clear()
+        when (r) {
+            Write.HELPED -> { flash = e.drawn.lastOrNull() ?: -1 }
+            Write.WORD_DONE -> { c.say(q.item.concept, lang) }
+            else -> {}
+        }
+        save(); tick++
+    }
+    key(tick, q) {
+        LaunchedEffect(q) { c.say(q.item.concept, lang) }
+        if (flash >= 0) LaunchedEffect(flash, tick) { delay(700); flash = -1 }
+        if (showModel) LaunchedEffect(showModel) { delay(2200); showModel = false }
+        if (e.wordComplete) LaunchedEffect(Unit) { delay(1600); e.next(); save(); tick++ }
+        Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            TopBar(c.uiText("stop", lang), leave, c.uiText("tired", lang), leave)
+            Dots(e.asked, total)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Pic(c, q.item.concept, 96.dp)
+                Column {
+                    Text(if (e.wordComplete) q.item.text else q.item.text.take(e.charIndex) + "＿".repeat(q.glyphs.size - e.charIndex), fontSize = 30.sp)
+                    BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.say(q.item.concept, lang) }
+                }
+            }
+            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                val side = minOf(maxWidth, maxHeight, 380.dp)
+                Surface(shape = RoundedCornerShape(20.dp), color = Color.White, modifier = Modifier.size(side)) {
+                    Canvas(
+                        Modifier.fillMaxSize().onSizeChanged { boxPx = it.width.coerceAtLeast(1) }
+                            .pointerInput(tick) { detectTapGestures { o -> submit(listOf(Pt(o.x.toDouble() / boxPx, o.y.toDouble() / boxPx))) } }
+                            .pointerInput(tick) {
+                                detectDragGestures(
+                                    onDragStart = { o -> pts.clear(); pts.add(o) },
+                                    onDrag = { ch, _ -> pts.add(ch.position) },
+                                    onDragEnd = { submit(pts.map { Pt(it.x.toDouble() / boxPx, it.y.toDouble() / boxPx) }) },
+                                    onDragCancel = { pts.clear() },
+                                )
+                            },
+                    ) {
+                        val w = size.minDimension
+                        drawLine(Sand, Offset(w / 2, 0f), Offset(w / 2, w), 2f); drawLine(Sand, Offset(0f, w / 2), Offset(w, w / 2), 2f)
+                        val all = g.medians.indices.toList()
+                        val modelVisible = q.mode != WriteMode.RECALL || showModel
+                        if (modelVisible) drawGlyph(g, paths, all, Ink, if (q.mode == WriteMode.TRACE) 0.18f else 0.12f)
+                        if (q.mode == WriteMode.TRACE) e.nextStroke?.let { drawGlyph(g, paths, listOf(it), Gold, 0.9f) }
+                        drawGlyph(g, paths, e.drawn, Ink, 1f)
+                        if (flash >= 0) drawGlyph(g, paths, listOf(flash), Gold, 1f)
+                        if (pts.size > 1) pts.zipWithNext().forEach { (a, b) -> drawLine(Blue, a, b, strokeWidth = w * 0.03f, cap = StrokeCap.Round) }
+                    }
+                }
+            }
+            if (e.wordComplete) Praise(c, lang)
+            else if (q.mode == WriteMode.RECALL) BigButton(c.uiText("showme", lang), "👁️", soft = true) { e.hint(); showModel = true; tick++ }
+            else Text(if (q.glyphs.size > 1) "${e.charIndex + 1}/${q.glyphs.size}" else " ", fontSize = 20.sp)
         }
     }
 }
