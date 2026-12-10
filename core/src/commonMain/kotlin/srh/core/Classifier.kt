@@ -5,7 +5,7 @@ package srh.core
  * strongest wins (ties keep the order candidates are added, most specific first). Pure and deterministic.
  * Weak, ambiguous or unjudgeable evidence is flagged for a carer instead of guessed.
  */
-class Classifier(private val lex: Lexicon, private val phonology: PhonologyConfig = PhonologyConfig()) {
+class Classifier(private val lex: Lexicon, private val rulings: Rulings = Rulings.PROVISIONAL) {
 
     fun classify(task: Task, resp: Response, ctx: Context = Context()): Result {
         val target = lex.lexemeFor(task.conceptId, task.lang) ?: error("No ${task.lang} lexeme for ${task.conceptId}")
@@ -48,9 +48,9 @@ class Classifier(private val lex: Lexicon, private val phonology: PhonologyConfi
                     if (other != null) { ev += ErrorClass.CORRECT to 0.96; flags = flags.with(homophone = true) } else ev += ErrorClass.CORRECT to 1.0
                 } else if (!exact && (jp != null || hit == null)) {
                     when {
-                        pairs.any { (r, t) -> Jyutping.variantOf(r, t, phonology.mergedTones) } -> ev += ErrorClass.ACCEPTED_VARIANT to 0.9
+                        pairs.any { (r, t) -> Jyutping.variantOf(r, t, rulings.mergedTones, rulings) } -> ev += ErrorClass.ACCEPTED_VARIANT to 0.9
                         pairs.any { (r, t) -> Jyutping.toneOnly(r, t) } -> ev += ErrorClass.TONE_ERROR to 0.9
-                        p >= 0.6 -> ev += ErrorClass.PHONOLOGICAL to (0.5 + 0.4 * p)
+                        p >= rulings.phonologicalMin -> ev += ErrorClass.PHONOLOGICAL to (0.5 + 0.4 * p)
                     }
                     if (other != null) flags = flags.with(realWord = true)
                 }
@@ -71,7 +71,7 @@ class Classifier(private val lex: Lexicon, private val phonology: PhonologyConfi
                     seqSim(norm(lang?.canonical ?: core).toList(), norm(target.canonical).toList()) { a, b -> if (a == b) 0.0 else 1.0 }
                 else -> null
             }
-            if (phon != null && phon >= 0.6) {
+            if (phon != null && phon >= rulings.phonologicalMin) {
                 ev += ErrorClass.PHONOLOGICAL to (0.5 + 0.4 * phon)
                 if (other != null) flags = flags.with(realWord = true)
             }
@@ -97,10 +97,10 @@ class Classifier(private val lex: Lexicon, private val phonology: PhonologyConfi
                 if (!speech && (other.conceptId in target.visualNeighbors || task.conceptId in other.visualNeighbors)) ev += ErrorClass.VISUAL to 0.8
                 if (!speech && task.lang == Lang.YUE && other.lang == Lang.YUE && sameSound(target, other)) ev += ErrorClass.HOMOPHONE_CHARACTER to 0.85
                 if (task.lang == Lang.YUE && other.lang == Lang.YUE && sharesMorpheme(target, other)) ev += ErrorClass.SHARED_MORPHEME to (if (relation != null) 0.9 else 0.85)
-                if (relation != null && phon != null && phon >= 0.5) ev += ErrorClass.MIXED to (0.6 + 0.4 * phon)
+                if (relation != null && phon != null && phon >= rulings.mixedMin) ev += ErrorClass.MIXED to (0.6 + 0.4 * phon)
                 if (relation != null) ev += ErrorClass.SEMANTIC to 0.7
                 ev += ErrorClass.UNRELATED to 0.5
-                if (phon != null && phon >= 0.6) flags = flags.with(realWord = true)
+                if (phon != null && phon >= rulings.phonologicalMin) flags = flags.with(realWord = true)
             } else {
                 val hits = featuresHit(task, norm(text))
                 val long = if (hasHan) norm(text).length >= 5 else text.split(Regex("\\s+")).size >= 3
@@ -108,13 +108,13 @@ class Classifier(private val lex: Lexicon, private val phonology: PhonologyConfi
                 if (resp.modality == Modality.WRITING && oneCharOff(norm(core), norm(target.canonical))) ev += ErrorClass.ORTHOGRAPHIC to 0.7
                 // Real word or made-up word? Only decidable with a word list; otherwise leave it to the carer.
                 val judgeable = lex.realWords.isNotEmpty() && (jp != null || !hasHan || resp.modality == Modality.WRITING)
-                if (judgeable && (phon == null || phon < 0.6)) {
+                if (judgeable && (phon == null || phon < rulings.phonologicalMin)) {
                     val wk = if (jp != null) Jyutping.key(jp) else norm(core)
                     if (wk in lex.realWords) { ev += ErrorClass.UNRELATED to 0.5; flags = flags.with(realWord = true) } else ev += ErrorClass.NEOLOGISM to 0.5
                 }
             }
             // Perseveration: the same wrong answer as an earlier item (last 10), never a repeat within the item.
-            if (key.isNotEmpty() && ctx.previous.takeLast(10).any { it.key == key && it.conceptId != task.conceptId }) {
+            if (key.isNotEmpty() && ctx.previous.takeLast(rulings.perseverationWindow).any { it.key == key && it.conceptId != task.conceptId }) {
                 ev += ErrorClass.PERSEVERATION to 0.85
                 flags = flags.with(perseveration = true)
             }
@@ -124,14 +124,14 @@ class Classifier(private val lex: Lexicon, private val phonology: PhonologyConfi
         val ranked = ev.sortedByDescending { it.second }
         val (best, score) = ranked.first()
         val second = ranked.drop(1).firstOrNull { it.first != best && it.first != ErrorClass.UNRESOLVED }
-        val ambiguous = best != ErrorClass.CORRECT && second != null && score - second.second < 0.1
+        val ambiguous = best != ErrorClass.CORRECT && second != null && score - second.second < rulings.ambiguityMargin
         val featHits = if (hit == null) featuresHit(task, norm(text)) else emptyList()
         val credit = when (best) {
             ErrorClass.CORRECT, ErrorClass.ACCEPTED_VARIANT -> Credit.FULL
             ErrorClass.TRANSLATION_EQUIVALENT -> if (ctx.strictLanguage) Credit.NEAR else Credit.FULL
             ErrorClass.TONE_ERROR, ErrorClass.PARTIAL_WORD, ErrorClass.HOMOPHONE_CHARACTER -> Credit.NEAR
-            ErrorClass.PHONOLOGICAL -> if ((phon ?: 0.0) >= 0.8) Credit.NEAR else Credit.NONE
-            ErrorClass.CIRCUMLOCUTION -> if (featHits.size >= 2) Credit.NEAR else Credit.NONE
+            ErrorClass.PHONOLOGICAL -> if ((phon ?: 0.0) >= rulings.nearCreditMin) Credit.NEAR else Credit.NONE
+            ErrorClass.CIRCUMLOCUTION -> if (featHits.size >= rulings.circumlocutionNearHits) Credit.NEAR else Credit.NONE
             else -> Credit.NONE
         }
         val matched = hit ?: other

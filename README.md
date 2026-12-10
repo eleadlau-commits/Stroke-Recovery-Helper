@@ -10,3 +10,6 @@ Design: see "Aphasia recovery app: design v2" in the project. Status: **pre-clin
 
 ## Test
 `gradle :core:jvmTest` (JDK 17+). The classifier case table is in `core/src/commonTest/.../ClassifierCasesTest.kt`; it must grow to 500 cases checked by a Cantonese-speaking SLT.
+
+## Android prototype
+`android/` is a Compose harness that runs the engine on a phone. It is written but **not yet built**: the cloud session cannot reach the Android SDK host. Open `android/` in Android Studio, let it sync, and run `app`.

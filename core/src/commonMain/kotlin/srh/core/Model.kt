@@ -66,14 +66,11 @@ class Fillers(
     }
 }
 
-/** Phonology settings an SLT can change. Tone pairs listed here are treated as normal variation, not errors. */
-class PhonologyConfig(val mergedTones: Set<Pair<Int, Int>> = setOf(2 to 5, 4 to 6))
-
 class Context(
     /** Earlier attempts this session (most recent last). Perseveration looks across the last 10, never within the same item. */
     val previous: List<Prior> = emptyList(),
     /** A correct answer in the other language earns only NEAR credit (training mode). */
-    val strictLanguage: Boolean = false,
+    val strictLanguage: Boolean = Rulings.PROVISIONAL.strictLanguageDefault,
 )
 
 enum class ErrorClass {

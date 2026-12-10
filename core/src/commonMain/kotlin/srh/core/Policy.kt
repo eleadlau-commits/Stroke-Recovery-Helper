@@ -44,10 +44,9 @@ object Policy {
     fun fastThresholdMs(recentCorrectUncuedLatenciesMs: List<Long>): Long? =
         recentCorrectUncuedLatenciesMs.takeLast(20).takeIf { it.size >= 5 }?.sorted()?.let { s ->
             val med = if (s.size % 2 == 1) s[s.size / 2].toDouble() else (s[s.size / 2 - 1] + s[s.size / 2]) / 2.0
-            (1.5 * med).toLong()
+            (Rulings.PROVISIONAL.fastMultiplier * med).toLong()
         }
 
-    const val DEFAULT_FAST_MS = 8000L
 
     /**
      * Scheduler rating for FSRS. Returns null when the attempt must not move the review interval:
@@ -57,7 +56,7 @@ object Policy {
         if (stage == SupportStage.ERRORLESS || r.primary == ErrorClass.UNRESOLVED || r.needsConfirmation) return null
         // A translation equivalent shows the concept, not the target word: never better than HARD for the target-language card.
         if (r.primary == ErrorClass.TRANSLATION_EQUIVALENT) return if (cuesUsed <= 2) Rating.HARD else Rating.AGAIN
-        val fast = latencyMs <= (fastThresholdMs ?: DEFAULT_FAST_MS)
+        val fast = latencyMs <= (fastThresholdMs ?: Rulings.PROVISIONAL.defaultFastMs)
         return when {
             r.credit == Credit.FULL && cuesUsed == 0 -> if (fast) Rating.EASY else Rating.GOOD
             r.credit == Credit.FULL && cuesUsed <= 2 -> Rating.HARD
