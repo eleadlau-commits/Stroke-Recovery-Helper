@@ -1,0 +1,69 @@
+package srh.core
+
+/**
+ * User-facing strings. PROVISIONAL: the Cantonese is the author's draft and must be checked by a native speaker
+ * and the clinical partner before real use. Messages never say "wrong"; they are chosen by key, never generated.
+ */
+object TextBank {
+    private val ui = mapOf(
+        "title" to ("語言練習" to "Word practice"),
+        "start" to ("開始" to "Start"),
+        "prompt.name" to ("呢個係乜嘢？" to "What is this?"),
+        "prompt.copy" to ("同我一齊讀" to "Say it with me"),
+        "praise" to ("好叻！" to "Well done!"),
+        "encourage" to ("好接近喇" to "Nearly there"),
+        "together" to ("一齊睇吓" to "Let's look together"),
+        "rest" to ("休息一下" to "Time for a rest"),
+        "done" to ("完成" to "Finished"),
+        "next" to ("下一個" to "Next"),
+        "hint" to ("提示" to "Hint"),
+        "stop" to ("停" to "Stop"),
+        "tired" to ("攰喇" to "I'm tired"),
+        "carer.right" to ("啱" to "Right"),
+        "carer.close" to ("接近" to "Close"),
+        "carer.notyet" to ("未得" to "Not yet"),
+        "carer.noanswer" to ("冇答" to "No answer"),
+        "carer.undo" to ("改返" to "Undo"),
+        "cue.carrier.food" to ("我想食 ＿＿" to "I want to eat ＿＿"),
+        "cue.carrier.other" to ("呢個係 ＿＿" to "This is a ＿＿"),
+    )
+    private val categories = mapOf(
+        "food" to ("食物" to "food"), "vehicle" to ("交通工具" to "vehicle"), "animal" to ("動物" to "animal"),
+        "cutlery" to ("餐具" to "cutlery"), "kitchen" to ("廚房用品" to "kitchen item"), "drink" to ("飲品" to "drink"),
+        "clothing" to ("衣服" to "clothing"), "number" to ("數字" to "number"),
+    )
+    private val emojis = mapOf(
+        "apple" to "🍎", "orange" to "🍊", "banana" to "🍌", "rice" to "🍚", "chocolate" to "🍫", "vegetable" to "🥬",
+        "car" to "🚗", "train" to "🚆", "bus" to "🚌", "bicycle" to "🚲", "taxi" to "🚕",
+        "dog" to "🐕", "cat" to "🐈", "horse" to "🐎", "cow" to "🐄", "pig" to "🐖", "fish" to "🐟", "goose" to "🪿", "rat" to "🐀",
+        "knife" to "🔪", "fork" to "🍴", "spoon" to "🥄", "kettle" to "🫖", "pot" to "🍲", "cup" to "☕", "fridge" to "🧊",
+        "water" to "💧", "tea" to "🍵", "cap" to "🧢",
+    )
+
+    /** Carer-facing plain-English label for a class. Never shown to the patient. */
+    fun plain(c: ErrorClass): String = when (c) {
+        ErrorClass.CORRECT -> "Correct"
+        ErrorClass.TRANSLATION_EQUIVALENT -> "Right word, other language"
+        ErrorClass.ACCEPTED_VARIANT -> "Correct, relaxed pronunciation"
+        ErrorClass.TONE_ERROR -> "Right sounds, wrong tone"
+        ErrorClass.PHONOLOGICAL -> "Sound-alike word"
+        ErrorClass.SEMANTIC -> "Related meaning"
+        ErrorClass.MIXED -> "Related in meaning and sound"
+        ErrorClass.SHARED_MORPHEME -> "Shares a word part"
+        ErrorClass.PARTIAL_WORD -> "Part of the word"
+        ErrorClass.HOMOPHONE_CHARACTER -> "Same-sound character"
+        ErrorClass.VISUAL -> "Look-alike character"
+        ErrorClass.ORTHOGRAPHIC -> "Near spelling or character"
+        ErrorClass.CIRCUMLOCUTION -> "Described it"
+        ErrorClass.PERSEVERATION -> "Repeated an earlier answer"
+        ErrorClass.NEOLOGISM -> "Made-up word"
+        ErrorClass.UNRELATED -> "Unrelated word"
+        ErrorClass.UNRESOLVED -> "Not sure (carer decides)"
+        ErrorClass.NO_RESPONSE -> "No answer"
+    }
+
+    fun ui(key: String, lang: Lang): String = ui[key]?.let { if (lang == Lang.YUE) it.first else it.second } ?: key
+    fun category(category: String, lang: Lang): String = categories[category]?.let { if (lang == Lang.YUE) it.first else it.second } ?: category
+    /** Placeholder picture for the prototype; real photos (including personal ones) replace this. */
+    fun picture(conceptId: String): String = emojis[conceptId] ?: "❓"
+}

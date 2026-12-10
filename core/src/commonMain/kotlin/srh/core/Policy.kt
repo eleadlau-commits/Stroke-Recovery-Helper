@@ -40,6 +40,13 @@ object Policy {
         ErrorClass.UNRESOLVED -> Support(Cue.NONE, Exercise.CARER_CHECK, "carer.confirm")
     }
 
+    /** Default credit for a class when a carer relabels an attempt. */
+    fun creditFor(c: ErrorClass): Credit = when (c) {
+        ErrorClass.CORRECT, ErrorClass.TRANSLATION_EQUIVALENT, ErrorClass.ACCEPTED_VARIANT -> Credit.FULL
+        ErrorClass.TONE_ERROR, ErrorClass.PARTIAL_WORD, ErrorClass.HOMOPHONE_CHARACTER, ErrorClass.ORTHOGRAPHIC, ErrorClass.CIRCUMLOCUTION -> Credit.NEAR
+        else -> Credit.NONE
+    }
+
     /** Fast threshold from the person's own recent correct, uncued answers; null until there is enough data. */
     fun fastThresholdMs(recentCorrectUncuedLatenciesMs: List<Long>): Long? =
         recentCorrectUncuedLatenciesMs.takeLast(20).takeIf { it.size >= 5 }?.sorted()?.let { s ->
@@ -53,7 +60,7 @@ object Policy {
      * errorless-stage repeats are practice, not recall; unresolved attempts wait for a carer.
      */
     fun rating(r: Result, cuesUsed: Int, latencyMs: Long, stage: SupportStage, fastThresholdMs: Long? = null): Rating? {
-        if (stage == SupportStage.ERRORLESS || r.primary == ErrorClass.UNRESOLVED || r.needsConfirmation) return null
+        if (stage == SupportStage.ERRORLESS || r.needsConfirmation) return null
         // A translation equivalent shows the concept, not the target word (a shared loanword like bus/巴士 is the same word, so it is rated normally): never better than HARD for the target-language card.
         if (r.primary == ErrorClass.TRANSLATION_EQUIVALENT && !r.flags.loanword) return if (cuesUsed <= 2) Rating.HARD else Rating.AGAIN
         val fast = latencyMs <= (fastThresholdMs ?: Rulings.PROVISIONAL.defaultFastMs)
