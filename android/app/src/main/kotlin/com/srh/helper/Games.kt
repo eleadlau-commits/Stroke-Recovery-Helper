@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -68,7 +69,8 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
     val order = remember(round) { GameLog.suggestOrder(c.log, gs.enabled()).filter { it != Game.FAMILY || peopleCells(c).size >= 2 } }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         TopBar(c.uiText("back", lang), onExit)
-        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.weight(1f)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Section.values().forEach { sec ->
                 val inSec = order.filter { it.section == sec }
                 if (inSec.isNotEmpty()) {
@@ -88,6 +90,8 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
                     }
                 }
             }
+        }
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(36.dp).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Pal.Paper))))
         }
     }
 }
@@ -137,8 +141,8 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
             if (label && l.isNotEmpty() && l != cell.glyph) Text(l, fontSize = 18.sp, textAlign = TextAlign.Center)
         }
     }
-    if (onClick != null) Surface(onClick = onClick, enabled = enabled, shape = shape, color = bg, modifier = mod) { Box(contentAlignment = Alignment.Center) { body() } }
-    else Surface(shape = shape, color = bg, modifier = mod) { Box(contentAlignment = Alignment.Center) { body() } }
+    if (onClick != null) Surface(onClick = onClick, enabled = enabled, shape = shape, color = bg, border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), modifier = mod) { Box(contentAlignment = Alignment.Center) { body() } }
+    else Surface(shape = shape, color = bg, border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), modifier = mod) { Box(contentAlignment = Alignment.Center) { body() } }
 }
 
 @Composable private fun Praise(c: Ctx, lang: Lang) {
@@ -172,7 +176,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
             s.cells.chunked(5).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     row.forEach { cell ->
-                        if (cell == null) Surface(shape = RoundedCornerShape(16.dp), color = Gold.copy(alpha = 0.35f), modifier = Modifier.size(58.dp)) { Box(contentAlignment = Alignment.Center) { Text("?", fontSize = 32.sp) } }
+                        if (cell == null) Surface(shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = Gold.copy(alpha = 0.35f), modifier = Modifier.size(58.dp)) { Box(contentAlignment = Alignment.Center) { Text("?", fontSize = 32.sp) } }
                         else CellTile(cell, lang, 58.dp, false, c = c, photos = photos)
                     }
                 }
@@ -189,7 +193,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
         }
         is Stim.Bubble -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(s.hero, fontSize = 64.sp)
-            Surface(shape = RoundedCornerShape(22.dp), color = Color.White) { Text(s.text.of(lang), fontSize = 28.sp, modifier = Modifier.padding(16.dp)) }
+            Surface(shape = RoundedCornerShape(22.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = Pal.Card) { Text(s.text.of(lang), fontSize = 28.sp, modifier = Modifier.padding(16.dp)) }
         }
     }
 }
@@ -243,7 +247,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
     if (q.options.all { it.glyph.isEmpty() }) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             q.options.forEachIndexed { i, o ->
-                Surface(onClick = { onTap(i) }, enabled = enabled, shape = RoundedCornerShape(22.dp), color = bg(i), modifier = Modifier.fillMaxWidth().heightIn(min = 76.dp)) {
+                Surface(onClick = { onTap(i) }, enabled = enabled, shape = RoundedCornerShape(22.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = bg(i), modifier = Modifier.fillMaxWidth().heightIn(min = 76.dp)) {
                     Box(Modifier.padding(16.dp), contentAlignment = Alignment.CenterStart) { Text(o.label(lang), fontSize = 26.sp) }
                 }
             }
@@ -298,7 +302,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
                             val cell = q.tokens[tok]
                             Surface(
                                 onClick = { if (e.tap(pos)) hint = null; save(); tick++ }, enabled = !used,
-                                shape = RoundedCornerShape(18.dp), color = if (hint == pos) Gold else if (used) Sand else Color.White,
+                                shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = if (hint == pos) Gold else if (used) Sand else Pal.Card,
                                 modifier = Modifier.weight(1f).heightIn(min = 76.dp),
                             ) {
                                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -349,8 +353,8 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
                                 val done = i in e.matched
                                 Surface(
                                     onClick = { if (!peeking) { e.flip(i); tick++ } }, enabled = !up && !e.roundComplete,
-                                    shape = RoundedCornerShape(18.dp), color = if (done) BlueSoft else if (up) Color.White else Blue, modifier = Modifier.size(w),
-                                ) { Box(contentAlignment = Alignment.Center) { if (up && photos) Pic(c, Content.pictureId(cell.key), w - 8.dp) else Text(if (up) cell.glyph else "?", fontSize = (w.value * 0.5f).sp, color = if (up) Ink else Color.White) } }
+                                    shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = if (done) BlueSoft else if (up) Color.White else Blue, modifier = Modifier.size(w),
+                                ) { Box(contentAlignment = Alignment.Center) { if (up && photos) Pic(c, Content.pictureId(cell.key), w - 8.dp) else Text(if (up) cell.glyph else "?", fontSize = (w.value * 0.5f).sp, color = if (up) Ink else Pal.Card) } }
                             }
                         }
                     }
@@ -381,21 +385,21 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
             }
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 val cols = e.cols
-                val bar = if (gs.leftCue) 10.dp else 0.dp
-                val w = ((maxWidth - bar - 6.dp * (cols + 1)) / cols).coerceAtMost((maxHeight - 6.dp * (e.rows + 1)) / e.rows).coerceAtMost(72.dp)
+                val bar = if (gs.leftCue) 6.dp else 0.dp
+                val w = ((maxWidth - bar - 6.dp * (cols + 1)) / cols).coerceAtMost((maxHeight - 6.dp * (e.rows + 1)) / e.rows).coerceAtMost(110.dp)
                 Row(Modifier.fillMaxSize()) {
-                    if (gs.leftCue) Box(Modifier.width(bar).fillMaxHeight().background(Blue))
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(start = 6.dp)) {
+                    if (gs.leftCue) Box(Modifier.width(bar).fillMaxHeight().clip(RoundedCornerShape(3.dp)).background(Pal.Teal.copy(alpha = 0.35f)))
+                    Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) { Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(start = 6.dp)) {
                         e.glyphs.withIndex().toList().chunked(cols).forEach { row ->
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 row.forEach { (i, gl) ->
-                                    Surface(onClick = { e.tap(i); save(); tick++ }, shape = RoundedCornerShape(14.dp), color = if (i in e.found) BlueSoft else Color.White, modifier = Modifier.size(w)) {
+                                    Surface(onClick = { e.tap(i); save(); tick++ }, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = if (i in e.found) BlueSoft else Pal.Card, modifier = Modifier.size(w)) {
                                         Box(contentAlignment = Alignment.Center) { Text(gl, fontSize = (w.value * 0.55f).sp) }
                                     }
                                 }
                             }
                         }
-                    }
+                    } }
                 }
             }
             if (e.roundComplete) Praise(c, lang)
@@ -436,7 +440,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
                             row.forEach { i ->
                                 Surface(
                                     onClick = { if (!showing) { val t = e.tap(i); save(); if (t == Tap.MISS) replay++; tick++ } }, enabled = !showing && !e.complete,
-                                    shape = RoundedCornerShape(20.dp), color = if (lit == i) Gold else BlueSoft, modifier = Modifier.size(w),
+                                    shape = RoundedCornerShape(20.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = if (lit == i) Gold else BlueSoft, modifier = Modifier.size(w),
                                 ) {}
                             }
                         }

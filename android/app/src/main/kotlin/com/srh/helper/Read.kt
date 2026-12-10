@@ -15,6 +15,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.srh.helper.speech.SpeechService
 import com.srh.helper.speech.SpeechStatus
@@ -90,7 +91,7 @@ private fun marked(item: ReadItem, score: ReadScore?): AnnotatedString = buildAn
             Dots(e.done, e.total)
             Spacer(Modifier.height(18.dp))
             val len = item.text.length
-            Text(marked(item, outcome?.score.takeIf { phase == "scored" }), fontSize = when { len <= 3 -> 64.sp; len <= 8 -> 44.sp; else -> 32.sp }, textAlign = TextAlign.Center, lineHeight = 52.sp)
+            Text(marked(item, outcome?.score.takeIf { phase == "scored" }), fontSize = when { len <= 3 -> 64.sp; len <= 8 -> 44.sp; else -> 32.sp }, textAlign = TextAlign.Center, lineHeight = 1.3.em)
             if (lang == Lang.YUE) item.jyutping?.let { Text(it, fontSize = 20.sp, textAlign = TextAlign.Center) }
             Spacer(Modifier.height(14.dp))
             BigButton(c.uiText("listen", lang), "🔊", soft = true, modifier = Modifier.fillMaxWidth()) { play() }
@@ -137,10 +138,10 @@ private fun marked(item: ReadItem, score: ReadScore?): AnnotatedString = buildAn
 }
 
 @Composable private fun Rating(c: Ctx, lang: Lang, pick: (SelfRating) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        BigButton(c.uiText("self.got", lang), "😀", Modifier.weight(1f), soft = true) { pick(SelfRating.EASY) }
-        BigButton(c.uiText("self.near", lang), "🙂", Modifier.weight(1f), soft = true) { pick(SelfRating.OK) }
-        BigButton(c.uiText("self.not", lang), "😐", Modifier.weight(1f), soft = true) { pick(SelfRating.HARD) }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        BigButton(c.uiText("self.got", lang), "😀", Modifier.fillMaxWidth(), soft = true) { pick(SelfRating.EASY) }
+        BigButton(c.uiText("self.near", lang), "🙂", Modifier.fillMaxWidth(), soft = true) { pick(SelfRating.OK) }
+        BigButton(c.uiText("self.not", lang), "😐", Modifier.fillMaxWidth(), soft = true) { pick(SelfRating.HARD) }
     }
 }
 
