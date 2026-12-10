@@ -1,0 +1,128 @@
+# id|category|english|cantonese (spoken)|jyutping|written form (if different)|emoji|use: cantonese|use: english|loanword(1)
+apple|food|apple|蘋果|ping4 gwo2||🍎|||
+orange|food|orange|橙|caang2||🍊|||
+banana|food|banana|香蕉|hoeng1 ziu1||🍌|||
+grapes|food|grapes|提子|tai4 zi2||🍇|||
+strawberry|food|strawberry|士多啤梨|si6 do1 be1 lei2||🍓|||1
+watermelon|food|watermelon|西瓜|sai1 gwaa1||🍉|||
+pear|food|pear|梨|lei4||🍐|||
+lemon|food|lemon|檸檬|ning4 mung1||🍋|||
+pineapple|food|pineapple|菠蘿|bo1 lo4||🍍|||
+rice|food|rice|飯|faan6||🍚|||
+noodles|food|noodles|麵|min6||🍜|||
+bread|food|bread|麵包|min6 baau1||🍞|||
+egg|food|egg|蛋|daan2||🥚|||
+milk|food|milk|牛奶|ngau4 naai5||🥛|||
+cheese|food|cheese|芝士|zi1 si2||🧀|||1
+chocolate|food|chocolate|朱古力|zyu1 gu1 lik1||🍫|||1
+icecream|food|ice cream|雪糕|syut3 gou1||🍦|||
+cake|food|cake|蛋糕|daan6 gou1||🍰|||
+biscuit|food|biscuit|餅乾|beng2 gon1||🍪|||
+candy|food|sweet|糖|tong2||🍬|||
+chicken|food|chicken|雞|gai1||🍗|||
+vegetable|food|vegetable|菜|coi3||🥬|||
+carrot|food|carrot|紅蘿蔔|hung4 lo4 baak6||🥕|||
+potato|food|potato|薯仔|syu4 zai2||🥔|||
+tomato|food|tomato|蕃茄|faan1 ke2||🍅|||
+corn|food|corn|粟米|suk1 mai5||🌽|||
+soup|food|soup|湯|tong1||🥣|||
+peanut|food|peanut|花生|faa1 sang1||🥜|||
+water|drink|water|水|seoi2||💧|||
+tea|drink|tea|茶|caa4||🍵|||
+coffee|drink|coffee|咖啡|gaa3 fe1||☕|||
+juice|drink|juice|果汁|gwo2 zap1||🧃|||
+knife|kitchen|knife|刀|dou1||🔪|用嚟切嘢|used for cutting|
+fork|kitchen|fork|叉|caa1||🍴|用嚟叉嘢食|used for picking up food|
+spoon|kitchen|spoon|匙羹|ci4 gang1||🥄|用嚟飲湯|used for soup|
+chopsticks|kitchen|chopsticks|筷子|faai3 zi2||🥢|用嚟夾餸|used for picking up food|
+bowl|kitchen|bowl|碗|wun2||🥣|用嚟盛飯|used for holding rice|
+plate|kitchen|plate|碟|dip6||🍽️|||
+cup|kitchen|cup|杯|bui1||🥤|用嚟飲嘢|used for drinking|
+kettle|kitchen|kettle|水煲|seoi2 bou1||🫖|用嚟煲水|used for boiling water|
+pot|kitchen|pot|煲|bou1||🍲|||
+fridge|kitchen|fridge|雪櫃|syut3 gwai6|冰箱|🧊|用嚟雪嘢食|keeps food cold|
+scissors|household|scissors|剪刀|zin2 dou1||✂️|用嚟剪嘢|used for cutting paper|
+bed|household|bed|床|cong4||🛏️|用嚟瞓覺|used for sleeping|
+chair|household|chair|椅|ji2||🪑|用嚟坐|used for sitting|
+door|household|door|門|mun4||🚪|||
+window|household|window|窗|coeng1||🪟|||
+key|household|key|鎖匙|so2 si4||🔑|用嚟開門|used for opening a door|
+phone|household|phone|電話|din6 waa2||📱|用嚟打電話|used for calling|
+tv|household|TV|電視|din6 si6||📺|用嚟睇電視|used for watching shows|
+clock|household|clock|鐘|zung1||🕐|用嚟睇時間|tells the time|
+lamp|household|light|燈|dang1||💡|||
+toothbrush|household|toothbrush|牙刷|ngaa4 caat3||🪥|用嚟刷牙|used for cleaning teeth|
+soap|household|soap|番梘|faan1 gaan2||🧼|用嚟洗手|used for washing hands|
+toilet|household|toilet|廁所|ci3 so2||🚽|||
+umbrella|household|umbrella|遮|ze1||☂️|用嚟擋雨|used for rain|
+bag|household|bag|袋|doi2||👜|||
+glasses|household|glasses|眼鏡|ngaan5 geng2||👓|用嚟睇嘢|used for seeing|
+money|household|money|錢|cin2||💰|||
+book|household|book|書|syu1||📖|用嚟睇|used for reading|
+newspaper|household|newspaper|報紙|bou3 zi2||📰|||
+pen|household|pen|筆|bat1||🖊️|用嚟寫字|used for writing|
+medicine|household|medicine|藥|joek6||💊|||
+broom|household|broom|掃把|sou3 baa2||🧹|用嚟掃地|used for sweeping|
+bucket|household|bucket|桶|tung2||🪣|||
+candle|household|candle|蠟燭|laap6 zuk1||🕯️|||
+battery|household|battery|電池|din6 ci4||🔋|||
+camera|household|camera|相機|soeng2 gei1||📷|用嚟影相|used for taking photos|
+computer|household|computer|電腦|din6 nou5||💻|||
+gift|household|present|禮物|lai5 mat6||🎁|||
+ball|household|ball|波|bo1||⚽|||
+guitar|household|guitar|結他|git3 taa1||🎸|||1
+watch|household|watch|手錶|sau2 biu1||⌚|用嚟睇時間|tells the time|
+shirt|clothes|shirt|恤衫|seot1 saam1||👕|||
+trousers|clothes|trousers|褲|fu3||👖|||
+shoes|clothes|shoes|鞋|haai4||👟|||
+socks|clothes|socks|襪|mat6||🧦|||
+hat|clothes|hat|帽|mou2||🧢|||
+coat|clothes|coat|褸|lau1||🧥|||1
+dress|clothes|dress|裙|kwan4||👗|||
+ring|clothes|ring|戒指|gaai3 zi2||💍|||
+hand|body|hand|手|sau2||✋|||
+foot|body|foot|腳|goek3||🦶|||
+eye|body|eye|眼|ngaan5||👁️|||
+ear|body|ear|耳仔|ji5 zai2||👂|||
+nose|body|nose|鼻|bei6||👃|||
+mouth|body|mouth|口|hau2||👄|||
+leg|body|leg|腿|teoi2||🦵|||
+arm|body|arm|手臂|sau2 bei3||💪|||
+tooth|body|tooth|牙|ngaa4||🦷|||
+heart|body|heart|心|sam1||❤️|||
+mother|people|mum|媽媽|maa1 maa1||👩|||
+father|people|dad|爸爸|baa1 baa1||👨|||
+baby|people|baby|BB|bi1 bi1||👶|||
+doctor|people|doctor|醫生|ji1 sang1||🧑‍⚕️|||
+grandmother|people|grandma|婆婆|po4 po2||👵|||
+grandfather|people|grandpa|公公|gung1 gung1||👴|||
+dog|animal|dog|狗|gau2||🐕|||
+cat|animal|cat|貓|maau1||🐈|||
+bird|animal|bird|鳥|niu5||🐦|||
+fish|animal|fish|魚|jyu4||🐟|||
+horse|animal|horse|馬|maa5||🐎|||
+cow|animal|cow|牛|ngau4||🐄|||
+pig|animal|pig|豬|zyu1||🐖|||
+rabbit|animal|rabbit|兔|tou3||🐇|||
+rat|animal|rat|老鼠|lou5 syu2||🐀|||
+duck|animal|duck|鴨|aap3||🦆|||
+tiger|animal|tiger|老虎|lou5 fu2||🐅|||
+elephant|animal|elephant|大象|daai6 zoeng6||🐘|||
+monkey|animal|monkey|馬騮|maa5 lau1||🐒|||
+car|transport|car|汽車|hei3 ce1||🚗|||
+bus|transport|bus|巴士|baa1 si2||🚌|||1
+train|transport|train|火車|fo2 ce1||🚆|||
+bicycle|transport|bicycle|單車|daan1 ce1||🚲|||
+taxi|transport|taxi|的士|dik1 si2||🚕|||1
+plane|transport|plane|飛機|fei1 gei1||✈️|||
+boat|transport|boat|船|syun4||🚢|||
+mtr|transport|underground|地鐵|dei6 tit3||🚇|||
+house|place|house|屋|uk1||🏠|||
+hospital|place|hospital|醫院|ji1 jyun2||🏥|||
+shop|place|shop|舖頭|pou3 tau2||🏪|||
+tree|nature|tree|樹|syu6||🌳|||
+flower|nature|flower|花|faa1||🌸|||
+sun|nature|sun|太陽|taai3 joeng4||☀️|||
+moon|nature|moon|月亮|jyut6 loeng6||🌙|||
+rain|nature|rain|雨|jyu5||🌧️|||
+star|nature|star|星|sing1||⭐|||

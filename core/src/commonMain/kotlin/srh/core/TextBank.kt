@@ -65,5 +65,7 @@ object TextBank {
     fun ui(key: String, lang: Lang): String = ui[key]?.let { if (lang == Lang.YUE) it.first else it.second } ?: key
     fun category(category: String, lang: Lang): String = categories[category]?.let { if (lang == Lang.YUE) it.first else it.second } ?: category
     /** Placeholder picture for the prototype; real photos (including personal ones) replace this. */
-    fun picture(conceptId: String): String = emojis[conceptId] ?: "❓"
+    /** Pictures registered by the item bank (and carer-added items) at start-up. */
+    val extraPictures = HashMap<String, String>()
+    fun picture(conceptId: String): String = extraPictures[conceptId] ?: emojis[conceptId] ?: "❓"
 }

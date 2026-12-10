@@ -12,6 +12,12 @@ class Settings(
     val strictLanguage: Boolean = false,
 )
 
+/** TRAIN: errorless then cued naming. REPEAT: listen and repeat only. BASELINE and PROBE: no cues, no model, no re-ask, never scheduled (a measurement, not practice). */
+enum class SessionMode { TRAIN, REPEAT, BASELINE, PROBE }
+
+/** Self-rating by the person after "Show me" (logged as SELF, never mixed up with carer verdicts). */
+enum class SelfRating { GOT_IT, NEARLY, NOT_YET }
+
 /** What the carer taps. The carer's word is final and is always recorded as carer-rated. */
 enum class Verdict { RIGHT, CLOSE, NOT_YET, NO_ANSWER }
 
@@ -19,7 +25,7 @@ class Attempt(
     val id: Int, val conceptId: String, val lang: Lang, val at: Long, val stage: SupportStage,
     val source: InputSource, val text: String?, val jyutping: String?, val verdict: Verdict?,
     var errorClass: ErrorClass, var credit: Credit, val cuesUsed: Int, val latencyMs: Long, var rating: Rating?,
-    val classifierSuggested: ErrorClass?, var carerOverrode: Boolean = false,
+    val classifierSuggested: ErrorClass?, var carerOverrode: Boolean = false, val mode: SessionMode = SessionMode.TRAIN,
 )
 
 /** What the patient sees. Lines only; the UI decides the layout. Never contains a "wrong" message. */
@@ -35,6 +41,7 @@ class Summary(val total: Int, val full: Int, val near: Int, val practise: List<S
 class SessionEngine(
     private val clf: Classifier, private val lex: Lexicon, items: List<String>,
     val settings: Settings = Settings(), private val clock: () -> Long = { 0L }, val sessionId: String = "session",
+    val mode: SessionMode = SessionMode.TRAIN,
 ) {
     private class Entry(val conceptId: String, val stage: SupportStage)
     private val queue = ArrayDeque<Entry>()
@@ -53,12 +60,18 @@ class SessionEngine(
     private var drained = 0
 
     init {
-        // E1 E2 N1 E3 N2 E4 N3 ... : errorless first, then retrieval two items later.
-        items.forEachIndexed { i, id ->
-            queue.add(Entry(id, SupportStage.ERRORLESS))
-            if (i >= 1) queue.add(Entry(items[i - 1], SupportStage.CUED))
+        when (mode) {
+            SessionMode.REPEAT -> items.forEach { queue.add(Entry(it, SupportStage.ERRORLESS)) }
+            SessionMode.BASELINE, SessionMode.PROBE -> items.forEach { queue.add(Entry(it, SupportStage.CUED)) }
+            SessionMode.TRAIN -> {
+            // E1 E2 N1 E3 N2 E4 N3 ... : errorless first, then retrieval two items later.
+            items.forEachIndexed { i, id ->
+                queue.add(Entry(id, SupportStage.ERRORLESS))
+                if (i >= 1) queue.add(Entry(items[i - 1], SupportStage.CUED))
+            }
+            items.lastOrNull()?.let { queue.add(Entry(it, SupportStage.CUED)) }
+            }
         }
-        items.lastOrNull()?.let { queue.add(Entry(it, SupportStage.CUED)) }
     }
 
     val attempts: List<Attempt> get() = log
@@ -95,7 +108,7 @@ class SessionEngine(
     }
 
     /** Patient or carer asks for a hint: next step of the cue ladder. */
-    fun giveCue() { cues = minOf(cues + 1, Policy.ladder(settings.targetLang).lastIndex) }
+    fun giveCue() { if (mode == SessionMode.BASELINE || mode == SessionMode.PROBE) return; cues = minOf(cues + 1, Policy.ladder(settings.targetLang).lastIndex) }
 
     /** Classifier suggestion for a typed or recognised answer. Shown to the carer only, never to the patient. */
     fun suggest(text: String?, jyutping: String?, source: InputSource = InputSource.CARER): Result? {
@@ -108,7 +121,7 @@ class SessionEngine(
     }
 
     /** Record the carer's verdict (final), optionally with the classifier suggestion that was shown. Returns the feedback key for the patient. */
-    fun record(verdict: Verdict, suggestion: Result? = null, text: String? = null, jyutping: String? = null): String {
+    fun record(verdict: Verdict, suggestion: Result? = null, text: String? = null, jyutping: String? = null, source: InputSource = InputSource.CARER): String {
         val e = queue.removeFirst()
         val (cls, credit) = when (verdict) {
             Verdict.RIGHT -> ErrorClass.CORRECT to Credit.FULL
@@ -118,11 +131,11 @@ class SessionEngine(
         }
         val latency = clock() - shownAt
         val res = Result(cls, credit, 1.0, needsConfirmation = false)
-        val rating = if (e.stage == SupportStage.ERRORLESS) null else Policy.rating(res, cues, latency, e.stage)
-        log += Attempt(nextId++, e.conceptId, settings.targetLang, clock(), e.stage, InputSource.CARER, text, jyutping, verdict, cls, credit, cues, latency, rating,
-            suggestion?.primary, carerOverrode = suggestion != null && suggestion.credit != credit)
+        val rating = if (e.stage == SupportStage.ERRORLESS || mode != SessionMode.TRAIN) null else Policy.rating(res, cues, latency, e.stage)
+        log += Attempt(nextId++, e.conceptId, settings.targetLang, clock(), e.stage, source, text, jyutping, verdict, cls, credit, cues, latency, rating,
+            suggestion?.primary, carerOverrode = suggestion != null && suggestion.credit != credit, mode = mode)
         events += attemptLine(log.last())
-        if (e.stage != SupportStage.ERRORLESS) {
+        if (e.stage != SupportStage.ERRORLESS && mode == SessionMode.TRAIN) {
             if (credit == Credit.NONE) {
                 missesInRow++
                 modelFor = e.conceptId
@@ -140,6 +153,9 @@ class SessionEngine(
             else -> "together"
         }
     }
+
+    /** Person's own rating after "Show me" (naming without a carer). Logged as SELF so it is never confused with a carer verdict. */
+    fun recordSelf(r: SelfRating): String = record(when (r) { SelfRating.GOT_IT -> Verdict.RIGHT; SelfRating.NEARLY -> Verdict.CLOSE; SelfRating.NOT_YET -> Verdict.NOT_YET }, source = InputSource.SELF)
 
     /** "Next": leave the model screen after a miss, or complete an errorless "say it with me" item. No praise is shown. */
     fun advance() {
@@ -171,7 +187,7 @@ class SessionEngine(
 
     private fun attemptLine(a: Attempt): String {
         fun q(s: String?) = if (s == null) "null" else "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
-        return "{\"type\":\"attempt\",\"session\":${q(sessionId)},\"id\":${a.id},\"concept\":${q(a.conceptId)},\"lang\":\"${a.lang}\",\"at\":${a.at},\"stage\":\"${a.stage}\",\"source\":\"${a.source}\"," +
+        return "{\"type\":\"attempt\",\"session\":${q(sessionId)},\"id\":${a.id},\"concept\":${q(a.conceptId)},\"lang\":\"${a.lang}\",\"at\":${a.at},\"stage\":\"${a.stage}\",\"mode\":\"${a.mode}\",\"source\":\"${a.source}\"," +
             "\"text\":${q(a.text)},\"jyutping\":${q(a.jyutping)},\"verdict\":${q(a.verdict?.name)},\"class\":\"${a.errorClass}\",\"credit\":\"${a.credit}\"," +
             "\"cues\":${a.cuesUsed},\"latencyMs\":${a.latencyMs},\"rating\":${q(a.rating?.name)},\"classifierSuggested\":${q(a.classifierSuggested?.name)},\"carerOverrode\":${a.carerOverrode}}"
     }

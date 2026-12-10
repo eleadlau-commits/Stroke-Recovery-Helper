@@ -4,7 +4,7 @@ package srh.core
 
 enum class Lang { YUE, EN }
 enum class Modality { SPEECH, READING, WRITING }
-enum class InputSource { TYPED, ASR, CARER, CANDIDATE, HANDWRITING }
+enum class InputSource { TYPED, ASR, CARER, CANDIDATE, HANDWRITING, SELF }
 enum class FormKind { SPOKEN, WRITTEN_SWC, WRITTEN_YUE, TEXT }
 enum class FeatureKind { CATEGORY, USE, ACTION, PROPERTY, LOCATION, ASSOCIATION }
 

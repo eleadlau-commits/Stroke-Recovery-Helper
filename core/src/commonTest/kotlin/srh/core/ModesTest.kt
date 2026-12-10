@@ -1,0 +1,124 @@
+package srh.core
+
+import kotlin.test.*
+
+class ModesTest {
+    private val bank = Bank.default()
+    private val lex = bank.lexicon()
+    private val clf = Classifier(lex)
+    private fun eng(mode: SessionMode, items: List<String>) = SessionEngine(clf, lex, items, Settings(), { 0L }, "s", mode)
+
+    // --- choice ---
+    @Test fun choiceCorrectAndMiss() {
+        val e = ChoiceEngine(bank, lex, listOf("apple", "dog", "cup"), Lang.YUE)
+        val q = e.current()!!
+        assertEquals(3, q.options.size); assertTrue(q.target in q.options); assertEquals(q.options.size, q.options.toSet().size)
+        val wrong = q.options.first { it != q.target }
+        assertFalse(e.answer(wrong)); assertEquals(q.target, e.reveal)
+        e.next(); assertNull(e.reveal)
+        var guard = 0
+        while (!e.finished && guard++ < 20) { val c = e.current()!!; e.answer(c.target); if (e.reveal != null) e.next() }
+        assertTrue(e.finished)
+        assertTrue(e.drainLog().all { it.contains("\"type\":\"choice\"") })
+    }
+    @Test fun choiceMissComesBackOnceWithTwo() {
+        val e = ChoiceEngine(bank, lex, listOf("apple", "dog", "cup", "fish"), Lang.EN)
+        val q = e.current()!!; e.answer(q.options.first { it != q.target }); e.next()
+        val seen = mutableListOf<ChoiceQ>()
+        var g = 0
+        while (!e.finished && g++ < 30) { val c = e.current()!!; seen += c; e.answer(c.target) }
+        val again = seen.filter { it.repeatOfMiss }
+        assertEquals(1, again.size); assertEquals(2, again[0].options.size); assertEquals(q.target, again[0].target)
+    }
+    @Test fun choiceGrowsAndShrinks() {
+        val ids = bank.trainable.take(12)
+        val e = ChoiceEngine(bank, lex, ids, Lang.YUE)
+        repeat(3) { e.answer(e.current()!!.target) }
+        assertEquals(4, e.choices)
+        repeat(2) { val q = e.current()!!; e.answer(q.options.first { it != q.target }); e.next() }
+        assertEquals(3, e.choices)
+    }
+    @Test fun choiceSoundAlikeDistractor() {
+        // hard level includes a sound-alike: bus 巴士 baa1 si2 vs taxi 的士 dik1 si2 etc. Just check options are valid items of same kind.
+        val e = ChoiceEngine(bank, lex, listOf("bus"), Lang.YUE)
+        repeat(3) { assertTrue(soundSim(lex, "bus", "taxi", Lang.YUE) > soundSim(lex, "bus", "dog", Lang.YUE)) }
+        assertTrue(e.current()!!.options.all { bank.find(it) != null })
+    }
+
+    // --- tiles ---
+    @Test fun tilesBuildWord() {
+        val e = TileEngine(lex, listOf("apple"), Lang.YUE)
+        assertEquals("蘋果", e.target)
+        val t = e.tiles(); assertTrue(t.size >= 4)
+        var g = 0
+        while (!e.complete && g++ < 10) e.tap(e.hint()!!)
+        assertEquals("蘋果", e.built); assertEquals(1, e.done)
+        e.next(); assertTrue(e.finished)
+    }
+    @Test fun tilesWrongSpringsBack() {
+        val e = TileEngine(lex, listOf("dog"), Lang.EN)
+        val t = e.tiles(); val wrong = t.indices.first { t[it] != "d" }
+        assertFalse(e.tap(wrong)); assertTrue(e.placedTiles.isEmpty())
+        assertTrue(e.tap(e.hint()!!)); assertEquals("d", e.built)
+        e.undo(); assertEquals("", e.built)
+    }
+    @Test fun tilesAllItemsBuildable() {
+        for (b in bank.words) for (l in Lang.values()) {
+            val e = TileEngine(lex, listOf(b.id), l)
+            var g = 0; while (!e.complete && g++ < 40) assertTrue(e.tap(e.hint() ?: error("no hint ${b.id}")))
+            assertTrue(e.complete, "${b.id} $l")
+        }
+    }
+
+    // --- modes ---
+    @Test fun baselineHasNoCuesNoModelNoReask() {
+        val e = eng(SessionMode.BASELINE, listOf("apple", "dog", "cup", "fish"))
+        repeat(4) {
+            val p = e.current()!!
+            assertEquals(Cue.NONE, p.cue); assertFalse(p.modelOnly); assertEquals(SupportStage.CUED, p.stage)
+            e.giveCue(); assertEquals(Cue.NONE, e.current()!!.cue)
+            e.record(Verdict.NOT_YET)
+        }
+        assertTrue(e.finished)  // 4 misses in a row do not end it early, and no re-ask
+        assertEquals(4, e.attempts.size); assertTrue(e.attempts.all { it.rating == null && it.mode == SessionMode.BASELINE })
+    }
+    @Test fun baselineDoesNotEndAfterThreeMisses() {
+        val e = eng(SessionMode.PROBE, listOf("a", "b", "c", "d", "e").let { listOf("apple", "dog", "cup", "fish", "cat") })
+        repeat(4) { e.record(Verdict.NOT_YET) }
+        assertFalse(e.finished)
+    }
+    @Test fun repeatModeIsErrorlessOnly() {
+        val e = eng(SessionMode.REPEAT, listOf("apple", "dog"))
+        val p = e.current()!!; assertEquals(SupportStage.ERRORLESS, p.stage)
+        assertTrue(p.lines.contains("蘋果"))
+        e.advance(); e.advance(); assertTrue(e.finished)
+        assertTrue(e.attempts.all { it.stage == SupportStage.ERRORLESS && it.rating == null })
+    }
+    @Test fun selfRatingLoggedAsSelf() {
+        val e = eng(SessionMode.TRAIN, listOf("apple"))
+        e.advance()  // errorless
+        e.recordSelf(SelfRating.GOT_IT)
+        val a = e.attempts.last(); assertEquals(InputSource.SELF, a.source); assertEquals(Credit.FULL, a.credit)
+        assertTrue(e.exportJsonLines().contains("\"source\":\"SELF\""))
+    }
+
+    // --- progress ---
+    @Test fun progressReadsLog() {
+        val lines = mutableListOf<String>()
+        val base = eng(SessionMode.BASELINE, bank.baseline.take(20))
+        var t = 0
+        repeat(20) { base.record(if (it < 8) Verdict.RIGHT else Verdict.NOT_YET) }
+        lines += base.drainLog()
+        val c = Progress.checkIns(lines); assertEquals(1, c.size); assertEquals(20, c[0].n); assertEquals(8, c[0].full)
+        val tr = eng(SessionMode.TRAIN, listOf("apple", "dog"))
+        while (!tr.finished) { val p = tr.current()!!; if (p.stage == SupportStage.ERRORLESS) tr.advance() else tr.record(Verdict.NOT_YET); if (t++ > 40) break }
+        lines += tr.drainLog()
+        val w = Progress.words(lines); assertTrue(w.any { it.conceptId == "apple" }); assertTrue(w.all { it.attempts > 0 })
+        val ch = ChoiceEngine(bank, lex, listOf("apple"), Lang.YUE); ch.answer(ch.current()!!.target); lines += ch.drainLog()
+        assertEquals(1 to 1, Progress.matching(lines))
+        assertTrue(Progress.practiceDays(lines).isNotEmpty())
+        assertEquals(6, Progress.changeNeeded(10)); assertEquals(9, Progress.changeNeeded(40)); assertEquals(6, Progress.changeNeeded(20))
+        val b = CheckIn("BASELINE", Lang.YUE, 0, 40, 10, 0); val a = CheckIn("BASELINE", Lang.YUE, 1, 40, 21, 0)
+        assertTrue(Progress.change(b, a).startsWith("More")); assertTrue(Progress.change(b, CheckIn("BASELINE", Lang.YUE, 1, 40, 12, 0)).startsWith("About"))
+    }
+}
