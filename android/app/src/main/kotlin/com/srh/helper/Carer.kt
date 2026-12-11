@@ -129,12 +129,44 @@ import java.util.UUID
     val import = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) msg = runCatching { val n = ctx.contentResolver.openInputStream(uri)!!.use { c.store.importZip(it) }; c.reload(); "Restored ($n files)." }.getOrElse { "Restore failed: ${it.message}" }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    var folder by remember { mutableStateOf(c.store.syncUri) }
+    val pickFolder = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION); folder = uri.toString(); c.store.syncUri = folder }
+    }
+    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("Backup saves your own words, photos, recordings, settings and the practice log in one file. Keep it somewhere safe (a cloud drive, email to yourself). Restoring on a new phone puts everything back.", fontSize = 15.sp)
         Button(onClick = { export.launch("stroke-helper-backup.zip") }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Save backup", fontSize = 18.sp) }
         OutlinedButton(onClick = { import.launch(arrayOf("application/zip", "application/octet-stream")) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Restore from backup", fontSize = 18.sp) }
+        HorizontalDivider()
+        Text("Sync between two phones", fontSize = 18.sp)
+        Text("Pick a folder in Google Drive, OneDrive or on the phone. \"Save to folder\" writes one file there; on the other phone pick the same folder and press \"Restore from folder\". No account with us and no server: the file stays in your own storage. Practice logs from both phones are merged without duplicates; words, photos, voices and settings come from the file.", fontSize = 14.sp)
+        OutlinedButton(onClick = { pickFolder.launch(null) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { LineIcon("📁", 22.dp, CarerInk); Spacer(Modifier.width(8.dp)); Text(if (folder.isEmpty()) "Choose sync folder" else "Folder: " + (android.net.Uri.parse(folder).lastPathSegment ?: folder).substringAfterLast(':'), fontSize = 16.sp) }
+        if (folder.isNotEmpty()) {
+            Button(onClick = { msg = runCatching { syncSave(ctx, c.store, folder) }.getOrElse { "Save failed: ${it.message}" } }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Save to folder", fontSize = 17.sp) }
+            OutlinedButton(onClick = { msg = runCatching { syncRestore(ctx, c, folder) }.getOrElse { "Restore failed: ${it.message}" } }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Restore from folder", fontSize = 17.sp) }
+        }
         if (msg.isNotEmpty()) Text(msg, fontSize = 16.sp)
     }
+}
+
+private const val SYNC_FILE = "stroke-helper-sync.zip"
+
+private fun syncDir(ctx: android.content.Context, folder: String) = androidx.documentfile.provider.DocumentFile.fromTreeUri(ctx, android.net.Uri.parse(folder)) ?: error("Folder not available")
+
+/** Writes the whole backup into the chosen folder, replacing the previous sync file. */
+private fun syncSave(ctx: android.content.Context, store: Store, folder: String): String {
+    val dir = syncDir(ctx, folder)
+    val f = dir.findFile(SYNC_FILE) ?: dir.createFile("application/zip", SYNC_FILE.removeSuffix(".zip")) ?: error("Could not create the file in that folder")
+    ctx.contentResolver.openOutputStream(f.uri, "wt")!!.use { store.exportZip(it) }
+    return "Saved to the folder at " + java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale.getDefault()).format(java.util.Date()) + "."
+}
+
+/** Reads the sync file from the folder and merges it in (log is merged, the rest comes from the file). */
+private fun syncRestore(ctx: android.content.Context, c: Ctx, folder: String): String {
+    val f = syncDir(ctx, folder).findFile(SYNC_FILE) ?: return "No sync file in that folder yet. Press Save to folder on the other phone first."
+    val n = ctx.contentResolver.openInputStream(f.uri)!!.use { c.store.importZip(it) }
+    c.reload()
+    return "Restored ($n files), file from " + java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale.getDefault()).format(java.util.Date(f.lastModified())) + "."
 }
 
 @Composable internal fun CheckInPane(c: Ctx, start: (SessionMode, List<String>, Lang) -> Unit) {

@@ -27,4 +27,5 @@ Input today is typed text (the carer can type for the patient) or one-tap choice
 Plain HTTPS POST to `/v1/messages` (`anthropic-version: 2023-06-01`), low effort, no sampling parameters, refusals reported as a failure. No SDK so the app stays small and the transport can be faked in tests (`:online:jvmTest`).
 
 ## Not built yet, and why
-- **Cloud Cantonese speech recognition** and **sync between phones** need an account with a provider. Options and a recommendation were sent to E; nothing is wired.
+- **Cloud Cantonese speech recognition** needs a provider account (decision pending with E).
+- Phone-to-phone sync is not an online feature: Carer > Backup has a sync folder (any Drive/OneDrive/local folder) with Save to / Restore from, no server.
