@@ -399,8 +399,8 @@ private fun sayAnswer(c: Ctx, q: PickQ, lang: Lang) {
         return
     }
     val q: PickQ = q0
-    // A story on screen is a reading task: under 書面語 the voice reads the written story as written (Written.readsWritten). Questions,
-    // answers and every other game say spoken Cantonese.
+    // A story on screen is a reading task (Written.readsWritten(reading = true)): read as written unless the carer chose "Spoken form".
+    // Questions, answers and every other game follow "Voice under written Chinese" (Written.speechTarget) as non-reading text.
     val readStory = q.passage != null && !audioOnly
     val studying = (q.study != null || (q.passage != null && q.hidePassage)) && studied !== q
     // The question is read when it is asked: on the study screen only the list or the story is read; the question comes after Ready.
@@ -1191,8 +1191,8 @@ private fun levelEvent(c: Ctx, g: Game, level: Int) = "{\"type\":\"gamelevel\",\
 }
 
 /**
- * Text to show; the spoken Cantonese follows on its own line where it differs, whenever it is what is said (Written.showsSpokenLine: Both,
- * and 書面語 outside reading tasks). [reading]: a story being read: under 書面語 the written text alone, read aloud as written.
+ * Text to show; the spoken Cantonese follows on its own line where it differs (Written.showsSpokenLine: Both always, 書面語
+ * whenever the voice says the spoken word). [reading]: a story being read (a reading task).
  */
 private fun withSpoken(t: T, lang: Lang, reading: Boolean = false): String = t.of(lang).let { shown ->
     if (lang == Lang.YUE && Written.showsSpokenLine(reading) && shown != t.yue) "$shown\n${t.yue}" else shown

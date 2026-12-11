@@ -33,8 +33,8 @@ private fun readPool(c: Ctx, lang: Lang): List<ReadItem> {
 
 /**
  * In Standard Written Chinese the person reads the written form (看電視) with its own Jyutping (hon3 din6 si6); the spoken Cantonese (睇電視)
- * rides along, and reading either counts. Read aloud is a reading task: under 書面語 the model voice reads the written text too
- * (Written.readsWritten), unlike naming and repeating, which always say the spoken word.
+ * rides along, and reading either counts. Read aloud is a reading task: the model voice reads the written text unless the carer chose
+ * "Spoken form" (Written.readsWritten, Written.speechTarget).
  */
 private fun writtenItem(c: Ctx, b: BankItem): ReadItem {
     val spoken = ReadItem(b.id, Lang.YUE, b.yue, b.jyutping.ifBlank { null })
@@ -133,8 +133,8 @@ private fun marked(item: ReadItem, score: ReadScore?): AnnotatedString = buildAn
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(marked(item, outcome?.score.takeIf { phase == "scored" }), fontSize = big.sp, textAlign = TextAlign.Center, lineHeight = 1.3.em, maxLines = 5)
                     if (lang == Lang.YUE) item.jyutping?.let { Text(it, fontSize = 20.sp, textAlign = TextAlign.Center, color = Pal.Mute, maxLines = 2) }
-                    // Both: the spoken Cantonese under the written line, with its Jyutping
-                    if (lang == Lang.YUE && Written.style == WrittenStyle.BOTH) item.spoken?.let { sp ->
+                    // Both, and 書面語 when the voice says the spoken word ("Spoken form"): the spoken Cantonese under the written line, with its Jyutping
+                    if (lang == Lang.YUE && Written.showsSpokenLine(reading = true)) item.spoken?.let { sp ->
                         Text(sp.text, fontSize = 22.sp, textAlign = TextAlign.Center, color = Pal.Mute, maxLines = 2)
                         sp.jyutping?.let { Text(it, fontSize = 18.sp, textAlign = TextAlign.Center, color = Pal.Mute, maxLines = 2) }
                     }

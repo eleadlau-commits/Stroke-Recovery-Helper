@@ -293,7 +293,6 @@ Hold here to see the word	按住這裏看字詞
 Hold the button below for 10 seconds. This removes the PIN, turns off Lock to Patient mode, deletes the saved Azure and Claude keys and switches online features off. Enter the keys again afterwards. Words, photos, saved voices and the practice log are kept.	按住下面的按鈕 10 秒。這會移除密碼、關閉「鎖定病人模式」、刪除已儲存的 Azure 和 Claude 金鑰，並關閉網上功能。之後請重新輸入金鑰。字詞、相片、已儲存的聲音和練習紀錄都會保留。
 Hold to reset	按住以重設
 Home	主頁
-How Cantonese is written on the patient's screens. Speech, sound and naming stay spoken Cantonese	病人畫面上中文的書寫方式。說話、聲音和命名仍然是廣東話口語
 How do I know a natural voice is playing?	怎樣知道正在播放自然聲音？
 How much is it altogether?	總共多少錢？
 How to get an Azure key	怎樣取得 Azure 金鑰
@@ -1085,3 +1084,13 @@ Sounds: ding on right answers	聲音：答對時發出「叮」一聲
 A soft, short chime when an answer is right; a quieter tone for nearly; nothing on a miss	答對時發出輕柔短促的鈴聲；接近時聲音較輕；答錯時沒有聲音
 Spoken praise	說出讚賞
 After a right answer the voice says “Well done” (好叻)	答對後，語音會說「很棒」（好叻）
+How Cantonese is written on the patient's screens	病人畫面上中文的書寫方式
+Voice under written Chinese	書面語時的讀音
+What the voice says when the written word differs from the spoken one	書面語詞語與口語不同時，聲音讀出哪一個
+Only used with Written Chinese (書面語) or Both	只適用於「書面語」或「兩者並列」
+Written form	書面語讀法
+Written words are said as written everywhere: 站 zaam6, 吃 hek3	所有地方都按書面語讀出：站 zaam6、吃 hek3
+Split by task	按練習分開
+Naming and repeating say the spoken word (食); reading tasks read the written form	命名和跟讀說口語詞（食）；閱讀練習讀出書面語
+Spoken form	口語讀法
+The voice always says the spoken word, in reading tasks too; written text is only a label	聲音一律說口語詞，閱讀練習也一樣；書面語只作標示

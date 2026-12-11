@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Standard Written Chinese (書面語) forms of the word bank and phrases: their Jyutping, their placeholder voice, and an audit.
 
-usage: python3 -I tools/written_forms.py [--media] [--audit PATH]
+usage: python3 -I tools/written_forms.py [--media] [--audit PATH] [--target SHOWN|SPLIT|ALWAYS_SPOKEN]
   writes content/pack/written_jyutping.tsv   written form TAB Jyutping (the written form read in Cantonese: 站 zaam6, not 企 kei5),
                                              for every word and phrase whose written form differs from the spoken one.
   --media   also writes content/audio/<id>.yue-swc.m4a, an espeak-ng placeholder voice of the written form (the app plays it under
@@ -134,9 +134,14 @@ def check_jp(text, jp, chars):
     odd = [f"{c} {s}" for c, s in zip(hs, syl) if han(c) and s != chars.get(c) and s != lib.get(c) and (c, s) not in kn]
     return ("reading differs from dictionary: " + ", ".join(odd)) if odd else ""
 
-# Mirrors core Written.speechTarget (SPOKEN, the recommended option): naming, repeating, the talk board, games and cues say the spoken
-# word in every style; only reading tasks under 書面語 read the written form. Set to "SHOWN" to audit the PR 55 behaviour instead.
-SPEECH_TARGET = "SPOKEN"
+# Mirrors core Written.speechTarget, the carer setting "Voice under written Chinese" (default SHOWN, E's decision 2026-12-11):
+# SHOWN "Written form" says the written form everywhere under 書面語 and Both; SPLIT "Split by task" says the spoken word except in reading
+# tasks; ALWAYS_SPOKEN "Spoken form" always says the spoken word. Pick another with --target SPLIT (or ALWAYS_SPOKEN).
+SPEECH_TARGET = "SHOWN"
+
+def reads_written(style, reading):
+    """Written.readsWritten: the voice reads the written form."""
+    return style != "CANTONESE" and (SPEECH_TARGET == "SHOWN" or (SPEECH_TARGET == "SPLIT" and reading))
 # texts read in a reading task (a story on screen, its questions); every other pack text is said as spoken Cantonese
 READING_KINDS = {"passage", "passage_question"}
 
@@ -162,18 +167,14 @@ def audit(path, its, table):
             if style == "CANTONESE" or not w:
                 shown, sjp, spoken, spjp = yue, jp, None, None
                 naming, nsrc, reading, rsrc = f"{yue} {jp}", spoken_src, f"{yue} {jp}", spoken_src
-            elif style == "STANDARD" and SPEECH_TARGET == "SHOWN":
-                shown, sjp, spoken, spjp = w, table.get(w), None, None
-                naming, nsrc, reading, rsrc = f"{w} {table.get(w)}", written_src, f"{w} {table.get(w)}", written_src
-            elif style == "STANDARD":
-                # naming screens: the written label, the spoken word under it; Read aloud: the written form alone, read as written
-                shown, sjp, spoken, spjp = w, table.get(w), yue, jp
-                naming, nsrc = f"{yue} {jp}", spoken_src
-                reading, rsrc = f"{w} {table.get(w)} (shown alone)", written_src
-                if not swc_clip: notes.append("no written-form placeholder clip for reading tasks")
             else:
-                shown, sjp, spoken, spjp = w, table.get(w), yue, jp
-                naming, nsrc, reading, rsrc = f"{yue} {jp}", spoken_src + ", the practice target", f"{yue} {jp}", spoken_src
+                # the written label; the spoken word under it under Both, and under 書面語 where the voice says the spoken word (naming screen)
+                shown, sjp = w, table.get(w)
+                rn, rr = reads_written(style, False), reads_written(style, True)
+                spoken, spjp = (yue, jp) if style == "BOTH" or not rn else (None, None)
+                naming, nsrc = (f"{w} {table.get(w)}", written_src) if rn else (f"{yue} {jp}", spoken_src)
+                reading, rsrc = (f"{w} {table.get(w)}", written_src) if rr else (f"{yue} {jp}", spoken_src)
+                if (rn or rr) and not swc_clip: notes.append("no written-form placeholder clip")
             e = check_jp(shown, sjp, chars)
             if e: notes.append("shown: " + e)
             if spoken:
@@ -182,8 +183,7 @@ def audit(path, its, table):
             # what is said in naming must be on screen: the shown line, or the spoken line under it
             said = naming.split(" ")[0]
             if said not in (shown, spoken): notes.append("naming says a text that is not on screen")
-            before = f"PR 55: naming showed {w} {table.get(w)} alone and said {w} {table.get(w)} (now says {yue} {jp}, shown under {w})" \
-                if style == "STANDARD" and w and SPEECH_TARGET == "SPOKEN" else ""
+            before = ""
             add(kind, id_, style, shown, sjp, spoken, spjp, naming, nsrc, reading, rsrc, "; ".join(notes), before)
     pack = json.loads((C / "pack" / "pack.json").read_text(encoding="utf-8"))
     texts = [("sentence", x["id"], x["yue"], True) for x in pack["sentences"]] + [("question", x["id"], x["yue"], False) for x in pack["questions"]] + \
@@ -196,10 +196,9 @@ def audit(path, its, table):
             notes = []
             if style == "CANTONESE" or w == yue:
                 shown, spoken, said = yue, None, yue
-            elif style == "STANDARD" and (is_reading or SPEECH_TARGET == "SHOWN"):
-                shown, spoken, said = w, None, w
             else:
-                shown, spoken, said = w, yue, yue
+                said = w if reads_written(style, is_reading) else yue
+                shown, spoken = w, (yue if style == "BOTH" or said == yue else None)
             sjp = jp_text(shown)
             e = check_jp(shown, sjp, chars)
             if e: notes.append("shown: " + e)
@@ -208,7 +207,7 @@ def audit(path, its, table):
             if said not in (shown, spoken): notes.append("voice reads a text that is not on screen")
             naming = "" if is_reading else said
             reading = said if is_reading else "(not a reading task)"
-            before = f"PR 55: said the written {w}" if style == "STANDARD" and w != yue and not is_reading and SPEECH_TARGET == "SPOKEN" else ""
+            before = ""
             add(kind, id_, style, shown, sjp, spoken, jp_text(spoken) if spoken else None, naming, src if naming else "", reading, src if is_reading else "", "; ".join(notes), before)
     pathlib.Path(path).parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
@@ -221,5 +220,6 @@ def audit(path, its, table):
 if __name__ == "__main__":
     its = items()
     table = write_table(its)
+    if "--target" in sys.argv: SPEECH_TARGET = sys.argv[sys.argv.index("--target") + 1]
     if "--media" in sys.argv: media(its, table)
     if "--audit" in sys.argv: audit(sys.argv[sys.argv.index("--audit") + 1], its, table)

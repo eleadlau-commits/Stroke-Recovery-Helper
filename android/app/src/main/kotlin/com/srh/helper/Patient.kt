@@ -452,13 +452,14 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
                 WordRow(c, p.conceptId, lang, listen = !bigListen, reading = readRoute && p.stage == SupportStage.ERRORLESS && !revealed)
             } else {
                 // the hint lines are the item's own cues (srh.core.ItemCues); descriptions are shown in the carer's chosen written style.
-                // What is said stays spoken Cantonese in every style (Written.speechTarget): the word cue shows the written form with the
-                // spoken word under it (吃 / 食 sik6), the tone cue the spoken word's Jyutping, the sentence to finish (我想食＿＿) and the
-                // sound-alike cue (好似「背」) as spoken. A reading-route cue (睇字) is reading: the written form alone, as written.
+                // What is said follows the carer's "Voice under written Chinese" (Written.speechTarget). When it is the spoken word, the word
+                // cue shows the written form with the spoken word under it (吃 / 食 sik6), the tone cue the spoken word's Jyutping, the sentence
+                // to finish (我想食＿＿) as spoken. With "Written form" the written form is said (吃 hek3) and the cues follow it. The
+                // sound-alike cue (好似「背」) stays as it is. A reading-route cue (睇字) is reading (Written.readsWritten(reading = true)).
                 val readingCue = readRoute && p.cue == Cue.WRITTEN_FORM
                 val f = c.shownFormOf(p.conceptId, lang, reading = readingCue)
                 val spokenWord = c.wordOf(p.conceptId, lang); val spokenJp = if (lang == Lang.YUE) c.jyutpingOf(p.conceptId) else null
-                val spokenTarget = Written.speechTarget == SpeechTarget.SPOKEN
+                val spokenTarget = !Written.readsWritten()
                 p.lines.forEach { line ->
                     val shownLine = when {
                         lang != Lang.YUE -> line

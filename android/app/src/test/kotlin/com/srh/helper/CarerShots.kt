@@ -88,7 +88,7 @@ class CarerShots(v: V) : ShotTest(v, carerArea = true) {
         shot(name)
         for (i in 2..pages) { scrollPage(); shot("$name-$i") }
     }
-    @Test fun settingsPractice() = page("Practice", "c07-settings-practice")
+    @Test fun settingsPractice() = page("Practice", "c07-settings-practice", pages = 3)
     @Test fun settingsPatient() = page("Patient screen", "c07-settings-patient", pages = 3)
     @Test fun settingsLock() = page("Lock and PIN", "c07-settings-lock", pages = 1)
     @Test fun settingsData() = page("Data", "c07-settings-data", pages = 1)

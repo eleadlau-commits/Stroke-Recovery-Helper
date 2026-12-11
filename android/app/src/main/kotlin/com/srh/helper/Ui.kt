@@ -92,6 +92,8 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
     /** Optional online layer (module `online`). Inert until the carer switches it on and adds a key. */
     val online by lazy { OnlineHub(appContext, store) }
     init {
+        // "Voice under written Chinese" as Compose state: a screen that read it redraws as soon as the carer changes it
+        Written.speechTargetSetting = StateSetting(store.speechTarget)
         com.srh.helper.speech.SpeechService.cloudProvider = { online.azureScorer() }
         runCatching { loadPersonalFacets(this) }
         audio.natural = object : Audio.Natural {
@@ -102,7 +104,13 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
         }
         runCatching { online.autoDownload { voiceTexts() } }   // natural voices for the library, in the background, if switched on and online
     }
-    fun reload() { bank = store.bank(); lex = bank.lexicon(); clf = Classifier(lex); runCatching { loadPersonalFacets(this) }; version++ }
+    fun reload() {
+        bank = store.bank(); lex = bank.lexicon(); clf = Classifier(lex); runCatching { loadPersonalFacets(this) }
+        Written.style = store.writtenStyle; Written.speechTarget = store.speechTarget   // a restored backup may change them
+        version++
+    }
+    /** The carer's "Voice under written Chinese": saved, and applied at once (Written.speechTarget is Compose state here). */
+    fun setSpeechTarget(t: SpeechTarget) { store.speechTarget = t; Written.speechTarget = t }
     /** Words in practice: switched on, category on, and with a real picture or emoji (no blank pictures in picture exercises). */
     /** Items whose picture is misleading or near-identical to another item's: never used as Match targets or options until a better picture is added. */
     // summer, winter and night are drawn as the sun, a snowflake and the moon (the OpenMoji ☀️ ❄️ 🌙 of sun, snow and moon): Yes/no showed the
@@ -200,9 +208,10 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
     fun hasVoice(id: String, lang: Lang) = store.audioFile(id, lang).let { it.exists() && it.length() > 0 } || online.cachedVoice(shownFormOf(id, lang).voice, lang) != null || store.assetAudioPath(id, lang) != null || audio.ttsHas(lang)
     /**
      * Every word and sentence in the library that the patient can hear, per language: what "Download voices" fetches. Others are fetched
-     * the first time they are played. Cantonese: the spoken form of everything (naming, repeating, the talk board, games and cues say the
-     * spoken word in every written style), and the Standard Written Chinese (書面語) form only of what reading tasks read aloud under 書面語:
-     * the words and phrases of Read aloud and writing, approved sentences, and the stories with their questions.
+     * the first time they are played. Cantonese: the spoken form of everything, always. The Standard Written Chinese (書面語) forms follow
+     * the carer's "Voice under written Chinese" (Written.speechTarget), under 書面語 or Both only: "Written form" (the default) adds the
+     * written form of everything said; "Split by task" only what reading tasks read aloud (the words and phrases of Read aloud and
+     * writing, approved sentences, the stories with their questions); "Spoken form" none.
      */
     fun voiceTexts(): Map<Lang, List<String>> = Lang.values().associateWith { l ->
         val custom = store.custom.map { it.id }.toSet()
@@ -217,12 +226,22 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
         }?.map { it.said(l) }.orEmpty()
         val words = bank.items.filter { it.id !in custom }
         val base = (words.map { wordOf(it.id, l) } + approved + games.map { if (l == Lang.YUE) Written.spokenOf(it) else it } + packTexts).filter { it.isNotBlank() }
-        if (l != Lang.YUE) return@associateWith base.distinct()
-        // reading tasks under 書面語: the written form, read aloud as written (吃 hek3 in Read aloud; naming still says 食 sik6)
+        if (l != Lang.YUE || Written.style == WrittenStyle.CANTONESE || Written.speechTarget == SpeechTarget.ALWAYS_SPOKEN) return@associateWith base.distinct()
+        // "Written form": everything said is said as written (站 zaam6, 吃 hek3, the games' lines, the pack's sentences and turns)
+        val everything = if (Written.speechTarget == SpeechTarget.SHOWN) base.flatMap { t -> listOf(Written.swc(t), Written.swc(t, person = true)) } else emptyList()
+        // reading tasks (both "Written form" and "Split by task"): the written form, read aloud as written (吃 hek3 in Read aloud)
         val readWords = words.mapNotNull { b -> bank.writtenOf(b)?.takeIf { it != b.yue } }
         val readTexts = (approved + pack?.passages?.flatMap { pa -> listOf(pa.text) + pa.questions.map { it.q } }.orEmpty().map { it.yue }).flatMap { t -> listOf(Written.swc(t), Written.swc(t, person = true)) }
-        (base + readWords + readTexts).filter { it.isNotBlank() }.distinct()
+        (base + everything + readWords + readTexts).filter { it.isNotBlank() }.distinct()
     }
+}
+
+/** A core setting kept in Compose state, so reading it during composition redraws the screen when it changes (srh.core.Setting). */
+class StateSetting<T>(initial: T) : srh.core.Setting<T>(initial) {
+    private val state = mutableStateOf(initial)
+    override var value: T
+        get() = state.value
+        set(v) { state.value = v }
 }
 
 /** Where a word's voice comes from: the carer's own recording, a natural (online) voice, the phone's text-to-speech, the voice bundled in the app, or nothing at all. */

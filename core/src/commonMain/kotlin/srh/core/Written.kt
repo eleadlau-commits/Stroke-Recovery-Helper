@@ -10,14 +10,22 @@ package srh.core
 enum class WrittenStyle { CANTONESE, STANDARD, BOTH }
 
 /**
- * What naming, repeating, the talk board, games and cues say and train under 書面語. OWNER DECISION PENDING (Dec 2026).
- * - [SPOKEN] (recommended, current): the target, its voice and its Jyutping are always the everyday spoken word, in every written style (食 sik6,
- *   not 吃 hek3; 企 kei5, not 站 zaam6). Under 書面語 the written form is the main label, with the spoken word and its Jyutping under it. The
- *   written form is read aloud only in reading tasks (Read aloud, the reading route, stories, copying a word): see the `reading` parameters.
- * - [SHOWN] (PR 55): under 書面語 everything says what is on screen, the written form read in Cantonese (站 zaam6), with no spoken line.
- * Switch: [Written.speechTarget].
+ * What the voice says where the written (書面語) form and the spoken word differ: carer setting "Voice under written Chinese"
+ * (Settings > Practice, `Store.speechTarget`). Only matters under [WrittenStyle.STANDARD] and [WrittenStyle.BOTH]; under 口語 the voice
+ * always says the spoken word. Owner's decision (E, 2026-12-11): a carer setting, default [SHOWN]. (The referee had recommended [SPLIT].)
+ * - [SHOWN] "Written form", the default (PR 55): the written form is said as written everywhere (站 zaam6, 吃 hek3). Under 書面語 it is shown
+ *   alone with its own Jyutping; under Both the spoken line stays under it.
+ * - [SPLIT] "Split by task": naming, repeating, the talk board, games and cues say the spoken word (食 sik6, 企 kei5), shown under the written
+ *   label; reading tasks (Read aloud, the reading route, stories, copying a word: the `reading` parameters) read the written form.
+ * - [ALWAYS_SPOKEN] "Spoken form": the voice always says the spoken word, reading tasks included; the written text is only a label.
  */
-enum class SpeechTarget { SPOKEN, SHOWN }
+enum class SpeechTarget { SHOWN, SPLIT, ALWAYS_SPOKEN }
+
+/**
+ * Where a setting the screens read is kept. The core keeps a plain value; the app swaps in a holder backed by Compose state, so a screen
+ * that read the setting redraws as soon as the carer changes it.
+ */
+open class Setting<T>(initial: T) { open var value: T = initial }
 
 /**
  * A word as shown: [text] and its [jyutping]; when the spoken word differs and is shown too, the [spoken] line and its Jyutping;
@@ -49,22 +57,31 @@ object WrittenJyutping {
 object Written {
     @kotlin.concurrent.Volatile var style: WrittenStyle = WrittenStyle.CANTONESE
 
-    /** THE ONE-LINE SWITCH (owner decision pending): SPOKEN = naming and repetition train the spoken word in every style; SHOWN = PR 55. */
-    @kotlin.concurrent.Volatile var speechTarget: SpeechTarget = SpeechTarget.SPOKEN
+    /** Where [speechTarget] is kept; the app sets an observable holder (Compose state) at start. */
+    @kotlin.concurrent.Volatile var speechTargetSetting: Setting<SpeechTarget> = Setting(SpeechTarget.SHOWN)
+
+    /** What the voice says under written Chinese: the carer setting "Voice under written Chinese" (default [SpeechTarget.SHOWN]). */
+    var speechTarget: SpeechTarget
+        get() = speechTargetSetting.value
+        set(v) { speechTargetSetting.value = v }
 
     /**
-     * True when the voice reads the written (書面語) form: only under 書面語, and (with the recommended [SpeechTarget.SPOKEN]) only in a
-     * reading task, whose target is reading the written text (Read aloud, the reading route, stories, copying a written word).
+     * True when the voice reads the written (書面語) form: under 書面語 or Both, everywhere with [SpeechTarget.SHOWN], only in a reading task
+     * (Read aloud, the reading route, stories, copying a written word) with [SpeechTarget.SPLIT], never with [SpeechTarget.ALWAYS_SPOKEN].
      */
-    fun readsWritten(reading: Boolean = false): Boolean = style == WrittenStyle.STANDARD && (reading || speechTarget == SpeechTarget.SHOWN)
+    fun readsWritten(reading: Boolean = false): Boolean = style != WrittenStyle.CANTONESE && when (speechTarget) {
+        SpeechTarget.SHOWN -> true
+        SpeechTarget.SPLIT -> reading
+        SpeechTarget.ALWAYS_SPOKEN -> false
+    }
 
     /**
      * Which bundled placeholder clip a word plays: "yue" (content/audio/<id>.yue.m4a, the spoken word) or "yue-swc" (<id>.yue-swc.m4a, the
-     * written form), the latter only when the written form [differs] and is read as written ([readsWritten]: 書面語 reading tasks).
+     * written form), the latter only when the written form [differs] and is read as written ([readsWritten]).
      */
     fun clipTag(differs: Boolean, reading: Boolean = false): String = if (differs && readsWritten(reading)) "yue-swc" else "yue"
 
-    /** True when a word label carries the spoken word under the written one: Both always; 書面語 outside reading tasks when the target is spoken. */
+    /** True when a word label carries the spoken word under the written one: Both always; 書面語 whenever the voice says the spoken word. */
     fun showsSpokenLine(reading: Boolean = false): Boolean = style == WrittenStyle.BOTH || (style == WrittenStyle.STANDARD && !readsWritten(reading))
 
     /** Text to show for a piece of Cantonese, in the current style. [person]: 佢 means he or she (stories, scripts) rather than it (questions about a picture). */
@@ -78,7 +95,7 @@ object Written {
 
     /**
      * What the Cantonese voice reads for [text] (spoken Cantonese, or a string already converted for the screen). The spoken Cantonese,
-     * except where [readsWritten] (書面語 in a reading task): then the written form, what is on screen (站 zaam6). A piece that is already
+     * except where [readsWritten] (see [SpeechTarget]): then the written form, what is on screen (站 zaam6). A piece that is already
      * a converted string is kept, so 他 in a story stays 他.
      */
     fun voiceOf(text: String, person: Boolean = false, reading: Boolean = false): String =
@@ -94,14 +111,15 @@ object Written {
      * ([WrittenJyutping], else a per-character guess). [written]: the item's own written form, when the content sets one (phrases.tsv).
      * [reading]: a reading task (see [readsWritten]).
      * - 口語, or a word written the same: the spoken word, its Jyutping, its voice.
-     * - 書面語 in a reading task (or with [SpeechTarget.SHOWN]): the written form, its own Jyutping, read aloud as written (站 zaam6).
-     * - 書面語 otherwise, and Both: the written form with its Jyutping, the spoken word and its Jyutping under it; the voice says the spoken word.
+     * - Read as written ([readsWritten]): the written form, its own Jyutping, read aloud as written (站 zaam6); under Both the spoken line
+     *   and its Jyutping stay under it, under 書面語 the written form is shown alone.
+     * - Otherwise (書面語 or Both): the written form with its Jyutping, the spoken word and its Jyutping under it; the voice says the spoken word.
      */
     fun form(yue: String, jp: String?, written: String? = null, writtenJp: (String) -> String? = { WrittenJyutping.of(it) }, reading: Boolean = false): ShownForm {
         val w = written?.takeIf { it.isNotBlank() && it != yue } ?: writtenFormOf(yue)
         return when {
             style == WrittenStyle.CANTONESE || w == null -> ShownForm(yue, jp, null, null, yue)
-            readsWritten(reading) -> ShownForm(w, writtenJp(w), null, null, w)
+            readsWritten(reading) -> if (style == WrittenStyle.BOTH) ShownForm(w, writtenJp(w), yue, jp, w) else ShownForm(w, writtenJp(w), null, null, w)
             else -> ShownForm(w, writtenJp(w), yue, jp, yue)
         }
     }

@@ -101,6 +101,13 @@ class Store(private val ctx: Context) {
     var writtenStyle: WrittenStyle
         get() = runCatching { WrittenStyle.valueOf(prefs.getString("writtenstyle", "STANDARD")!!) }.getOrDefault(WrittenStyle.STANDARD)
         set(v) { prefs.edit().putString("writtenstyle", v.name).apply() }
+    /**
+     * What the voice says under 書面語 and Both (srh.core.Written.speechTarget): the written form (default, E's decision 2026-12-11), split by
+     * task, or the spoken form. Set it through [Ctx.setSpeechTarget] so the screens redraw at once.
+     */
+    var speechTarget: srh.core.SpeechTarget
+        get() = runCatching { srh.core.SpeechTarget.valueOf(prefs.getString("speechtarget", "SHOWN")!!) }.getOrDefault(srh.core.SpeechTarget.SHOWN)
+        set(v) { prefs.edit().putString("speechtarget", v.name).apply() }
     /** Language of the carer screens (menus and settings). */
     var carerLang: Lang
         get() = runCatching { Lang.valueOf(prefs.getString("carerlang", "EN")!!) }.getOrDefault(Lang.EN)
@@ -298,7 +305,7 @@ fun decodeScaled(max: Int, open: () -> InputStream?): Bitmap? {
 
 /** Settings copied into a backup (and restored from one): profile, accessibility, practice options (the PIN and lock are left out, so a backup file never holds the PIN; restore with the lock off), flagged voices. Never API keys. */
 private val BACKUP_KEYS = listOf("pname", "cname", "hand", "textscale", "tilescale", "hicontrast", "tapguard", "audioonly", "anchorbar", "nospeech", "matchmax", "driftOn", "dingOn", "spokenPraise",
-    "readroute", "crosslang", "badvoice", "badnatural", "homefocus", "writtenstyle", "carerlang", "hintseen", "match_YUE", "match_EN")
+    "readroute", "crosslang", "badvoice", "badnatural", "homefocus", "writtenstyle", "speechtarget", "carerlang", "hintseen", "match_YUE", "match_EN")
 /** From the online settings file: approved generated sentences, interests and conversation level. The keys themselves stay out. */
 private val ONLINE_BACKUP_KEYS = listOf("approved", "interests", "talklevel")
 
