@@ -1,0 +1,13 @@
+# Corrections to content/pack/network.tsv applied by tools/build_pack.py (the network itself is built by tools/network/, which needs large downloads).
+# id|en|yue|jyutping   (empty field = keep). Pack (P) rows are synced from the pack automatically; these fix wrong word senses in other rows.
+# merge|id|into_id  = drop the concept and move its links to into_id (same word twice).
+w_pound|pound (money)|英鎊|jing1 bong6
+w_bow|bow (front of a ship)||
+w_seal|seal (stamp)|印章|jan3 zoeng1
+w_trunk|tree trunk||
+w_pupil|pupil (of the eye)||
+w_mouse|mouse (animal)|老鼠仔|lou5 syu2 zai2
+merge|w_yard|w_backyard
+w_tip|tip (money)|貼士|tip1 si2
+merge|w_couch|sofa
+merge|l_shop_7074|shop

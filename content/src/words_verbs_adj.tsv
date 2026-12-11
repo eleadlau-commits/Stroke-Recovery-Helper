@@ -3,12 +3,12 @@ pour|action|pour|倒|dou3|🫗|||water into a cup|household
 cut|action|cut|切|cit3|🔪|||vegetables on a board|household
 wipe|action|wipe|抹|maat3|🧽|||a table|household
 sweep|action|sweep|掃地|sou3 dei6|🧹|||the floor|household
-mop_v|action|mop|拖地|to1 dei6|🧽|||the floor|household
+mop_v|action|mop the floor|拖地|to1 dei6|🧽|||the floor|household
 knock|action|knock|敲門|haau1 mun4|🚪|||on a door|hand
 pull|action|pull|拉|laai1||||a door towards you|hand
 push|action|push|推|teoi1||||a door away from you|hand
 carry|action|carry|拎|ling1|🛍️|||a bag of shopping|hand
-throw|action|throw|掟|ding3|🤾|||a ball|hand
+throw|action|throw|掟|deng3|🤾|||a ball|hand
 catch|action|catch|接|zip3||||a ball|hand
 kick|action|kick|踢|tek3|⚽|||a ball|motion
 climb|action|climb|爬|paa4|🧗|||up the stairs|motion
@@ -18,24 +18,24 @@ kiss|action|kiss|親嘴|can1 zeoi2|💋|||a baby on the cheek|social
 hold|action|hold|揸|zaa1||||a cup in your hand|hand
 pay|action|pay|畀錢|bei2 cin2|💳|||at the shop|social
 buy|action|buy|買|maai5|🛒|||food at the market|social
-sell|action|sell|賣|maai6|🏷️|||fruit at a stall|social
+sell|action|sell|賣|maai6||||fruit at a stall|social
 call|action|call|打電話|daa2 din6 waa2|📞|||a friend on the phone|communication
 text|action|text|發短訊|faat3 dyun2 seon3|💬|||a message on your mobile|communication
-plug_in|action|plug in|插電|caap3 din6|🔌|||the kettle|household
+plug_in|action|plug in|插電|caap3 din6||||the kettle|household
 turn_on|action|turn on|開燈|hoi1 dang1|💡|||the light|household
 turn_off|action|turn off|熄燈|sik1 dang1||||the light|household
-lock|action|lock|鎖|so2|🔒|||the front door|household
+lock|action|lock the door|鎖門|so2 mun4|🔒|||the front door|household
 unlock|action|unlock|開鎖|hoi1 so2|🔓|||the door with a key|household
 wait|action|wait|等|dang2|⏳|||for the bus|social
 bend|action|bend|彎腰|waan1 jiu1||||to pick something up|body
-stretch|action|stretch|伸手|san1 sau2||||to reach a high shelf|body
+stretch|action|stretch|拉筋|laai1 gan1||||arms and legs after waking up|body
 nod|action|nod|點頭|dim2 tau4||||to say yes|body
 shake_head|action|shake head|搖頭|jiu4 tau4||||to say no|body
 shake_hands|action|shake hands|握手|ak1 sau2|🤝|||with a friend|social
 stir|action|stir|攪|gaau2|🥄|||soup in a pot|household
 peel|action|peel|剝皮|mok1 pei4||||an orange|household
 chop|action|chop|斬|zaam2||||meat with a cleaver|household
-boil|action|boil|滾水|gwan2 seoi2||||water in the kettle|household
+boil|action|boil|煲水|bou1 seoi2||||water in the kettle|household
 fry|action|fry|煎|zin1|🍳|||an egg in a pan|household
 steam|action|steam|蒸|zing1||||fish in a steamer|household
 bake|action|bake|焗|guk6||||a cake in the oven|household
@@ -44,17 +44,17 @@ hang_clothes|action|hang clothes|晾衫|long6 saam1||||wet clothes on a rack|hou
 iron_clothes|action|iron clothes|燙衫|tong3 saam1||||a shirt|household
 get_dressed|action|get dressed|著衫|zoek3 saam1|👕|||in the morning|body
 undress|action|undress|除衫|ceoi4 saam1||||before a bath|body
-wear|action|wear|戴|daai3||||a hat or glasses|body
-tie_v|action|tie|綁|bong2||||shoelaces|hand
+wear|action|put on (hat, glasses)|戴|daai3||||a hat or glasses|body
+tie_v|action|tie up|綁|bong2||||shoelaces|hand
 button|action|button up|扣鈕|kau3 nau2||||a shirt|hand
 scratch|action|scratch|抓|zaau2||||an itchy arm|body
 comb_hair|action|comb hair|梳頭|so1 tau4||||in front of the mirror|body
 shave|action|shave|剃鬚|tai3 sou1||||your face|body
 cough|action|cough|咳|kat1||||when you have a cold|body
-sneeze|action|sneeze|打噴嚏|daa2 pan3 tai3||||with a tissue|body
+sneeze|action|sneeze|打乞嗤|daa2 hat1 ci1||||with a tissue|body
 yawn|action|yawn|打呵欠|daa2 ho1 hin3|🥱|||when you are sleepy|body
 breathe|action|breathe|呼吸|fu1 kap1||||in and out|body
-smile|action|smile|微笑|mei4 siu3|😊|||at a friend|social
+smile|action|smile|微笑|mei4 siu3||||at a friend|social
 shout|action|shout|嗌|aai3|📢|||across the room|communication
 ask|action|ask|問|man6|❓|||a question|communication
 answer|action|answer|答|daap3||||a question|communication
@@ -63,7 +63,7 @@ help|action|help|幫手|bong1 sau2|🤲|||someone carry a bag|social
 learn|action|learn|學|hok6||||a new word|communication
 teach|action|teach|教|gaau3||||a child to read|communication
 count|action|count|數數|sou2 sou3|🔢|||fingers one two three|communication
-draw|action|draw|畫畫|waa6 waa2|🎨|||a picture with a pencil|hand
+draw|action|draw|畫畫|waak6 waa2|🎨|||a picture with a pencil|hand
 type|action|type|打字|daa2 zi6|⌨️|||on a keyboard|hand
 fix|action|fix|整|zing2|🔧|||a broken chair|hand
 break|action|break|打爛|daa2 laan6|💥|||a glass|hand
@@ -86,7 +86,7 @@ go_home|action|go home|返屋企|faan1 uk1 kei2||||after shopping|motion
 cross|action|cross|過馬路|gwo3 maa5 lou6||||at the traffic light|motion
 fly|action|fly|飛|fei1|🕊️|||a bird in the sky|motion
 sew|action|sew|縫衫|fung4 saam1|🧵|||a button on a shirt|hand
-knit|action|knit|織冷衫|zik1 laang5 saam1|🧶|||a jumper with wool|hand
+knit|action|knit|織冷衫|zik1 laang1 saam1|🧶|||a jumper with wool|hand
 wake_up|action|wake up|醒|seng2||||in the morning|body
 play|action|play|玩|waan2|🎮|||a game with a friend|social
 exercise|action|exercise|做運動|zou6 wan6 dung6||||in the park|body
@@ -97,14 +97,14 @@ want|action|want|想要|soeng2 jiu3||||a cup of tea|social
 know|action|know|知道|zi1 dou3||||the answer|communication
 understand|action|understand|明白|ming4 baak6||||what someone says|communication
 remember|action|remember|記得|gei3 dak1||||a name|communication
-forget|action|forget|忘記|mong4 gei3||||where you put your keys|communication
+forget|action|forget|唔記得|m4 gei3 dak1||||where you put your keys|communication
 wash_hands|action|wash hands|洗手|sai2 sau2|🧼|||with soap and water|body
 big|adjective|big|大|daai6|🐘|opposite:small||an elephant is big|size
 small|adjective|small|細|sai3|🐜|opposite:big||an ant is small|size
 long|adjective|long|長|coeng4||opposite:short||a snake is long|size
 short|adjective|short|短|dyun2||opposite:long||a pencil stub is short|size
 tall|adjective|tall|高|gou1||opposite:low||a giraffe is tall|size
-low|adjective|low|矮|ngai2||opposite:tall||a stool is low|size
+low|adjective|short (height)|矮|ngai2||opposite:tall||a stool is low|size
 thick|adjective|thick|厚|hau5||opposite:thin||a winter coat is thick|size
 thin|adjective|thin|薄|bok6||opposite:thick||a sheet of paper is thin|size
 wide|adjective|wide|闊|fut3||opposite:narrow||a road is wide|size
@@ -114,15 +114,15 @@ shallow|adjective|shallow|淺|cin2||opposite:deep||a puddle is shallow|size
 fat|adjective|fat|肥|fei4||opposite:skinny||a pig is fat|size
 skinny|adjective|skinny|瘦|sau3||opposite:fat||a stick is skinny|size
 heavy|adjective|heavy|重|cung5||opposite:lightweight||a rock is heavy|size
-lightweight|adjective|lightweight|輕|hing1||opposite:heavy||a feather is light|size
-near|adjective|near|近|gan6||opposite:far||the shop next door is near|size
+lightweight|adjective|lightweight|輕|heng1||opposite:heavy||a feather is light|size
+near|adjective|near|近|kan5||opposite:far||the shop next door is near|size
 far|adjective|far|遠|jyun5||opposite:near||the moon is far|size
 fast|adjective|fast|快|faai3|🐇|opposite:slow||a rabbit is fast|speed
-slow|adjective|slow|慢|maan6|🐢|opposite:fast||a turtle is slow|speed
+slow|adjective|slow|慢|maan6||opposite:fast||a turtle is slow|speed
 warm|adjective|warm|暖|nyun5||opposite:cool||a blanket is warm|temperature
 cool|adjective|cool|涼|loeng4||opposite:warm||a breeze is cool|temperature
 sugary|adjective|sweet taste|甜|tim4||opposite:sour||honey is sweet|taste
-sour|adjective|sour|酸|syun1|🍋|opposite:sugary||a lemon is sour|taste
+sour|adjective|sour|酸|syun1||opposite:sugary||a lemon is sour|taste
 bitter|adjective|bitter|苦|fu2||||bitter melon is bitter|taste
 salty|adjective|salty|鹹|haam4||||sea water is salty|taste
 spicy|adjective|spicy|辣|laat6|🌶️|||chilli is spicy|taste
@@ -157,7 +157,7 @@ sick|adjective|sick|病|beng6|🤒|opposite:healthy||you have a fever|condition
 healthy|adjective|healthy|健康|gin6 hong1||opposite:sick||eating well and sleeping well|condition
 sleepy|adjective|sleepy|眼瞓|ngaan5 fan3|😴|||at bedtime you are sleepy|feeling
 scared|adjective|scared|驚|geng1|😨|||a loud thunder|feeling
-good_night|social|good night|早抖|zou2 tau2|🌙||||politeness
+good_night|social|good night|早抖|zou2 tau2|||||politeness
 who|social|who|邊個|bin1 go3|||||question
 what|social|what|咩|me1|||||question
 where|social|where|邊度|bin1 dou6|||||question

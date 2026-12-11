@@ -32,12 +32,12 @@ sandwich|food|sandwich|三文治|saam1 man4 zi6|🥪|eat it for lunch|kitchen, c
 burger|food|hamburger|漢堡包|hon3 bou2 baau1|🍔|eat it|fast food shop|bun, meat|other food
 chips|food|chips|薯條|syu4 tiu2|🍟|eat them with ketchup|fast food shop|long, fried|other food
 pancake|food|pancake|班戟|baan1 kik1|🥞|eat for breakfast|kitchen|flat, round|other food
-honey|food|honey|蜜糖|mat6 tong2|🍯|put on bread or in tea|jar, kitchen|sweet, sticky, golden|other food
+honey|food|honey|蜜糖|mat6 tong4|🍯|put on bread or in tea|jar, kitchen|sweet, sticky, golden|other food
 salt|food|salt|鹽|jim4|🧂|season food|kitchen table|white, salty|other food
-sugar|food|sugar|糖|tong4||sweeten food|kitchen|white, sweet|other food
+sugar|food|sugar|砂糖|saa1 tong4||sweeten food|kitchen|white, sweet|other food
 oil|food|oil|油|jau4||cook with it|kitchen|slippery, golden|other food
 beer|drink|beer|啤酒|be1 zau2|🍺|drink it|pub|bubbly, has alcohol|drink
-wine|drink|wine|紅酒|hung4 zau2|🍷|drink it with a meal|restaurant|red, has alcohol|drink
+wine|drink|red wine|紅酒|hung4 zau2|🍷|drink it with a meal|restaurant|red, has alcohol|drink
 soymilk|drink|soya milk|豆漿|dau6 zoeng1||drink it for breakfast|kitchen|white, from beans|drink
 cola|drink|cola|可樂|ho2 lok6|🥤|drink it|shop, restaurant|fizzy, sweet, brown|drink
 milktea|drink|milk tea|奶茶|naai5 caa4||drink it|tea restaurant|hot, creamy|drink
@@ -46,39 +46,39 @@ wok|kitchen|wok|鑊|wok6|🍳|stir fry food|kitchen|round, black, metal|kitchenw
 ricecooker|kitchen|rice cooker|電飯煲|din6 faan6 bou1||cook rice|kitchen|electric, round|kitchenware
 oven|kitchen|oven|焗爐|guk6 lou4||bake food|kitchen|hot, has a door|kitchenware
 microwave|kitchen|microwave|微波爐|mei4 bo1 lou4||heat up food|kitchen|beeps, electric|kitchenware
-tap|kitchen|tap|水龍頭|seoi2 lung4 tau4|🚰|get water|kitchen, bathroom|metal, turns on and off|kitchenware
-sink|kitchen|sink|洗手盆|sai2 sau2 pun4||wash things in it|kitchen, bathroom|has a tap|kitchenware
+tap|kitchen|tap|水喉|seoi2 hau4|🚰|get water|kitchen, bathroom|metal, turns on and off|kitchenware
+sink|kitchen|sink|星盆|sing1 pun4||wash things in it|kitchen, bathroom|has a tap|kitchenware
 bottle|kitchen|bottle|樽|zeon1|🍼|hold a drink|kitchen|has a neck and cap|kitchenware
 glass|kitchen|glass|玻璃杯|bo1 lei1 bui1|🥛|drink from it|kitchen|clear, breakable|kitchenware
-mug|kitchen|mug|杯仔|bui1 zai2|☕|drink hot drinks|kitchen|has a handle|kitchenware
+mug|kitchen|mug|馬克杯|maa5 hak1 bui1|☕|drink hot drinks|kitchen|has a handle|kitchenware
 sofa|household|sofa|梳化|so1 faa2|🛋️|sit on it|living room|soft, big|furniture
 table|household|table|枱|toi2||put things on it|dining room|flat, has legs|furniture
 wardrobe|household|wardrobe|衣櫃|ji1 gwai6||keep clothes in it|bedroom|tall, has doors|furniture
 pillow|household|pillow|枕頭|zam2 tau4||rest your head on it|bed|soft|furniture
-blanket|household|blanket|被|bei6||keep warm|bed|soft, warm|furniture
+blanket|household|blanket|被|pei5||keep warm|bed|soft, warm|furniture
 mirror|household|mirror|鏡|geng3|🪞|look at yourself|bathroom|shiny, reflects|furniture
 towel|household|towel|毛巾|mou4 gan1||dry yourself|bathroom|soft, absorbent|bathroom
 shower|household|shower|花灑|faa1 saa2|🚿|wash yourself|bathroom|water sprays|bathroom
 bathtub|household|bath|浴缸|juk6 gong1|🛁|have a bath|bathroom|big, holds water|bathroom
 toothpaste|household|toothpaste|牙膏|ngaa4 gou1||clean teeth|bathroom|minty, in a tube|bathroom
 comb|household|comb|梳|so1||tidy your hair|bathroom|has teeth, plastic|bathroom
-razor|household|razor|鬚刨|sou1 paau4|🪒|shave|bathroom|sharp|bathroom
+razor|household|razor|鬚刨|sou1 paau2|🪒|shave|bathroom|sharp|bathroom
 tissue|household|tissues|紙巾|zi2 gan1||wipe your nose|pocket, table|soft, white, thin|bathroom
 fan|household|fan|風扇|fung1 sin3||cool the room|living room|spins, makes wind|appliance
-aircon|household|air conditioner|冷氣|laang5 hei3||cool the room|wall|cold, on the wall|appliance
+aircon|household|air conditioner|冷氣機|laang5 hei3 gei1||cool the room|wall|cold, on the wall|appliance
 washing_machine|household|washing machine|洗衣機|sai2 ji1 gei1||wash clothes|bathroom, kitchen|spins, uses water|appliance
-iron|household|iron|熨斗|wan3 dau2||flatten clothes|laundry|hot, flat|appliance
+iron|household|iron|熨斗|tong3 dau2||flatten clothes|laundry|hot, flat|appliance
 vacuum|household|vacuum cleaner|吸塵機|kap1 can4 gei1||clean the floor|cupboard|loud, sucks dust|appliance
-remote|household|remote control|搖控|jiu4 hung3||change the TV channel|sofa|has buttons|appliance
+remote|household|remote control|遙控|jiu4 hung3||change the TV channel|sofa|has buttons|appliance
 radio|household|radio|收音機|sau1 jam1 gei1|📻|listen to the news and music|living room|has a dial|appliance
 mobile|household|mobile phone|手機|sau2 gei1|📱|call and message people|pocket, hand|small, touch screen|appliance
-charger|household|charger|充電器|cung1 din6 hei3|🔌|charge your phone|socket|has a cable|appliance
+charger|household|charger|叉電器|caa1 din6 hei3|🔌|charge your phone|socket|has a cable|appliance
 wheelchair|household|wheelchair|輪椅|leon4 ji2|🦽|move around when you cannot walk|hospital, home|has wheels|health
 walkingstick|household|walking stick|拐杖|gwaai2 zoeng6|🦯|help you walk|hand|long, helps balance|health
 bandage|household|plaster|膠布|gaau1 bou3|🩹|cover a cut|first aid box|sticky|health
 thermometer|household|thermometer|探熱針|taam3 jit6 zam1|🌡️|measure a fever|first aid box|thin, glass|health
 pill|household|tablet|藥丸|joek6 jyun2|💊|take it when ill|medicine box|small, round|health
-syringe|household|injection|針|zam1|💉|put medicine in the body|hospital|sharp, thin|health
+syringe|household|injection|打針|daa2 zam1|💉|put medicine in the body|hospital|sharp, thin|health
 envelope|household|envelope|信封|seon3 fung1|✉️|post a letter|post office, desk|paper, can be sealed|office
 stamp|household|stamp|郵票|jau4 piu3||post a letter|envelope|small, sticky|office
 paper|household|paper|紙|zi2|📄|write or draw on it|desk|thin, white|office
@@ -110,12 +110,12 @@ thumb|body|thumb|拇指|mou5 zi2||grip and give a thumbs up|hand|short, thick|bo
 toe|body|toe|腳趾|goek3 zi2||balance|foot|five on each foot|body
 tongue|body|tongue|脷|lei6||taste and speak|mouth|wet, pink|body
 lips|body|lips|嘴唇|zeoi2 seon4||kiss and speak|mouth|soft, red|body
-chin|body|chin|下巴|haa5 baa1||jaw|bottom of face|can be pointed|body
+chin|body|chin|下巴|haa6 paa4||jaw|bottom of face|can be pointed|body
 brain|body|brain|腦|nou5||think and remember|head|grey, wrinkled|body
-son|people|son|仔|zai2|👦||family|male child|family
-daughter|people|daughter|女|neoi2|👧||family|female child|family
-brother|people|brother|哥哥|go4 go1|||family|male sibling|family
-sister|people|sister|姐姐|ze2 ze1|||family|female sibling|family
+son|people|son|仔|zai2|||family|male child|family
+daughter|people|daughter|女|neoi2|||family|female child|family
+brother|people|older brother|哥哥|go4 go1|||family|male sibling|family
+sister|people|older sister|姐姐|ze4 ze1|||family|female sibling|family
 husband|people|husband|老公|lou5 gung1|🤵||family|married man|family
 wife|people|wife|老婆|lou5 po4|👰||family|married woman|family
 friend|people|friend|朋友|pang4 jau5|🧑‍🤝‍🧑||anywhere|someone you like|family
@@ -132,7 +132,7 @@ school|place|school|學校|hok6 haau6|🏫|learn|town|has classrooms|building
 park|place|park|公園|gung1 jyun2|🏞️|walk and relax|town|green, trees|outdoors
 market|place|market|街市|gaai1 si5||buy fresh food|town|busy, many stalls|building
 restaurant|place|restaurant|餐廳|caan1 teng1|🍽️|eat out|town|has tables and menus|building
-supermarket|place|supermarket|超級市場|ciu1 kap1 si5 coeng4||buy groceries|town|big, trolleys|building
+supermarket|place|supermarket|超市|ciu1 si5||buy groceries|town|big, trolleys|building
 bank|place|bank|銀行|ngan4 hong4|🏦|keep money|town|has a counter|building
 bathroom|place|bathroom|浴室|juk6 sat1||wash|home|has a shower|room
 kitchen_room|place|kitchen|廚房|cyu4 fong2||cook|home|has a cooker|room
@@ -167,7 +167,7 @@ walk|action|walk|行路|haang4 lou6|🚶||||action
 run|action|run|跑步|paau2 bou6|🏃||||action
 sit|action|sit|坐|co5|🪑||||action
 stand|action|stand|企|kei5|🧍||||action
-wash|action|wash|沖涼|cung1 loeng4|🚿||||action
+wash|action|have a shower|沖涼|cung1 loeng4|🚿||||action
 cook_v|action|cook|煮飯|zyu2 faan6|🍳||||action
 read_v|action|read|睇書|tai2 syu1|📖||||action
 write_v|action|write|寫字|se2 zi6|✍️||||action
@@ -194,6 +194,6 @@ angry|feeling|angry|嬲|nau1|😠||||feeling
 tired|feeling|tired|攰|gui6|😫||||feeling
 hungry|feeling|hungry|肚餓|tou5 ngo6|||||feeling
 thirsty|feeling|thirsty|口渴|hau2 hot3|||||feeling
-cold|feeling|cold|冷|laang5|🥶||||feeling
+cold|feeling|cold|凍|dung3|🥶||||feeling
 hot|feeling|hot|熱|jit6|🥵||||feeling
 pain|feeling|pain|痛|tung3|🤕||||feeling

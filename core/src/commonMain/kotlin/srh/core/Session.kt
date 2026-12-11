@@ -100,6 +100,14 @@ class SessionEngine(
     }
 
     val attempts: List<Attempt> get() = log
+    /** Items still to come (re-asks included), for progress dots: done = attempts.size, total = done + remaining. */
+    val remaining: Int get() = if (finished) 0 else queue.size
+    /** False at the last step of the cue ladder (or in measurement modes): the Hint button is then disabled. */
+    fun canCue(): Boolean {
+        if (mode == SessionMode.BASELINE || mode == SessionMode.PROBE || modelFor != null) return false
+        val e = queue.firstOrNull() ?: return false
+        return e.stage != SupportStage.ERRORLESS && idx(e.conceptId) < ladderFor(e.conceptId).lastIndex
+    }
     val finished: Boolean get() = tired || stopped || (modelFor == null && (queue.isEmpty() || ended || overTime()))
     private fun overTime() = clock() - startedAt >= settings.sessionMinutes * 60_000L && log.isNotEmpty()
 
@@ -189,7 +197,8 @@ class SessionEngine(
 
     /** Record the carer's verdict (final), optionally with the classifier suggestion that was shown. Returns the feedback key for the patient. */
     fun record(verdict: Verdict, suggestion: Result? = null, text: String? = null, jyutping: String? = null, source: InputSource = InputSource.CARER): String {
-        val e = queue.removeFirst()
+        // A late answer after the session ended (a double tap, a slow recogniser) is dropped instead of crashing.
+        val e = queue.removeFirstOrNull() ?: return "together"
         val (cls, credit) = when (verdict) {
             Verdict.RIGHT -> ErrorClass.CORRECT to Credit.FULL
             Verdict.CLOSE -> (suggestion?.primary?.takeIf { it != ErrorClass.CORRECT && it != ErrorClass.NO_RESPONSE } ?: ErrorClass.UNRESOLVED) to Credit.NEAR

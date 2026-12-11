@@ -12,10 +12,9 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -26,12 +25,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.coerceAtMost
+import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import srh.core.Lang
 import srh.core.Written
 import srh.core.WrittenStyle
@@ -97,6 +104,50 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
 
 // ---------------------------------------------------------------- hub
 
+/** What the hub shows once the content pack is loaded: the games that can run now, in a fixed order, and today's suggestion. */
+private class HubState(val games: List<Game>, val suggested: Game?)
+
+/** Loads the content pack and checks which games can run, off the main thread (the pack is about 2 MB of text). */
+@Composable private fun rememberHub(c: Ctx, lang: Lang, gs: GameSettings, key: Any): HubState? {
+    val audioOnly = LocalAccess.current.audioOnly
+    val state by produceState<HubState?>(null, key, audioOnly, lang) {
+        value = withContext(Dispatchers.IO) {
+            val pack = PackStore.get(c.appContext)
+            val log = c.log
+            val people = peopleCells(c)
+            val levels = GameLog.levels(log)
+            val games = Game.values().filter { g -> g in gs.enabled() && !(audioOnly && g in readingGames) && playable(gs, g, lang) && canRun(c, gs, g, lang, pack, people, levels[g] ?: 1) }
+            HubState(games, GameLog.todayPick(log, games.toSet()))
+        }
+    }
+    return state
+}
+
+/** Dry run: a pick game is shown only if it can make a question now (for example Cantonese feature activities need checked words; PCA needs the pack). */
+private fun canRun(c: Ctx, gs: GameSettings, g: Game, lang: Lang, pack: PackContent?, people: List<Cell>, level: Int): Boolean = when {
+    g == Game.FAMILY -> people.size >= 2
+    g.family == Family.PICK -> Gen.playable(g, level, pack, lang, gs.allowUncheckedYue, people, gs.currency) || (level > 1 && Gen.playable(g, 1, pack, lang, gs.allowUncheckedYue, people, gs.currency))
+    else -> true
+}
+
+@Composable private fun Loading(c: Ctx, lang: Lang, onExit: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        TopBar(c.uiText("back", lang), onExit)
+        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { Text(if (lang == Lang.YUE) "準備緊…" else "Getting ready…", fontSize = 26.sp) }
+    }
+}
+
+/** A kind message instead of an empty or broken screen (no words yet, nothing to play). */
+@Composable private fun NothingYet(c: Ctx, lang: Lang, yue: String, en: String, onExit: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        LineIcon("🙂", 72.dp, Pal.Ink)
+        Spacer(Modifier.height(16.dp))
+        Text(if (lang == Lang.YUE) yue else en, fontSize = 26.sp, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(28.dp))
+        BigButton(c.uiText("done", lang), modifier = Modifier.fillMaxWidth(), onClick = onExit)
+    }
+}
+
 @Composable fun GamesHome(c: Ctx, lang: Lang, onExit: () -> Unit) {
     val gs = remember { GameSettings(c.appContext) }
     var playing by remember { mutableStateOf<Game?>(null) }
@@ -104,27 +155,40 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
     BackHandler { if (playing == null) onExit() else { playing = null; round++ } }
     val g = playing
     if (g != null) { GamePlay(c, g, lang, gs, onExit = { playing = null; round++ }); return }
-    val audioOnly = LocalAccess.current.audioOnly
-    val order = remember(round, audioOnly) { GameLog.suggestOrder(c.log, gs.enabled()).filter { (it != Game.FAMILY || peopleCells(c).size >= 2) && !(audioOnly && it in readingGames) && playable(gs, it, lang) } }
+    val hub = rememberHub(c, lang, gs, round)
+    if (hub == null) { Loading(c, lang, onExit); return }
+    if (hub.games.isEmpty()) { NothingYet(c, lang, "而家未有遊戲可以玩。照顧者可以喺設定開返。", "No games are ready to play yet. The carer can switch some on in the settings.", onExit); return }
+    // Large text: one column of four, so no title ever breaks in the middle of a word
+    val big = LocalDensity.current.fontScale > 1.15f
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         TopBar(c.uiText("back", lang), onExit)
-        PagedGrid(order, 2, 6, Modifier.weight(1f)) { game ->
-            Surface(onClick = { playing = game }, shape = RoundedCornerShape(22.dp), color = Pal.Card, border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp)) {
-                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (hasLineIcon(game.emoji)) LineIcon(game.emoji, 32.dp, Pal.TealDeep) else Text(game.emoji, fontSize = 32.sp)
-                    Text(game.title.of(lang), fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+        // the order never changes; today's suggestion is marked instead of moved to the top
+        PagedGrid(hub.games, if (big) 1 else 2, if (big) 4 else 6, Modifier.weight(1f)) { game ->
+            val sug = game == hub.suggested
+            Surface(onClick = { playing = game }, shape = RoundedCornerShape(22.dp), color = Pal.Card,
+                border = androidx.compose.foundation.BorderStroke(if (sug) 3.dp else 1.5.dp, if (sug) Pal.Ink else Pal.Line), modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp)) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LineIcon(gameIcon(game), 32.dp, Pal.TealDeep)
+                        if (sug) { Spacer(Modifier.weight(1f)); LineIcon("★", 22.dp, Pal.Ink); Text(if (lang == Lang.YUE) "今日" else "Today", fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+                    }
+                    Text(game.title.of(lang), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, softWrap = true)
                 }
             }
         }
     }
 }
 
+/** The tile icon: always a line icon (never an emoji). Icons not drawn yet fall back to a neutral one. */
+private fun gameIcon(g: Game) = if (hasLineIcon(g.emoji)) g.emoji else "🎮"
+
 /** One short round of the game that suits the patient today: the domain played least recently. Same frame and Stop/Done as the others; nothing is scored on screen. */
 @Composable fun GamesToday(c: Ctx, lang: Lang, onExit: () -> Unit) {
     val gs = remember { GameSettings(c.appContext) }
-    val audioOnly = LocalAccess.current.audioOnly
-    val g = remember { GameLog.todayPick(c.log, gs.enabled().filter { (it != Game.FAMILY || peopleCells(c).size >= 2) && !(audioOnly && it in readingGames) && playable(gs, it, lang) }.toSet()) }
-    if (g == null) { LaunchedEffect(Unit) { onExit() }; return }
+    val hub = rememberHub(c, lang, gs, Unit)
+    if (hub == null) { Loading(c, lang, onExit); return }
+    val g = hub.suggested
+    if (g == null) { NothingYet(c, lang, "今日冇遊戲要玩。休息吓啦。", "There is no game to play today. Have a rest.", onExit); return }
     GamePlay(c, g, lang, gs, onExit, short = true)
 }
 
@@ -142,93 +206,186 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
 
 // ---------------------------------------------------------------- shared pieces
 
-/** Pack photos are used only when every picture on the screen has one, so a photo never stands out among emoji. People always use the carer's photos. */
-private fun hasPic(c: Ctx, cell: Cell) = cell.key.isNotEmpty() && c.store.hasRealPicture(Content.pictureId(cell.key))
+/**
+ * Pack photos are used only when every picture on the screen has one, so a photo never stands out among emoji. People always use the carer's photos.
+ * Feature items whose pack picture shows another sense of the word (Facets.senseClash) keep their emoji in the feature activities.
+ */
+private fun hasPic(c: Ctx, cell: Cell, game: Game? = null) = cell.key.isNotEmpty() && !(game?.usesFacets == true && cell.key in Facets.senseClash) &&
+    c.store.hasRealPicture(Content.pictureId(cell.key))
+private fun isYesNo(cell: Cell) = cell == Gen.YES || cell == Gen.NO
+private fun isMoney(cell: Cell) = cell.key.startsWith("coin:") || cell.key.startsWith("note:")
 private fun allPhotos(c: Ctx, q: PickQ): Boolean {
     if (q.game == Game.FAMILY) return true
-    val cells = q.options + when (val s = q.stim) { is Stim.Big -> listOf(s.cell); is Stim.Photo -> listOf(s.cell); is Stim.Gap -> listOf(s.cell); is Stim.Web -> listOf(s.center) + s.linked; is Stim.Row -> s.cells.filterNotNull(); else -> emptyList() } + (q.study ?: emptyList())
-    val pics = cells.filter { it.glyph.isNotEmpty() && !it.glyph.startsWith("clock:") && it.glyph.none { ch -> ch.isLetterOrDigit() || ch == '$' } }
-    return pics.isNotEmpty() && pics.all { hasPic(c, it) }
+    val cells = q.options + when (val s = q.stim) { is Stim.Big -> listOf(s.cell); is Stim.Photo -> listOf(s.cell); is Stim.Gap -> listOf(s.cell); is Stim.Web -> listOf(s.center) + s.linked; is Stim.Row -> s.cells.filterNotNull(); is Stim.Rows -> s.rows.flatten(); else -> emptyList() } + (q.study ?: emptyList())
+    // yes and no are drawn as words with a line icon, never as pictures, so they do not count here
+    val pics = cells.filter { !isYesNo(it) && !isMoney(it) && it.glyph.isNotEmpty() && !it.glyph.startsWith("clock:") && it.glyph.none { ch -> ch.isLetterOrDigit() || ch == '$' || ch == '£' || ch == '+' || ch == '−' || ch == '×' } }
+    return pics.isNotEmpty() && pics.all { hasPic(c, it, q.game) }
 }
 /** Carer photos of people: bank items in category people or family that the carer has given a photo. */
 private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category == "people" || it.category == "family") && c.store.photoFile(it.id).exists() }
     .map { Cell(it.emoji, it.english, it.yue, it.id) }
 
-@Composable fun CellTile(cell: Cell, lang: Lang, size: Dp, label: Boolean, bg: Color = Color.White, onClick: (() -> Unit)? = null, enabled: Boolean = true, c: Ctx? = null, photos: Boolean = false) {
+/** Text that shrinks (down to [minSp]) until it fits the space it is given: nothing is cut off and nothing scrolls. */
+@Composable private fun FitText(text: String, maxSp: Float, minSp: Float, modifier: Modifier = Modifier, align: TextAlign = TextAlign.Center, weight: FontWeight? = null, color: Color = Color.Unspecified) {
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val measurer = rememberTextMeasurer()
+        val style = LocalTextStyle.current
+        val cs = constraints
+        val sp = remember(text, cs.maxWidth, cs.maxHeight, maxSp, minSp) {
+            var s = maxSp
+            while (s > minSp && cs.hasBoundedHeight && measurer.measure(text, style.copy(fontSize = s.sp, fontWeight = weight), constraints = Constraints(maxWidth = cs.maxWidth)).size.height > cs.maxHeight) s -= 2f
+            s.coerceAtLeast(minSp)
+        }
+        Text(text, fontSize = sp.sp, textAlign = align, fontWeight = weight, color = color)
+    }
+}
+
+/** An emoji drawn at a size in dp (not scaled again by the phone's font size, so it always fits its tile). */
+@Composable private fun Glyph(glyph: String, size: Dp) {
+    val sp = with(LocalDensity.current) { size.toSp() }
+    Text(Content.safeGlyph(glyph), fontSize = sp, textAlign = TextAlign.Center)
+}
+
+/** A coin (round) or a note (oblong) with its amount written on it. */
+@Composable private fun MoneyShape(label: String, coin: Boolean, size: Dp) {
+    val shape = if (coin) androidx.compose.foundation.shape.CircleShape else RoundedCornerShape(8.dp)
+    Box(Modifier.width(size).height(if (coin) size else size * 0.62f).clip(shape).background(if (coin) Sand else BlueSoft).border(3.dp, Pal.Ink, shape), contentAlignment = Alignment.Center) {
+        Text(label, fontSize = with(LocalDensity.current) { (size * 0.3f).toSp() }, fontWeight = FontWeight.Bold, color = Pal.Ink)
+    }
+}
+
+/** Yes or no: a word with a line icon (tick for yes), never an emoji, so it reads on every phone. */
+@Composable private fun YesNoFace(cell: Cell, lang: Lang, size: Dp) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        val icon = if (cell == Gen.YES) "✓" else if (hasLineIcon("✗")) "✗" else "👎"
+        LineIcon(icon, (size * 0.38f).coerceAtMost(64.dp), Pal.Ink, 2.4f)
+        Text(cell.label(lang), fontSize = 30.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+/**
+ * One picture or word on a square tile of [size]. The tile never grows: picture and label share it. [photos]: use pack photos (only when every
+ * picture on the screen has one). An emoji that an older phone would draw as a box shows the pack picture when there is one.
+ */
+@Composable fun CellTile(cell: Cell, lang: Lang, size: Dp, label: Boolean, bg: Color = Color.White, onClick: (() -> Unit)? = null, enabled: Boolean = true, c: Ctx? = null, photos: Boolean = false,
+                         game: Game? = null, mark: Boolean = false, check: Boolean = false) {
     val isText = cell.glyph.any { it.isLetterOrDigit() || it == '$' || it == '£' }
     val shape = RoundedCornerShape(22.dp)
-    val mod = Modifier.width(size).heightIn(min = size)
+    val l = cell.label(lang)
+    val showLabel = label && l.isNotEmpty() && l != cell.glyph && cell.glyph.isNotEmpty() && !isYesNo(cell)
+    val labelH = if (showLabel) (30f * LocalDensity.current.fontScale).dp else 0.dp
+    val pic = (size - 12.dp - labelH).coerceAtLeast(24.dp)
+    val canPic = c != null && cell.key.isNotEmpty() && hasPic(c, cell, game)
     val body: @Composable () -> Unit = {
-        Column(Modifier.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            if (cell.glyph.startsWith("clock:")) { val t = cell.glyph.removePrefix("clock:").split(":"); ClockFace(t[0].toInt(), t[1].toInt(), size - 12.dp) }
-            else if (photos && c != null && cell.key.isNotEmpty()) Pic(c, Content.pictureId(cell.key), size - 12.dp)
-            else if (cell.glyph.isNotEmpty()) Text(cell.glyph, fontSize = (if (isText) size.value * 0.3f else size.value * 0.5f).sp, textAlign = TextAlign.Center)
-            val l = cell.label(lang)
-            if (label && l.isNotEmpty() && l != cell.glyph) Text(l, fontSize = if (cell.glyph.isEmpty()) 28.sp else 18.sp, textAlign = TextAlign.Center)   // a word with no picture is the whole tile: 28 sp at least (design rule is 16 sp)
+        Box(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize().padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                when {
+                    cell.glyph.startsWith("clock:") -> { val t = cell.glyph.removePrefix("clock:").split(":"); ClockFace(t[0].toInt(), t[1].toInt(), pic) }
+                    isYesNo(cell) -> YesNoFace(cell, lang, size)
+                    isMoney(cell) -> MoneyShape(cell.glyph, cell.key.startsWith("coin:"), pic)
+                    canPic && (photos || Content.boxy(cell.glyph)) -> Pic(c!!, Content.pictureId(cell.key), pic, fallback = Content.safeGlyph(cell.glyph))
+                    cell.glyph.isEmpty() -> FitText(l, 28f, 16f, Modifier.fillMaxSize())   // a word with no picture is the whole tile
+                    isText -> FitText(cell.glyph, size.value * 0.3f, 16f, Modifier.size(pic))
+                    else -> Glyph(cell.glyph, pic * 0.62f)
+                }
+                if (showLabel) FitText(l, 18f, 16f, Modifier.fillMaxWidth().height(labelH))
+            }
+            // the revealed or chosen answer: a tick in the corner, so colour is never the only cue
+            if (check) Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(30.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Pal.Card).border(2.dp, Pal.Ink, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) { LineIcon("✓", 22.dp, Pal.Ink, 2.4f) }
         }
     }
-    if (onClick != null) Surface(onClick = { if (TapGuard.ok()) onClick() }, enabled = enabled, shape = shape, color = bg, border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), modifier = mod) { Box(contentAlignment = Alignment.Center) { body() } }
-    else Surface(shape = shape, color = bg, border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), modifier = mod) { Box(contentAlignment = Alignment.Center) { body() } }
+    val border = androidx.compose.foundation.BorderStroke(if (mark || check) 3.dp else 1.5.dp, if (mark || check) Pal.Ink else Pal.Line)
+    if (onClick != null) Surface(onClick = { if (TapGuard.ok()) onClick() }, enabled = enabled, shape = shape, color = bg, border = border, modifier = Modifier.size(size)) { body() }
+    else Surface(shape = shape, color = bg, border = border, modifier = Modifier.size(size)) { body() }
 }
 
 @Composable private fun Praise(c: Ctx, lang: Lang) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        CalmCheck(44.dp); Spacer(Modifier.width(12.dp)); Text(c.uiText("praise", lang), fontSize = 30.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+        CalmCheck(44.dp); Spacer(Modifier.width(12.dp)); Text(c.uiText("praise", lang), fontSize = 30.sp, fontWeight = FontWeight.Bold)
     }
 }
 
+/** An analogue clock: 60 minute ticks (every fifth heavier), the numbers, and the hands. */
 @Composable fun ClockFace(h: Int, m: Int, dp: Dp) {
     Canvas(Modifier.size(dp)) {
         val r = this.size.minDimension / 2f; val ctr = center
         drawCircle(Color.White, r); drawCircle(Ink, r, style = Stroke(6f))
+        for (k in 0 until 60) {
+            val a = Math.toRadians(k * 6.0); val five = k % 5 == 0
+            val inner = r * (if (five) 0.86f else 0.91f); val outer = r * 0.96f
+            drawLine(Ink, Offset(ctr.x + (inner * sin(a)).toFloat(), ctr.y - (inner * cos(a)).toFloat()), Offset(ctr.x + (outer * sin(a)).toFloat(), ctr.y - (outer * cos(a)).toFloat()),
+                strokeWidth = if (five) 5f else 2f, cap = StrokeCap.Round)
+        }
         val paint = android.graphics.Paint().apply { color = 0xFF22303C.toInt(); textSize = r * 0.17f; textAlign = android.graphics.Paint.Align.CENTER; isAntiAlias = true }
         for (n in 1..12) {
             val a = Math.toRadians(n * 30.0)
-            drawContext.canvas.nativeCanvas.drawText("$n", ctr.x + (r * 0.83f * sin(a)).toFloat(), ctr.y - (r * 0.83f * cos(a)).toFloat() + paint.textSize / 3f, paint)
+            drawContext.canvas.nativeCanvas.drawText("$n", ctr.x + (r * 0.72f * sin(a)).toFloat(), ctr.y - (r * 0.72f * cos(a)).toFloat() + paint.textSize / 3f, paint)
         }
         fun hand(deg: Double, len: Float, w: Float) {
             val a = Math.toRadians(deg)
             drawLine(Ink, ctr, Offset(ctr.x + (len * sin(a)).toFloat(), ctr.y - (len * cos(a)).toFloat()), strokeWidth = w, cap = StrokeCap.Round)
         }
-        hand(((h % 12) + m / 60.0) * 30.0, r * 0.42f, 14f); hand(m * 6.0, r * 0.62f, 9f)
+        hand(((h % 12) + m / 60.0) * 30.0, r * 0.42f, 14f); hand(m * 6.0, r * 0.66f, 9f)
         drawCircle(Ink, 9f, ctr)
     }
 }
 
-@Composable private fun StimView(s: Stim, lang: Lang, c: Ctx, photos: Boolean) {
+/** The stimulus, sized to fit [maxW] x [maxH]. */
+@Composable private fun StimView(s: Stim, lang: Lang, c: Ctx, photos: Boolean, maxW: Dp, maxH: Dp, game: Game) {
+    fun rowCell(n: Int, rows: Int) = minOf(58.dp * 1.4f, (maxW - 6.dp * (n - 1)) / n, (maxH - 6.dp * (rows - 1)) / rows).coerceAtLeast(24.dp)
     when (s) {
         Stim.None -> {}
-        is Stim.Row -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            s.cells.chunked(5).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    row.forEach { cell ->
-                        if (cell == null) Surface(shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = Gold.copy(alpha = 0.35f), modifier = Modifier.size(58.dp)) { Box(contentAlignment = Alignment.Center) { Text("?", fontSize = 32.sp) } }
-                        else CellTile(cell, lang, 58.dp, false, c = c, photos = photos)
+        is Stim.Row -> {
+            val rows = s.cells.chunked(5); val cs = rowCell(minOf(5, s.cells.size), rows.size)
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                rows.forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        row.forEach { cell ->
+                            // the gap: a dashed-looking ink outline and a question mark, never colour alone
+                            if (cell == null) Surface(shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(3.dp, Pal.Ink), color = Gold.copy(alpha = 0.35f), modifier = Modifier.size(cs)) { Box(contentAlignment = Alignment.Center) { LineIcon("❓", cs * 0.6f, Pal.Ink, 2.2f) } }
+                            else if (isMoney(cell)) MoneyShape(cell.glyph, cell.key.startsWith("coin:"), cs)
+                            else CellTile(cell, lang, cs, false, c = c, photos = photos, game = game)
+                        }
                     }
                 }
             }
         }
-        is Stim.Big -> CellTile(s.cell, lang, if (s.cell.glyph.isEmpty()) 260.dp else 150.dp, true, c = c, photos = photos)
-        is Stim.Photo -> CellTile(s.cell, lang, 220.dp, false, c = c, photos = true)
-        is Stim.Clock -> ClockFace(s.h, s.m, 230.dp)
-        is Stim.Web -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            CellTile(s.center, lang, 130.dp, true, BlueSoft, c = c, photos = photos)
-            if (s.linked.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                s.linked.forEach { Text("↔", fontSize = 26.sp); CellTile(it, lang, 84.dp, true, BlueSoft, c = c, photos = photos) }
+        is Stim.Rows -> {
+            val cs = rowCell(minOf(5, s.rows.maxOf { it.size }), s.rows.size)
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                s.rows.forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { row.forEach { cell -> if (cell.glyph == "+") Box(Modifier.size(cs), contentAlignment = Alignment.Center) { LineIcon("➕", cs * 0.7f, Pal.Ink, 2.4f) } else CellTile(cell, lang, cs, false, c = c, photos = photos, game = game) } } }
             }
         }
-        is Stim.Bubble -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(s.hero, fontSize = 64.sp)
-            Surface(shape = RoundedCornerShape(22.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = Pal.Card) { Text(s.text.of(lang), fontSize = 28.sp, modifier = Modifier.padding(16.dp)) }
+        is Stim.Big -> CellTile(s.cell, lang, minOf(if (s.cell.glyph.isEmpty()) 260.dp else 170.dp, maxH, maxW), s.label, c = c, photos = photos, game = game)
+        is Stim.Photo -> CellTile(s.cell, lang, minOf(220.dp, maxH, maxW), false, c = c, photos = true, game = game)
+        is Stim.Clock -> ClockFace(s.h, s.m, minOf(230.dp, maxH, maxW))
+        is Stim.Web -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val linkedSize = if (s.linked.isEmpty()) 0.dp else minOf(84.dp, maxH * 0.38f, (maxW - 40.dp * s.linked.size) / s.linked.size)
+            CellTile(s.center, lang, minOf(130.dp, maxH - linkedSize - 8.dp, maxW), s.label, BlueSoft, c = c, photos = photos, game = game)
+            if (s.linked.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                s.linked.forEach { LineIcon("🔗", 26.dp, Pal.Mute); CellTile(it, lang, linkedSize, true, BlueSoft, c = c, photos = photos, game = game) }
+            }
         }
-        is Stim.Gap -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            CellTile(s.cell, lang, 170.dp, false, c = c, photos = photos)
-            Text(s.shown.toList().joinToString(" "), fontSize = 46.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+        is Stim.Bubble -> Row(Modifier.heightIn(max = maxH), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Glyph(s.hero, minOf(64.dp, maxH))
+            Surface(shape = RoundedCornerShape(22.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = Pal.Card, modifier = Modifier.weight(1f, fill = false)) {
+                FitText(withSpoken(s.text, lang), 28f, 18f, Modifier.padding(14.dp).heightIn(max = maxH - 28.dp), align = TextAlign.Start)
+            }
+        }
+        is Stim.Gap -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            CellTile(s.cell, lang, minOf(170.dp, maxH - 64.dp, maxW).coerceAtLeast(48.dp), false, c = c, photos = photos, game = game)
+            Text(s.shown.toList().joinToString(" "), fontSize = 44.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
 
 // ---------------------------------------------------------------- pick games
+
+/** Say the right answer out loud (after a slip or a full reveal), so the answer is heard, not only shown. */
+private fun sayAnswer(c: Ctx, q: PickQ, lang: Lang) {
+    val words = q.answer.mapNotNull { q.options.getOrNull(it)?.label(lang)?.takeIf { s -> s.isNotBlank() } }
+    if (words.isNotEmpty()) c.audio.play(null, words.joinToString(if (lang == Lang.YUE) "，" else ", "), lang)
+}
 
 @Composable fun PickScreen(c: Ctx, g: Game, lang: Lang, gs: GameSettings, onExit: () -> Unit, total: Int = 10) {
     val e = remember { PickEngine(g, lang, startLevel(c, g), total, seed(), { c.now() }, UUID.randomUUID().toString(), gs.currency, if (g == Game.FAMILY) peopleCells(c) else emptyList(), todayNow(), gs.gentle, PackStore.get(c.appContext),
@@ -241,9 +398,21 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
     fun save() = c.store.append(e.drainLog())
     val leave = { e.stop(); e.close(); save(); onExit() }
     BackHandler { leave() }
-    if (e.finished) { LaunchedEffect(Unit) { e.close(); save() }; DoneScreen(c, lang, onExit); return }
-    val q = e.current()!!
-    LaunchedEffect(q) { c.audio.play(null, (q.passage?.of(lang)?.plus(" ") ?: "") + q.say.of(lang), lang); again = false }
+    val q0 = if (e.finished) null else e.current()
+    if (q0 == null) {
+        LaunchedEffect(Unit) { e.close(); save() }
+        if (e.unavailable) NothingYet(c, lang, "呢個遊戲而家未有字可以用。照顧者可以喺字庫加字，或者喺設定開返未核對嘅廣東話。", "This game has no words to use yet. The carer can add words in the word library, or allow unchecked Cantonese wording in the settings.", onExit)
+        else DoneScreen(c, lang, onExit)
+        return
+    }
+    val q: PickQ = q0
+    val studying = (q.study != null || (q.passage != null && q.hidePassage)) && studied !== q
+    // The question is read when it is asked: on the study screen only the list or the story is read; the question comes after Ready.
+    LaunchedEffect(q, studying) {
+        if (studying) c.audio.play(null, if (q.study != null) (q.studySay ?: q.say).of(lang) else q.passage!!.of(lang), lang)
+        else c.audio.play(null, (if (q.passage != null && !q.hidePassage) q.passage.of(lang) + " " else "") + q.say.of(lang), lang)
+        again = false
+    }
     // After the carer-set wait, the Hint button is shown more strongly, once. Nothing moves on by itself.
     var nudge by remember(q) { mutableStateOf(false) }
     LaunchedEffect(q) { delay(gs.hintDelaySec * 1000L); nudge = true }
@@ -253,83 +422,119 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
     key(tick) {
         if (e.answeredRight && !hold) LaunchedEffect(Unit) { delay(1200); e.next(); save(); tick++ }
         val photos = remember(q) { allPhotos(c, q) }
-        if ((q.study != null || (q.passage != null && q.hidePassage)) && studied !== q) {
-            // shopping list: show the items, wait for Ready, then hide them
-            Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        if (studying) {
+            // shopping list or a story to remember: shown until Ready, then hidden
+            Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 TopBar(c.uiText("stop", lang), leave, c.uiText("tired", lang), leave)
                 if (q.study != null) {
-                    Text(q.say.of(lang), fontSize = 30.sp)
-                    q.study.chunked(3).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { row.forEach { CellTile(it, lang, 104.dp, !audioOnly, BlueSoft, c = c, photos = photos) } } }
+                    Text((q.studySay ?: q.say).of(lang), fontSize = 30.sp, textAlign = TextAlign.Center)
+                    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        val rows = q.study.chunked(3); val sz = minOf(120.dp, (maxWidth - 24.dp) / 3, (maxHeight - 12.dp * (rows.size - 1)) / rows.size)
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            rows.forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { row.forEach { CellTile(it, lang, sz, !audioOnly, BlueSoft, c = c, photos = photos, game = g) } } }
+                        }
+                    }
+                    BigButton(c.uiText("listen", lang), "🔊", soft = true, modifier = Modifier.fillMaxWidth()) { c.audio.play(null, (q.studySay ?: q.say).of(lang) + " " + q.study.joinToString(if (lang == Lang.YUE) "，" else ", ") { it.label(lang) }, lang) }
                 } else {
+                    if (!audioOnly) Surface(shape = RoundedCornerShape(20.dp), color = Color.White, modifier = Modifier.weight(1f).fillMaxWidth()) { FitText(withSpoken(q.passage!!, lang), 28f, 18f, Modifier.padding(16.dp), align = TextAlign.Start) }
+                    else Spacer(Modifier.weight(1f))
                     BigButton(c.uiText("listen", lang), "🔊", soft = true, modifier = Modifier.fillMaxWidth()) { c.audio.play(null, q.passage!!.of(lang), lang) }
-                    if (!audioOnly) Surface(shape = RoundedCornerShape(20.dp), color = Color.White) { Text(withSpoken(q.passage!!, lang), fontSize = 28.sp, modifier = Modifier.padding(16.dp)) }
                 }
                 BigButton(if (lang == Lang.YUE) "記住喇" else "I'm ready", modifier = Modifier.fillMaxWidth()) { studied = q; tick++ }
             }
         } else
-        Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             TopBar(c.uiText("stop", lang), leave, c.uiText("tired", lang), leave)
             Dots(e.asked, e.total)
-            if (q.passage != null && (!q.hidePassage || again) && !audioOnly) Surface(shape = RoundedCornerShape(20.dp), color = Color.White) { Text(withSpoken(q.passage, lang), fontSize = 24.sp, modifier = Modifier.padding(14.dp)) }
-            if (q.passage != null && q.hidePassage && !again) BigButton(if (lang == Lang.YUE) Written.show("再睇一次") else "Read again", "📖", soft = true) { again = true; c.audio.play(null, q.passage.of(lang), lang); tick++ }
-            if (q.stim !is Stim.Bubble && !audioOnly) Text(withSpoken(q.prompt, lang), fontSize = 28.sp, textAlign = TextAlign.Center)
-            BigButton(c.uiText("listen", lang), "🔊", soft = true, modifier = if (audioOnly) Modifier.fillMaxWidth().heightIn(min = 110.dp) else Modifier) { c.audio.play(null, (if (again) (q.passage?.of(lang)?.plus(" ") ?: "") else "") + q.say.of(lang), lang) }
-            StimView(q.stim, lang, c, photos)
             val locked = e.reveal != null || e.answeredRight
-            if (q.spoken != null) {
-                // production tier: say it, then rate it (self or carer); the model is shown only on request
-                Text(if (lang == Lang.YUE) "講出嚟" else "Say it out loud", fontSize = 24.sp)
-                if (showModel) Text(q.spoken.of(lang), fontSize = 30.sp, textAlign = TextAlign.Center)
-                else BigButton(c.uiText("showme", lang), "👁️", soft = true) { showModel = true; c.audio.play(null, q.spoken.of(lang), lang) }
-                RateRow(c, lang) { r -> e.rate(r, rater); save(); tick++ }
-            } else {
-            e.clue?.let { Text(it.of(lang), fontSize = 24.sp, textAlign = TextAlign.Center) }
-            OptionGrid(c, photos, q, lang, e, !locked) { i -> e.answer(i); save(); tick++ }
-            // Together mode: a quiet line telling the carer what the next hint does and to wait first
-            if (!locked && c.store.carerPresent) e.ladder.getOrNull(e.hintStep)?.let { h ->
-                Surface(color = Pal.ClaySoft, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
-                    Text("Carer: " + coachFor(h), fontSize = 15.sp, color = CarerInk, modifier = Modifier.padding(10.dp))
+            if (q.passage != null && (!q.hidePassage || again) && !audioOnly) Surface(shape = RoundedCornerShape(20.dp), color = Color.White, modifier = Modifier.fillMaxWidth().heightIn(max = 150.dp)) {
+                FitText(withSpoken(q.passage, lang), 24f, 16f, Modifier.padding(12.dp), align = TextAlign.Start) }
+            if (q.passage != null && q.hidePassage && !again) BigButton(if (lang == Lang.YUE) Written.show("再睇一次") else "Read again", "📖", soft = true, compact = true) { again = true; c.audio.play(null, q.passage.of(lang), lang); tick++ }
+            // the question with its Listen button beside it (one row, so the pictures get the room)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (q.stim !is Stim.Bubble && !audioOnly) FitText(withSpoken(q.prompt, lang), 28f, 18f, Modifier.weight(1f).heightIn(max = 120.dp))
+                BigButton(if (audioOnly || q.stim is Stim.Bubble) c.uiText("listen", lang) else "", "🔊", soft = true, compact = true, modifier = if (audioOnly || q.stim is Stim.Bubble) Modifier.weight(1f) else Modifier) {
+                    c.audio.play(null, (if (again) (q.passage?.of(lang)?.plus(" ") ?: "") else "") + q.say.of(lang), lang) }
+            }
+            // pictures and choices share what is left; tiles shrink to fit, nothing scrolls
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                val bw = maxWidth; val bh = maxHeight
+                val hasStim = q.stim !is Stim.None
+                val stimH = if (!hasStim) 0.dp else if (q.spoken != null || q.options.isEmpty()) bh else bh * (if (q.options.size > 4) 0.36f else 0.42f)
+                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)) {
+                    if (hasStim) Box(Modifier.heightIn(max = stimH), contentAlignment = Alignment.Center) { StimView(q.stim, lang, c, photos, bw, stimH, g) }
+                    if (q.spoken == null) OptionGrid(c, photos, q, lang, e, !locked, bw, (bh - stimH - (if (hasStim) 10.dp else 0.dp)).coerceAtLeast(60.dp)) { i ->
+                        if (e.answer(i) == Tap.MISS) sayAnswer(c, q, lang); save(); tick++ }
                 }
             }
-            if (!locked && e.hintStep < e.ladder.size) BigButton(c.uiText("hint", lang), "💡", soft = !nudge, modifier = Modifier.fillMaxWidth()) {
-                if (e.hint()?.kind == HintKind.REPLAY) c.audio.play(null, q.say.of(lang), lang); save(); tick++ }
-            when {
-                e.answeredRight -> {
-                    Praise(c, lang)
-                    q.more?.let { m ->
-                        // generative naming: say more members; a tap counts each one (self or carer)
-                        Text(m.ask.of(lang), fontSize = 24.sp, textAlign = TextAlign.Center)
-                        HandRow(10.dp) {
-                            BigButton("+1", modifier = Modifier.weight(1f)) { moreCount++; tick++ }
-                            Text("$moreCount", fontSize = 34.sp, modifier = Modifier.align(Alignment.CenterVertically))
+            // the bar at the bottom: always on screen, never below the fold
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (q.spoken != null) {
+                    // production tier: say it, then rate it (self or carer); the model is shown only on request. Held until rated.
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (showModel) FitText(withSpoken(q.spoken, lang), 28f, 18f, Modifier.weight(1f).heightIn(max = 96.dp))
+                        else Text(if (lang == Lang.YUE) "講出嚟" else "Say it out loud", fontSize = 24.sp, modifier = Modifier.weight(1f))
+                        if (!showModel) BigButton(c.uiText("showme", lang), "👁️", soft = true, compact = true) { showModel = true; c.audio.play(null, q.spoken.of(lang), lang) }
+                    }
+                    RateRow(c, lang) { r -> e.rate(r, rater); save(); tick++ }
+                } else when {
+                    e.answeredRight -> {
+                        Praise(c, lang)
+                        q.more?.let { m ->
+                            // generative naming: say more members; a tap counts each one (self or carer)
+                            Text(m.ask.of(lang), fontSize = 22.sp, textAlign = TextAlign.Center)
+                            if (showModel) FitText(m.model.of(lang), 22f, 16f, Modifier.fillMaxWidth().heightIn(max = 72.dp))
+                            HandRow(10.dp) {
+                                BigButton("+1", modifier = Modifier.weight(1f)) { moreCount++; tick++ }
+                                Text("$moreCount", fontSize = 34.sp, modifier = Modifier.align(Alignment.CenterVertically))
+                                if (!showModel) BigButton(c.uiText("showme", lang), "👁️", soft = true, compact = true, modifier = Modifier.weight(1f)) { showModel = true; c.audio.play(null, m.model.of(lang), lang) }
+                            }
+                            BigButton(c.uiText("next", lang), modifier = Modifier.fillMaxWidth()) { e.named(moreCount, rater); e.next(); save(); tick++ }
                         }
-                        if (showModel) Text(m.model.of(lang), fontSize = 22.sp, textAlign = TextAlign.Center)
-                        else BigButton(c.uiText("showme", lang), "👁️", soft = true) { showModel = true }
-                        BigButton(c.uiText("next", lang), modifier = Modifier.fillMaxWidth()) { e.named(moreCount, rater); e.next(); save(); tick++ }
+                        if (q.askWhy) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                if (showModel) q.why?.let { FitText(it.of(lang), 22f, 16f, Modifier.weight(1f).heightIn(max = 96.dp)) }
+                                else Text(if (lang == Lang.YUE) "講吓點解" else "Say why", fontSize = 26.sp, modifier = Modifier.weight(1f))
+                                if (!showModel) BigButton(c.uiText("showme", lang), "👁️", soft = true, compact = true) { showModel = true; q.why?.let { c.audio.play(null, it.of(lang), lang) } }
+                            }
+                            // any sound reason counts; the rating is the person's or the carer's judgement, never scored
+                            RateRow(c, lang) { r -> e.finishRated(r, rater); save(); tick++ }
+                        }
                     }
-                    if (q.askWhy) {
-                        Text(if (lang == Lang.YUE) "講吓點解" else "Say why", fontSize = 26.sp)
-                        if (showModel) q.why?.let { Text(it.of(lang), fontSize = 22.sp, textAlign = TextAlign.Center) }
-                        else BigButton(c.uiText("showme", lang), "👁️", soft = true) { showModel = true }
-                        // any sound reason counts; the rating is the person's or the carer's judgement, never scored
-                        RateRow(c, lang) { r -> e.finishRated(r, rater); save(); tick++ }
+                    e.reveal != null -> {
+                        // the exact difference for the option tapped by mistake, then the reason, never "wrong"
+                        val note = listOfNotNull(e.lastWrong?.let { q.notes.getOrNull(it) }?.of(lang), q.why?.of(lang)).joinToString("\n")
+                        if (note.isNotEmpty()) FitText(note, 22f, 16f, Modifier.fillMaxWidth().heightIn(max = 110.dp))
+                        BigButton(c.uiText("next", lang), modifier = Modifier.fillMaxWidth()) { e.next(); save(); tick++ }
+                    }
+                    else -> {
+                        e.clue?.let { Text(it.of(lang), fontSize = 24.sp, textAlign = TextAlign.Center) }
+                        // Together mode: a quiet line telling the carer what the next hint does and to wait first
+                        if (c.store.carerPresent) e.ladder.getOrNull(e.hintStep)?.let { h ->
+                            Surface(color = Pal.ClaySoft, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                                Text(coachFor(h, lang), fontSize = 16.sp, color = CarerInk, modifier = Modifier.padding(10.dp))
+                            }
+                        }
+                        if (e.hintStep < e.ladder.size) BigButton(c.uiText("hint", lang), "💡", soft = !nudge, modifier = Modifier.fillMaxWidth()) {
+                            when (e.hint()?.kind) { HintKind.REPLAY -> c.audio.play(null, q.say.of(lang), lang); HintKind.ANSWER -> sayAnswer(c, q, lang); else -> {} }
+                            save(); tick++ }
                     }
                 }
-                e.reveal != null -> {
-                    // the exact difference for the option tapped by mistake, then the reason, never "wrong"
-                    e.lastWrong?.let { q.notes.getOrNull(it) }?.let { Text(it.of(lang), fontSize = 22.sp, textAlign = TextAlign.Center) }
-                    q.why?.let { Text(it.of(lang), fontSize = 22.sp, textAlign = TextAlign.Center) }
-                    Text(c.uiText("together", lang), fontSize = 26.sp)
-                    BigButton(c.uiText("next", lang), modifier = Modifier.fillMaxWidth()) { e.next(); save(); tick++ }
-                }
-            }
             }
         }
     }
 }
 
-/** Coaching for the carer: what the next hint step does. Wait about 10 to 15 seconds before giving any. */
-private fun coachFor(h: Hint): String = "wait 10 to 15 seconds first. Next hint: " + when (h.kind) {
+/** Coaching for the carer (Together mode): what the next hint step does, in the person's language. Wait about 10 to 15 seconds before giving any. */
+private fun coachFor(h: Hint, lang: Lang): String = if (lang == Lang.YUE) "照顧者：先等10至15秒。下一個提示：" + when (h.kind) {
+    HintKind.REPLAY -> "慢慢再讀一次問題。"
+    HintKind.CLUE -> "講出畫面上嘅提示（「" + (h.text?.yue ?: "") + "」）。"
+    HintKind.COUNT -> "講佢知要揀幾多個。"
+    HintKind.FEWER -> "拎走啲錯嘅選擇。"
+    HintKind.SHOW_ONE -> "指出其中一個啱嘅。"
+    HintKind.HIGHLIGHT -> "指住啱嘅位置；差唔多講咗答案。"
+    HintKind.ANSWER -> "話佢知答案，一齊講一次（算係有幫手）。"
+} else "Carer: wait 10 to 15 seconds first. Next hint: " + when (h.kind) {
     HintKind.REPLAY -> "read the question again, slowly."
     HintKind.CLUE -> "give the clue on screen (\"" + (h.text?.en ?: "") + "\")."
     HintKind.COUNT -> "say how many to find."
@@ -339,37 +544,49 @@ private fun coachFor(h: Hint): String = "wait 10 to 15 seconds first. Next hint:
     HintKind.ANSWER -> "show the answer and say it together (counts as helped)."
 }
 
-/** Self or carer rating of something said out loud. Logged as a rating, never as accuracy. */
+/** Self or carer rating of something said out loud. Logged as a rating; "not yet" also eases the level. */
 @Composable private fun RateRow(c: Ctx, lang: Lang, onRate: (String) -> Unit) {
     HandRow(8.dp) {
-        BigButton(c.uiText("self.got", lang), modifier = Modifier.weight(1f)) { onRate("GOT") }
-        BigButton(c.uiText("self.near", lang), modifier = Modifier.weight(1f), soft = true) { onRate("NEAR") }
-        BigButton(c.uiText("self.not", lang), modifier = Modifier.weight(1f), soft = true) { onRate("NOT") }
+        BigButton(c.uiText("self.got", lang), modifier = Modifier.weight(1f), compact = true) { onRate("GOT") }
+        BigButton(c.uiText("self.near", lang), modifier = Modifier.weight(1f), soft = true, compact = true) { onRate("NEAR") }
+        BigButton(c.uiText("self.not", lang), modifier = Modifier.weight(1f), soft = true, compact = true) { onRate("NOT") }
     }
 }
 
-@Composable private fun OptionGrid(c: Ctx, photos: Boolean, q: PickQ, lang: Lang, e: PickEngine, enabled: Boolean, onTap: (Int) -> Unit) {
+@Composable private fun OptionGrid(c: Ctx, photos: Boolean, q: PickQ, lang: Lang, e: PickEngine, enabled: Boolean, maxW: Dp, maxH: Dp, onTap: (Int) -> Unit) {
+    // revealed answer: gold plus a tick and a 3 dp ink outline (never colour alone); lit by a hint: outline; done: soft blue plus a tick
     fun bg(i: Int): Color = when { e.reveal?.contains(i) == true -> Gold; i in e.done -> BlueSoft; i in e.lit -> Gold.copy(alpha = 0.45f); else -> Color.White }
-    val n = q.options.size
+    fun check(i: Int) = e.reveal?.contains(i) == true || i in e.done
+    fun mark(i: Int) = i in e.lit
+    val acc = LocalAccess.current
+    val shown = q.options.withIndex().filter { it.index !in e.hidden }
     if (q.options.all { it.glyph.isEmpty() }) {
-        // word chips: one column up to four, two columns beyond, so nothing scrolls sideways
-        val perRow = if (n > 4) 2 else 1
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            q.options.withIndex().filter { it.index !in e.hidden }.chunked(perRow).forEach { row -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) { row.forEach { (i, o) ->
-                Surface(onClick = { if (TapGuard.ok()) onTap(i) }, enabled = enabled, shape = RoundedCornerShape(22.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = bg(i), modifier = Modifier.weight(1f).heightIn(min = (76f * LocalAccess.current.tileScale).dp)) {
-                    Box(Modifier.padding(16.dp), contentAlignment = Alignment.CenterStart) { Text(o.label(lang), fontSize = 26.sp) }
+        // word chips: one column up to four, two columns beyond (or when one column would not fit), so nothing scrolls sideways
+        val min = 60.dp
+        val perRow = if (shown.size > 4 || (min + 10.dp) * shown.size > maxH) 2 else 1
+        val rows = shown.chunked(perRow)
+        val h = ((maxH - 10.dp * (rows.size - 1)) / rows.size).coerceIn(min, (76f * acc.tileScale).dp.coerceAtLeast(min) * 1.3f)
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            rows.forEach { row -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) { row.forEach { (i, o) ->
+                Surface(onClick = { if (TapGuard.ok()) onTap(i) }, enabled = enabled, shape = RoundedCornerShape(22.dp),
+                    border = androidx.compose.foundation.BorderStroke(if (check(i) || mark(i)) 3.dp else 1.5.dp, if (check(i) || mark(i)) Pal.Ink else Pal.Line), color = bg(i), modifier = Modifier.weight(1f).height(h)) {
+                    Row(Modifier.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FitText(o.label(lang), 26f, 16f, Modifier.weight(1f).fillMaxHeight(), align = TextAlign.Start)
+                        if (check(i)) LineIcon("✓", 26.dp, Pal.Ink, 2.4f)
+                    }
                 }
-            } } }
+            }; if (row.size < perRow) Spacer(Modifier.weight(1f)) } }
         }
         return
     }
-    val acc = LocalAccess.current
+    val n = q.options.size
     val per = if (n <= 4) 2 else 3
-    val size = ((if (n <= 2) 172f else if (per == 2) 150f else 104f) * acc.tileScale).dp
+    val rows = (n + per - 1) / per
+    val size = minOf(((if (n <= 2) 172f else if (per == 2) 150f else 112f) * acc.tileScale).dp, (maxW - 12.dp * (per - 1)) / per, (maxH - 12.dp * (rows - 1)) / rows).coerceAtLeast(48.dp)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         q.options.withIndex().toList().chunked(per).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                row.forEach { (i, o) -> if (i in e.hidden) Spacer(Modifier.size(size)) else CellTile(o, lang, size, q.labels && !acc.audioOnly, bg(i), { onTap(i) }, enabled, c, photos) }
+                row.forEach { (i, o) -> if (i in e.hidden) Spacer(Modifier.size(size)) else CellTile(o, lang, size, q.labels && !acc.audioOnly, bg(i), { onTap(i) }, enabled, c, photos, q.game, mark = mark(i), check = check(i)) }
             }
         }
     }
@@ -386,46 +603,61 @@ private fun coachFor(h: Hint): String = "wait 10 to 15 seconds first. Next hint:
     BackHandler { leave() }
     if (e.finished) { LaunchedEffect(Unit) { e.close(); save() }; DoneScreen(c, lang, onExit); return }
     val q = e.current()!!
+    val audioOnly = LocalAccess.current.audioOnly
     LaunchedEffect(q) { c.audio.play(null, q.title.of(lang), lang) }
     key(tick) {
-        if (e.complete) LaunchedEffect(Unit) { c.audio.play(null, q.say.of(lang), lang); delay(2000); e.next(); save(); hint = null; tick++ }
-        Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // when it is done: the steps or the sentence read out in order (not the title again)
+        if (e.complete) LaunchedEffect(Unit) { c.audio.play(null, q.say.of(lang), lang); delay(2600); e.next(); save(); hint = null; tick++ }
+        Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             TopBar(c.uiText("stop", lang), leave, c.uiText("tired", lang), leave)
             Dots(e.asked, e.total)
-            Text(q.hero, fontSize = 56.sp)
-            Text(q.title.of(lang), fontSize = 26.sp, textAlign = TextAlign.Center)
-            Surface(color = Sand, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 84.dp)) {
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(10.dp)) {
-                    val shown = e.placed.map { q.tokens[it] }
-                    val text = if (shown.isEmpty()) "○ ".repeat(q.tokens.size.coerceAtMost(6))
-                    else shown.joinToString(if (g == Game.STEPS) "  ➜  " else if (lang == Lang.YUE) "" else " ") { it.glyph.ifEmpty { it.label(lang) } }
-                    Text(text, fontSize = 34.sp, textAlign = TextAlign.Center)
-                }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (q.pictures) Text(q.hero, fontSize = with(LocalDensity.current) { 44.dp.toSp() })
+                FitText(q.title.of(lang), 26f, 18f, Modifier.weight(1f).heightIn(max = 90.dp))
+                BigButton("", "🔊", soft = true, compact = true) { c.audio.play(null, q.title.of(lang), lang) }
+            }
+            Surface(color = Sand, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().height(80.dp)) {
+                val shown = e.placed.map { q.tokens[it] }
+                val text = if (shown.isEmpty()) "○ ".repeat(q.tokens.size.coerceAtMost(6))
+                else shown.joinToString(if (g == Game.STEPS) "  ›  " else if (lang == Lang.YUE) "" else " ") { if (q.pictures) Content.safeGlyph(it.glyph).ifEmpty { it.label(lang) } else it.label(lang) }
+                FitText(text, 34f, 16f, Modifier.padding(10.dp))
             }
             if (e.complete) Praise(c, lang)
             else {
-                val per = if (g == Game.STEPS) 1 else 2
-                e.tiles.withIndex().toList().chunked(per).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                        row.forEach { (pos, tok) ->
-                            val used = tok in e.placed
-                            val cell = q.tokens[tok]
-                            Surface(
-                                onClick = { if (TapGuard.ok()) { if (e.tap(pos)) hint = null; save(); tick++ } }, enabled = !used,
-                                shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = if (hint == pos) Gold else if (used) Sand else Pal.Card,
-                                modifier = Modifier.weight(1f).heightIn(min = (76f * LocalAccess.current.tileScale).dp),
-                            ) {
-                                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    if (cell.glyph.isNotEmpty()) Text(cell.glyph, fontSize = 34.sp)
-                                    if (!LocalAccess.current.audioOnly || cell.glyph.isEmpty()) Text(cell.label(lang), fontSize = if (g == Game.STEPS) 22.sp else 28.sp)
+                // columns so that no more than three rows are needed (nothing scrolls, tiles stay big)
+                val n = e.tiles.size
+                val per = if (g == Game.STEPS) (if (n > 4) 2 else 1) else (if (n > 6) 3 else 2)
+                val rows = e.tiles.withIndex().toList().chunked(per)
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                    val h = ((maxHeight - 10.dp * (rows.size - 1)) / rows.size).coerceIn(52.dp, (76f * LocalAccess.current.tileScale).dp.coerceAtLeast(52.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        rows.forEach { row ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                                row.forEach { (pos, tok) ->
+                                    val used = tok in e.placed
+                                    val cell = q.tokens[tok]
+                                    Surface(
+                                        onClick = { if (TapGuard.ok()) { if (e.tap(pos)) hint = null; save(); tick++ } }, enabled = !used,
+                                        shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(if (hint == pos) 3.dp else 1.5.dp, if (hint == pos) Pal.Ink else Pal.Line),
+                                        color = if (hint == pos) Gold else if (used) Sand else Pal.Card,
+                                        modifier = Modifier.weight(1f).height(h),
+                                    ) {
+                                        Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                            if (q.pictures && cell.glyph.isNotEmpty()) Glyph(cell.glyph, (h * 0.55f).coerceAtMost(40.dp))
+                                            if (!audioOnly || cell.glyph.isEmpty() || !q.pictures) FitText(cell.label(lang), if (g == Game.STEPS) 22f else 28f, 16f, Modifier.weight(1f).fillMaxHeight(), align = TextAlign.Start)
+                                        }
+                                    }
                                 }
+                                if (row.size < per) Spacer(Modifier.weight(1f))
                             }
                         }
                     }
                 }
+                // a tile that does not fit just springs back, with a gentle word
+                if (e.slipped) Text(if (lang == Lang.YUE) "試吓第二個" else "Try another one", fontSize = 22.sp)
                 HandRow(10.dp) {
-                    BigButton(c.uiText("undo", lang), "↩️", Modifier.weight(1f), soft = true) { e.undo(); tick++ }
-                    BigButton(c.uiText("hint", lang), "💡", Modifier.weight(1f), soft = true) { hint = e.hint(); tick++ }
+                    BigButton(c.uiText("undo", lang), "↩️", Modifier.weight(1f), soft = true, compact = true) { e.undo(); tick++ }
+                    BigButton(c.uiText("hint", lang), "💡", Modifier.weight(1f), soft = true, compact = true) { hint = e.hint(); tick++ }
                 }
             }
         }
@@ -444,27 +676,35 @@ private fun coachFor(h: Hint): String = "wait 10 to 15 seconds first. Next hint:
     if (e.finished) { LaunchedEffect(Unit) { e.close(); save() }; DoneScreen(c, lang, onExit); return }
     val peeking = e.peekFirst && peekDone != e.asked
     val photos = remember(e.cards) { e.cards.all { hasPic(c, it) } }
+    val title = if (peeking) (if (lang == Lang.YUE) "記住佢哋" else "Remember them") else (if (lang == Lang.YUE) "搵一對" else "Find the pairs")
     LaunchedEffect(e.asked) { if (e.peekFirst) { delay(2500); peekDone = e.asked } }
+    LaunchedEffect(e.asked, peeking) { c.audio.play(null, title, lang) }
     key(tick) {
         if (e.needsTurnBack) LaunchedEffect(Unit) { delay(1200); e.turnBack(); tick++ }
         if (e.roundComplete) LaunchedEffect(Unit) { delay(1600); e.nextRound(); save(); tick++ }
-        Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             TopBar(c.uiText("stop", lang), leave, c.uiText("tired", lang), leave)
             Dots(e.asked, e.rounds)
-            Text(if (peeking) (if (lang == Lang.YUE) "記住佢哋" else "Remember them") else (if (lang == Lang.YUE) "搵一對" else "Find the pairs"), fontSize = 28.sp)
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val cols = e.cols
-                val w = ((maxWidth - 12.dp * (cols - 1)) / cols).coerceAtMost(104.dp)
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+            Text(title, fontSize = 28.sp)
+            // cards sized to the space left (width and height), so twelve pairs fit without clipping
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                val cols = e.cols; val rows = (e.cards.size + cols - 1) / cols
+                val w = minOf((maxWidth - 10.dp * (cols - 1)) / cols, (maxHeight - 10.dp * (rows - 1)) / rows, 104.dp)
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     e.cards.withIndex().toList().chunked(cols).forEach { row ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             row.forEach { (i, cell) ->
                                 val up = peeking || i in e.faceUp || i in e.matched
                                 val done = i in e.matched
                                 Surface(
-                                    onClick = { if (TapGuard.ok() && !peeking) { e.flip(i); tick++ } }, enabled = !up && !e.roundComplete,
-                                    shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = if (done) BlueSoft else if (up) Color.White else Blue, contentColor = if (done || up) Pal.Ink else Color.White, modifier = Modifier.size(w),
-                                ) { Box(contentAlignment = Alignment.Center) { if (up && photos) Pic(c, Content.pictureId(cell.key), w - 8.dp) else Text(if (up) cell.glyph else "?", fontSize = (w.value * 0.5f).sp, color = if (up) Ink else Pal.Card) } }
+                                    onClick = { if (TapGuard.ok() && !peeking) { if (e.flip(i) != PairsEngine.Flip.IGNORED) c.audio.play(null, cell.label(lang), lang); tick++ } }, enabled = !up && !e.roundComplete,
+                                    shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(if (done) 3.dp else 1.5.dp, if (done) Pal.Ink else Pal.Line),
+                                    color = if (done) BlueSoft else if (up) Color.White else Blue, contentColor = if (done || up) Pal.Ink else Color.White, modifier = Modifier.size(w),
+                                ) { Box(contentAlignment = Alignment.Center) {
+                                    if (up && photos) Pic(c, Content.pictureId(cell.key), w - 8.dp, fallback = Content.safeGlyph(cell.glyph))
+                                    else if (up) Glyph(cell.glyph, w * 0.6f)
+                                    else LineIcon("❓", w * 0.45f, Pal.Card, 2.2f)
+                                } }
                             }
                         }
                     }
@@ -484,14 +724,17 @@ private fun coachFor(h: Hint): String = "wait 10 to 15 seconds first. Next hint:
     val leave = { e.stop(); e.close(); save(); onExit() }
     BackHandler { leave() }
     if (e.finished) { LaunchedEffect(Unit) { e.close(); save() }; DoneScreen(c, lang, onExit); return }
+    val prompt = if (lang == Lang.YUE) "搵晒呢啲：" else "Find all of these:"
+    LaunchedEffect(e.asked) { c.audio.play(null, prompt, lang) }
     key(tick) {
         if (e.roundComplete) LaunchedEffect(Unit) { delay(1600); e.nextRound(); save(); tick++ }
         Column(Modifier.fillMaxSize().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             TopBar(c.uiText("stop", lang), leave, c.uiText("tired", lang), leave)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(if (lang == Lang.YUE) "搵晒呢啲：" else "Find all of these:", fontSize = 22.sp)
-                Text(e.targetGlyph, fontSize = 48.sp)
-                Text("${e.found.size}/${e.targetCount}", fontSize = 24.sp)
+            // the prompt wraps on its own; the picture and the count keep their place
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                FitText(prompt, 22f, 16f, Modifier.weight(1f).heightIn(max = 64.dp), align = TextAlign.Start)
+                Glyph(e.targetGlyph, 44.dp)
+                Text("${e.found.size}/${e.targetCount}", fontSize = 22.sp)
             }
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 val cols = e.cols
@@ -503,8 +746,10 @@ private fun coachFor(h: Hint): String = "wait 10 to 15 seconds first. Next hint:
                         e.glyphs.withIndex().toList().chunked(cols).forEach { row ->
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 row.forEach { (i, gl) ->
-                                    Surface(onClick = { if (TapGuard.ok()) { e.tap(i); save(); tick++ } }, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = if (i in e.found) BlueSoft else Pal.Card, modifier = Modifier.size(w)) {
-                                        Box(contentAlignment = Alignment.Center) { Text(gl, fontSize = (w.value * 0.55f).sp) }
+                                    val hit = i in e.found
+                                    Surface(onClick = { if (TapGuard.ok()) { e.tap(i); save(); tick++ } }, shape = RoundedCornerShape(14.dp),
+                                        border = androidx.compose.foundation.BorderStroke(if (hit) 3.dp else 1.5.dp, if (hit) Pal.Ink else Pal.Line), color = if (hit) BlueSoft else Pal.Card, modifier = Modifier.size(w)) {
+                                        Box(contentAlignment = Alignment.Center) { Glyph(gl, w * 0.62f) }
                                     }
                                 }
                             }
@@ -529,29 +774,35 @@ private fun coachFor(h: Hint): String = "wait 10 to 15 seconds first. Next hint:
     val leave = { e.stop(); e.close(); save(); onExit() }
     BackHandler { leave() }
     if (e.finished) { LaunchedEffect(Unit) { e.close(); save() }; DoneScreen(c, lang, onExit); return }
-    // play the pattern whenever a round starts or after a first slip
-    LaunchedEffect(e.pattern, replay) {
-        showing = true; delay(700)
+    val watch = if (lang == Lang.YUE) "睇住" else "Watch"; val yourTurn = if (lang == Lang.YUE) "輪到你" else "Your turn"
+    // play the pattern whenever a round starts (keyed on the round, so an equal pattern still plays) or after a first slip; said out loud too
+    LaunchedEffect(e.round, replay) {
+        showing = true; c.audio.play(null, watch, lang); delay(900)
         e.pattern.forEach { lit = it; delay(750); lit = -1; delay(250) }
-        showing = false
+        showing = false; c.audio.play(null, yourTurn, lang)
     }
     key(tick) {
         if (e.complete) LaunchedEffect(Unit) { delay(1400); e.next(); save(); tick++ }
-        Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             TopBar(c.uiText("stop", lang), leave, c.uiText("tired", lang), leave)
             Dots(e.asked, e.rounds)
-            Text(if (showing) (if (lang == Lang.YUE) "睇住" else "Watch") else (if (lang == Lang.YUE) "輪到你" else "Your turn"), fontSize = 30.sp)
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                LineIcon(if (showing) "👁" else "👆", 34.dp, Pal.Ink)
+                Text(if (showing) watch else yourTurn, fontSize = 30.sp, fontWeight = FontWeight.SemiBold)
+            }
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 val n = e.cols
-                val w = ((maxWidth - 12.dp * (n - 1)) / n).coerceAtMost(130.dp)
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                val w = minOf((maxWidth - 12.dp * (n - 1)) / n, (maxHeight - 12.dp * (n - 1)) / n, 130.dp)
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     (0 until e.cells).chunked(n).forEach { row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             row.forEach { i ->
+                                // the lit square: gold plus a thick ink outline and a dot, so colour is never the only cue
                                 Surface(
                                     onClick = { if (TapGuard.ok() && !showing) { val t = e.tap(i); save(); if (t == Tap.MISS) replay++; tick++ } }, enabled = !showing && !e.complete,
-                                    shape = RoundedCornerShape(20.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = if (lit == i) Gold else BlueSoft, modifier = Modifier.size(w),
-                                ) {}
+                                    shape = RoundedCornerShape(20.dp), border = androidx.compose.foundation.BorderStroke(if (lit == i) 5.dp else 1.5.dp, if (lit == i) Pal.Ink else Pal.Line),
+                                    color = if (lit == i) Gold else BlueSoft, modifier = Modifier.size(w),
+                                ) { if (lit == i) Box(contentAlignment = Alignment.Center) { Box(Modifier.size(w * 0.3f).clip(androidx.compose.foundation.shape.CircleShape).background(Pal.Ink)) } }
                             }
                         }
                     }
@@ -571,55 +822,82 @@ private fun coachFor(h: Hint): String = "wait 10 to 15 seconds first. Next hint:
     val leave = { e.stop(); e.close(); save(); onExit() }
     BackHandler { leave() }
     if (e.finished) { LaunchedEffect(Unit) { e.close(); save() }; DoneScreen(c, lang, onExit); return }
+    val sc = e.scenes
+    val h = e.hints
+    // the instruction is said when a scene appears; each prompt once, when the hint asks for it (not again on every tap)
+    LaunchedEffect(sc) { c.audio.play(null, e.instruction.of(lang), lang) }
+    LaunchedEffect(sc, h) { e.prompts.take(h).lastOrNull()?.let { c.audio.play(null, it.of(lang), lang) } }
     key(tick) {
-        val sc = e.scenes
-        Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             TopBar(c.uiText("stop", lang), leave, c.uiText("tired", lang), leave)
             Dots(e.asked, e.total)
-            Text(if (lang == Lang.YUE) "講吓發生咩事" else "Tell me what is happening", fontSize = 28.sp, textAlign = TextAlign.Center)
-            sc.forEach { s -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { s.strip.forEach { CellTile(it, lang, 88.dp, false) } } }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                FitText(e.instruction.of(lang), 28f, 18f, Modifier.weight(1f).heightIn(max = 80.dp))
+                BigButton("", "🔊", soft = true, compact = true) { c.audio.play(null, e.instruction.of(lang), lang) }
+            }
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                val tile = minOf(96.dp, (maxWidth - 16.dp) / 3, (maxHeight - 8.dp * (sc.size - 1)) / sc.size.coerceAtLeast(1))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    sc.forEach { s -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { s.strip.forEach { CellTile(it, lang, tile, false, c = c) } } }
+                }
+            }
             // feature prompts first (questions only), then the words, then the model sentence
-            val h = e.hints
-            e.prompts.take(h).lastOrNull()?.let { q ->
-                Text(q.of(lang), fontSize = 30.sp, textAlign = TextAlign.Center, color = Pal.Ink)
-                LaunchedEffect(h) { c.audio.play(null, q.of(lang), lang) }
-            }
+            e.prompts.take(h).lastOrNull()?.let { q -> Text(q.of(lang), fontSize = 28.sp, textAlign = TextAlign.Center, color = Pal.Ink) }
             if (e.reveals >= 1) {
-                Text("${sc[0].who.glyph} " + (if (lang == Lang.YUE) sc[0].who.yue else "the ${sc[0].who.en}"), fontSize = 26.sp)
-                Text(sc.joinToString("  ") { s -> s.obj.glyph + " " + s.obj.label(lang) + "  " + s.place.glyph + " " + s.place.label(lang) }, fontSize = 24.sp, textAlign = TextAlign.Center)
+                // every person and every thing, scene by scene
+                val words = sc.joinToString(if (lang == Lang.YUE) "；" else "; ") { s -> (if (lang == Lang.YUE) s.who.yue else "the ${s.who.en}") + "  " + s.obj.label(lang) + "  " + s.place.label(lang) }
+                FitText(words, 24f, 16f, Modifier.fillMaxWidth().heightIn(max = 90.dp))
             }
-            if (e.reveals >= 2) {
-                Text(e.sentence.of(lang), fontSize = 28.sp, textAlign = TextAlign.Center)
-                BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.audio.play(null, e.sentence.of(lang), lang) }
+            if (e.reveals >= 2) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                FitText(e.sentence.of(lang), 26f, 16f, Modifier.weight(1f).heightIn(max = 110.dp))
+                BigButton("", "🔊", soft = true, compact = true) { c.audio.play(null, e.sentence.of(lang), lang) }
             }
-            if (c.store.carerPresent && h < e.maxHints) Text("Carer: wait 10 to 15 seconds, then tap Hint for the next question. Questions first, words only after.", fontSize = 15.sp, color = CarerInk, textAlign = TextAlign.Center)
-            if (h < e.maxHints) BigButton(c.uiText("hint", lang), "💡", soft = true, modifier = Modifier.fillMaxWidth()) { e.hint(); tick++ }
+            if (c.store.carerPresent && h < e.maxHints) Text(if (lang == Lang.YUE) "照顧者：先等10至15秒，再㩒提示睇下一條問題。先問問題，之後先畀字。" else "Carer: wait 10 to 15 seconds, then tap Hint for the next question. Questions first, words only after.",
+                fontSize = 16.sp, color = CarerInk, textAlign = TextAlign.Center)
+            if (h < e.maxHints) BigButton(c.uiText("hint", lang), "💡", soft = true, compact = true, modifier = Modifier.fillMaxWidth()) { e.hint(); tick++ }
             HandRow(8.dp) {
-                BigButton(c.uiText("self.got", lang), modifier = Modifier.weight(1f)) { e.rate(DescribeEngine.Rating.GOT_IT); save(); tick++ }
-                BigButton(c.uiText("self.near", lang), modifier = Modifier.weight(1f), soft = true) { e.rate(DescribeEngine.Rating.NEARLY); save(); tick++ }
-                BigButton(c.uiText("self.not", lang), modifier = Modifier.weight(1f), soft = true) { e.rate(DescribeEngine.Rating.NOT_YET); save(); tick++ }
+                BigButton(c.uiText("self.got", lang), modifier = Modifier.weight(1f), compact = true) { e.rate(DescribeEngine.Rating.GOT_IT); save(); tick++ }
+                BigButton(c.uiText("self.near", lang), modifier = Modifier.weight(1f), soft = true, compact = true) { e.rate(DescribeEngine.Rating.NEARLY); save(); tick++ }
+                BigButton(c.uiText("self.not", lang), modifier = Modifier.weight(1f), soft = true, compact = true) { e.rate(DescribeEngine.Rating.NOT_YET); save(); tick++ }
             }
         }
     }
 }
 
-// ---------------------------------------------------------------- writing
+// ---------------------------------------------------------------- content stores
 
-/** The content pack's language tables (sentences, questions, role-plays, passages, links), read once from assets/pack.json; null if it cannot be read, and the games fall back to their own generated content. */
+/**
+ * The content pack's language tables (sentences, questions, role-plays, passages, links), read once from assets/pack.json, with the word network.
+ * Loading is synchronised (the hub loads it on an IO thread; the maps screen may ask from another), so it is parsed once; null if it cannot be read,
+ * and the games fall back to their own generated content.
+ */
 object PackStore {
-    private var cache: PackContent? = null
-    fun get(ctx: Context): PackContent? = cache ?: runCatching {
-        PackContent.parse(ctx.assets.open("pack.json").bufferedReader().use { it.readText() }).also { pc ->
-            pc.network = runCatching { WordNetwork.parse(ctx.assets.open("network.tsv").bufferedReader().use { it.readText() }) }.getOrNull()   // optional: without it the games use the 220 hand links
+    @Volatile private var cache: PackContent? = null
+    @Volatile private var tried = false
+    private val lock = Any()
+    fun get(ctx: Context): PackContent? {
+        if (tried) return cache
+        synchronized(lock) {
+            if (!tried) {
+                cache = runCatching {
+                    PackContent.parse(ctx.assets.open("pack.json").bufferedReader().use { it.readText() }).also { pc ->
+                        pc.network = runCatching { WordNetwork.parse(ctx.assets.open("network.tsv").bufferedReader().use { it.readText() }) }.getOrNull()   // optional: without it the games use the 220 hand links
+                    }
+                }.getOrNull()
+                tried = true
+            }
+            return cache
         }
-    }.getOrNull().also { cache = it }
+    }
 }
 
 /** Stroke outlines for Traditional Chinese, read once from assets/strokes.txt (Make Me a Hanzi, Arphic Public License; see docs/writing.md). */
 object GlyphStore {
-    private var cache: Map<String, GlyphData>? = null
-    fun hanzi(ctx: Context): Map<String, GlyphData> = cache ?: runCatching { Strokes.parse(ctx.assets.open("strokes.txt").bufferedReader().use { it.readText() }) }.getOrDefault(emptyMap()).also { cache = it }
+    @Volatile private var cache: Map<String, GlyphData>? = null
+    fun hanzi(ctx: Context): Map<String, GlyphData> = cache ?: synchronized(this) { cache ?: runCatching { Strokes.parse(ctx.assets.open("strokes.txt").bufferedReader().use { it.readText() }) }.getOrDefault(emptyMap()).also { cache = it } }
 }
+
+// ---------------------------------------------------------------- writing
 
 private fun writeItems(c: Ctx, lang: Lang): List<WriteItem> = c.practiceIds().mapNotNull { id ->
     val b = c.bank.find(id) ?: return@mapNotNull null
@@ -647,47 +925,59 @@ private fun DrawScope.drawGlyph(g: GlyphData, paths: List<Path>, which: Collecti
     var tick by remember { mutableIntStateOf(0) }
     var flash by remember { mutableIntStateOf(-1) }       // stroke just filled in for the person
     var showModel by remember { mutableStateOf(false) }
+    var held by remember { mutableStateOf<GlyphData?>(null) }   // a finished character stays on screen a moment before the next one
     var boxPx by remember { mutableIntStateOf(1) }
     val pts = remember { mutableStateListOf<Offset>() }
     fun save() = c.store.append(e.drainLog())
     val leave = { e.stop(); e.close(); save(); onExit() }
     BackHandler { leave() }
+    if (e.noWords) { NothingYet(c, lang, "未有字可以寫。照顧者可以喺字庫揀啲字。", "There are no words to write yet. The carer can choose words in the word library.", onExit); return }
     if (e.finished) { LaunchedEffect(Unit) { e.close(); save() }; DoneScreen(c, lang, onExit); return }
     val q = e.current()!!
+    // the word is said in the language being written (Chinese characters are read in Cantonese, letters in English)
+    fun sayWord() = c.say(q.item.concept, script)
     // copy and recall: after writing from memory, say the word (rated, never scored as accuracy)
     if (e.sayPending) {
         Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
             TopBar(c.uiText("stop", lang), leave, c.uiText("tired", lang), leave)
             Dots(e.asked, total)
-            Pic(c, q.item.concept, 220.dp)
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { Pic(c, q.item.concept, minOf(220.dp, maxHeight, maxWidth)) }
             Text(if (lang == Lang.YUE) "而家講出嚟" else "Now say it", fontSize = 30.sp, textAlign = TextAlign.Center)
-            Text(q.item.text, fontSize = 40.sp)
-            BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.say(q.item.concept, lang) }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(q.item.text, fontSize = 40.sp)
+                BigButton("", "🔊", soft = true, compact = true) { sayWord() }
+            }
             val rater = if (c.store.carerPresent) "carer" else "self"
             HandRow(8.dp) {
-                BigButton(c.uiText("self.got", lang), modifier = Modifier.weight(1f)) { e.sayRated("GOT_IT", rater); save(); tick++ }
-                BigButton(c.uiText("self.near", lang), modifier = Modifier.weight(1f), soft = true) { e.sayRated("NEARLY", rater); save(); tick++ }
-                BigButton(c.uiText("self.not", lang), modifier = Modifier.weight(1f), soft = true) { e.sayRated("NOT_YET", rater); save(); tick++ }
+                BigButton(c.uiText("self.got", lang), modifier = Modifier.weight(1f), compact = true) { e.sayRated("GOT_IT", rater); save(); tick++ }
+                BigButton(c.uiText("self.near", lang), modifier = Modifier.weight(1f), soft = true, compact = true) { e.sayRated("NEARLY", rater); save(); tick++ }
+                BigButton(c.uiText("self.not", lang), modifier = Modifier.weight(1f), soft = true, compact = true) { e.sayRated("NOT_YET", rater); save(); tick++ }
             }
         }
         return
     }
     val g = e.glyph!!
-    val paths = remember(g.ch, lang) { g.paths.map { d -> PathParser().parsePathString(d).toPath() } }
+    val shownGlyph = held ?: g
+    val paths = remember(shownGlyph.ch, script) { shownGlyph.paths.map { d -> PathParser().parsePathString(d).toPath() } }
     fun submit(list: List<Pt>) {
+        val before = e.glyph
         val r = e.submit(list); pts.clear()
         when (r) {
             Write.HELPED -> { flash = e.drawn.lastOrNull() ?: -1 }
-            Write.WORD_DONE -> { c.say(q.item.concept, lang) }
+            Write.CHAR_DONE -> { held = before }
+            Write.WORD_DONE -> { sayWord() }
             else -> {}
         }
         save(); tick++
     }
-    LaunchedEffect(q) { c.say(q.item.concept, lang) }
+    // the word is said when it first appears; the CART copies of the same word do not say it again (it was just said when the copy was finished)
+    LaunchedEffect(q) { if (!(cart && e.cartStep in 1..3)) sayWord() }
+    LaunchedEffect(held) { if (held != null) { delay(700); held = null } }
     key(tick, q) {
         if (flash >= 0) LaunchedEffect(flash, tick) { delay(700); flash = -1 }
         if (showModel) LaunchedEffect(showModel) { delay(2200); showModel = false }
         if (e.wordComplete) LaunchedEffect(Unit) { delay(1600); e.next(); save(); tick++ }
+        val listening = !e.wordComplete && held == null
         Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             TopBar(c.uiText("stop", lang), leave, c.uiText("tired", lang), leave)
             Dots(e.asked, total)
@@ -697,26 +987,28 @@ private fun DrawScope.drawGlyph(g: GlyphData, paths: List<Path>, which: Collecti
                 Column {
                     val hint = if (script == Lang.YUE && q.mode != WriteMode.RECALL) c.jyutpingOf(q.item.concept) else if (q.mode != WriteMode.RECALL) q.item.text else null
                     if (hint != null) Text(hint, fontSize = 26.sp) else Text("○".repeat(q.glyphs.size - e.charIndex), fontSize = 26.sp)
-                    BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.say(q.item.concept, lang) }
+                    BigButton(c.uiText("listen", lang), "🔊", soft = true, compact = true) { sayWord() }
                 }
             }
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 val side = minOf(maxWidth, maxHeight, 380.dp)
                 Surface(shape = RoundedCornerShape(20.dp), color = Color.White, modifier = Modifier.size(side)) {
-                    Canvas(
-                        Modifier.fillMaxSize().onSizeChanged { boxPx = it.width.coerceAtLeast(1) }
-                            .pointerInput(tick) { detectTapGestures { o -> submit(listOf(Pt(o.x.toDouble() / boxPx, o.y.toDouble() / boxPx))) } }
-                            .pointerInput(tick) {
-                                detectDragGestures(
-                                    onDragStart = { o -> pts.clear(); pts.add(o) },
-                                    onDrag = { ch, _ -> pts.add(ch.position) },
-                                    onDragEnd = { submit(pts.map { Pt(it.x.toDouble() / boxPx, it.y.toDouble() / boxPx) }) },
-                                    onDragCancel = { pts.clear() },
-                                )
-                            },
-                    ) {
+                    // input is switched off while a finished character is shown and once the word is done (a stray tap used to crash)
+                    val input = if (!listening) Modifier else Modifier
+                        .pointerInput(tick) { detectTapGestures { o -> submit(listOf(Pt(o.x.toDouble() / boxPx, o.y.toDouble() / boxPx))) } }
+                        .pointerInput(tick) {
+                            detectDragGestures(
+                                onDragStart = { o -> pts.clear(); pts.add(o) },
+                                onDrag = { ch, _ -> pts.add(ch.position) },
+                                onDragEnd = { submit(pts.map { Pt(it.x.toDouble() / boxPx, it.y.toDouble() / boxPx) }) },
+                                onDragCancel = { pts.clear() },
+                            )
+                        }
+                    Canvas(Modifier.fillMaxSize().onSizeChanged { boxPx = it.width.coerceAtLeast(1) }.then(input)) {
                         val w = size.minDimension
                         drawLine(Sand, Offset(w / 2, 0f), Offset(w / 2, w), 2f); drawLine(Sand, Offset(0f, w / 2), Offset(w, w / 2), 2f)
+                        val h0 = held
+                        if (h0 != null) { drawGlyph(h0, paths, h0.medians.indices.toList(), Ink, 1f); return@Canvas }
                         val all = g.medians.indices.toList()
                         val modelVisible = q.mode != WriteMode.RECALL || showModel
                         if (modelVisible) drawGlyph(g, paths, all, Ink, if (q.mode == WriteMode.TRACE) 0.18f else 0.12f)
@@ -728,7 +1020,7 @@ private fun DrawScope.drawGlyph(g: GlyphData, paths: List<Path>, which: Collecti
                 }
             }
             if (e.wordComplete) Praise(c, lang)
-            else if (q.mode == WriteMode.RECALL) BigButton(c.uiText("showme", lang), "👁️", soft = true) { e.hint(); showModel = true; tick++ }
+            else if (q.mode == WriteMode.RECALL) BigButton(c.uiText("showme", lang), "👁️", soft = true, compact = true) { e.hint(); showModel = true; tick++ }
             else Text(if (q.glyphs.size > 1) "${e.charIndex + 1}/${q.glyphs.size}" else " ", fontSize = 20.sp)
         }
     }
@@ -754,61 +1046,61 @@ private fun levelEvent(c: Ctx, g: Game, level: Int) = "{\"type\":\"gamelevel\",\
     var ver by remember { mutableIntStateOf(0) }
     val summary = remember(ver) { GameLog.summary(c.log).associateBy { it.game } }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Switch off any game that is not suitable. Levels adapt by themselves and are remembered per game. These are practice tasks; do not expect them to improve daily-life ability unless they resemble what the person needs to do.", fontSize = 14.sp)
+        Text("Switch off any game that is not suitable. Levels adapt by themselves and are remembered per game. These are practice tasks; do not expect them to improve daily-life ability unless they resemble what the person needs to do.", fontSize = 16.sp)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Money in:", fontSize = 15.sp)
+            Text("Money in:", fontSize = 16.sp)
             Currency.values().forEach { k ->
                 if (k == cur) Button(onClick = {}) { Text(k.name) } else OutlinedButton(onClick = { cur = k; gs.currency = k }) { Text(k.name) }
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            Text("Bold left-edge bar in Find them (left-side neglect)", fontSize = 15.sp, modifier = Modifier.weight(1f))
+            Text("Bold left-edge bar in Find them (left-side neglect)", fontSize = 16.sp, modifier = Modifier.weight(1f))
             Switch(checked = cue, onCheckedChange = { cue = it; gs.leftCue = it })
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            Text("Gentle mode: two choices only (for severe difficulty)", fontSize = 15.sp, modifier = Modifier.weight(1f))
+            Text("Gentle mode: two choices only (for severe difficulty)", fontSize = 16.sp, modifier = Modifier.weight(1f))
             Switch(checked = gentle, onCheckedChange = { gentle = it; gs.gentle = it })
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            Text("Word-meaning activities in Cantonese: allow wording not yet checked by a native speaker (Tell me about it, Which words fit, Which word, What belongs, Which go together, Who does what, Missing letter)", fontSize = 15.sp, modifier = Modifier.weight(1f))
+            Text("Word-meaning activities in Cantonese: allow wording not yet checked by a native speaker (Tell me about it, Which words fit, Which word, What belongs, Which go together, Who does what, Missing letter)", fontSize = 16.sp, modifier = Modifier.weight(1f))
             Switch(checked = unchecked, onCheckedChange = { unchecked = it; gs.allowUncheckedYue = it })
         }
         FlowRow(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Hints:", fontSize = 15.sp, modifier = Modifier.align(Alignment.CenterVertically))
+            Text("Hints:", fontSize = 16.sp, modifier = Modifier.align(Alignment.CenterVertically))
             listOf("AUTO" to "Build up (language), fade (memory)", "LEAST" to "Always build up", "MOST" to "Always start helped").forEach { (k, label) ->
-                if (k == hm) Button(onClick = {}) { Text(label, fontSize = 13.sp) } else OutlinedButton(onClick = { hm = k; gs.hintMode = k }) { Text(label, fontSize = 13.sp) }
+                if (k == hm) Button(onClick = {}) { Text(label, fontSize = 16.sp) } else OutlinedButton(onClick = { hm = k; gs.hintMode = k }) { Text(label, fontSize = 16.sp) }
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Wait before the Hint button is shown more strongly: ${hd}s", fontSize = 15.sp, modifier = Modifier.weight(1f))
+            Text("Wait before the Hint button is shown more strongly: ${hd}s", fontSize = 16.sp, modifier = Modifier.weight(1f))
             TextButton(onClick = { if (hd > 5) { hd -= 5; gs.hintDelaySec = hd } }) { Text("−", fontSize = 20.sp) }
             TextButton(onClick = { if (hd < 60) { hd += 5; gs.hintDelaySec = hd } }) { Text("+", fontSize = 20.sp) }
         }
-        Text("Levels go up only on answers given without hints. A spoken answer (Say it, Say why, Name more) is rated by you or the person and kept apart from right/wrong.", fontSize = 13.sp)
+        Text("Levels go up only on answers given without hints. A spoken answer (Say it, Say why, Name more) is rated by you or the person and kept apart from right/wrong.", fontSize = 16.sp)
         FlowRow(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Writing in:", fontSize = 15.sp, modifier = Modifier.align(Alignment.CenterVertically))
+            Text("Writing in:", fontSize = 16.sp, modifier = Modifier.align(Alignment.CenterVertically))
             listOf("AUTO" to "Patient's", "YUE" to "Chinese", "EN" to "English").forEach { (k, label) ->
-                if (k == wl) Button(onClick = {}) { Text(label, fontSize = 13.sp) } else OutlinedButton(onClick = { wl = k; gs.writeLang = k }) { Text(label, fontSize = 13.sp) }
+                if (k == wl) Button(onClick = {}) { Text(label, fontSize = 16.sp) } else OutlinedButton(onClick = { wl = k; gs.writeLang = k }) { Text(label, fontSize = 16.sp) }
             }
         }
         HorizontalDivider()
         Section.values().forEach { sec ->
-            Text(sec.title.en, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
+            Text(sec.title.en, fontSize = 16.sp, modifier = Modifier.padding(top = 6.dp))
             Game.values().filter { it.section == sec }.forEach { g ->
                 val s = summary[g]
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                     Column(Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            if (hasLineIcon(g.emoji)) LineIcon(g.emoji, 22.dp, Pal.TealDeep) else Text(g.emoji, fontSize = 18.sp)
+                            LineIcon(gameIcon(g), 22.dp, Pal.TealDeep)
                             Text(g.title.en, fontSize = 16.sp)
                         }
-                        if (s != null && s.questions > 0) Text("Level ${s.level}/${g.maxLevel} · ${s.sessions} sessions · ${s.recentPercent}% · ${s.note}" + (if (s.leftSec != null && s.rightSec != null) " · L %.1fs R %.1fs".format(s.leftSec, s.rightSec) else ""), fontSize = 12.sp)
-                        else Text("Not played yet", fontSize = 12.sp)
+                        if (s != null && s.questions > 0) Text("Level ${s.level}/${g.maxLevel} · ${s.sessions} sessions · ${s.recentPercent}% · ${s.note}" + (if (s.leftSec != null && s.rightSec != null) " · L %.1fs R %.1fs".format(s.leftSec, s.rightSec) else ""), fontSize = 16.sp)
+                        else Text("Not played yet", fontSize = 16.sp)
                     }
                     val lv = (summary[g]?.level ?: 1)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TextButton(onClick = { if (lv > 1) { c.store.append(listOf(levelEvent(c, g, lv - 1))); ver++ } }) { Text("−", fontSize = 20.sp) }
-                        Text("L$lv", fontSize = 15.sp)
+                        Text("L$lv", fontSize = 16.sp)
                         TextButton(onClick = { if (lv < g.maxLevel) { c.store.append(listOf(levelEvent(c, g, lv + 1))); ver++ } }) { Text("+", fontSize = 20.sp) }
                     }
                     Switch(checked = g !in off, onCheckedChange = { on -> off = if (on) off - g else off + g; gs.disabled = off })
@@ -820,42 +1112,66 @@ private fun levelEvent(c: Ctx, g: Game, level: Int) = "{\"type\":\"gamelevel\",\
 
 // ---------------------------------------------------------------- PACE (Together only)
 
-/** Get it across: the sender sees a hidden picture and gets it across any way they can; the other guesses. Rates the message, not the word. */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+/** Get it across: the sender sees a hidden picture and gets it across any way they can; the other guesses. Rates the message, not the word. One screen, no scrolling. */
 @Composable fun PaceScreen(c: Ctx, lang: Lang, onExit: () -> Unit, total: Int = 8) {
     val e = remember { PaceEngine(lang, c.practiceIds(), total, seed(), { c.now() }, UUID.randomUUID().toString()) }
     var tick by remember { mutableIntStateOf(0) }
     var ways by remember { mutableStateOf(setOf<PaceEngine.Way>()) }
+    var rating by remember { mutableStateOf(false) }
     fun save() = c.store.append(e.drainLog())
     val leave = { e.stop(); e.close(); save(); onExit() }
     BackHandler { leave() }
+    val yue = lang == Lang.YUE
+    if (e.turn == 0 && e.card == null) { NothingYet(c, lang, "未有圖可以用。照顧者可以喺字庫揀啲字。", "There are no pictures to use yet. The carer can choose words in the word library.", onExit); return }
     if (e.finished) { LaunchedEffect(Unit) { e.close(); save() }; DoneScreen(c, lang, onExit); return }
     val card = e.card!!
     val person = e.sender == PaceEngine.Who.PERSON
     key(tick) {
-        Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             TopBar(c.uiText("stop", lang), leave, c.uiText("tired", lang), leave)
             Dots(e.turn, e.total)
-            Text(if (person) (if (lang == Lang.YUE) "到你：唔好俾人睇到" else "Your turn: keep it hidden") else (if (lang == Lang.YUE) "到照顧者：你嚟估" else "Carer's turn: you guess"), fontSize = 28.sp, textAlign = TextAlign.Center)
+            Text(if (person) (if (yue) "到你：唔好畀人睇到" else "Your turn: keep it hidden") else (if (yue) "到照顧者：佢做，你估" else "Carer's turn: they show it, you guess"), fontSize = 26.sp, textAlign = TextAlign.Center)
             if (!e.revealed) {
-                Surface(shape = RoundedCornerShape(26.dp), color = Pal.ClaySoft, modifier = Modifier.size(220.dp)) {}
-                BigButton(if (lang == Lang.YUE) "睇張圖" else "Look at the picture", "👁️", modifier = Modifier.fillMaxWidth()) { e.reveal(); tick++ }
-                Text("Carer: " + (if (person) "look away while they look. Then they get it across any way: saying, gesture, drawing, writing or pointing. Guess out loud and ask yes/no questions." else "take the phone and keep the picture hidden. Get it across using more than speech (gesture, draw, write), so they see other ways work."), fontSize = 15.sp, color = CarerInk, textAlign = TextAlign.Center)
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Surface(shape = RoundedCornerShape(26.dp), color = Pal.ClaySoft, modifier = Modifier.size(minOf(160.dp, maxHeight, maxWidth))) { Box(contentAlignment = Alignment.Center) { LineIcon("❓", 56.dp, Pal.Ink) } }
+                }
+                Text(if (person) (if (yue) "照顧者：佢睇嗰陣望第二邊。佢可以講、做手勢、畫、寫或者指；你大聲估，問佢係唔係。" else "Carer: look away while they look. They get it across any way: say, gesture, draw, write or point. Guess out loud; ask yes/no questions.")
+                    else (if (yue) "照顧者：拎住部電話，唔好畀佢睇到張圖。除咗講，仲要用手勢、畫或者寫，等佢見到其他方法都得。" else "Carer: hold the phone and keep the picture hidden. Use more than speech (gesture, draw, write), so they see other ways work."),
+                    fontSize = 16.sp, color = CarerInk, textAlign = TextAlign.Center)
+                BigButton(if (yue) "睇張圖" else "Look at the picture", "👁️", modifier = Modifier.fillMaxWidth()) { e.reveal(); tick++ }
+            } else if (!rating) {
+                // the sender keeps the picture in view while getting it across
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { Pic(c, card, minOf(220.dp, maxHeight, maxWidth)) }
+                Text(if (yue) "用任何方法：講、手勢、畫、寫、指" else "Any way: say, gesture, draw, write, point", fontSize = 18.sp, textAlign = TextAlign.Center)
+                BigButton(if (yue) "做完" else "We're done", "✓", modifier = Modifier.fillMaxWidth()) { rating = true; tick++ }
             } else {
-                Pic(c, card, 220.dp)
-                Text(if (lang == Lang.YUE) "用任何方法表達：講、做手勢、畫、寫、指" else "Get it across any way: say, gesture, draw, write, point", fontSize = 20.sp, textAlign = TextAlign.Center)
-                Text(if (lang == Lang.YUE) "用咗：" else "Used:", fontSize = 18.sp)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    PaceEngine.Way.values().forEach { w ->
-                        val label = when (w) { PaceEngine.Way.SAID -> "講 said"; PaceEngine.Way.GESTURE -> "手勢 gesture"; PaceEngine.Way.DREW -> "畫 drew"; PaceEngine.Way.WROTE -> "寫 wrote"; PaceEngine.Way.POINTED -> "指 pointed"; PaceEngine.Way.DESCRIBED -> "形容 described" }
-                        FilterChip(w in ways, { ways = if (w in ways) ways - w else ways + w; tick++ }, { Text(label, fontSize = 16.sp) })
+                // then the two of them say how it went: which ways were used, and whether it got across
+                Spacer(Modifier.weight(1f))
+                // the ways used: a fixed 3 x 2 grid, labels in one language
+                PaceEngine.Way.values().toList().chunked(3).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { w ->
+                            val label = when (w) {
+                                PaceEngine.Way.SAID -> if (yue) "講" else "Said"; PaceEngine.Way.GESTURE -> if (yue) "手勢" else "Gesture"; PaceEngine.Way.DREW -> if (yue) "畫" else "Drew"
+                                PaceEngine.Way.WROTE -> if (yue) "寫" else "Wrote"; PaceEngine.Way.POINTED -> if (yue) "指" else "Pointed"; PaceEngine.Way.DESCRIBED -> if (yue) "形容" else "Described"
+                            }
+                            val on = w in ways
+                            Surface(onClick = { ways = if (on) ways - w else ways + w; tick++ }, shape = RoundedCornerShape(16.dp), color = if (on) BlueSoft else Pal.Card,
+                                border = androidx.compose.foundation.BorderStroke(if (on) 3.dp else 1.5.dp, if (on) Pal.Ink else Pal.Line), modifier = Modifier.weight(1f).height(52.dp)) {
+                                Row(Modifier.padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                                    if (on) { LineIcon("✓", 20.dp, Pal.Ink, 2.4f); Spacer(Modifier.width(4.dp)) }
+                                    FitText(label, 18f, 16f, Modifier.weight(1f, fill = false))
+                                }
+                            }
+                        }
                     }
                 }
-                Text(if (lang == Lang.YUE) "傳達到未？" else "Did it get across?", fontSize = 22.sp)
-                HandRow(8.dp) {
-                    BigButton(if (lang == Lang.YUE) "一次就得" else "First try", modifier = Modifier.weight(1f)) { e.done(PaceEngine.Outcome.FIRST_TRY, ways); ways = emptySet(); save(); tick++ }
-                    BigButton(if (lang == Lang.YUE) "問完先得" else "After questions", modifier = Modifier.weight(1f), soft = true) { e.done(PaceEngine.Outcome.AFTER_QUESTIONS, ways); ways = emptySet(); save(); tick++ }
-                    BigButton(if (lang == Lang.YUE) "未得" else "Not yet", modifier = Modifier.weight(1f), soft = true) { e.done(PaceEngine.Outcome.NOT_YET, ways); ways = emptySet(); save(); tick++ }
+                Text(if (yue) "佢明唔明？" else "Did it get across?", fontSize = 22.sp)
+                // stacked, so long labels never wrap into each other
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    BigButton(if (yue) "一次就得" else "First try", modifier = Modifier.fillMaxWidth(), compact = true) { e.done(PaceEngine.Outcome.FIRST_TRY, ways); ways = emptySet(); rating = false; save(); tick++ }
+                    BigButton(if (yue) "問咗幾次先得" else "After questions", modifier = Modifier.fillMaxWidth(), soft = true, compact = true) { e.done(PaceEngine.Outcome.AFTER_QUESTIONS, ways); ways = emptySet(); rating = false; save(); tick++ }
+                    BigButton(if (yue) "未得" else "Not yet", modifier = Modifier.fillMaxWidth(), soft = true, compact = true) { e.done(PaceEngine.Outcome.NOT_YET, ways); ways = emptySet(); rating = false; save(); tick++ }
                 }
             }
         }

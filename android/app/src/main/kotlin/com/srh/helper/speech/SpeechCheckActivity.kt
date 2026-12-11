@@ -52,6 +52,8 @@ class SpeechCheckActivity : ComponentActivity() {
         var clip by remember { mutableStateOf<Audio?>(null) }
         var msg by remember { mutableStateOf("") }
         var saved by remember { mutableIntStateOf(0) }
+        // The word and language the clip was scored against, captured when listening starts (the label must never follow a later change).
+        var scored by remember { mutableStateOf<Pair<String, Lang>?>(null) }
         val (id, names) = words[idx % words.size]
         val shown = if (lang == Lang.YUE) names.first else names.second
 
@@ -60,25 +62,26 @@ class SpeechCheckActivity : ComponentActivity() {
         }
         fun go() {
             outcome = null; listening = true; level = -90.0
-            s.listen(Task(id, lang), cb = object : SpeechService.Callback {
+            val task = id to lang; scored = task
+            s.listen(Task(task.first, task.second), cb = object : SpeechService.Callback {
                 override fun onLevel(db: Double) { level = db }
                 override fun onOutcome(o: SpeechOutcome, clip0: Audio) { listening = false; outcome = o; clip = clip0 }
             })
         }
         val mic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) go() else msg = "Microphone permission is needed." }
         fun record(truth: String) {
-            val o = outcome ?: return; val c = clip ?: return
+            val o = outcome ?: return; val c = clip ?: return; val (sid, slang) = scored ?: return
             val dir = File(getExternalFilesDir(null), "clips"); dir.mkdirs()
             val name = "clip_${System.currentTimeMillis()}.wav"
             SpeechService.writeWav(File(dir, name), c)
-            File(dir, "clips.tsv").appendText(listOf(name, id, lang, truth, o.route, o.transcript, o.jyutping.orEmpty(), "%.2f".format(o.confidence), "%.2f".format(o.targetSim), o.reason).joinToString("\t") + "\n")
+            File(dir, "clips.tsv").appendText(listOf(name, sid, slang, truth, o.route, o.transcript, o.jyutping.orEmpty(), "%.2f".format(o.confidence), "%.2f".format(o.targetSim), o.reason).joinToString("\t") + "\n")
             saved++; outcome = null; idx++
         }
 
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Speech check", fontSize = 26.sp)
             Text(when (status) {
-                SpeechStatus.READY -> "Engine and model ready."
+                SpeechStatus.READY -> "Ready. " + recogniserText(s) + "."
                 SpeechStatus.NO_ENGINE -> "The sherpa-onnx library is not in this build. Put the .aar in android/app/libs and sync (docs/speech.md)."
                 SpeechStatus.NO_MODEL -> "No speech model on this phone yet. Push it with adb or tap Import model (docs/speech.md)."
                 SpeechStatus.NO_CHAR_TABLE -> "Character table missing."
@@ -86,9 +89,9 @@ class SpeechCheckActivity : ComponentActivity() {
             if (msg.isNotEmpty()) Text(msg)
             OutlinedButton(onClick = { importer.launch(null) }) { Text("Import model from a folder") }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = lang == Lang.YUE, onClick = { lang = Lang.YUE }, label = { Text("Cantonese") })
-                FilterChip(selected = lang == Lang.EN, onClick = { lang = Lang.EN }, label = { Text("English") })
-                OutlinedButton(onClick = { idx++; outcome = null }) { Text("Next word") }
+                FilterChip(selected = lang == Lang.YUE, enabled = !listening, onClick = { lang = Lang.YUE; outcome = null }, label = { Text("Cantonese") })
+                FilterChip(selected = lang == Lang.EN, enabled = !listening, onClick = { lang = Lang.EN; outcome = null }, label = { Text("English") })
+                OutlinedButton(enabled = !listening, onClick = { idx++; outcome = null }) { Text("Next word") }
             }
             Text(shown, fontSize = 48.sp)
             if (status == SpeechStatus.READY) {

@@ -67,6 +67,8 @@ class WordNetwork(val concepts: List<NetConcept>, val links: List<NetLink>, /** 
     }
 }
 
+/** Link types with only a forward wording: asked from the link's first word. */
+private val DIRECTED = setOf("cause_effect", "sequence", "action_object", "property")
 private fun promptFor(type: String, forward: Boolean): T = when (type) {
     "function" -> if (forward) T("佢係用嚟做乜嘢？", "What is it used for?") else T("邊樣嘢會用到佢？", "What is used for this?")
     "place" -> if (forward) T("喺邊度搵到佢？", "Where is it found?") else T("嗰度有乜嘢？", "What is found there?")
@@ -74,7 +76,7 @@ private fun promptFor(type: String, forward: Boolean): T = when (type) {
     "category" -> if (forward) T("佢屬於邊一類？", "What group is it in?") else T("邊個屬於呢一類？", "Which one belongs to this group?")
     "opposite" -> T("邊個係佢嘅相反？", "Which is the opposite?")
     "action_object" -> T("呢個同乜嘢配？", "What goes with this?")
-    "cause_effect" -> T("噉會引起乜嘢？", "What does this lead to?")
+    "cause_effect" -> T("噉會點？", "What happens then?")
     "sequence" -> T("跟住做乜嘢？", "What comes next?")
     "property" -> T("佢係點樣嘅？", "What is it like?")
     else -> T("邊個同佢最啱一齊？", "Which one goes with it best?")
@@ -92,7 +94,11 @@ fun WordNetwork.question(level: Int, rng: Random, cells: Map<String, Cell>, pict
         concepts[it.a].register != 'W' && concepts[it.b].register != 'W' }   // text tasks keep to words a Cantonese speaker is likely to say; written-only forms wait for a native check
     if (ok.isEmpty()) return null
     val l = ok[rng.nextInt(ok.size)]
-    val cueI = if (rng.nextBoolean()) l.a else l.b; val ansI = l.other(cueI)
+    // Only links made by hand, or written by Claude with confidence 0.75 or more, get a typed question ("Where is it found?"): in a hand check
+    // 30% of the machine links had the wrong type. Every other link is asked with the neutral "Which one goes with it best?".
+    val typed = l.humanMade || ('l' in l.src && l.conf >= 0.75)
+    // directed types read "a type b" and have no reverse wording (sad -> cry, not cry -> sad), so they are always asked from a
+    val cueI = if (typed && l.type in DIRECTED) l.a else if (rng.nextBoolean()) l.a else l.b; val ansI = l.other(cueI)
     val cue = cellOf(cueI)!!; val ans = cellOf(ansI)!!
     val n = when (level) { 1 -> 2; 2 -> 3; else -> 4 }
     val a = concepts[ansI]; val c0 = concepts[cueI]
@@ -115,7 +121,7 @@ fun WordNetwork.question(level: Int, rng: Random, cells: Map<String, Cell>, pict
     }
     if (wrong.size < n - 1) return null
     val opts = (wrong.map { cellOf(it)!! } + ans).shuffled(rng)
-    return PickQ(Game.LINK, level, promptFor(l.type, cueI == l.a), Stim.Big(cue), opts, listOf(opts.indexOf(ans)))
+    return PickQ(Game.LINK, level, if (typed) promptFor(l.type, cueI == l.a) else promptFor("", true), Stim.Big(cue), opts, listOf(opts.indexOf(ans)))
 }
 
 /**

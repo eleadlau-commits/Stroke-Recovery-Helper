@@ -5,7 +5,7 @@ import android.net.Uri
 import java.io.File
 
 /**
- * Where the speech model lives. The app has no INTERNET permission, so the model is put on the phone once, by either:
+ * Where the speech model lives. The app does not download it itself, so the model is put on the phone once, by either:
  *  1. adb push to  /sdcard/Android/data/com.srh.helper/files/models/sensevoice/   (see docs/speech.md), or
  *  2. "Import model" in the Speech check screen, which copies the same folder from the phone's storage into the app's private folder.
  * The folder holds model.int8.onnx and tokens.txt from sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09.

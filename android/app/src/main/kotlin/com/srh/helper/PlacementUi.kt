@@ -12,6 +12,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import srh.core.*
 import srh.placement.*
 import java.util.UUID
@@ -57,15 +59,15 @@ object PlacementLog {
     Column(Modifier.fillMaxSize().padding(20.dp).verticalScroll(rememberScrollState())) {
         Text("Placement assessment", fontSize = 22.sp)
         Spacer(Modifier.height(8.dp))
-        Text("About 10 to 15 minutes. Sit next to the patient with the phone between you. The patient sees pictures only; you see what to say and tap what happened. Each part stops early when it gets too hard, and you can skip any part.", fontSize = 15.sp)
+        Text("About 10 to 15 minutes. Sit next to the patient with the phone between you. The patient sees pictures only; you see what to say and tap what happened. Each part stops early when it gets too hard, and you can skip any part.", fontSize = 16.sp)
         Spacer(Modifier.height(8.dp))
-        Text("It only decides where practice starts. It is not a diagnosis, and a tired day can lower every score: repeat it on a better day if it looks too low. Re-run it monthly to see change.", fontSize = 14.sp)
+        Text("It only decides where practice starts. It is not a diagnosis, and a tired day can lower every score: repeat it on a better day if it looks too low. Re-run it monthly to see change.", fontSize = 16.sp)
         Spacer(Modifier.height(12.dp))
-        Text("Naming is tested in (the other parts use the language of the carer's choice, Cantonese first):", fontSize = 15.sp)
+        Text("Naming is tested in (the other parts use the language of the carer's choice, Cantonese first):", fontSize = 16.sp)
         Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(yue, { yue = it }); Text("Cantonese"); Spacer(Modifier.width(16.dp)); Checkbox(eng, { eng = it }); Text("English") }
         Spacer(Modifier.height(12.dp))
         Button(onClick = { start(listOfNotNull(Lang.YUE.takeIf { yue }, Lang.EN.takeIf { eng }).ifEmpty { listOf(Lang.YUE) }) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Start") }
-        TextButton(onClick = onExit) { Text("Not now") }
+        TextButton(onClick = onExit) { Text("Not now", fontSize = 16.sp) }
     }
 }
 
@@ -79,16 +81,25 @@ object PlacementLog {
     LaunchedEffect(s) {
         if (s.kind == StepKind.SPAN) { for (i in s.sequence.indices) { showSeq = i; delay(900) }; showSeq = -1 }
     }
+    // Patient-facing words follow the language being assessed (not the carer's language): material3 Text, so the carer translation leaves them alone.
+    val yue = s.lang == Lang.YUE
+    @Composable fun PText(t: String, size: Int, mod: Modifier = Modifier) = androidx.compose.material3.Text(t, fontSize = size.sp, textAlign = TextAlign.Center, modifier = mod)
     Column(Modifier.fillMaxSize().padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("${s.domain.label} · $langName · ${s.number} of ${s.of}", fontSize = 13.sp, color = MaterialTheme.colorScheme.primary)
-        Text(s.carerNote, fontSize = 14.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 6.dp))
+        Text("${s.domain.label} · $langName · ${s.number} of ${s.of}", fontSize = 16.sp, color = MaterialTheme.colorScheme.primary)
+        Text(s.carerNote, fontSize = 16.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 6.dp))
+        // The target word for the carer, only while the carer holds this line (never left on screen where the patient can read the answer).
+        if (s.kind == StepKind.JUDGED && s.domain != Domain.NAMING && s.domain != Domain.READING) {
+            var peek by remember(s) { mutableStateOf(false) }
+            Box(Modifier.heightIn(min = 48.dp).pointerInput(s) { detectTapGestures(onPress = { peek = true; tryAwaitRelease(); peek = false }) }, contentAlignment = Alignment.Center) {
+                Text(if (peek) "Target: ${c.wordOf(s.concept, s.lang)}" else "Hold here to see the word", fontSize = 16.sp, color = MaterialTheme.colorScheme.primary)
+            }
+        }
         Spacer(Modifier.height(4.dp))
         when (s.kind) {
             StepKind.JUDGED -> {
                 if (s.domain == Domain.READING && s.shownWord != null) Text(s.shownWord, fontSize = 64.sp, modifier = Modifier.padding(24.dp))
                 else Pic(c, s.concept, 260.dp)
-                if (s.domain != Domain.NAMING && s.domain != Domain.READING) Text("Target: ${c.wordOf(s.concept, s.lang)}", fontSize = 18.sp)
-                if (s.domain == Domain.REPETITION) OutlinedButton(onClick = { c.say(s.concept, s.lang) }) { Text("🔊 Play the word") }
+                if (s.domain == Domain.REPETITION) OutlinedButton(onClick = { c.say(s.concept, s.lang) }, modifier = Modifier.heightIn(min = 56.dp)) { LineIcon("🔊", 24.dp, MaterialTheme.colorScheme.primary); Spacer(Modifier.width(8.dp)); PText(if (yue) "聽" else "Listen", 20) }
                 Spacer(Modifier.weight(1f))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = { e.judge(Verdict.RIGHT); next() }, modifier = Modifier.weight(1f).heightIn(min = 72.dp)) { Text("Right") }
@@ -102,7 +113,7 @@ object PlacementLog {
                         s.sequence.forEach { Pic(c, it, 52.dp, Modifier.padding(2.dp)) }
                         Text(" ?", fontSize = 40.sp)
                     }
-                } else OutlinedButton(onClick = { c.say(s.concept, s.lang) }) { Text("🔊 Say the word again") }
+                } else OutlinedButton(onClick = { c.say(s.concept, s.lang) }, modifier = Modifier.heightIn(min = 56.dp)) { LineIcon("🔊", 24.dp, MaterialTheme.colorScheme.primary); Spacer(Modifier.width(8.dp)); PText(if (yue) "再聽一次" else "Listen again", 20) }
                 Spacer(Modifier.height(8.dp))
                 val cols = if (s.options.size > 6) 3 else 2; val box = if (cols == 3) 108.dp else 160.dp
                 s.options.chunked(cols).forEach { row ->
@@ -113,18 +124,18 @@ object PlacementLog {
             }
             StepKind.YESNO -> {
                 Pic(c, s.concept, 240.dp)
-                Text(s.shownWord ?: "", fontSize = 40.sp, modifier = Modifier.padding(12.dp))
-                OutlinedButton(onClick = { c.say(s.concept, s.lang) }) { Text("🔊") }
+                PText(s.shownWord ?: "", 40, Modifier.padding(12.dp))
+                OutlinedButton(onClick = { c.say(s.concept, s.lang) }, modifier = Modifier.heightIn(min = 56.dp)) { LineIcon("🔊", 24.dp, MaterialTheme.colorScheme.primary); Spacer(Modifier.width(8.dp)); PText(if (yue) "聽" else "Listen", 20) }
                 Spacer(Modifier.weight(1f))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Button(onClick = { e.yesNo(true); next() }, modifier = Modifier.weight(1f).heightIn(min = 96.dp)) { Text("Yes", fontSize = 28.sp) }
-                    Button(onClick = { e.yesNo(false); next() }, modifier = Modifier.weight(1f).heightIn(min = 96.dp)) { Text("No", fontSize = 28.sp) }
+                    Button(onClick = { e.yesNo(true); next() }, modifier = Modifier.weight(1f).heightIn(min = 96.dp)) { PText(if (yue) "係" else "Yes", 28) }
+                    Button(onClick = { e.yesNo(false); next() }, modifier = Modifier.weight(1f).heightIn(min = 96.dp)) { PText(if (yue) "唔係" else "No", 28) }
                 }
             }
             StepKind.SPAN -> {
-                if (showSeq in s.sequence.indices) { Pic(c, s.sequence[showSeq], 240.dp); Text("Watch…", fontSize = 18.sp) }
+                if (showSeq in s.sequence.indices) { Pic(c, s.sequence[showSeq], 240.dp); PText(if (yue) "睇住…" else "Watch…", 20) }
                 else {
-                    Text("Tap them in the same order (${tapped.size} of ${s.sequence.size})", fontSize = 15.sp)
+                    PText(if (yue) "跟返同一個次序撳（${tapped.size}／${s.sequence.size}）" else "Tap them in the same order (${tapped.size} of ${s.sequence.size})", 20)
                     s.options.chunked(3).forEach { row ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                             row.forEach { id -> PicTap(c, id, 100.dp, enabled = id !in tapped) {
@@ -133,13 +144,13 @@ object PlacementLog {
                             } }
                         }
                     }
-                    TextButton(onClick = { e.span(emptyList()); next() }) { Text("They cannot do this one") }
+                    TextButton(onClick = { e.span(emptyList()); next() }) { Text("They cannot do this one", fontSize = 16.sp) }
                 }
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = skip) { Text("Skip this part") }
-            TextButton(onClick = stop) { Text("Stop for now") }
+            TextButton(onClick = skip) { Text("Skip this part", fontSize = 16.sp) }
+            TextButton(onClick = stop) { Text("Stop for now", fontSize = 16.sp) }
         }
     }
 }
@@ -148,17 +159,19 @@ object PlacementLog {
     val r = remember { e.result() }
     val prev = remember { PlacementLog.runs(c.store.readLog()).lastOrNull() }
     var applied by remember { mutableStateOf(false) }
+    // Back here keeps the result (it used to be lost when the carer left with Back instead of Save and close).
+    BackHandler { if (!saved) save(); onExit() }
     Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
         Text("Assessment finished", fontSize = 22.sp)
         Spacer(Modifier.height(4.dp))
-        Text("Well done to both of you.", fontSize = 15.sp)
+        Text("Well done to both of you.", fontSize = 16.sp)
         Spacer(Modifier.height(10.dp))
-        r.summary.forEach { Text(it, fontSize = 15.sp, modifier = Modifier.padding(vertical = 3.dp)) }
+        r.summary.forEach { Text(it, fontSize = 16.sp, modifier = Modifier.padding(vertical = 3.dp)) }
         if (prev != null) {
             Spacer(Modifier.height(10.dp)); Text("Compared with last time", fontSize = 16.sp)
             r.scores.filter { !it.skipped }.forEach { sc ->
                 val key = "${sc.domain}${sc.lang?.let { "_$it" } ?: ""}"; val old = prev.levels[key]
-                if (old != null && old >= 0) Text("${sc.domain.label}${sc.lang?.let { " (${if (it == Lang.YUE) "Cantonese" else "English"})" } ?: ""}: $old → ${sc.level}" + when { sc.level > old -> "  ▲"; sc.level < old -> "  ▼"; else -> "" }, fontSize = 14.sp)
+                if (old != null && old >= 0) Text("${sc.domain.label}${sc.lang?.let { " (${if (it == Lang.YUE) "Cantonese" else "English"})" } ?: ""}: $old → ${sc.level}" + when { sc.level > old -> "  ▲"; sc.level < old -> "  ▼"; else -> "" }, fontSize = 16.sp)
             }
         }
         Spacer(Modifier.height(14.dp))
@@ -173,7 +186,7 @@ object PlacementLog {
             c.store.append(r.gameLevels.map { (g, lv) -> "{\"type\":\"gamelevel\",\"session\":\"placement\",\"at\":${c.now()},\"concept\":\"${g.name}\",\"lang\":\"${c.store.lang}\",\"game\":\"${g.name}\",\"level\":$lv,\"asked\":0,\"correct\":0}" })
             applied = true
         }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(if (applied) "Applied" else "Apply these starting settings") }
-        Text("You can change every one of these in Settings.", fontSize = 13.sp)
+        Text("You can change every one of these in Settings.", fontSize = 16.sp)
         OutlinedButton(onClick = { if (!saved) save(); onExit() }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Save and close") }
     }
 }

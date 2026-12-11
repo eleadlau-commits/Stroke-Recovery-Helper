@@ -1,0 +1,14 @@
+# id|semantic distractor ids (comma, in order). Hand-set where the computed ones were synonyms, hypernyms or the same thing (2026-12-11 review).
+vegetable|apple,beef,rice,bread
+medicine|bandage,clinic,pharmacy,thermometer
+coat|belt,dress,shirt,socks
+jacket|belt,dress,shirt,socks
+park|beach,mountain,street,market
+garden|beach,mountain,street,market
+cola|beer,juice,soymilk,milk
+sodawater|beer,juice,soymilk,milk
+cut|bake,boil,fold,pour
+chop|bake,boil,fold,pour
+train|boat,bus,plane,ferry
+mtr|boat,bus,plane,ferry
+big|deep,far,cheap,new
