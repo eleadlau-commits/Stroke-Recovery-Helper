@@ -52,7 +52,7 @@ object ItemCues {
             CueKind.CARRIER -> "點樣講落去？" to "How does it go?"
             CueKind.FIRST_SOUND -> "第一個音？" to "First sound?"
             CueKind.CLUE -> when (key) {
-                "order" -> "前後係乜？" to "What comes before?"
+                "order" -> "前後係乜？" to "Before, after?"
                 "when" -> "幾時？" to "When?"
                 "who" -> "係邊個？" to "Who is it?"
                 "does" -> "佢做乜？" to "What does it do?"

@@ -307,11 +307,11 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
 /** Say it: picture first with the word shown (errorless), then naming. On their own they tap Show me and rate themselves; with a carer the carer taps. */
 @Composable fun SayScreen(c: Ctx, lang: Lang, onExit: () -> Unit, together: Boolean = false, requestMic: (((Boolean) -> Unit) -> Unit)? = null, only: List<String>? = null) {
     val carer = together || c.store.carerPresent
-    // [only]: a fixed list of words (screenshot tests of the hint states for one word)
+    // [only]: a fixed list of words, straight to naming (screenshot tests of the hint states for one word)
     val items = remember { only ?: c.pick(10, lang) }
     // Feature and choice cues come from the checked feature set; Cantonese ones only when the carer allows unchecked wording (Games settings).
     val allowYue = remember { GameSettings(c.appContext).allowUncheckedYue }
-    val e = remember { SessionEngine(c.clf, c.lex, items, Settings(lang, lang, lang, Hand.EITHER, c.store.minutes), { c.now() }, UUID.randomUUID().toString(), SessionMode.TRAIN, Progress.secure(c.log, lang).intersect(items.toSet()), carer,
+    val e = remember { SessionEngine(c.clf, c.lex, items, Settings(lang, lang, lang, Hand.EITHER, c.store.minutes), { c.now() }, UUID.randomUUID().toString(), SessionMode.TRAIN, if (only != null) items.toSet() else Progress.secure(c.log, lang).intersect(items.toSet()), carer,
         cueContent = { id -> Facets.item(id)?.takeIf { lang == Lang.EN || it.yueOk || allowYue }?.let { Facets.namingHints(id, lang) } },
         startCue = SessionEngine.startCues(c.log, lang), crossLanguage = c.store.crossLanguageCue) }
     val readRoute = remember { c.store.readingRoute }
