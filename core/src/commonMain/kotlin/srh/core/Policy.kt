@@ -3,10 +3,15 @@ package srh.core
 /** Cue ladder, next-support choice and scheduler rating. Rules, not an LLM: predictable and safe for vulnerable users. */
 
 /** New kinds go at the end so stored names and order of the older ones never change. CHOICE turns naming into recognition and is analysed that way. */
-enum class Cue { NONE, SEMANTIC, CARRIER_PHRASE, FIRST_SOUND, FIRST_SYLLABLE, TONE, WRITTEN_FORM, MODEL, FEATURE_USE, FEATURE_PLACE, CHOICE, OTHER_LANGUAGE }
+enum class Cue { NONE, SEMANTIC, CARRIER_PHRASE, FIRST_SOUND, FIRST_SYLLABLE, TONE, WRITTEN_FORM, MODEL, FEATURE_USE, FEATURE_PLACE, CHOICE, OTHER_LANGUAGE, FEATURE_CLUE }
 
-/** Content for the feature and choice cues of one word (from the feature set, or the word's own features). */
-class CueContent(val use: String?, val place: String?, val choices: List<String>, val otherLanguage: String? = null)
+/**
+ * Content for the cues of one word, in the cue language. A null field means the word has no sensible answer for that cue, and the
+ * ladder skips the step ([Policy.ladderFor]). [group]: its group in plain words ("a day of the week"); [clue]: one item-specific fact
+ * ("the day after Wednesday"); [carrier]: a sentence to finish, with the gap ＿＿. From [ItemCues] for pack words.
+ */
+class CueContent(val use: String?, val place: String?, val choices: List<String>, val otherLanguage: String? = null,
+                 val group: String? = null, val clue: String? = null, val carrier: String? = null, val checked: Boolean = false)
 enum class Exercise { NAMING, FEATURE_ANALYSIS, CONTRAST_PAIR, SOUND_NAMING, REPEAT, SENTENCE, REREAD, CARER_CHECK, BREAK }
 enum class SupportStage { ERRORLESS, VANISHING, CUED, EFFORTFUL }
 enum class Rating { AGAIN, HARD, GOOD, EASY }
@@ -15,17 +20,26 @@ class Support(val cue: Cue, val exercise: Exercise, val messageKey: String)
 
 object Policy {
     /**
-     * Cue ladder per language, least to most: group, use, place, carrier phrase, first sound (English) or first syllable (Cantonese:
+     * Cue ladder per language, least to most: group, use, place, an item-specific clue, carrier phrase, first sound (English) or first syllable (Cantonese:
      * the whole first syllable, which also covers words with no initial consonant), the word in the other language (only when the carer
      * switches cross-language cues on; logged as its own cue kind), a choice of three, the written word, the model.
-     * Steps with no content for a word are skipped ([ladderFor]).
+     * Steps with no content for a word are skipped ([ladderFor]), so the ladder moves straight on to the next step that has one.
+     * First sound, the written word and the model always have content: the ladder never runs out of help.
      */
     fun ladder(lang: Lang): List<Cue> = when (lang) {
-        Lang.YUE -> listOf(Cue.NONE, Cue.SEMANTIC, Cue.FEATURE_USE, Cue.FEATURE_PLACE, Cue.CARRIER_PHRASE, Cue.FIRST_SYLLABLE, Cue.OTHER_LANGUAGE, Cue.CHOICE, Cue.WRITTEN_FORM, Cue.MODEL)
-        Lang.EN -> listOf(Cue.NONE, Cue.SEMANTIC, Cue.FEATURE_USE, Cue.FEATURE_PLACE, Cue.CARRIER_PHRASE, Cue.FIRST_SOUND, Cue.OTHER_LANGUAGE, Cue.CHOICE, Cue.WRITTEN_FORM, Cue.MODEL)
+        Lang.YUE -> listOf(Cue.NONE, Cue.SEMANTIC, Cue.FEATURE_USE, Cue.FEATURE_PLACE, Cue.FEATURE_CLUE, Cue.CARRIER_PHRASE, Cue.FIRST_SYLLABLE, Cue.OTHER_LANGUAGE, Cue.CHOICE, Cue.WRITTEN_FORM, Cue.MODEL)
+        Lang.EN -> listOf(Cue.NONE, Cue.SEMANTIC, Cue.FEATURE_USE, Cue.FEATURE_PLACE, Cue.FEATURE_CLUE, Cue.CARRIER_PHRASE, Cue.FIRST_SOUND, Cue.OTHER_LANGUAGE, Cue.CHOICE, Cue.WRITTEN_FORM, Cue.MODEL)
     }
+    /**
+     * The ladder for one word. With checked content ([CueContent.checked]) the group and sentence steps also need an answer;
+     * without any content (a word the app knows nothing about) they fall back to the word's category and the plain "This is a ＿＿".
+     */
     fun ladderFor(lang: Lang, content: CueContent?): List<Cue> = ladder(lang).filter {
-        when (it) { Cue.FEATURE_USE -> content?.use != null; Cue.FEATURE_PLACE -> content?.place != null; Cue.CHOICE -> (content?.choices?.size ?: 0) >= 2
+        when (it) {
+            Cue.SEMANTIC -> content == null || !content.checked || content.group != null
+            Cue.CARRIER_PHRASE -> content == null || !content.checked || content.carrier != null
+            Cue.FEATURE_USE -> content?.use != null; Cue.FEATURE_PLACE -> content?.place != null; Cue.FEATURE_CLUE -> content?.clue != null
+            Cue.CHOICE -> (content?.choices?.size ?: 0) >= 2
             Cue.OTHER_LANGUAGE -> content?.otherLanguage != null; else -> true }
     }
 

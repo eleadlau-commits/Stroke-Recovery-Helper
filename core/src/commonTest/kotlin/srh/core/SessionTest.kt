@@ -45,7 +45,7 @@ class SessionTest {
         assertEquals(Cue.NONE, e.current()!!.cue)
         e.giveCue(); assertEquals(Cue.SEMANTIC, e.current()!!.cue)
         e.giveCue(); assertEquals(Cue.FEATURE_USE, e.current()!!.cue)
-        e.giveCue(); e.giveCue(); e.giveCue(); assertEquals(Cue.FIRST_SYLLABLE, e.current()!!.cue)
+        e.giveCue(); e.giveCue(); e.giveCue(); e.giveCue(); assertEquals(Cue.FIRST_SYLLABLE, e.current()!!.cue)   // place, clue, sentence, first syllable
         assertEquals("水", e.current()!!.lines.first())
         e.record(Verdict.RIGHT)
         assertEquals(Cue.NONE, e.current()!!.cue) // next item starts clean
@@ -102,7 +102,7 @@ class SessionTest {
     @Test fun englishCueLanguageUsesEnglishHints() {
         val e = engine(listOf("apple", "dog"), Settings(targetLang = Lang.EN, cueLang = Lang.EN, uiLang = Lang.EN))
         e.record(Verdict.RIGHT); e.record(Verdict.RIGHT)
-        e.giveCue(); assertEquals("food", e.current()!!.lines.first())
+        e.giveCue(); assertEquals("a fruit", e.current()!!.lines.first())   // the item's own group in plain words, not the category key
         assertNotNull(TextBank.picture("apple"))
     }
 

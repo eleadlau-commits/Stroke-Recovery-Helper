@@ -192,7 +192,7 @@ internal fun wordSize(text: String, big: Int = 52): TextUnit {
 }
 
 /** While praise is showing: the item just answered (not the next one), a calm check and the words. No buttons, so nothing is tapped by accident. */
-@Composable private fun AnsweredView(c: Ctx, id: String, lang: Lang, text: String, onStop: () -> Unit) {
+@Composable private fun AnsweredView(c: Ctx, id: String, lang: Lang, text: String, ok: Boolean, onStop: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         TopBar(c.uiText("stop", lang), onStop)
         FitPic(c, id, Modifier.weight(1f))
@@ -200,7 +200,7 @@ internal fun wordSize(text: String, big: Int = 52): TextUnit {
         val w = c.shownWordOf(id, lang)
         FitText(w, wordSize(w).value, 26f, Modifier.fillMaxWidth(), weight = FontWeight.Bold, maxLines = 2)
         Spacer(Modifier.height(10.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) { CalmCheck(48.dp); Spacer(Modifier.width(12.dp)); FitText(text, 30f, 22f, Modifier.weight(1f, fill = false), weight = FontWeight.Bold, maxLines = 2) }
+        Row(verticalAlignment = Alignment.CenterVertically) { if (ok) CalmCheck(48.dp) else LineIcon("🔊", 48.dp, Pal.Ink); Spacer(Modifier.width(12.dp)); FitText(text, 30f, 22f, Modifier.weight(1f, fill = false), weight = FontWeight.Bold, maxLines = 2) }
         Spacer(Modifier.height(24.dp))
     }
 }
@@ -305,12 +305,13 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
 }
 
 /** Say it: picture first with the word shown (errorless), then naming. On their own they tap Show me and rate themselves; with a carer the carer taps. */
-@Composable fun SayScreen(c: Ctx, lang: Lang, onExit: () -> Unit, together: Boolean = false, requestMic: (((Boolean) -> Unit) -> Unit)? = null) {
+@Composable fun SayScreen(c: Ctx, lang: Lang, onExit: () -> Unit, together: Boolean = false, requestMic: (((Boolean) -> Unit) -> Unit)? = null, only: List<String>? = null) {
     val carer = together || c.store.carerPresent
-    val items = remember { c.pick(10, lang) }
+    // [only]: a fixed list of words, straight to naming (screenshot tests of the hint states for one word)
+    val items = remember { only ?: c.pick(10, lang) }
     // Feature and choice cues come from the checked feature set; Cantonese ones only when the carer allows unchecked wording (Games settings).
     val allowYue = remember { GameSettings(c.appContext).allowUncheckedYue }
-    val e = remember { SessionEngine(c.clf, c.lex, items, Settings(lang, lang, lang, Hand.EITHER, c.store.minutes), { c.now() }, UUID.randomUUID().toString(), SessionMode.TRAIN, Progress.secure(c.log, lang).intersect(items.toSet()), carer,
+    val e = remember { SessionEngine(c.clf, c.lex, items, Settings(lang, lang, lang, Hand.EITHER, c.store.minutes), { c.now() }, UUID.randomUUID().toString(), SessionMode.TRAIN, if (only != null) items.toSet() else Progress.secure(c.log, lang).intersect(items.toSet()), carer,
         cueContent = { id -> Facets.item(id)?.takeIf { lang == Lang.EN || it.yueOk || allowYue }?.let { Facets.namingHints(id, lang) } },
         startCue = SessionEngine.startCues(c.log, lang), crossLanguage = c.store.crossLanguageCue) }
     val readRoute = remember { c.store.readingRoute }
@@ -322,7 +323,9 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
     // Praise is shown over the item just answered (praiseId), never over the next one; the next word plays only after it.
     var praise by remember { mutableStateOf<String?>(null) }
     var praiseId by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(praise) { if (praise != null) { delay(1000); praise = null; praiseId = null } }
+    var praiseOk by remember { mutableStateOf(true) }
+    // a miss stays a little longer, so "Listen again" can be read before the word is played
+    LaunchedEffect(praise) { if (praise != null) { delay(if (praiseOk) 1000 else 1800); praise = null; praiseId = null } }
     // Offline speech scoring: only when the phone has the engine and the speech model (carer Settings > Speech recognition).
     val speech = remember { SpeechService.shared(c.appContext, c.lex) }
     val speechReady = remember { requestMic != null && speech.status() == SpeechStatus.READY }
@@ -350,10 +353,10 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
         if (praise == null && ((q.stage == SupportStage.ERRORLESS && !readRoute) || q.modelOnly)) c.say(q.conceptId, lang)
     }
     val pid = praiseId; val pr = praise
-    if (pr != null && pid != null) { AnsweredView(c, pid, lang, pr) { stop() }; return }
+    if (pr != null && pid != null) { AnsweredView(c, pid, lang, pr, praiseOk) { stop() }; return }
     val p = p0 ?: return
     /** Shows the calm response for the item just answered. On their own, "let's look together" becomes "listen again" (the model plays next). */
-    fun cheer(key: String) { lock.until = c.now() + 700; praise = if (key == "together" && !carer) c.uiText("listen.again", lang) else fb(key, lang); praiseId = p.conceptId }
+    fun cheer(key: String) { lock.until = c.now() + 700; praiseOk = key != "together"; praise = if (key == "together" && !carer) c.uiText("listen.again", lang) else fb(key, lang); praiseId = p.conceptId }
     fun answer(f: () -> Unit) = lock.run(c.now(), f)
     val exemplarSrc = remember(e.attempts.size, p.conceptId) {
         val ex = c.store.exemplars(p.conceptId)
@@ -415,12 +418,13 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
             } else if (showWord) {
                 WordRow(c, p.conceptId, lang, c.shownWordOf(p.conceptId, lang), if (lang == Lang.YUE) c.jyutpingOf(p.conceptId) else null)
             } else {
-                p.lines.forEach { FitText(it, 28f, 20f, Modifier.fillMaxWidth(), maxLines = 2) }
+                // the hint lines are the item's own cues (srh.core.ItemCues); Cantonese is shown in the carer's chosen written style
+                p.lines.forEach { FitText(if (lang == Lang.YUE) Written.show(it, person = true) else it, 28f, 20f, Modifier.fillMaxWidth(), maxLines = 2) }
                 // word choice cue: picking the right word counts as recognition, not naming (logged with cue CHOICE). Stacked, so long words never overflow.
                 if (p.choices.isNotEmpty() && phase == "idle") Column(Modifier.fillMaxWidth().padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     p.choices.forEach { w -> BigButton(w, modifier = Modifier.fillMaxWidth(), soft = true, compact = true) { answer { cheer(e.choose(w)); save(); revealed = false; tick++ } } }
                 }
-                if (showCard) { Spacer(Modifier.height(6.dp)); SelfCueCard(c, lang, cardStage) { e.selfCue() } }
+                if (showCard) { Spacer(Modifier.height(6.dp)); SelfCueCard(c, lang, cardStage, p.conceptId) { kind -> e.selfCue(kind) } }
                 if (showCard && readRoute && p.cue != Cue.WRITTEN_FORM && p.cue != Cue.MODEL) BigButton(if (lang == Lang.YUE) "睇字" else "Read it", "📖", soft = true, compact = true) { e.readCue(); tick++ }
             }
             Spacer(Modifier.height(8.dp))
@@ -512,8 +516,9 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
     var unsure by remember { mutableStateOf<SpeechOutcome?>(null) }  // the phone was not sure: the person rates it
     var praise by remember { mutableStateOf<String?>(null) }
     var praiseId by remember { mutableStateOf<String?>(null) }
+    var praiseOk by remember { mutableStateOf(true) }
     val lock = remember { AnswerLock() }
-    LaunchedEffect(praise) { if (praise != null) { delay(1200); praise = null; praiseId = null } }
+    LaunchedEffect(praise) { if (praise != null) { delay(if (praiseOk) 1200 else 1800); praise = null; praiseId = null } }
     LaunchedEffect(Unit) { if (speechReady) speech.warmUp() }
     // Recording your own voice stops by itself after 10 s.
     LaunchedEffect(recording) { if (recording) { delay(10_000); if (recording) { c.audio.stopRecord(); recording = false; haveMine = true } } }
@@ -525,13 +530,14 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
     val p0 = e.current()
     LaunchedEffect(p0?.conceptId, praise == null) { val q = p0; if (q != null && praise == null) c.say(q.conceptId, lang) }
     val pid = praiseId; val pr = praise
-    if (pr != null && pid != null) { AnsweredView(c, pid, lang, pr) { stop() }; return }
+    if (pr != null && pid != null) { AnsweredView(c, pid, lang, pr, praiseOk) { stop() }; return }
     val p = p0 ?: return
     val canCheck = speechReady && !micDenied && !phrases && c.lex.lexemeFor(p.conceptId, lang) != null
     fun finish(key: String) {
         if (recording) { c.audio.stopRecord(); recording = false }
         haveMine = false; unsure = null; note = null
         lock.until = c.now() + 700
+        praiseOk = key != "together"
         praise = if (key == "together" && !carer) c.uiText("listen.again", lang) else fb(key, lang); praiseId = p.conceptId
         save(); tick++
     }
@@ -745,8 +751,6 @@ private fun fb(key: String, lang: Lang) = TextBank.ui(key, lang).let { if (lang 
     var i by remember { mutableIntStateOf(0) }
     var q by remember { mutableIntStateOf(0) }
     var shownAt by remember { mutableLongStateOf(c.now()) }
-    val prompts = if (lang == Lang.YUE) listOf("呢個係乜嘢／邊個？", "你識唔識講多啲？", "喺邊度見到？", "你鍾唔鍾意？", "用嚟做乜嘢？")
-        else listOf("What or who is this?", "Can you tell me more?", "Where do you see it?", "Do you like it?", "What is it for?")
     if (mine.isEmpty()) {
         Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             TopBar(c.uiText("back", lang), onExit)
@@ -755,6 +759,8 @@ private fun fb(key: String, lang: Lang) = TextBank.ui(key, lang).let { if (lang 
         return
     }
     val id = mine[i % mine.size]
+    // Questions for this picture only: "where" and "what for" only when the word has a real answer (never "what is Thursday for?").
+    val prompts = remember(id, lang) { chatPrompts(id, lang) }
     // A tap on a rating is acknowledged on the picture just rated (a calm check, about a second) before the next picture comes up.
     var ack by remember { mutableStateOf(false) }
     LaunchedEffect(ack) { if (ack) { delay(900); ack = false; i++; q = 0; shownAt = c.now() } }
@@ -791,29 +797,42 @@ private fun fb(key: String, lang: Lang) = TextBank.ui(key, lang).let { if (lang 
     }
 }
 
+/** Photo chat questions for one picture: open questions always, then the item's own cue questions (srh.core.ItemCues) when it has an answer. */
+internal fun chatPrompts(id: String, lang: Lang): List<String> {
+    val y = lang == Lang.YUE
+    val out = mutableListOf(if (y) "呢個係乜嘢／邊個？" else "What or who is this?", if (y) "你識唔識講多啲？" else "Can you tell me more?")
+    if (ItemCues.get(id, CueKind.PLACE) != null) out += if (y) "喺邊度見到？" else "Where do you see it?"
+    out += if (y) "你鍾唔鍾意？" else "Do you like it?"
+    if (ItemCues.get(id, CueKind.USE) != null) out += if (y) "用嚟做乜嘢？" else "What is it for?"
+    ItemCues.get(id, CueKind.CLUE)?.let { out += ItemCues.question(CueKind.CLUE, it.key, lang) }
+    return out.map { if (y) Written.show(it) else it }
+}
+
 /** Coaching line for the carer: what to do for the current cue level. It never contains the answer (the patient can see it too). */
 private fun coach(cue: Cue, lang: Lang): String = if (lang == Lang.YUE) when (cue) {
     Cue.NONE -> "畀佢睇張相，等大約十秒，唔好幫佢講埋。之後撳「提示」。"
-    Cue.SEMANTIC -> "講佢屬於邊一類，然後等。"
-    Cue.CARRIER_PHRASE -> "講句子開頭，喺個字前面停，然後等。"
+    Cue.SEMANTIC -> "講佢屬於邊一類（畫面有寫），然後等。"
+    Cue.CARRIER_PHRASE -> "讀出畫面上嘅句子，喺空格前面停，然後等。"
     Cue.FIRST_SOUND, Cue.FIRST_SYLLABLE -> "只講第一個音，然後等。"
     Cue.TONE -> "跟住畫面嘅聲調慢慢講，然後等。"
     Cue.WRITTEN_FORM -> "指住寫出嚟嘅字，同佢一齊讀。"
     Cue.MODEL -> "一齊慢慢講成個字，讚佢肯試。"
     Cue.FEATURE_USE -> "問佢用嚟做乜（畫面有寫），然後等。"
     Cue.FEATURE_PLACE -> "問佢喺邊度搵到（畫面有寫），然後等。"
+    Cue.FEATURE_CLUE -> "講畫面上嘅提示（例如前後係乜、幾時用），然後等。"
     Cue.CHOICE -> "讀出畫面上嘅字畀佢揀。揀啱係認得，未算講到；之後請佢講出嚟。"
     Cue.OTHER_LANGUAGE -> "用佢另一種語言講（畫面有寫），然後等佢用呢種語言講。"
 } else when (cue) {
     Cue.NONE -> "Show the picture and wait about 10 seconds. Don't finish their word. Then tap Hint."
-    Cue.SEMANTIC -> "Say what group it belongs to, then wait."
-    Cue.CARRIER_PHRASE -> "Start the sentence and stop before the word, then wait."
+    Cue.SEMANTIC -> "Say what group it belongs to (shown on screen), then wait."
+    Cue.CARRIER_PHRASE -> "Read the sentence on screen and stop at the gap, then wait."
     Cue.FIRST_SOUND, Cue.FIRST_SYLLABLE -> "Say only the first sound, then wait."
     Cue.TONE -> "Say the word slowly with the tone shown, then wait."
     Cue.WRITTEN_FORM -> "Point to the written word and read it with them."
     Cue.MODEL -> "Say the whole word together, slowly. Praise the effort."
     Cue.FEATURE_USE -> "Ask what it is used for (shown on screen), then wait."
     Cue.FEATURE_PLACE -> "Ask where you find it (shown on screen), then wait."
+    Cue.FEATURE_CLUE -> "Give the clue on screen (what comes before, when, who ...), then wait."
     Cue.CHOICE -> "Read out the words on screen and let them pick. Picking is recognition, not naming; then ask them to say it."
     Cue.OTHER_LANGUAGE -> "Say the word in their other language (shown), then wait for the word in this language."
 }

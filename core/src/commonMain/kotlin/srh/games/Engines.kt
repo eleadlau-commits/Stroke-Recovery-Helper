@@ -87,7 +87,7 @@ class PickEngine(
         // multi-step describing and word webs keep one item across several questions, so they are never re-drawn for variety (a re-draw would skip a step)
         while (game != Game.DESCRIBE_IT && game != Game.VERBS && game != Game.WEB && tries++ < 6 && sig(q) in recent) q = draw() ?: break
         recent.addLast(sig(q)); if (recent.size > 4) recent.removeFirst()
-        cur = q; step = 0; done.clear(); shownAt = clock(); hidden.clear(); lit.clear(); clue = null; hintStep = 0; helped = 0; heavyUsed = false; pre = 0
+        cur = q; step = 0; done.clear(); shownAt = clock(); hidden.clear(); lit.clear(); clue = null; hintStep = 0; helped = 0; heavyUsed = false; pre = 0; given.clear()
         // most-to-least: start helped. These steps are not the person's request, so they never count as help; a replay is skipped (the question is read out anyway).
         if (mostToLeast && q.spoken == null) { while (pre < fadeFrom && hintStep < ladder.size - 1) { if (step(preApplied = true) == null) break; pre++ } }
         return q
@@ -114,7 +114,14 @@ class PickEngine(
     private var helped = 0
     private var heavyUsed = false
     private var pre = 0
-    /** Next step of the ladder; returns it so the screen can replay audio etc. ANSWER reveals (logged as helped, not as a success). */
+    /** The hint steps the person (or carer) was actually given on this question, in order; logged as "hintKinds". */
+    private val given = mutableListOf<String>()
+    private fun hk() = if (given.isEmpty()) "" else ",\"hintKinds\":[" + given.joinToString(",") { "\"$it\"" } + "]"
+    /**
+     * Next step of the ladder; returns it so the screen can replay audio etc. ANSWER reveals (logged as helped, not as a success).
+     * A step that has nothing to give for this question (a clue with no text, nothing left to point at, too few wrong choices to take away)
+     * is skipped, so the next step with something to show comes straight away; ANSWER is always there at the end.
+     */
     fun hint(): Hint? { current() ?: return null; return step(preApplied = false) }
     private fun step(preApplied: Boolean): Hint? {
         val q = cur ?: return null
@@ -123,20 +130,20 @@ class PickEngine(
             val h = ladder[hintStep++]
             val wrong = q.options.indices.filter { it !in q.answer && it !in hidden }
             when (h.kind) {
-                HintKind.CLUE, HintKind.COUNT -> clue = h.text
+                HintKind.CLUE, HintKind.COUNT -> if (h.text == null || (h.text.en.isBlank() && h.text.yue.isBlank())) continue else clue = h.text
                 // taking away choices only helps when there are at least two wrong ones left; otherwise skip the step (it would do nothing but count)
                 HintKind.FEWER -> if (wrong.size < 2) continue else hidden += wrong.shuffled(rng).take(wrong.size / 2)
-                HintKind.SHOW_ONE -> q.answer.firstOrNull { it !in done && it !in lit }?.let { lit += it }
-                HintKind.HIGHLIGHT -> lit += q.answer.filter { it !in done }
+                HintKind.SHOW_ONE -> q.answer.firstOrNull { it !in done && it !in lit }?.let { lit += it } ?: continue
+                HintKind.HIGHLIGHT -> q.answer.filter { it !in done && it !in lit }.ifEmpty { null }?.let { lit += it } ?: continue
                 HintKind.ANSWER -> {
                     if (preApplied) { hintStep--; return null }
-                    helped++; heavyUsed = true
-                    result(false, clock() - shownAt, ",\"steps\":${q.answer.size},\"fewer\":${hidden.size},\"prehints\":$pre", hints = helped, heavyHelp = true); reveal = q.answer; fadeFrom = (fadeFrom + 1).coerceAtMost(ladder.size - 1)
+                    helped++; heavyUsed = true; given += h.kind.name
+                    result(false, clock() - shownAt, ",\"steps\":${q.answer.size},\"fewer\":${hidden.size},\"prehints\":$pre" + hk() + (if (q.item.isNotEmpty()) ",\"item\":\"${esc(q.item)}\"" else ""), hints = helped, heavyHelp = true); reveal = q.answer; fadeFrom = (fadeFrom + 1).coerceAtMost(ladder.size - 1)
                     return h
                 }
                 HintKind.REPLAY -> if (preApplied) continue
             }
-            if (!preApplied) { helped++; if (h.kind in HEAVY) heavyUsed = true }
+            if (!preApplied) { helped++; given += h.kind.name; if (h.kind in HEAVY) heavyUsed = true }
             return h
         }
         return null
@@ -152,14 +159,14 @@ class PickEngine(
         if (hit) {
             done += i; step++
             if (step == q.answer.size) {
-                result(true, clock() - shownAt, ",\"steps\":${q.answer.size},\"fewer\":${hidden.size},\"prehints\":$pre" + (if (q.item.isNotEmpty()) ",\"item\":\"${esc(q.item)}\"" else ""), hints = helped, heavyHelp = heavyUsed)
+                result(true, clock() - shownAt, ",\"steps\":${q.answer.size},\"fewer\":${hidden.size},\"prehints\":$pre" + hk() + (if (q.item.isNotEmpty()) ",\"item\":\"${esc(q.item)}\"" else ""), hints = helped, heavyHelp = heavyUsed)
                 if (mostToLeast && fadeFrom > 0 && helped == 0) fadeFrom--
                 return Tap.RIGHT
             }
             return Tap.STEP
         }
         lastWrong = i
-        result(false, clock() - shownAt, ",\"steps\":${q.answer.size},\"fewer\":${hidden.size},\"prehints\":$pre" + (if (q.item.isNotEmpty()) ",\"item\":\"${esc(q.item)}\"" else ""), hints = helped)
+        result(false, clock() - shownAt, ",\"steps\":${q.answer.size},\"fewer\":${hidden.size},\"prehints\":$pre" + hk() + (if (q.item.isNotEmpty()) ",\"item\":\"${esc(q.item)}\"" else ""), hints = helped)
         if (mostToLeast) fadeFrom = (fadeFrom + 1).coerceAtMost(ladder.size - 1)
         reveal = q.answer; return Tap.MISS
     }
