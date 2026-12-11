@@ -331,7 +331,7 @@ private fun pct(p: Double) = "${(p * 100).toInt()}%"
     Section("Who rated the answers")
     Card {
         val s = r.sources
-        listOf("Carer" to s.carer, "Patient (self-rated)" to s.self, "Speech check" to s.auto, "Other" to s.other).filter { it.second > 0 }.forEach { (n, k) -> Row(verticalAlignment = Alignment.CenterVertically) { Text(n, fontSize = 16.sp, modifier = Modifier.weight(1.2f)); RateBar(Rate(k, s.total), MaterialTheme.colorScheme.primary, Modifier.weight(1f)); Text("  $k", fontSize = 16.sp, modifier = Modifier.width(48.dp)) } }
+        listOf("Carer" to s.carer, "Patient (self-rated)" to s.self, "Speech check" to s.auto, "Other" to s.other).filter { it.second > 0 }.forEach { (n, k) -> Row(verticalAlignment = Alignment.CenterVertically) { Text(n, fontSize = 16.sp, modifier = Modifier.weight(1.2f)); RateBar(Rate(k, s.total), MaterialTheme.colorScheme.primary, Modifier.weight(1f)); Text("  $k", fontSize = 16.sp, modifier = Modifier.width(60.dp)) } }
         s.caveat?.let { Note("⚠ $it") }
     }
     Section("Time on task", "From activity start/end marks: each capped at 30 minutes, under 30 seconds ignored.")
