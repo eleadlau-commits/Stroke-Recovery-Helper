@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.sp
 import srh.core.*
 
 /** Pushed (detail) screens inside the carer area. */
-enum class CarerRoute { ADD, CHECKIN, GAMES, BACKUP, CREDITS, HELP, PROFILE }
+enum class CarerRoute { ADD, CHECKIN, GAMES, BACKUP, CREDITS, HELP, PROFILE, PLACEMENT }
 private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠"), LIBRARY("Library", "📚"), PROGRESS("Progress", "📈"), SETTINGS("Settings", "⚙️") }
 
 /**
@@ -38,7 +38,7 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
     BackHandler { if (sub != null) { sub = null; editId = null } else if (tab != Tab.HOME) tab = Tab.HOME else onExit() }
     val title = when (sub) {
         CarerRoute.ADD -> if (editId == null) "Add a word" else "Edit word"; CarerRoute.CHECKIN -> "Check-in"; CarerRoute.GAMES -> "Games"; CarerRoute.BACKUP -> "Backup and restore"
-        CarerRoute.CREDITS -> "Credits and licences"; CarerRoute.HELP -> "How to use"; CarerRoute.PROFILE -> "Profile"
+        CarerRoute.CREDITS -> "Credits and licences"; CarerRoute.HELP -> "How to use"; CarerRoute.PROFILE -> "Profile"; CarerRoute.PLACEMENT -> "Placement assessment"
         null -> when (tab) { Tab.HOME -> "Dashboard"; Tab.LIBRARY -> "Word library"; Tab.PROGRESS -> "Progress"; Tab.SETTINGS -> "Settings" }
     }
     Scaffold(
@@ -62,8 +62,9 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
                 CarerRoute.CREDITS -> CreditsPane()
                 CarerRoute.HELP -> HelpPane()
                 CarerRoute.PROFILE -> ProfilePane(c, pickPhoto)
+                CarerRoute.PLACEMENT -> PlacementScreen(c) { sub = null }
                 null -> when (tab) {
-                    Tab.HOME -> DashboardPane(c, { sub = CarerRoute.CHECKIN }, { editId = null; sub = CarerRoute.ADD }, { tab = Tab.PROGRESS }, onExit)
+                    Tab.HOME -> DashboardPane(c, { sub = CarerRoute.PLACEMENT }, { sub = CarerRoute.CHECKIN }, { editId = null; sub = CarerRoute.ADD }, { tab = Tab.PROGRESS }, onExit)
                     Tab.LIBRARY -> Column(Modifier.fillMaxSize()) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { Button(onClick = { editId = null; sub = CarerRoute.ADD }) { Text("＋ Add word") } }
                         WordsPane(c, pickPhoto, requestMic) { editId = it; sub = CarerRoute.ADD }
@@ -94,7 +95,7 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
 }
 
 /** Dashboard: what happened lately and what to do next. The full analytics sit in the Progress tab. */
-@Composable private fun DashboardPane(c: Ctx, check: () -> Unit, add: () -> Unit, progress: () -> Unit, patient: () -> Unit) {
+@Composable private fun DashboardPane(c: Ctx, placement: () -> Unit, check: () -> Unit, add: () -> Unit, progress: () -> Unit, patient: () -> Unit) {
     val log = remember { c.log }
     val days = remember { Progress.practiceDays(log) }
     val today = c.now() / 86_400_000L
@@ -113,6 +114,12 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StatCard("Words to revisit", "${weak.size}", Modifier.weight(1f))
             StatCard("Last check-in", last?.let { "${it.full}/${it.n} named" } ?: "none yet", Modifier.weight(1f))
+        }
+        val placed = remember { PlacementLog.runs(log) }
+        val due = remember { PlacementLog.due(log, c.now()) }
+        if (due) {
+            SectionHeader(if (placed.isEmpty()) "Start here" else "Due")
+            SettingRow("🧭", if (placed.isEmpty()) "Placement assessment" else "Repeat the placement assessment", if (placed.isEmpty()) "10 to 15 minutes together: sets where practice starts and how the home screen looks" else "More than a month since the last one: see what has changed", placement)
         }
         SectionHeader("Next steps")
         SettingRow("✅", "Run a check-in", "20 words, no hints: the honest measure of progress", check)
@@ -157,6 +164,7 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
         SettingRow("👥", "Carer present in Say it", "On: you tap Right / Close / Not yet. Off: the patient rates themselves", trailing = { Switch(present, { present = it; c.store.carerPresent = it }) })
         SettingRow("⏱️", "Session length", "$minutes minutes", trailing = {})
         Slider(minutes.toFloat(), { minutes = it.toInt(); c.store.minutes = minutes }, valueRange = 5f..30f, steps = 4, modifier = Modifier.padding(horizontal = 16.dp))
+        SettingRow("🧭", "Placement assessment", "Set starting levels and the home layout; repeat monthly", { open(CarerRoute.PLACEMENT) })
         SettingRow("🎮", "Games", "Switch games on or off, see game levels", { open(CarerRoute.GAMES) })
         SectionHeader("Accessibility (patient side)")
         var ts by remember { mutableStateOf(c.store.textScale) }; var tl by remember { mutableStateOf(c.store.tileScale) }

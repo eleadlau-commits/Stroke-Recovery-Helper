@@ -68,6 +68,10 @@ class Store(private val ctx: Context) {
     var noSpeech: Boolean
         get() = prefs.getBoolean("nospeech", false)
         set(v) { prefs.edit().putBoolean("nospeech", v).apply() }
+    /** Suggested home layout from the placement assessment: "board", "words" or "stories". Read by the patient home. */
+    var homeFocus: String
+        get() = prefs.getString("homefocus", "words") ?: "words"
+        set(v) { prefs.edit().putString("homefocus", v).apply() }
     /** Most pictures shown at once in Match (2 to 4). */
     var matchMax: Int
         get() = prefs.getInt("matchmax", 4).coerceIn(2, 4)
