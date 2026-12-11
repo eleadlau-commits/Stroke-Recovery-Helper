@@ -105,7 +105,9 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
     fun reload() { bank = store.bank(); lex = bank.lexicon(); clf = Classifier(lex); runCatching { loadPersonalFacets(this) }; version++ }
     /** Words in practice: switched on, category on, and with a real picture or emoji (no blank pictures in picture exercises). */
     /** Items whose picture is misleading or near-identical to another item's: never used as Match targets or options until a better picture is added. */
-    val weakPictures = setOf("fridge", "tea", "vegetable", "cola", "drink_v", "wok", "cook_v", "shower", "eat", "restaurant", "open", "close")
+    // summer, winter and night are drawn as the sun, a snowflake and the moon (the OpenMoji ☀️ ❄️ 🌙 of sun, snow and moon): Yes/no showed the
+    // sun and asked 是不是星期？ ("is this a week?", summer's false question), which reads as a broken 星期日.
+    val weakPictures = setOf("fridge", "tea", "vegetable", "cola", "drink_v", "wok", "cook_v", "shower", "eat", "restaurant", "open", "close", "summer", "winter", "night")
     fun hasGoodPicture(id: String) = id !in weakPictures || store.photoFile(id).exists()
     fun matchPool(): List<String> = practiceIds()
     fun practiceIds(): List<String> = bank.trainable.filter { id -> id !in store.disabled && bank.find(id)?.category !in store.disabledCats && store.hasRealPicture(id).or(TextBank.picture(id) != "❓") && hasGoodPicture(id) }

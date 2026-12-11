@@ -846,7 +846,9 @@ private fun coach(cue: Cue, lang: Lang): String = if (lang == Lang.YUE) when (cu
         ids.map { id ->
             val cat = c.lex.concept(id).category
             // With one practice word there is no other word to ask about: then the question is always the true one.
-            val other = c.practiceIds().filter { it != id && c.lex.concept(it).category == cat }.ifEmpty { c.practiceIds().filter { it != id } }.randomOrNull(rnd) ?: id
+            // never a word drawn with the same picture (sun and summer were both ☀️): the honest answer would be unclear
+            val pool = c.practiceIds().filter { it != id && (TextBank.picture(it) != TextBank.picture(id) || TextBank.picture(id) == "❓") }
+            val other = pool.filter { c.lex.concept(it).category == cat }.ifEmpty { pool }.randomOrNull(rnd) ?: id
             id to (if (rnd.nextBoolean()) id else other)
         }
     }
