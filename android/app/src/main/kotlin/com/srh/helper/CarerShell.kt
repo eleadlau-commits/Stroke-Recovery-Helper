@@ -61,7 +61,7 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
                 Tab.values().forEach { t ->
                     NavigationBarItem(selected = tab == t, onClick = { tab = t },
                         icon = { LineIcon(t.icon, 26.dp, if (tab == t) CarerInk else Color(0xFF55616C), 1.9f) },
-                        label = { Text(CarerText.tr(t.label), fontSize = 14.sp, fontWeight = if (tab == t) FontWeight.SemiBold else FontWeight.Normal) },
+                        label = { Text(CarerText.tr(t.label), fontSize = 16.sp, fontWeight = if (tab == t) FontWeight.SemiBold else FontWeight.Normal) },
                         colors = NavigationBarItemDefaults.colors(indicatorColor = Color(0xFFC6CCD4), selectedTextColor = CarerInk, unselectedTextColor = Color(0xFF55616C)))
                 }
             }
@@ -97,12 +97,12 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
     }
 }
 
-@Composable internal fun SectionHeader(text: String) = Text(CarerText.tr(text).let { if (CarerText.lang == Lang.YUE) it else it.uppercase() }, fontSize = 12.sp, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 4.dp))
+@Composable internal fun SectionHeader(text: String) = Text(CarerText.tr(text).let { if (CarerText.lang == Lang.YUE) it else it.uppercase() }, fontSize = 16.sp, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 4.dp))
 
 @Composable internal fun SettingRow(icon: String, title: String, subtitle: String? = null, onClick: (() -> Unit)? = null, trailing: (@Composable () -> Unit)? = null) {
     ListItem(
         headlineContent = { Text(CarerText.tr(title), fontSize = 17.sp) },
-        supportingContent = subtitle?.let { { Text(CarerText.tr(it), fontSize = 13.sp) } },
+        supportingContent = subtitle?.let { { Text(CarerText.tr(it), fontSize = 16.sp) } },
         leadingContent = { if (hasLineIcon(icon)) LineIcon(icon, 24.dp, CarerInk) else Text(icon, fontSize = 22.sp) },
         trailingContent = trailing ?: if (onClick != null) ({ Text("›", fontSize = 22.sp) }) else null,
         modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
@@ -150,7 +150,7 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
 }
 
 @Composable private fun StatCard(label: String, value: String, modifier: Modifier) {
-    Card(modifier) { Column(Modifier.padding(12.dp)) { Text(value, fontSize = 24.sp); Text(CarerText.tr(label), fontSize = 13.sp) } }
+    Card(modifier) { Column(Modifier.padding(12.dp)) { Text(value, fontSize = 24.sp); Text(CarerText.tr(label), fontSize = 16.sp) } }
 }
 
 /** Standard grouped settings page. */
@@ -256,23 +256,23 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
         }
         OutlinedTextField(pname, { pname = it; c.store.patientName = it }, label = { Text("Patient's name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(cname, { cname = it; c.store.carerName = it }, label = { Text("Carer's name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        Text("Handedness (for placing controls)", fontSize = 14.sp)
+        Text("Handedness (for placing controls)", fontSize = 16.sp)
         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(Hand.EITHER to "Either / not sure", Hand.LEFT to "Left", Hand.RIGHT to "Right").forEach { (h, t) -> FilterChip(hand == h, { hand = h; c.store.hand = h }, { Text(t) }) }
         }
-        Text("Languages: set the main language in Settings. Both languages are always available to the patient on the home screen.", fontSize = 13.sp)
+        Text("Languages: set the main language in Settings. Both languages are always available to the patient on the home screen.", fontSize = 16.sp)
     }
 }
 
 @Composable private fun CreditsPane() = Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    Text("Pictures: OpenMoji (CC BY-SA 4.0, openmoji.org). Some pictures may be ARASAAC pictograms (CC BY-NC-SA, non-commercial use only, by Gobierno de Aragón / Sergio Palao). Jyutping: ToJyutping, pycantonese, HKCanCor (CC BY 4.0). English sounds: CMU Pronouncing Dictionary. Placeholder voices: eSpeak NG (GPL). Full list: content/LICENSES.tsv in the project.", fontSize = 15.sp)
-    Text("This is a personal, non-commercial prototype. If it is ever sold, the non-commercial pictures must be replaced.", fontSize = 15.sp)
+    Text("Pictures: OpenMoji (CC BY-SA 4.0, openmoji.org). Some pictures may be ARASAAC pictograms (CC BY-NC-SA, non-commercial use only, by Gobierno de Aragón / Sergio Palao). Jyutping: ToJyutping, pycantonese, HKCanCor (CC BY 4.0). English sounds: CMU Pronouncing Dictionary. Placeholder voices: eSpeak NG (GPL). Full list: content/LICENSES.tsv in the project.", fontSize = 16.sp)
+    Text("This is a personal, non-commercial prototype. If it is ever sold, the non-commercial pictures must be replaced.", fontSize = 16.sp)
 }
 
 @Composable private fun HelpPane() = Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-    Text("Who is using it: the start screen asks Patient, Together or Carer. Lock to Patient mode in Settings skips it. Hold the Carer lock on the patient home to come back here.", fontSize = 15.sp)
-    Text("Patient activities: Today (a short mixed session), Words (Match, Say it, Repeat, Phrases, Build), Games, People (Together, Photo chat) and the Talk board.", fontSize = 15.sp)
-    Text("Library: add photos, record your own voice, add names, switch words or whole groups on or off, star priority words. Your recording is played before the phone's voice or the bundled one.", fontSize = 15.sp)
-    Text("Check-in: 20 words with no hints and no teaching. Repeat every couple of weeks. Probe words are never practised, so a rise there shows real carry-over.", fontSize = 15.sp)
-    Text("Everything stays on this phone. Back up regularly in Settings.", fontSize = 15.sp)
+    Text("Who is using it: the start screen asks Patient, Together or Carer. Lock to Patient mode in Settings skips it. Hold the Carer lock on the patient home to come back here.", fontSize = 16.sp)
+    Text("Patient activities: Today (a short mixed session), Words (Match, Say it, Repeat, Phrases, Build), Games, People (Together, Photo chat) and the Talk board.", fontSize = 16.sp)
+    Text("Library: add photos, record your own voice, add names, switch words or whole groups on or off, star priority words. Your recording is played before the phone's voice or the bundled one.", fontSize = 16.sp)
+    Text("Check-in: 20 words with no hints and no teaching. Repeat every couple of weeks. Probe words are never practised, so a rise there shows real carry-over.", fontSize = 16.sp)
+    Text("Everything stays on this phone. Back up regularly in Settings.", fontSize = 16.sp)
 }
