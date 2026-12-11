@@ -7,13 +7,26 @@ import kotlin.random.Random
  * Every link has a type, a strength 0..1 and a confidence 0..1 (model scores, not human norms: see docs/network.md), its sources, and a difficulty grade 1..5.
  * Words without a picture are used in text and audio tasks only.
  */
-class NetConcept(val id: String, val en: String, val yue: String, val jp: String, val pos: String, val grade: Int, val zipf: Double, val register: Char, val pictured: Boolean)
+class NetConcept(val id: String, val en: String, val yue: String, val jp: String, val pos: String, val grade: Int, val zipf: Double, val register: Char, val pictured: Boolean,
+    /** WordNet domain (food, animal, artifact, body, verb, adj ...), the word-vector cluster (-1 if none), and whether it is an everyday thing you can picture. */
+    val domain: String = "?", val cluster: Int = -1, val concrete: Boolean = false)
 class NetLink(val a: Int, val b: Int, val type: String, val strength: Double, val conf: Double, val src: String, val grade: Int) {
     fun other(i: Int) = if (i == a) b else a
     val humanMade get() = 'h' in src
 }
 
-class WordNetwork(val concepts: List<NetConcept>, val links: List<NetLink>) {
+class WordNetwork(val concepts: List<NetConcept>, val links: List<NetLink>, private val clusterSim: List<IntArray> = emptyList()) {
+    /** How close in meaning two words' clusters are, 0..1 (1 = the same cluster). Unknown clusters count as far apart. */
+    fun clusterSimilarity(a: Int, b: Int): Double {
+        val x = concepts[a].cluster; val y = concepts[b].cluster
+        return if (x < 0 || y < 0 || x >= clusterSim.size) 0.0 else clusterSim[x][y] / 99.0
+    }
+    /** True if two words could both be right for the same question: linked at any strength, or sharing a fairly strong neighbour. */
+    fun related(a: Int, b: Int): Boolean {
+        if (linked(a, b)) return true
+        val na = links(a).filter { it.strength >= 0.4 }.map { it.other(a) }.toSet()
+        return links(b).any { it.strength >= 0.4 && it.other(b) in na }
+    }
     private val index = concepts.withIndex().associate { it.value.id to it.index }
     private val adj: Map<Int, List<NetLink>> = buildMap<Int, MutableList<NetLink>> {
         for (l in links) { getOrPut(l.a) { mutableListOf() }.add(l); getOrPut(l.b) { mutableListOf() }.add(l) }
@@ -36,18 +49,20 @@ class WordNetwork(val concepts: List<NetConcept>, val links: List<NetLink>) {
         const val MIN_CONF = 0.45
 
         fun parse(text: String): WordNetwork {
-            val cs = ArrayList<NetConcept>(); val ls = ArrayList<NetLink>(); var mode = ""
+            val cs = ArrayList<NetConcept>(); val ls = ArrayList<NetLink>(); val sim = ArrayList<IntArray>(); var mode = ""
             for (raw in text.lineSequence()) {
                 val line = raw.trimEnd()
                 if (line.isEmpty() || line.startsWith("#")) continue
                 if (line.startsWith("@")) { mode = line.substring(1); continue }
                 val p = line.split('|')
                 when (mode) {
-                    "concepts" -> if (p.size >= 9) cs.add(NetConcept(p[0], p[1], p[2], p[3], p[4], p[5].toInt(), p[6].toInt() / 10.0, p[7][0], p[8] == "1"))
+                    "concepts" -> if (p.size >= 9) cs.add(NetConcept(p[0], p[1], p[2], p[3], p[4], p[5].toInt(), p[6].toInt() / 10.0, p[7][0], p[8] == "1",
+                        p.getOrElse(9) { "?" }, p.getOrNull(10)?.toIntOrNull() ?: -1, p.getOrNull(11) == "1"))
+                    "clusters" -> sim.add(line.split(',').map { it.trim().toInt() }.toIntArray())
                     "links" -> if (p.size >= 7) ls.add(NetLink(p[0].toInt(), p[1].toInt(), p[2], p[3].toInt() / 99.0, p[4].toInt() / 99.0, p[5], p[6].toInt()))
                 }
             }
-            return WordNetwork(cs, ls)
+            return WordNetwork(cs, ls, sim)
         }
     }
 }
@@ -65,10 +80,14 @@ private fun promptFor(type: String, forward: Boolean): T = when (type) {
     else -> T("邊個同佢最啱一齊？", "Which one goes with it best?")
 }
 
-/** Link questions drawn from the network. Strength and grade pick the question; [pictureOnly] keeps it to words that have a verified picture. */
+/**
+ * Link questions drawn from the network. Strength and grade pick the question; [pictureOnly] keeps it to everyday things that have a verified picture.
+ * A wrong option must not be able to be right, so it is kept out if it is linked to the cue or the answer at any strength, shares a fairly strong neighbour with either,
+ * or sits in a nearby cluster of the word vectors. Wrong options are everyday, concrete, familiar words (never numbers or abstract words) of the same kind as the answer.
+ */
 fun WordNetwork.question(level: Int, rng: Random, cells: Map<String, Cell>, pictureOnly: Boolean): PickQ? {
     val range = gradeRange(level)
-    fun cellOf(i: Int): Cell? { val c = concepts[i]; return if (pictureOnly) cells[c.id] else Cell("", c.en, c.yue, c.id) }   // all pictures or all words, never a mix
+    fun cellOf(i: Int): Cell? { val c = concepts[i]; return if (pictureOnly) (if (c.concrete) cells[c.id] else null) else Cell("", c.en, c.yue, c.id) }   // all pictures or all words, never a mix
     val ok = links.filter { it.type in WordNetwork.QUESTION_TYPES && (it.conf >= WordNetwork.MIN_CONF || it.humanMade) && it.grade in range && cellOf(it.a) != null && cellOf(it.b) != null &&
         concepts[it.a].register != 'W' && concepts[it.b].register != 'W' }   // text tasks keep to words a Cantonese speaker is likely to say; written-only forms wait for a native check
     if (ok.isEmpty()) return null
@@ -76,13 +95,25 @@ fun WordNetwork.question(level: Int, rng: Random, cells: Map<String, Cell>, pict
     val cueI = if (rng.nextBoolean()) l.a else l.b; val ansI = l.other(cueI)
     val cue = cellOf(cueI)!!; val ans = cellOf(ansI)!!
     val n = when (level) { 1 -> 2; 2 -> 3; else -> 4 }
-    // a wrong option must not be linked to the cue at all. Easy levels: unrelated words. Harder levels: words that are linked to the right answer (plausible, close), never to the cue.
-    val close = links(ansI).filter { it.strength >= 0.5 }.map { it.other(ansI) }.filter { it != cueI && !linked(cueI, it) && cellOf(it) != null }.shuffled(rng)
-    val pool = (if (pictureOnly) cells.keys.mapNotNull { indexOf(it) } else List(40) { rng.nextInt(concepts.size) })
-        .filter { it != cueI && it != ansI && !linked(cueI, it) && cellOf(it) != null && concepts[it].register != 'W' && concepts[it].yue != concepts[ansI].yue }.distinct().shuffled(rng)
-    val nearCount = when { level >= 4 -> 2; level >= 2 -> 1; else -> 0 }
-    val wrong = (close.take(nearCount) + pool).distinct().take(n - 1).map { cellOf(it)!! }
+    val a = concepts[ansI]; val c0 = concepts[cueI]
+    val maxSim = if (level <= 2) 0.12 else 0.22
+    fun fits(d: Int): Boolean {
+        val x = concepts[d]
+        if (d == cueI || d == ansI || x.register == 'W' || x.yue == a.yue || x.yue == c0.yue || x.en == a.en || x.en == c0.en) return false
+        if (x.pos != a.pos) return false
+        if (a.pos == "n") { if (!x.concrete) return false } else if (x.zipf < 3.8 || x.zipf > 5.5 || x.register !in "PSH") return false   // not rare, and not "have", "be", "do"
+        if (pictureOnly && cellOf(d) == null) return false
+        if (level <= 2 && (x.domain == a.domain || x.domain == c0.domain)) return false      // easy levels: clearly a different kind of thing
+        if (related(cueI, d) || related(ansI, d)) return false
+        return clusterSimilarity(cueI, d) < maxSim && clusterSimilarity(ansI, d) < maxSim
+    }
+    val wrong = ArrayList<Int>()
+    var tries = 0
+    while (wrong.size < n - 1 && tries++ < 400) {
+        val d = if (pictureOnly) (cells.keys.mapNotNull { indexOf(it) }.let { it[rng.nextInt(it.size)] }) else rng.nextInt(concepts.size)
+        if (d !in wrong && fits(d)) wrong += d
+    }
     if (wrong.size < n - 1) return null
-    val opts = (wrong + ans).shuffled(rng)
+    val opts = (wrong.map { cellOf(it)!! } + ans).shuffled(rng)
     return PickQ(Game.LINK, level, promptFor(l.type, cueI == l.a), Stim.Big(cue), opts, listOf(opts.indexOf(ans)))
 }

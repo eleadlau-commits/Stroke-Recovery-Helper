@@ -47,4 +47,38 @@ class NetworkTest {
             val cue = net.indexOf((q.stim as Stim.Big).cell.key)!!; net.strength(cue, net.indexOf(q.options[q.answer[0]].key)!!) }.average()
         assertTrue(avg(1) > avg(6), "easy ${avg(1)} vs hard ${avg(6)}")
     }
+
+    /** A wrong option must never be able to be right. Generates thousands of questions and checks every wrong option against the whole network, at every level. */
+    @Test fun noWrongOptionCanAlsoBeRight() {
+        var asked = 0; val dump = StringBuilder()
+        for (level in 1..6) for (seed in 1..700) {
+            val q = pack.networkLink(level, Random(seed * 31 + level)) ?: continue
+            asked++
+            val cue = net.indexOf((q.stim as Stim.Big).cell.key)!!; val right = net.indexOf(q.options[q.answer[0]].key)!!
+            val a = net.concepts[right]
+            q.options.forEachIndexed { k, o ->
+                if (k == q.answer[0]) return@forEachIndexed
+                val d = net.indexOf(o.key)!!; val x = net.concepts[d]
+                assertFalse(net.linked(cue, d) || net.linked(right, d), "L$level linked: ${x.en}")
+                assertFalse(net.related(cue, d) || net.related(right, d), "L$level shares a neighbour: ${net.concepts[cue].en}/${a.en} vs ${x.en}")
+                assertTrue(net.clusterSimilarity(cue, d) < 0.22 && net.clusterSimilarity(right, d) < 0.22, "L$level close in meaning: ${x.en}")
+                assertTrue(x.pos == a.pos && x.register != 'W', "L$level kind: ${x.en}")
+                if (a.pos == "n") assertTrue(x.concrete, "L$level abstract option ${x.en}") else assertTrue(x.zipf in 3.8..5.5, "L$level rare or function-word option ${x.en}")
+                assertTrue(x.en !in setOf("thousand", "hundred", "million", "billion"), "number as option ${x.en}")
+                if (level <= 2) assertTrue(x.domain != a.domain && x.domain != net.concepts[cue].domain, "L$level easy option in the same domain: ${x.en}")
+                dump.append("$level|${net.concepts[cue].id}|${a.id}|${x.id}\n")
+            }
+        }
+        assertTrue(asked > 1500, "asked $asked")
+        File("build").mkdirs(); File("build/network_questions.txt").writeText(dump.toString())
+    }
+
+    @Test fun pictureQuestionsUseOnlyEverydayThings() {
+        repeat(1500) { i ->
+            val q = pack.network!!.question(1 + i % 6, Random(i), pack.cells, pictureOnly = true) ?: return@repeat
+            (q.options + (q.stim as Stim.Big).cell).forEach { assertTrue(net.concepts[net.indexOf(it.key)!!].concrete && it.glyph.isNotEmpty(), "picture option ${it.en}") }
+        }
+    }
+
+    @Test fun linkGameGoesUpToLevelSix() = assertEquals(6, Game.LINK.maxLevel)
 }
