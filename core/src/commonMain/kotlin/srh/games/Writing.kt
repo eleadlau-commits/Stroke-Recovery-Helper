@@ -112,7 +112,13 @@ enum class Write { IGNORED, OK, RETRY, HELPED, CHAR_DONE, WORD_DONE }
 class WritingEngine(
     lang: Lang, startLevel: Int, items: List<WriteItem>, private val glyphs: Map<String, GlyphData>, val total: Int = 5, seed: Int = 1,
     clock: () -> Long = { 0L }, sessionId: String = "write",
-) : GameBase(Game.WRITE, lang, startLevel, clock, sessionId) {
+    /** Copy and recall (CART): each word is copied three times from the model, then written from memory, then said aloud (rated). */
+    val cart: Boolean = false,
+) : GameBase(if (cart) Game.CART else Game.WRITE, lang, startLevel, clock, sessionId) {
+    /** CART step for the current word: 0 to 2 copies, 3 from memory, 4 say it. */
+    var cartStep = 0; private set
+    /** CART: the word is written; now the person says it, and rates it (or the carer does). */
+    val sayPending get() = cart && cartStep == 4
     private val rng = Random(seed)
     private val pool = items
     private var q: WriteQ? = null
@@ -123,7 +129,7 @@ class WritingEngine(
     private val recent = ArrayDeque<String>()
     override val finished get() = stopped || (asked >= total && q == null) || (q == null && usable().isEmpty())
 
-    val mode get() = when (level) { 1, 2 -> WriteMode.TRACE; 3, 4 -> WriteMode.COPY; else -> WriteMode.RECALL }
+    val mode get() = if (cart) (if (cartStep < 3) WriteMode.COPY else WriteMode.RECALL) else when (level) { 1, 2 -> WriteMode.TRACE; 3, 4 -> WriteMode.COPY; else -> WriteMode.RECALL }
     private val tol get() = when (mode) { WriteMode.TRACE -> 0.16; WriteMode.COPY -> 0.15; WriteMode.RECALL -> 0.19 }
     private val budget get() = if (lang == Lang.YUE) listOf(8, 14, 20, 28, 36, 60)[level - 1] else listOf(3, 4, 5, 6, 7, 9)[level - 1]
     private fun parts(t: String): List<String> = if (lang == Lang.YUE) t.map { it.toString() } else t.lowercase().filter { it in 'a'..'z' }.map { it.toString() }
@@ -166,11 +172,25 @@ class WritingEngine(
         val qq = q!!
         if (charIndex + 1 < qq.glyphs.size) { charIndex++; drawn.clear(); return Write.CHAR_DONE }
         val strokes = qq.glyphs.sumOf { it.medians.size }
+        if (cart && cartStep < 3) {   // a copy: logged, but only the write-from-memory step counts for the level
+            events += "{\"type\":\"cartcopy\",\"session\":\"${sessionId.replace("\"", "")}\",\"at\":${clock()},\"lang\":\"$lang\",\"text\":\"${qq.item.text.replace("\"", "")}\",\"copy\":${cartStep + 1},\"helps\":$helps}"
+            return Write.WORD_DONE
+        }
         result(helps <= maxOf(1, strokes / 4), clock() - shownAt, ",\"text\":\"${qq.item.text.replace("\"", "")}\",\"mode\":\"${qq.mode}\",\"strokes\":$strokes,\"helps\":$helps,\"fails\":$failsWord,\"orderSlips\":$slips")
         return Write.WORD_DONE
     }
     /** The person asked to see the model (write-from-memory mode): counts as help. */
     fun hint() { if (q != null) helps++ }
     val wordComplete get() = q != null && charIndex == q!!.glyphs.size - 1 && drawn.size == glyph!!.medians.size
-    fun next() { q = null }
+    fun next() {
+        val qq = q
+        if (cart && qq != null && cartStep < 4) {
+            cartStep++
+            if (cartStep <= 3) { q = WriteQ(qq.item, qq.glyphs, mode); charIndex = 0; drawn.clear(); fails = 0; helps = 0; failsWord = 0; slips = 0; shownAt = clock() }
+            return
+        }
+        q = null; cartStep = 0
+    }
+    /** CART last step: the person said the word; GOT_IT, NEARLY or NOT_YET, by the person or the carer. Logged as a rating, not accuracy. */
+    fun sayRated(rating: String, rater: String) { val qq = q ?: return; rated(rating, rater, qq.item.concept); q = null; cartStep = 0 }
 }

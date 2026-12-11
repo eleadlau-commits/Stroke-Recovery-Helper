@@ -157,6 +157,8 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable private fun SettingsHome(c: Ctx, open: (CarerRoute) -> Unit) {
     var present by remember { mutableStateOf(c.store.carerPresent) }
+    var crossLang by remember { mutableStateOf(c.store.crossLanguageCue) }
+    var readRoute by remember { mutableStateOf(c.store.readingRoute) }
     var minutes by remember { mutableIntStateOf(c.store.minutes) }
     var locked by remember { mutableStateOf(c.store.lockPatient) }
     var pin by remember { mutableStateOf(c.store.pin) }
@@ -178,6 +180,8 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
             }
         })
         SettingRow("👥", "Carer present in Say it", "On: you tap Right / Close / Not yet. Off: the patient rates themselves", trailing = { Switch(present, { present = it; c.store.carerPresent = it }) })
+        SettingRow("🔁", "Other-language hint in Say it", "Offers the word in the other language as one hint (for a stronger language). Logged as its own hint, so scores stay separate", trailing = { Switch(crossLang, { crossLang = it; c.store.crossLanguageCue = it }) })
+        SettingRow("📖", "Reading route in Say it", "For someone who reads better than they name: they read the word aloud first (no voice), and can choose Read it when stuck", trailing = { Switch(readRoute, { readRoute = it; c.store.readingRoute = it }) })
         SettingRow("⏱️", "Session length", "$minutes minutes", trailing = {})
         Slider(minutes.toFloat(), { minutes = it.toInt(); c.store.minutes = minutes }, valueRange = 5f..30f, steps = 4, modifier = Modifier.padding(horizontal = 16.dp))
         SettingRow("🧭", "Placement assessment", "Set starting levels and the home layout; repeat monthly", { open(CarerRoute.PLACEMENT) })

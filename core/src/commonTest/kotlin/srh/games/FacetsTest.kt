@@ -226,4 +226,19 @@ class FacetsTest {
         assertEquals(5, SessionEngine.selfCuedWins(lines, Lang.EN))
         assertEquals(0, SessionEngine.selfCueStage(4)); assertEquals(1, SessionEngine.selfCueStage(5)); assertEquals(2, SessionEngine.selfCueStage(15))
     }
+
+    @Test fun networkSlipLinesAreTypedOnlyForHandMadeLinks() {
+        val net = WordNetwork.parse("""
+@concepts
+wok|wok|鑊|wok6|n|2|40|P|1|artifact|1|1
+kitchen|kitchen|廚房|cyu4 fong4|n|2|40|P|1|artifact|1|1
+pan|pan|煎鍋|zin1 wo1|n|2|40|P|1|artifact|1|1
+@links
+1|0|place|80|91|h|2
+0|2|same_group|80|91|c|2
+""".trimIndent())
+        assertEquals("\u201ckitchen\u201d is where you find it. This is the wok.", net.explainSlip("wok", "kitchen")!!.en)
+        assertEquals("\u201cpan\u201d is a different word in the same area. This is the wok.", net.explainSlip("wok", "pan")!!.en)
+        assertNull(net.explainSlip("wok", "wok")); assertNull(net.explainSlip("wok", "car"))
+    }
 }

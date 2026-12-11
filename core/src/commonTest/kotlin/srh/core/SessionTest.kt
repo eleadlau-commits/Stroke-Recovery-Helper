@@ -2,6 +2,7 @@ package srh.core
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -151,5 +152,19 @@ class SessionTest {
         assertTrue(a.drainLog().single().contains("override"))
         val b = SessionEngine(clf, lex, listOf("dog"), Settings(), { 0L }, "s2"); b.advance()
         assertTrue(b.drainLog()[0].contains("\"session\":\"s2\"") && b.drainLog().isEmpty())
+    }
+
+    @Test fun crossLanguageCueIsItsOwnStepAndReadingJumpsToTheWrittenWord() {
+        val e = SessionEngine(clf, lex, listOf("apple"), Settings(Lang.YUE, Lang.YUE, Lang.YUE), crossLanguage = true, skipErrorless = setOf("apple"), spacing = emptyList())
+        val seen = mutableListOf<Cue>()
+        repeat(12) { seen += e.current()!!.cue; e.giveCue() }
+        assertTrue(Cue.OTHER_LANGUAGE in seen, "$seen")
+        assertTrue(seen.indexOf(Cue.OTHER_LANGUAGE) < seen.indexOf(Cue.WRITTEN_FORM))
+        val off = SessionEngine(clf, lex, listOf("apple"), Settings(Lang.YUE, Lang.YUE, Lang.YUE), skipErrorless = setOf("apple"), spacing = emptyList())
+        val seenOff = mutableListOf<Cue>(); repeat(12) { seenOff += off.current()!!.cue; off.giveCue() }
+        assertFalse(Cue.OTHER_LANGUAGE in seenOff)
+        val r = SessionEngine(clf, lex, listOf("apple"), Settings(Lang.YUE, Lang.YUE, Lang.YUE), skipErrorless = setOf("apple"), spacing = emptyList())
+        r.readCue(); assertEquals(Cue.WRITTEN_FORM, r.current()!!.cue)
+        r.record(Verdict.RIGHT); assertTrue(r.drainLog().any { it.contains("\"cueLevel\":\"WRITTEN_FORM\"") || it.contains("WRITTEN_FORM") })
     }
 }

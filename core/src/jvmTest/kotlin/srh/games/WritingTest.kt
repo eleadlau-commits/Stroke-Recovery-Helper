@@ -98,4 +98,23 @@ class WritingTest {
         val e1 = WritingEngine(Lang.EN, 1, listOf(WriteItem("tree", "tree"), WriteItem("cup", "cup")), Strokes.letters)
         repeat(10) { assertEquals("cup", e1.current()!!.item.text); e1.next() }
     }
+
+    @Test fun copyAndRecallCopiesThreeTimesThenFromMemoryThenSay() {
+        val e = WritingEngine(Lang.YUE, 1, listOf(WriteItem("person", "八")), data, total = 1, cart = true)
+        val modes = mutableListOf<WriteMode>()
+        repeat(4) {
+            val q = e.current()!!; modes += q.mode
+            val g = e.glyph!!
+            for (i in g.medians.indices) e.submit(trace(g, i, 0.03))
+            assertFalse(e.sayPending); e.next()
+        }
+        assertEquals(listOf(WriteMode.COPY, WriteMode.COPY, WriteMode.COPY, WriteMode.RECALL), modes)
+        assertTrue(e.sayPending); assertFalse(e.finished)
+        e.sayRated("GOT_IT", "self")
+        assertTrue(e.finished)
+        val log = e.drainLog()
+        assertEquals(3, log.count { it.contains("\"type\":\"cartcopy\"") })
+        assertEquals(1, log.count { it.contains("\"type\":\"game\"") && it.contains("\"game\":\"CART\"") })
+        assertTrue(log.any { it.contains("gamerated") && it.contains("GOT_IT") })
+    }
 }

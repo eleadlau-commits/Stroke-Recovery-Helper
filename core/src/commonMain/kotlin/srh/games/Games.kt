@@ -26,6 +26,7 @@ enum class Game(val emoji: String, val title: T, val domain: String, val family:
     SCRIPT("🎭", T("日常對話", "Everyday talk"), "Language beyond nouns", Family.PICK, "Choose what to say back in dim sum, shop, phone and clinic role-plays."),
     STEPS("📋", T("排步驟", "Put in order"), "Daily-life sequencing", Family.ORDER, "Put the steps of a daily routine in order (tea, bus, phone call)."),
     WRITE("✍️", T("寫字", "Writing"), "Writing", Family.WRITE, "Write words with a finger: trace, copy, then write from memory. Traditional Chinese (stroke by stroke) and English letters."),
+    CART("📝", T("抄寫再默寫", "Copy and recall"), "Writing", Family.WRITE, "Copy a word three times from the model, write it from memory, then say it. Joins writing to naming, and gives a pen-and-paper self-cue."),
     ORIENT("📅", T("今日幾號", "Day and date"), "Orientation", Family.PICK, "Today's day, month, season and date, then calendar questions (yesterday, next Friday, in 10 days)."),
     CALC("🔢", T("數數", "Numbers"), "Number, money, time", Family.PICK, "Counting, adding and taking away, times tables and everyday number problems, generated without end."),
     STORY("📰", T("短故仔", "Read and answer"), "Reading and conversation", Family.PICK, "Short generated stories (one sentence up to a few) with who, what, where and what-came-first questions."),

@@ -91,6 +91,14 @@ class Store(private val ctx: Context) {
     var carerPresent: Boolean
         get() = prefs.getBoolean("carer", false)
         set(v) { prefs.edit().putBoolean("carer", v).apply(); touch("s:carer") }
+    /** Say it: the word in the other language as one cue step (for a person with a stronger language). Logged as its own cue kind. */
+    var crossLanguageCue: Boolean
+        get() = prefs.getBoolean("crosslang", false)
+        set(v) { prefs.edit().putBoolean("crosslang", v).apply() }
+    /** Say it: reading route. The first showing is read aloud by the person (no automatic voice), and "Read it" is offered as a step. */
+    var readingRoute: Boolean
+        get() = prefs.getBoolean("readroute", false)
+        set(v) { prefs.edit().putBoolean("readroute", v).apply() }
     var minutes: Int
         get() = prefs.getInt("minutes", 15)
         set(v) { prefs.edit().putInt("minutes", v).apply(); touch("s:minutes") }

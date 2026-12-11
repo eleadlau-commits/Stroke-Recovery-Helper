@@ -36,6 +36,7 @@ import kotlinx.coroutines.delay
 import com.srh.helper.speech.SpeechService
 import com.srh.helper.speech.SpeechStatus
 import srh.games.Facets
+import srh.games.explainSlip
 import srh.core.*
 import srh.speech.Route
 import srh.speech.SpeechOutcome
@@ -215,7 +216,9 @@ import java.util.UUID
     val allowYue = remember { GameSettings(c.appContext).allowUncheckedYue }
     val e = remember { SessionEngine(c.clf, c.lex, items, Settings(lang, lang, lang, Hand.EITHER, c.store.minutes), { c.now() }, UUID.randomUUID().toString(), SessionMode.TRAIN, Progress.secure(c.log, lang).intersect(items.toSet()), together || c.store.carerPresent,
         cueContent = { id -> Facets.item(id)?.takeIf { lang == Lang.EN || it.yueOk || allowYue }?.let { Facets.namingHints(id, lang) } },
-        startCue = SessionEngine.startCues(c.log, lang)) }
+        startCue = SessionEngine.startCues(c.log, lang), crossLanguage = c.store.crossLanguageCue) }
+    val readRoute = remember { c.store.readingRoute }
+    val net = remember { PackStore.get(c.appContext)?.network }
     var tick by remember { mutableIntStateOf(0) }
     var revealed by remember { mutableStateOf(false) }
     var praise by remember { mutableStateOf<String?>(null) }
@@ -257,11 +260,12 @@ import java.util.UUID
         }
     }
     key(tick) {
-        LaunchedEffect(p.conceptId, p.modelOnly, p.stage) { if (p.stage == SupportStage.ERRORLESS || p.modelOnly) c.say(p.conceptId, lang) }
+        // reading route: the first showing is for the person to read aloud, so no automatic voice there
+        LaunchedEffect(p.conceptId, p.modelOnly, p.stage) { if ((p.stage == SupportStage.ERRORLESS && !readRoute) || p.modelOnly) c.say(p.conceptId, lang) }
         Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             TopBar(c.uiText("stop", lang), { e.stop(); save(); onExit() }, c.uiText("tired", lang)) { e.tired(); save(); onExit() }
             Dots(e.attempts.size, items.size * 2)
-            Text(praise ?: p.title, fontSize = 28.sp, textAlign = TextAlign.Center)
+            Text(praise ?: (if (readRoute && p.stage == SupportStage.ERRORLESS) (if (lang == Lang.YUE) "讀出嚟" else "Read it out loud") else p.title), fontSize = 28.sp, textAlign = TextAlign.Center)
             Spacer(Modifier.height(10.dp))
             val showWord = p.stage == SupportStage.ERRORLESS || p.modelOnly || revealed
             val showCard = !showWord && p.choices.isEmpty() && phase == "idle"
@@ -281,6 +285,7 @@ import java.util.UUID
                     p.choices.forEach { w -> BigButton(w, modifier = Modifier.weight(1f), soft = true) { praise = fb(e.choose(w), lang); save(); revealed = false; tick++ } }
                 }
                 if (showCard) { Spacer(Modifier.height(8.dp)); SelfCueCard(c, lang, cardStage) { e.selfCue() } }
+                if (showCard && readRoute && p.cue != Cue.WRITTEN_FORM && p.cue != Cue.MODEL) BigButton(if (lang == Lang.YUE) "睇字" else "Read it", "📖", soft = true, compact = true) { e.readCue(); tick++ }
             }
             Spacer(Modifier.weight(1f))
             if (together && p.stage != SupportStage.ERRORLESS && !p.modelOnly) {
@@ -320,7 +325,7 @@ import java.util.UUID
                 else -> Column {
                     heard?.let { h -> AdvisoryLine(c, p.conceptId, lang, h.transcript, h.classifier) }
                     // a close word gets the exact difference ("kitchen is where you find a wok"), from the feature set only
-                    heard?.let { h -> Facets.explainSlip(p.conceptId, h.transcript, h.classifier?.matchedConceptId) }?.let { Text(it.of(lang), fontSize = 20.sp, textAlign = TextAlign.Center) }
+                    heard?.let { h -> Facets.explainSlip(p.conceptId, h.transcript, h.classifier?.matchedConceptId) ?: net?.explainSlip(p.conceptId, h.transcript) }?.let { Text(it.of(lang), fontSize = 20.sp, textAlign = TextAlign.Center) }
                     HandRow(8.dp) {
                         BigButton(c.uiText("self.got", lang), modifier = Modifier.weight(1f)) { praise = fb(selfRate(SelfRating.GOT_IT), lang); save(); revealed = false; tick++ }
                         BigButton(c.uiText("self.near", lang), modifier = Modifier.weight(1f), soft = true) { praise = fb(selfRate(SelfRating.NEARLY), lang); save(); revealed = false; tick++ }
@@ -511,6 +516,7 @@ private fun coach(cue: Cue, word: String) = when (cue) {
     Cue.FEATURE_USE -> "Ask what it is used for (shown on screen), then wait."
     Cue.FEATURE_PLACE -> "Ask where you find it (shown on screen), then wait."
     Cue.CHOICE -> "Read out the three words on screen and let them pick. Picking is recognition, not naming; then ask them to say it."
+    Cue.OTHER_LANGUAGE -> "Say the word in their other language (shown), then wait for the word in this language."
 }
 
 /** Start screen: who is using the app now? Three big choices. The carer can lock the app to Patient in Settings, which skips this screen. */
