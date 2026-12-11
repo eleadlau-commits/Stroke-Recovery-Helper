@@ -122,7 +122,7 @@ object Gen {
         }
         Game.ODD -> odd(level, rng)
         Game.CATEGORY -> category(level, rng)
-        Game.LINK -> (if (pack != null && rng.nextInt(3) > 0) pack.link(level, rng) else null) ?: link(level, rng)
+        Game.LINK -> (if (pack != null && rng.nextInt(3) > 0) (pack.networkLink(level, rng) ?: pack.link(level, rng)) else null) ?: link(level, rng)
         Game.ANSWER -> pack?.answer(level, rng) ?: yesno(level, rng)
         Game.WEB -> webQ(level, rng, web)
         Game.ACTION -> action(level, rng)

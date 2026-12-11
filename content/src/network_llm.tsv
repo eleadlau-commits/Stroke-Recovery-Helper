@@ -1,0 +1,5770 @@
+afternoon|三點|three o'clock|part_of|5
+afternoon|下午茶|afternoon tea|goes_with|9
+afternoon|中午|noon|sequence|5
+afternoon|午覺|nap|goes_with|7
+afternoon|太陽|sun|goes_with|5
+afternoon|放學|school out|goes_with|6
+afternoon|返工|work|goes_with|5
+afternoon|黃昏|dusk|sequence|6
+aircon|冷|cold|property|9
+aircon|凍親|catch a chill|cause_effect|3
+aircon|商場|shopping mall|place|4
+aircon|夏天|summer|goes_with|8
+aircon|熱|hot|opposite|4
+aircon|遙控|remote control|part_of|6
+aircon|電費|electricity bill|cause_effect|6
+aircon|風扇|fan|same_group|5
+airport|旅行|travel|goes_with|7
+airport|機票|air ticket|goes_with|7
+airport|海關|customs|part_of|6
+airport|登機|board plane|action_object|6
+airport|行李|luggage|goes_with|8
+airport|護照|passport|goes_with|7
+airport|赤鱲角|Chek Lap Kok|place|6
+airport|飛機|aeroplane|goes_with|9
+ambulance|999|999|goes_with|7
+ambulance|急症|emergency|cause_effect|8
+ambulance|救護員|paramedic|goes_with|6
+ambulance|病人|patient|goes_with|7
+ambulance|白色|white|property|6
+ambulance|警號|siren|part_of|8
+ambulance|送|send|function|5
+ambulance|醫院|hospital|place|9
+angry|吵架|argue|goes_with|7
+angry|大聲|loud|property|6
+angry|火滾|furious|similar|4
+angry|生氣|angry|similar|5
+angry|紅色|red|property|3
+angry|開心|happy|opposite|4
+angry|面紅|red face|cause_effect|5
+angry|鬧|scold|cause_effect|7
+ankle|手腕|wrist|same_group|4
+ankle|扭傷|sprain|cause_effect|8
+ankle|痛|pain|property|6
+ankle|腳|foot|part_of|9
+ankle|腳掌|sole|same_group|5
+ankle|襪|socks|goes_with|4
+ankle|跌傷|fall injury|cause_effect|5
+ankle|關節|joint|category|5
+answer|信|letter|action_object|2
+answer|問|ask|sequence|9
+answer|問題|question|goes_with|8
+answer|對|correct|goes_with|3
+answer|正確|correct|goes_with|4
+answer|考試|exam|goes_with|3
+answer|電話|phone|action_object|5
+ant|咬|bite|function|5
+ant|搬運|carry|function|4
+ant|白蟻|termite|similar|4
+ant|糖|sugar|goes_with|7
+ant|細|small|property|8
+ant|蟲|insect|category|7
+ant|蟻巢|ant nest|goes_with|5
+ant|黑色|black|property|5
+apple|橙|orange|same_group|5
+apple|水果|fruit|category|8
+apple|紅色|red|property|6
+apple|脆|crunchy|property|3
+apple|蘋果電腦|apple computer|similar|4
+apple|食|eat|action_object|4
+apron|圍|wear around|action_object|6
+apron|媽媽|mum|goes_with|7
+apron|布|cloth|property|4
+apron|廚師|chef|goes_with|6
+apron|廚房|kitchen|place|9
+apron|污糟|dirty|cause_effect|5
+apron|煮飯|cook|function|9
+apron|煮餸|cook dishes|function|6
+arm|手|hand|part_of|8
+arm|手肘|elbow|part_of|7
+arm|手腕|wrist|part_of|5
+arm|抱|hug|function|5
+arm|肌肉|muscle|part_of|6
+arm|肩膀|shoulder|part_of|6
+arm|腳|leg|same_group|5
+arm|袖|sleeve|goes_with|4
+ask|唔識|don't know|goes_with|4
+ask|問路|ask way|goes_with|4
+ask|問題|question|goes_with|8
+ask|答|answer|sequence|9
+ask|老師|teacher|goes_with|4
+ask|資料|information|goes_with|3
+ask|點解|why|goes_with|4
+atm|匯豐|HSBC|goes_with|5
+atm|存款|deposit|function|7
+atm|密碼|PIN|part_of|8
+atm|提款|withdraw|function|9
+atm|銀紙|banknotes|goes_with|8
+atm|銀行|bank|place|9
+atm|銀行卡|bank card|goes_with|8
+atm|錢|money|goes_with|8
+baby|BB車|pram|goes_with|6
+baby|可愛|cute|property|6
+baby|喊|cry|action_object|8
+baby|奶樽|baby bottle|goes_with|8
+baby|奶粉|milk powder|goes_with|6
+baby|媽媽|mum|goes_with|6
+baby|尿片|nappy|goes_with|8
+baby|細|small|property|6
+back|企直|stand upright|action_object|3
+back|前面|front|opposite|6
+back|按摩|massage|function|5
+back|揹|carry on back|action_object|5
+back|書包|school bag|goes_with|6
+back|痛|pain|cause_effect|7
+back|脊骨|spine|part_of|7
+back|腰|waist|goes_with|7
+badminton|乒乓球|table tennis|same_group|6
+badminton|打|play|action_object|8
+badminton|拍|racket|part_of|7
+badminton|球場|court|place|6
+badminton|網|net|goes_with|7
+badminton|羽毛球|shuttlecock|goes_with|9
+badminton|運動|sports|category|8
+badminton|體育館|gym|place|5
+bad|唔好|not good|similar|6
+bad|壞人|bad person|goes_with|4
+bad|壞蛋|rascal|goes_with|3
+bad|好|good|opposite|9
+bad|差|poor|similar|5
+bad|病|sick|goes_with|3
+bad|變壞|go bad|goes_with|3
+bad|錯|wrong|goes_with|3
+bag|手袋|handbag|same_group|7
+bag|拉鍊|zip|part_of|4
+bag|書包|schoolbag|same_group|6
+bag|背包|backpack|same_group|6
+bag|膠袋|plastic bag|same_group|7
+bag|行李|luggage|same_group|4
+bag|購物|shopping|goes_with|5
+bag|錢包|wallet|goes_with|6
+bakery|新鮮|fresh|property|5
+bakery|烘|bake|function|6
+bakery|牛油|butter|goes_with|5
+bakery|菠蘿包|pineapple bun|goes_with|7
+bakery|蛋撻|egg tart|goes_with|7
+bakery|蛋糕|cake|goes_with|8
+bakery|香|fragrant|property|6
+bakery|麵包|bread|goes_with|9
+bake|烤|roast|similar|3
+bake|焗爐|oven|goes_with|8
+bake|焗飯|baked rice|action_object|3
+bake|熱|hot|property|4
+bake|蛋撻|egg tart|action_object|6
+bake|蛋糕|cake|action_object|8
+bake|餅|cookie|action_object|5
+bake|麵包|bread|action_object|8
+balcony|屋|flat|place|6
+balcony|晾衫|dry clothes|function|7
+balcony|曬太陽|sunbathe|function|5
+balcony|欄杆|railing|part_of|6
+balcony|盆栽|potted plant|goes_with|5
+balcony|窗|window|goes_with|5
+balcony|花|flowers|goes_with|6
+balcony|風景|view|goes_with|6
+ball|圓|round|property|7
+ball|拍|bounce|action_object|4
+ball|波鞋|sports shoes|goes_with|4
+ball|玩|play|function|5
+ball|籃球|basketball|same_group|7
+ball|足球|football|same_group|7
+ball|踢|kick|action_object|6
+ball|運動|sport|category|6
+bamboo|中國|China|goes_with|5
+bamboo|棚|scaffolding|goes_with|8
+bamboo|熊貓|panda|goes_with|9
+bamboo|竹林|bamboo forest|place|6
+bamboo|竹筍|bamboo shoot|part_of|6
+bamboo|筷子|chopsticks|goes_with|5
+bamboo|節|joint|part_of|4
+bamboo|綠色|green|property|8
+banana|水果|fruit|category|7
+banana|猴子|monkey|goes_with|6
+banana|蕉皮|banana peel|part_of|5
+banana|蘋果|apple|same_group|4
+banana|長|long|property|3
+banana|黃色|yellow|property|8
+bandage|OK繃|band-aid|similar|7
+bandage|傷口|wound|goes_with|8
+bandage|急救|first aid|goes_with|5
+bandage|手指|finger|place|3
+bandage|止血|stop bleeding|function|5
+bandage|藥|medicine|goes_with|4
+bandage|跌傷|injured from fall|cause_effect|6
+banknote|數|count|action_object|5
+banknote|櫃員機|ATM|goes_with|6
+banknote|港幣|HK dollar|goes_with|8
+banknote|百蚊|hundred dollars|part_of|6
+banknote|硬幣|coin|same_group|7
+banknote|銀包|wallet|place|8
+banknote|銀行|bank|place|7
+banknote|錢|money|category|9
+bank|匯豐|HSBC|place|6
+bank|存款|deposit|function|7
+bank|戶口|account|goes_with|6
+bank|提款|withdraw|function|7
+bank|櫃員機|ATM|part_of|7
+bank|貸款|loan|function|4
+bank|銀行卡|bank card|goes_with|5
+bank|錢|money|goes_with|9
+bathroom|廁所|toilet|part_of|8
+bathroom|毛巾|towel|goes_with|6
+bathroom|水|water|goes_with|6
+bathroom|沖涼|shower|function|8
+bathroom|洗手|wash hands|function|6
+bathroom|浴缸|bathtub|part_of|6
+bathroom|花灑|shower head|part_of|6
+bathroom|馬桶|toilet bowl|part_of|6
+bathtub|水|water|goes_with|7
+bathtub|沖涼|shower|similar|5
+bathtub|泡泡|bubbles|goes_with|5
+bathtub|浴室|bathroom|place|8
+bathtub|浸浴|soak in bath|function|7
+bathtub|鴨仔|rubber duck|goes_with|3
+battery|充電|recharge|action_object|6
+battery|手機|mobile phone|goes_with|5
+battery|換|replace|action_object|4
+battery|正負極|poles|part_of|3
+battery|沒電|flat|cause_effect|6
+battery|玩具|toy|goes_with|4
+battery|遙控|remote control|goes_with|6
+battery|電|electricity|function|9
+beach|夏天|summer|goes_with|6
+beach|太陽|sun|goes_with|5
+beach|沙|sand|part_of|9
+beach|泳衣|swimsuit|goes_with|6
+beach|浪|waves|goes_with|5
+beach|海|sea|goes_with|9
+beach|游水|swim|function|8
+beach|貝殼|shell|goes_with|5
+beansprouts|乾炒牛河|dry-fried beef noodle|goes_with|6
+beansprouts|河粉|rice noodles|goes_with|7
+beansprouts|炒|stir-fry|action_object|7
+beansprouts|白色|white|property|7
+beansprouts|綠豆|mung beans|part_of|6
+beansprouts|脆|crunchy|property|6
+beansprouts|蔬菜|vegetables|category|7
+beansprouts|豆|beans|part_of|6
+bear|冬眠|hibernate|function|6
+bear|動物|animal|category|6
+bear|北極熊|polar bear|same_group|6
+bear|大|big|property|6
+bear|森林|forest|place|7
+bear|熊仔|teddy bear|goes_with|7
+bear|熊貓|panda|same_group|6
+bear|蜜糖|honey|goes_with|8
+beautiful|化妝|makeup|goes_with|3
+beautiful|晚霞|sunset|goes_with|3
+beautiful|景|view|goes_with|4
+beautiful|花|flower|goes_with|6
+beautiful|衫|clothes|goes_with|3
+beautiful|醜|ugly|opposite|8
+beautiful|靚女|pretty girl|goes_with|6
+beautiful|風景|scenery|goes_with|5
+bedpan|大便|defecate|function|6
+bedpan|小便|urinate|function|6
+bedpan|床|bed|goes_with|8
+bedpan|廁所|toilet|similar|5
+bedpan|病人|patient|goes_with|8
+bedpan|臭|smelly|property|3
+bedpan|護士|nurse|goes_with|6
+bedpan|醫院|hospital|place|7
+bedroom|夜晚|night|goes_with|5
+bedroom|床|bed|part_of|9
+bedroom|房|room|similar|4
+bedroom|枕頭|pillow|part_of|7
+bedroom|睡衣|pyjamas|goes_with|4
+bedroom|瞓覺|sleep|function|9
+bedroom|衣櫃|wardrobe|part_of|6
+bedroom|被|blanket|goes_with|6
+bed|夢|dream|cause_effect|3
+bed|床單|bed sheet|goes_with|5
+bed|床褥|mattress|part_of|6
+bed|房|bedroom|place|7
+bed|攰|tired|cause_effect|4
+bed|枕頭|pillow|goes_with|7
+bed|瞓覺|sleep|function|9
+bed|被|blanket|goes_with|6
+beef|漢堡|burger|goes_with|5
+beef|牛|cow|goes_with|8
+beef|牛扒|steak|same_group|7
+beef|牛肉丸|beef ball|same_group|5
+beef|牛肉麵|beef noodles|goes_with|6
+beef|牛腩|brisket|same_group|7
+beef|肉|meat|category|7
+beef|豬肉|pork|same_group|5
+beer|凍|cold|property|7
+beer|啤酒杯|beer mug|goes_with|6
+beer|泡沫|foam|part_of|7
+beer|生力|san miguel|same_group|6
+beer|酒|alcohol|category|9
+beer|酒吧|bar|place|6
+beer|金黃色|golden|property|6
+beer|青島|tsingtao|same_group|6
+bee|痛|pain|cause_effect|4
+bee|花|flower|goes_with|8
+bee|蜂巢|hive|part_of|6
+bee|蜜糖|honey|goes_with|9
+bee|蝴蝶|butterfly|same_group|4
+bee|螫|sting|function|7
+bee|蟲|insect|category|5
+bee|飛|fly|function|6
+belt|安全帶|seatbelt|similar|3
+belt|扣|buckle|part_of|6
+belt|束|tighten|function|5
+belt|皮|leather|property|7
+belt|腰|waist|place|8
+belt|褲|trousers|goes_with|9
+belt|褲頭|waistband|part_of|4
+bend|伸直|straighten|opposite|6
+bend|地下|floor|goes_with|2
+bend|彎|curved|similar|4
+bend|瑜伽|yoga|goes_with|4
+bend|腰|waist|action_object|8
+bend|腰痛|back pain|cause_effect|5
+bend|膝頭|knee|part_of|4
+bicycle|兩個輪|two wheels|part_of|7
+bicycle|單車徑|cycle path|place|6
+bicycle|踏板|pedal|part_of|5
+bicycle|踩|pedal|action_object|8
+bicycle|輪|wheel|part_of|6
+bicycle|運動|exercise|function|5
+bicycle|鈴|bell|part_of|5
+bicycle|頭盔|helmet|goes_with|5
+big|多|many|goes_with|3
+big|大象|elephant|goes_with|4
+big|好大|very big|similar|4
+big|屋|house|goes_with|4
+big|巨人|giant|goes_with|3
+big|房|room|goes_with|3
+big|細|small|opposite|9
+big|重|heavy|goes_with|3
+bird|天空|sky|place|6
+bird|樹|tree|place|7
+bird|窩|nest|goes_with|6
+bird|羽毛|feather|part_of|6
+bird|翼|wing|part_of|7
+bird|蛋|egg|goes_with|5
+bird|飛|fly|function|9
+bird|鳥籠|birdcage|goes_with|6
+birthday|壽麵|longevity noodles|goes_with|4
+birthday|幾歲|how old|goes_with|4
+birthday|派對|party|goes_with|5
+birthday|生日歌|birthday song|goes_with|7
+birthday|禮物|gift|goes_with|7
+birthday|蛋糕|cake|goes_with|9
+birthday|蠟燭|candle|goes_with|7
+birthday|許願|make a wish|action_object|5
+biscuit|曲奇|cookie|same_group|6
+biscuit|牛奶|milk|goes_with|3
+biscuit|脆|crispy|property|6
+biscuit|茶|tea|goes_with|5
+biscuit|零食|snack|category|7
+biscuit|餅乾盒|biscuit box|goes_with|4
+biscuit|餅乾筒|biscuit tin|goes_with|3
+bittermelon|夏天|summer|goes_with|6
+bittermelon|排骨|pork ribs|goes_with|6
+bittermelon|湯|soup|goes_with|5
+bittermelon|苦|bitter|property|9
+bittermelon|蔬菜|vegetables|category|7
+bittermelon|豉汁|black bean sauce|goes_with|5
+bittermelon|降火|reduce heatiness|function|7
+bittermelon|青色|green|property|7
+bitter|中藥|chinese medicine|goes_with|4
+bitter|咖啡|coffee|goes_with|5
+bitter|涼茶|herbal tea|goes_with|5
+bitter|甜|sweet|opposite|6
+bitter|苦瓜|bitter melon|goes_with|8
+bitter|苦茶|bitter tea|goes_with|3
+bitter|藥|medicine|goes_with|7
+bitter|黃連|coptis|goes_with|3
+blanket|冬天|winter|goes_with|7
+blanket|冷|cold|opposite|7
+blanket|床|bed|place|8
+blanket|暖|warm|property|9
+blanket|枕頭|pillow|goes_with|7
+blanket|毛毯|wool blanket|same_group|6
+blanket|瞓覺|sleep|function|8
+blanket|蓋|cover|function|8
+bloodpressuremonitor|心跳|heartbeat|goes_with|5
+bloodpressuremonitor|手臂|arm|place|6
+bloodpressuremonitor|老人家|elderly|goes_with|6
+bloodpressuremonitor|血壓|blood pressure|goes_with|9
+bloodpressuremonitor|醫生|doctor|goes_with|6
+bloodpressuremonitor|量|measure|function|8
+bloodpressuremonitor|電子|electronic|property|4
+bloodpressuremonitor|高血壓|hypertension|goes_with|8
+blood|傷口|wound|cause_effect|7
+blood|抽血|blood test|action_object|7
+blood|捐血|donate blood|action_object|7
+blood|流血|bleed|action_object|8
+blood|紅色|red|property|9
+blood|血壓|blood pressure|goes_with|7
+blood|血管|blood vessel|part_of|7
+blood|醫院|hospital|place|6
+boat|天星小輪|star ferry|goes_with|6
+boat|水|water|place|6
+boat|海|sea|place|8
+boat|渡輪|ferry|same_group|5
+boat|漁船|fishing boat|same_group|5
+boat|碼頭|pier|place|7
+boat|維港|victoria harbour|place|6
+boat|船長|captain|goes_with|5
+boil|水|water|action_object|9
+boil|水壺|kettle|goes_with|6
+boil|湯|soup|goes_with|5
+boil|滾|boiling|similar|4
+boil|煲|pot|goes_with|6
+boil|煲水|boil water|action_object|4
+boil|熱|hot|property|6
+boil|熱水|hot water|cause_effect|6
+bone|X光|X-ray|goes_with|5
+bone|狗|dog|goes_with|7
+bone|硬|hard|property|7
+bone|鈣|calcium|goes_with|5
+bone|骨折|fracture|cause_effect|8
+bone|骨科|orthopaedics|goes_with|5
+bone|骨質疏鬆|osteoporosis|cause_effect|6
+bone|骷髏|skeleton|goes_with|6
+bookshelf|圖書館|library|place|6
+bookshelf|放|put|function|5
+bookshelf|書|book|goes_with|9
+bookshelf|書房|study|place|6
+bookshelf|木|wood|property|5
+bookshelf|櫃|cabinet|similar|5
+bookshelf|雜誌|magazine|goes_with|4
+book|圖書館|library|place|7
+book|字|words|part_of|6
+book|學校|school|place|6
+book|書包|schoolbag|goes_with|5
+book|書局|bookshop|place|6
+book|書展|book fair|goes_with|5
+book|睇|read|action_object|8
+book|頁|page|part_of|6
+boots|冬天|winter|goes_with|7
+boots|皮|leather|property|6
+boots|腳|foot|goes_with|6
+boots|行山|hiking|goes_with|5
+boots|襪|socks|goes_with|4
+boots|長|long|property|6
+boots|雨|rain|goes_with|6
+boots|鞋|shoes|category|8
+boss|公司|company|place|8
+boss|員工|staff|goes_with|7
+boss|工資|salary|goes_with|7
+boss|老細|boss|similar|5
+boss|辦公室|office|place|6
+boss|返工|go to work|goes_with|6
+boss|開會|meeting|goes_with|5
+boss|開除|fire|cause_effect|5
+bottle|可樂|cola|goes_with|6
+bottle|奶樽|baby bottle|same_group|6
+bottle|水|water|goes_with|8
+bottle|蓋|cap|part_of|8
+bottle|裝|hold|function|6
+bottle|酒|wine|goes_with|6
+bottle|開瓶器|bottle opener|goes_with|6
+bottle|飲|drink|function|6
+bowl|圓|round|property|4
+bowl|洗|wash|action_object|3
+bowl|湯|soup|goes_with|7
+bowl|瓷|porcelain|property|3
+bowl|盛|hold|function|4
+bowl|碟|plate|same_group|7
+bowl|筷子|chopsticks|goes_with|6
+bowl|飯|rice|goes_with|8
+boy|女仔|girl|opposite|9
+boy|學校|school|place|5
+boy|校服|school uniform|goes_with|3
+boy|波|ball|goes_with|5
+boy|玩|play|goes_with|5
+boy|男人|man|goes_with|4
+boy|細路|child|category|7
+boy|藍色|blue|property|3
+brain|中風|stroke|cause_effect|5
+brain|神經|nerves|part_of|4
+brain|聰明|smart|property|7
+brain|腦退化|dementia|cause_effect|5
+brain|記憶|memory|function|6
+brain|諗|think|function|9
+brain|醫生|doctor|goes_with|3
+brain|頭|head|place|8
+bread|多士|toast|goes_with|6
+bread|早餐|breakfast|goes_with|6
+bread|烘|toast|action_object|3
+bread|牛油|butter|goes_with|7
+bread|白麵包|white bread|same_group|4
+bread|菠蘿包|pineapple bun|same_group|6
+bread|麵包舖|bakery|place|7
+break|整|fix|sequence|5
+break|杯|cup|action_object|6
+break|爛|broken|cause_effect|5
+break|玻璃|glass|action_object|7
+break|碎|smashed|cause_effect|6
+break|碗|bowl|action_object|3
+break|聲|sound|cause_effect|4
+break|賠錢|compensate|cause_effect|3
+breathe|口|mouth|part_of|3
+breathe|呼氣|exhale|similar|2
+breathe|氣|air|action_object|6
+breathe|氧氣|oxygen|goes_with|4
+breathe|生命|life|goes_with|4
+breathe|空氣|air|goes_with|6
+breathe|肺|lungs|part_of|5
+breathe|鼻|nose|part_of|6
+bring|人|person|action_object|4
+bring|嘢|thing|action_object|4
+bring|帶嚟|bring over|action_object|6
+bring|帶路|lead the way|similar|3
+bring|手|hand|goes_with|3
+bring|拎|carry|similar|5
+bring|行李|luggage|action_object|3
+bring|袋|bag|goes_with|6
+broccoli|健康|healthy|property|6
+broccoli|小樹|small tree|property|3
+broccoli|營養|nutritious|property|5
+broccoli|綠色|green|property|8
+broccoli|花椰菜|cauliflower|same_group|6
+broccoli|蒜蓉|garlic|goes_with|4
+broccoli|蔬菜|vegetable|category|7
+broccoli|蠔油|oyster sauce|goes_with|3
+broom|地|floor|action_object|5
+broom|垃圾|rubbish|action_object|6
+broom|塵|dust|action_object|5
+broom|打掃|clean up|function|4
+broom|拖把|mop|same_group|5
+broom|掃地|sweep floor|function|9
+broom|清潔|clean|function|5
+broom|畚箕|dustpan|goes_with|7
+brother|兄弟|brothers|similar|7
+brother|大佬|big brother|similar|6
+brother|姐姐|sister|opposite|7
+brother|媽媽|mother|goes_with|5
+brother|屋企|family|goes_with|6
+brother|爸爸|father|goes_with|5
+brother|玩|play|goes_with|3
+brother|細佬|younger brother|opposite|7
+brush_teeth|夜晚|night|goes_with|4
+brush_teeth|早上|morning|goes_with|6
+brush_teeth|洗面|wash face|same_group|5
+brush_teeth|浴室|bathroom|place|5
+brush_teeth|漱口|rinse mouth|sequence|6
+brush_teeth|牙刷|toothbrush|goes_with|9
+brush_teeth|牙膏|toothpaste|goes_with|9
+brush_teeth|牙齒|teeth|action_object|8
+brush|中國畫|Chinese painting|function|6
+brush|墨|ink|goes_with|9
+brush|寫字|write|function|8
+brush|揮春|new year couplet|goes_with|7
+brush|書法|calligraphy|function|9
+brush|硯台|ink stone|goes_with|6
+brush|紙|paper|goes_with|7
+brush|黑色|black|property|5
+bucket|抹地|mop floor|function|4
+bucket|拖把|mop|goes_with|5
+bucket|桶柄|handle|part_of|3
+bucket|水|water|goes_with|8
+bucket|沙灘|beach|place|4
+bucket|洗車|wash car|function|3
+bucket|膠|plastic|property|5
+bucket|裝|hold|function|6
+burger|可樂|cola|goes_with|7
+burger|快餐|fast food|category|7
+burger|牛肉|beef|part_of|8
+burger|肉餅|patty|part_of|6
+burger|芝士|cheese|part_of|6
+burger|薯條|chips|goes_with|9
+burger|麥當勞|mcdonald's|goes_with|9
+burger|麵包|bun|part_of|6
+busstop|上車|board|action_object|5
+busstop|八達通|Octopus card|goes_with|6
+busstop|巴士|bus|goes_with|9
+busstop|排隊|queue|goes_with|6
+busstop|站牌|stop sign|part_of|6
+busstop|等車|wait for bus|function|9
+busstop|落車|get off|action_object|4
+busstop|路線|route|part_of|5
+bus|乘客|passenger|goes_with|6
+bus|九巴|kmb|same_group|6
+bus|八達通|octopus|goes_with|6
+bus|司機|driver|goes_with|6
+bus|小巴|minibus|same_group|6
+bus|巴士站|bus stop|place|8
+bus|搭|take|action_object|7
+bus|雙層|double-decker|property|7
+butterfly|毛蟲|caterpillar|sequence|5
+butterfly|漂亮|pretty|property|5
+butterfly|翼|wings|part_of|6
+butterfly|花|flower|goes_with|9
+butterfly|蜜蜂|bee|same_group|5
+butterfly|蟲|insect|category|5
+butterfly|顏色|colours|property|4
+butterfly|飛|fly|function|8
+butter|多士|toast|goes_with|7
+butter|奶|milk|part_of|5
+butter|果醬|jam|same_group|5
+butter|油|oil|category|5
+butter|牛|cow|part_of|5
+butter|菠蘿油|pineapple bun with butter|goes_with|7
+butter|麵包|bread|goes_with|9
+butter|黃色|yellow|property|7
+button|冷衫|sweater|goes_with|2
+button|大褸|coat|goes_with|3
+button|拉鏈|zipper|same_group|5
+button|衫|shirt|place|8
+button|襯衫|shirt|goes_with|5
+button|鈕|button|action_object|7
+buy|百貨公司|department store|place|4
+buy|網購|online shopping|goes_with|4
+buy|街市|wet market|place|6
+buy|買餸|buy groceries|action_object|6
+buy|賣|sell|opposite|8
+buy|超級市場|supermarket|place|6
+buy|錢|money|goes_with|8
+cabbage|一層層|layered|property|4
+cabbage|圓|round|property|5
+cabbage|椰菜花|cauliflower|same_group|6
+cabbage|沙律|salad|goes_with|4
+cabbage|炒|stir-fry|action_object|4
+cabbage|白菜|chinese cabbage|same_group|6
+cabbage|綠色|green|property|7
+cabbage|蔬菜|vegetable|category|7
+cablecar|大佛|Big Buddha|place|8
+cablecar|大嶼山|Lantau|place|7
+cablecar|山|mountain|goes_with|9
+cablecar|旅遊|tourism|goes_with|6
+cablecar|昂坪|Ngong Ping|place|9
+cablecar|纜|cable|part_of|5
+cablecar|風景|scenery|goes_with|7
+cablecar|高|high|property|7
+cake|切|cut|action_object|4
+cake|忌廉|cream|goes_with|6
+cake|朱古力|chocolate|goes_with|4
+cake|甜|sweet|property|6
+cake|生日|birthday|goes_with|9
+cake|蛋糕舖|cake shop|place|5
+cake|蠟燭|candle|goes_with|6
+calculator|加減乘除|arithmetic|function|7
+calculator|學生|student|goes_with|5
+calculator|撳|press|action_object|5
+calculator|數|math|goes_with|8
+calculator|數字|numbers|part_of|7
+calculator|算盤|abacus|similar|5
+calculator|計|calculate|function|7
+calculator|電池|battery|part_of|5
+calendar|假期|holiday|goes_with|5
+calendar|年|year|goes_with|6
+calendar|新年|new year|goes_with|4
+calendar|日子|date|goes_with|8
+calendar|星期|week|part_of|6
+calendar|月份|month|part_of|7
+calendar|牆|wall|place|4
+calendar|農曆|lunar calendar|goes_with|4
+call|999|emergency number|goes_with|3
+call|WhatsApp|whatsapp|goes_with|5
+call|喂|hello|goes_with|6
+call|手機|mobile phone|goes_with|7
+call|接聽|answer|sequence|5
+call|短訊|text message|same_group|5
+call|號碼|number|goes_with|6
+call|電話|phone|goes_with|9
+camera|三腳架|tripod|goes_with|3
+camera|影相|take photos|function|9
+camera|手機|mobile phone|similar|5
+camera|旅行|travel|goes_with|5
+camera|相|photo|cause_effect|8
+camera|錄影|video|function|4
+camera|鏡頭|lens|part_of|7
+camera|閃光燈|flash|part_of|4
+candle|停電|blackout|goes_with|6
+candle|火|fire|part_of|6
+candle|熄|blow out|action_object|6
+candle|燒|burn|action_object|5
+candle|燭光|candle light|goes_with|5
+candle|生日|birthday|goes_with|7
+candle|蛋糕|cake|goes_with|6
+candle|蠟|wax|part_of|6
+candy|小朋友|children|goes_with|7
+candy|朱古力|chocolate|same_group|5
+candy|甜|sweet|property|9
+candy|白砂糖|white sugar|similar|3
+candy|糖果|candy|similar|6
+candy|蛀牙|cavities|cause_effect|6
+candy|零食|snack|category|5
+card|信用卡|credit card|similar|6
+card|八達通|Octopus|same_group|4
+card|密碼|PIN|part_of|6
+card|提款|withdraw money|function|6
+card|櫃員機|ATM|goes_with|6
+card|銀包|wallet|place|6
+card|銀行|bank|place|7
+card|錢|money|goes_with|7
+carer|外傭|domestic helper|same_group|6
+carer|扶|support|action_object|6
+carer|照顧|care|function|9
+carer|病人|patient|goes_with|7
+carer|老人家|elderly|goes_with|8
+carer|護士|nurse|same_group|6
+carer|院舍|care home|place|6
+carer|陪|accompany|function|5
+carpet|吸塵機|vacuum cleaner|goes_with|7
+carpet|地下|floor|place|7
+carpet|客廳|living room|place|6
+carpet|梳化|sofa|goes_with|5
+carpet|波斯|Persian|goes_with|5
+carpet|腳|foot|goes_with|4
+carpet|軟|soft|property|5
+carrot|兔|rabbit|goes_with|8
+carrot|橙色|orange|property|6
+carrot|眼|eye|function|5
+carrot|粟米|corn|same_group|4
+carrot|紅色|orange-red|property|5
+carrot|紅蘿蔔湯|carrot soup|goes_with|4
+carrot|蔬菜|vegetable|category|7
+carry|手|hand|goes_with|5
+carry|拎袋|carry bag|action_object|3
+carry|擔|carry on shoulder|similar|3
+carry|背|carry on back|similar|4
+carry|行李|luggage|action_object|6
+carry|袋|bag|action_object|7
+carry|重|heavy|property|5
+car|司機|driver|goes_with|6
+car|堵車|traffic jam|cause_effect|6
+car|揸車|drive|action_object|8
+car|方向盤|steering wheel|part_of|6
+car|油|petrol|goes_with|6
+car|泊車|park|action_object|6
+car|路|road|place|7
+car|車軚|wheel|part_of|7
+catch|巴士|bus|action_object|3
+catch|感冒|cold|action_object|2
+catch|手|hand|goes_with|6
+catch|捉|grab|similar|4
+catch|掟|throw|sequence|8
+catch|波|ball|action_object|8
+catch|魚|fish|action_object|5
+cat|喵|meow|goes_with|7
+cat|寵物|pet|category|6
+cat|尾巴|tail|part_of|5
+cat|抓|scratch|function|4
+cat|狗|dog|opposite|8
+cat|老鼠|mouse|goes_with|7
+cat|鬚|whiskers|part_of|5
+cat|魚|fish|goes_with|6
+celery|減肥|weight loss|function|7
+celery|炒|stir-fry|action_object|6
+celery|綠色|green|property|8
+celery|脆|crunchy|property|6
+celery|莖|stem|part_of|5
+celery|蔬菜|vegetables|category|7
+celery|西芹|western celery|same_group|4
+celery|香|fragrant|property|5
+centuryegg|瘦肉|lean pork|goes_with|8
+centuryegg|皮蛋瘦肉粥|century egg congee|similar|5
+centuryegg|粥|congee|goes_with|9
+centuryegg|蛋|egg|category|5
+centuryegg|酸薑|pickled ginger|goes_with|5
+centuryegg|鴨蛋|duck egg|part_of|6
+centuryegg|鹹蛋|salted egg|same_group|7
+centuryegg|黑色|black|property|7
+chair|凳|stool|similar|6
+chair|四隻腳|four legs|part_of|4
+chair|坐|sit|function|9
+chair|木|wood|property|4
+chair|枱|table|goes_with|8
+chair|梳化|sofa|same_group|5
+chair|椅背|chair back|part_of|4
+chair|辦公室|office|place|4
+charger|充電|charge|function|7
+charger|手機|mobile phone|goes_with|8
+charger|插蘇|socket|goes_with|5
+charger|插頭|plug|part_of|7
+charger|線|cable|part_of|7
+charger|電|electricity|goes_with|8
+charger|電池|battery|goes_with|5
+charsiubao|包|bun|category|7
+charsiubao|叉燒|barbecue pork|part_of|9
+charsiubao|燒賣|siu mai|same_group|5
+charsiubao|白色|white|property|4
+charsiubao|蒸籠|steamer|goes_with|5
+charsiubao|蝦餃|shrimp dumpling|same_group|5
+charsiubao|飲茶|dim sum meal|goes_with|7
+charsiubao|點心|dim sum|category|8
+charsiu|叉燒包|char siu bun|goes_with|6
+charsiu|燒味|roast meats|category|8
+charsiu|燒肉|roast pork|same_group|6
+charsiu|燒鵝|roast goose|same_group|6
+charsiu|甜|sweet|property|6
+charsiu|蜜糖|honey|part_of|5
+charsiu|豬肉|pork|part_of|7
+charsiu|飯|rice|goes_with|8
+cheap|大減價|big sale|goes_with|5
+cheap|折頭|discount|goes_with|5
+cheap|抵|worth it|similar|5
+cheap|減價|sale|goes_with|6
+cheap|街市|wet market|place|5
+cheap|貴|expensive|opposite|9
+cheap|買|buy|goes_with|4
+cheap|錢|money|goes_with|4
+cheek|捏|pinch|action_object|5
+cheek|笑|smile|goes_with|4
+cheek|紅|red|property|6
+cheek|肥|chubby|property|4
+cheek|腮紅|blush|goes_with|6
+cheek|臉|face|part_of|9
+cheek|親|kiss|action_object|7
+cheek|酒窩|dimple|part_of|5
+cheese|三文治|sandwich|goes_with|4
+cheese|牛奶|milk|goes_with|5
+cheese|老鼠|mouse|goes_with|6
+cheese|臭|smelly|property|3
+cheese|芝士蛋糕|cheesecake|goes_with|6
+cheese|薄餅|pizza|goes_with|7
+cheese|黃色|yellow|property|5
+cherry|小|small|property|4
+cherry|智利|chile|place|3
+cherry|核|stone|part_of|5
+cherry|水果|fruit|category|7
+cherry|甜|sweet|property|5
+cherry|紅色|red|property|9
+cherry|蛋糕|cake|goes_with|5
+cherry|貴|expensive|property|6
+chess|下棋|play chess|function|9
+chess|公園|park|place|6
+chess|圍棋|go|same_group|6
+chess|將|general|part_of|7
+chess|帥|marshal|part_of|6
+chess|棋盤|chess board|goes_with|8
+chess|老人家|elderly|goes_with|7
+chess|車馬炮|chariot horse cannon|part_of|7
+chest|呼吸|breathe|function|6
+chest|心|heart|part_of|8
+chest|悶|tight|property|6
+chest|痛|pain|property|7
+chest|肋骨|rib|part_of|5
+chest|肌肉|muscle|goes_with|5
+chest|肺|lung|part_of|7
+chest|胸圍|bra|goes_with|4
+chickenfeet|爪|claw|part_of|3
+chickenfeet|蒸籠|steamer|goes_with|5
+chickenfeet|豉汁|black bean sauce|goes_with|8
+chickenfeet|酒樓|restaurant|place|4
+chickenfeet|雞|chicken|part_of|7
+chickenfeet|飲茶|dim sum meal|goes_with|8
+chickenfeet|骨|bone|part_of|5
+chickenfeet|點心|dim sum|category|9
+chicken|炸雞|fried chicken|goes_with|7
+chicken|白切雞|poached chicken|same_group|6
+chicken|農場|farm|place|4
+chicken|雞湯|chicken soup|goes_with|4
+chicken|雞翼|chicken wing|part_of|5
+chicken|雞腿|chicken leg|part_of|6
+chicken|雞蛋|egg|part_of|6
+chicken|鳥|bird|category|4
+chinesemedicine|中醫|Chinese doctor|goes_with|9
+chinesemedicine|人參|ginseng|same_group|5
+chinesemedicine|把脈|take pulse|sequence|6
+chinesemedicine|煲|decoct|action_object|8
+chinesemedicine|苦|bitter|property|9
+chinesemedicine|藥材|herbs|part_of|7
+chinesemedicine|藥舖|herbal shop|place|7
+chinesemedicine|西藥|western medicine|opposite|7
+chin|口|mouth|place|3
+chin|嘴|mouth|goes_with|6
+chin|尖|pointed|property|4
+chin|托|rest on|action_object|5
+chin|雙下巴|double chin|property|4
+chin|面|face|goes_with|6
+chin|頸|neck|goes_with|5
+chin|鬚|beard|goes_with|7
+chips|快餐|fast food|category|6
+chips|漢堡|burger|goes_with|7
+chips|炸|fry|action_object|8
+chips|脆|crispy|property|6
+chips|蕃茄醬|ketchup|goes_with|8
+chips|薯仔|potato|part_of|9
+chips|鹽|salt|goes_with|6
+chips|麥當勞|mcdonald's|goes_with|8
+chocolate|啡色|brown|property|6
+chocolate|巧克力|chocolate|similar|3
+chocolate|情人節|valentine's day|goes_with|5
+chocolate|朱古力味|chocolate flavour|property|3
+chocolate|甜|sweet|property|8
+chocolate|糖|sweets|same_group|6
+chocolate|蛋糕|cake|goes_with|4
+choose|唔知|don't know|cause_effect|3
+choose|幾個|several|goes_with|3
+choose|揀嘢|choose things|action_object|3
+choose|煩惱|troubled|cause_effect|3
+choose|選|select|similar|4
+choose|選擇|choice|similar|6
+choose|顏色|colour|action_object|4
+choose|餐牌|menu|goes_with|5
+chopping_board|刀|knife|goes_with|9
+chopping_board|切|chop|function|9
+chopping_board|切菜|cut vegetable|action_object|6
+chopping_board|廚房|kitchen|place|7
+chopping_board|木|wood|property|6
+chopping_board|肉|meat|goes_with|6
+chopping_board|菜|vegetable|goes_with|6
+chopping_board|菜刀|cleaver|goes_with|7
+chopsticks|一對|a pair|property|4
+chopsticks|中國|china|goes_with|3
+chopsticks|匙羹|spoon|same_group|4
+chopsticks|夾|pick up|function|6
+chopsticks|碗|bowl|goes_with|6
+chopsticks|竹|bamboo|property|4
+chopsticks|食|eat|function|7
+chopsticks|飯|rice|goes_with|7
+chop|刀|knife|goes_with|8
+chop|斬骨|chop bones|action_object|4
+chop|燒味|roast meat|goes_with|4
+chop|燒鵝|roast goose|goes_with|5
+chop|砧板|chopping board|goes_with|7
+chop|肉|meat|action_object|6
+chop|菜刀|cleaver|goes_with|6
+choysum|炒|stir-fry|action_object|8
+choysum|白菜|bok choy|same_group|6
+choysum|綠色|green|property|8
+choysum|芥蘭|Chinese broccoli|same_group|7
+choysum|菜|vegetable|category|9
+choysum|蒜蓉|garlic|goes_with|6
+choysum|蔬菜|vegetables|category|7
+choysum|蠔油|oyster sauce|goes_with|8
+chrysanthemumtea|普洱|pu'er|same_group|6
+chrysanthemumtea|涼茶|herbal tea|similar|5
+chrysanthemumtea|清熱|cool down heat|function|7
+chrysanthemumtea|熱氣|heatiness|cause_effect|6
+chrysanthemumtea|茶|tea|category|8
+chrysanthemumtea|黃色|yellow|property|5
+chrysanthemumtea|點心|dim sum|goes_with|7
+cinema|座位|seat|part_of|5
+cinema|戲票|ticket|goes_with|8
+cinema|熒幕|screen|part_of|6
+cinema|爆谷|popcorn|goes_with|9
+cinema|睇戲|watch film|function|8
+cinema|約會|date|goes_with|5
+cinema|電影|film|goes_with|9
+cinema|黑|dark|property|5
+clap|手|hand|part_of|9
+clap|掌聲|applause|goes_with|8
+clap|演唱會|concert|place|5
+clap|聲|sound|goes_with|6
+clap|表演|performance|goes_with|6
+clap|觀眾|audience|goes_with|5
+clap|讚|praise|goes_with|6
+clap|鼓勵|encourage|function|5
+cleaner|制服|uniform|goes_with|5
+cleaner|商場|mall|place|5
+cleaner|地拖|mop|goes_with|7
+cleaner|垃圾|rubbish|goes_with|7
+cleaner|抹|wipe|action_object|6
+cleaner|掃地|sweep|action_object|8
+cleaner|清潔|clean|function|9
+cleaner|阿姐|auntie|goes_with|5
+clean|抹|wipe|goes_with|5
+clean|掃地|sweep|goes_with|4
+clean|水|water|goes_with|5
+clean|污糟|dirty|opposite|9
+clean|洗|wash|goes_with|6
+clean|洗衫|laundry|goes_with|4
+clean|番梘|soap|goes_with|4
+clean|衞生|hygiene|goes_with|5
+climb|山|mountain|action_object|8
+climb|攀石|rock climbing|goes_with|3
+climb|樓梯|stairs|action_object|6
+climb|樹|tree|action_object|6
+climb|爬山|mountain climbing|action_object|6
+climb|行山|hiking|goes_with|6
+climb|高|high|property|4
+clinic|掛號|register|sequence|6
+clinic|病|illness|cause_effect|7
+clinic|病人|patient|goes_with|8
+clinic|睇病|see a doctor|function|9
+clinic|藥|medicine|goes_with|7
+clinic|護士|nurse|goes_with|7
+clinic|醫生|doctor|goes_with|9
+clinic|醫院|hospital|similar|6
+clock|手錶|watch|same_group|6
+clock|數字|numbers|part_of|4
+clock|時間|time|function|9
+clock|牆|wall|place|3
+clock|針|hand|part_of|6
+clock|鐘點|hours|part_of|4
+clock|響|ring|property|4
+clock|鬧鐘|alarm clock|same_group|6
+close|燈|light|action_object|6
+close|眼|eyes|action_object|4
+close|窗|window|action_object|6
+close|鎖|lock|goes_with|5
+close|鎖匙|key|goes_with|4
+close|門|door|action_object|9
+close|開|open|opposite|9
+close|關|shut|similar|4
+cloud|天|sky|place|9
+cloud|天氣|weather|category|5
+cloud|太陽|sun|goes_with|5
+cloud|烏雲|dark clouds|goes_with|5
+cloud|白色|white|property|7
+cloud|雨|rain|cause_effect|7
+cloud|颱風|typhoon|goes_with|3
+cloud|飄|float|property|5
+coat|保暖|keep warm|function|6
+coat|冬天|winter|goes_with|8
+coat|冷|cold|cause_effect|8
+coat|圍巾|scarf|goes_with|5
+coat|大褸|overcoat|similar|4
+coat|拉鍊|zip|part_of|5
+coat|著|wear|action_object|6
+coat|衫|clothes|category|5
+cockroach|廚房|kitchen|place|8
+cockroach|打|hit|action_object|6
+cockroach|拖鞋|slipper|goes_with|5
+cockroach|殺蟲水|insecticide|goes_with|6
+cockroach|污糟|dirty|property|7
+cockroach|蟲|insect|category|7
+cockroach|飛|fly|action_object|6
+cockroach|驚|scared|cause_effect|8
+coconut|椰子樹|coconut tree|part_of|6
+coconut|椰子水|coconut water|function|5
+coconut|椰汁|coconut milk|function|7
+coconut|椰絲|shredded coconut|function|5
+coconut|椰青|young coconut|same_group|5
+coconut|海灘|beach|place|6
+coconut|熱帶|tropical|place|6
+coconut|硬殼|hard shell|part_of|5
+coffee|咖啡店|cafe|place|6
+coffee|咖啡杯|coffee cup|goes_with|6
+coffee|奶|milk|goes_with|4
+coffee|提神|refreshing|function|8
+coffee|早餐|breakfast|goes_with|6
+coffee|苦|bitter|property|6
+coffee|茶|tea|same_group|6
+coffee|鴛鴦|yuenyeung|same_group|5
+coin|一蚊|one dollar|part_of|5
+coin|圓|round|property|7
+coin|散紙|small change|similar|7
+coin|硬|hard|property|6
+coin|紙幣|banknote|same_group|7
+coin|銀|silver|property|5
+coin|銀包|wallet|place|6
+coin|錢|money|category|9
+cola|冰|ice|goes_with|6
+cola|可口可樂|coca-cola|same_group|9
+cola|氣泡|bubbles|property|7
+cola|汽水|soft drink|category|9
+cola|漢堡|burger|goes_with|6
+cola|甜|sweet|property|6
+cola|百事|pepsi|same_group|8
+cola|黑色|black|property|6
+cold|冬天|winter|goes_with|9
+cold|冰|ice|goes_with|7
+cold|冷氣|air conditioner|goes_with|5
+cold|凍|cold|similar|7
+cold|熱|hot|opposite|9
+cold|發抖|shiver|cause_effect|5
+cold|着衫|wear clothes|cause_effect|5
+cold|雪|snow|goes_with|6
+comb_hair|吹風機|hair dryer|goes_with|4
+comb_hair|梳|comb|goes_with|9
+comb_hair|洗頭|wash hair|sequence|4
+comb_hair|鏡|mirror|goes_with|6
+comb_hair|頭髮|hair|action_object|8
+comb_hair|髮型|hairstyle|cause_effect|4
+comb_hair|髮廊|hair salon|place|3
+comb_hair|髮膠|hair gel|goes_with|2
+comb|整頭髮|style hair|function|3
+comb|梳頭|comb hair|function|8
+comb|鏡|mirror|goes_with|4
+comb|頭髮|hair|goes_with|9
+comb|髮夾|hair clip|same_group|3
+comb|髮廊|hair salon|place|3
+come|入嚟|come in|similar|4
+come|到|arrive|similar|6
+come|去|go|opposite|9
+come|嚟緊|coming|similar|3
+come|客人|guest|goes_with|4
+come|朋友|friend|goes_with|3
+come|見|meet|goes_with|4
+come|過嚟|come over|similar|5
+computer|上網|go online|function|7
+computer|手提電腦|laptop|same_group|6
+computer|打字|typing|function|6
+computer|滑鼠|mouse|part_of|6
+computer|熒幕|screen|part_of|7
+computer|辦公室|office|place|5
+computer|鍵盤|keyboard|part_of|7
+computer|電腦遊戲|computer game|goes_with|5
+congee|及第粥|pork offal congee|same_group|5
+congee|早餐|breakfast|goes_with|6
+congee|油炸鬼|fried dough stick|goes_with|8
+congee|熱|hot|property|6
+congee|白粥|plain congee|same_group|7
+congee|皮蛋瘦肉粥|century egg pork congee|same_group|9
+congee|粥店|congee shop|place|6
+congee|艇仔粥|boat congee|same_group|6
+cook_v|廚房|kitchen|place|9
+cook_v|米|rice|goes_with|7
+cook_v|菜|vegetables|goes_with|6
+cook_v|鑊|wok|goes_with|6
+cook_v|電飯煲|rice cooker|goes_with|7
+cook_v|食|eat|sequence|6
+cook_v|飯|rice|action_object|6
+cook_v|餸|dishes|goes_with|7
+cook|刀|knife|goes_with|4
+cook|大廚|head chef|similar|3
+cook|廚房|kitchen|place|8
+cook|煮|cook|function|8
+cook|白帽|chef hat|goes_with|4
+cook|鑊|wok|goes_with|5
+cook|食物|food|goes_with|6
+cook|餐廳|restaurant|place|8
+cool|冰|ice|goes_with|4
+cool|冷氣|air conditioning|goes_with|5
+cool|凍|cold|similar|6
+cool|涼茶|herbal tea|goes_with|5
+cool|涼風|cool breeze|goes_with|4
+cool|熱|hot|opposite|7
+cool|秋天|autumn|goes_with|4
+cool|風|wind|goes_with|5
+corn|爆谷|popcorn|goes_with|6
+corn|玉米棒|corn on the cob|similar|4
+corn|甜|sweet|property|4
+corn|粟米斑塊|corn on cob|goes_with|3
+corn|粟米湯|corn soup|goes_with|6
+corn|蔬菜|vegetable|category|5
+corn|黃色|yellow|property|8
+coughmedicine|咳|cough|goes_with|9
+coughmedicine|喉嚨|throat|place|6
+coughmedicine|川貝枇杷膏|loquat syrup|same_group|6
+coughmedicine|感冒|cold|cause_effect|8
+coughmedicine|樽|bottle|goes_with|5
+coughmedicine|甜|sweet|property|6
+coughmedicine|藥|medicine|category|8
+coughmedicine|飲|drink|action_object|7
+cough|口罩|mask|goes_with|4
+cough|咳嗽|cough|similar|3
+cough|喉嚨|throat|part_of|6
+cough|感冒|cold|cause_effect|8
+cough|潤喉糖|throat lozenge|goes_with|3
+cough|痰|phlegm|goes_with|5
+cough|藥|medicine|goes_with|6
+cough|醫生|doctor|goes_with|5
+count|一二三|one two three|goes_with|6
+count|手指|finger|goes_with|6
+count|數字|number|goes_with|8
+count|數學|maths|goes_with|5
+count|算盤|abacus|goes_with|3
+count|計數|calculate|similar|4
+count|錢|money|action_object|5
+cousin|兄弟姊妹|siblings|similar|6
+cousin|叔叔|uncle|goes_with|6
+cousin|堂|paternal|part_of|4
+cousin|姨媽|aunt|goes_with|6
+cousin|拜年|new year visit|goes_with|5
+cousin|玩|play|goes_with|5
+cousin|表|maternal|part_of|4
+cousin|親戚|relatives|category|9
+cow|動物|animal|category|4
+cow|哞|moo|goes_with|5
+cow|斑點|spots|property|4
+cow|牛奶|milk|function|8
+cow|牛肉|beef|function|7
+cow|牛角|horn|part_of|5
+cow|草|grass|goes_with|6
+cow|農場|farm|place|6
+crab|大閘蟹|hairy crab|same_group|8
+crab|殼|shell|part_of|7
+crab|海鮮|seafood|category|8
+crab|紅色|red|property|6
+crab|蒸|steam|action_object|6
+crab|蝦|shrimp|same_group|7
+crab|蟹黃|crab roe|part_of|6
+crab|鉗|claw|part_of|8
+crisps|卡樂B|Calbee|place|7
+crisps|可樂|cola|goes_with|5
+crisps|油|oil|goes_with|5
+crisps|脆|crispy|property|8
+crisps|薯仔|potato|part_of|8
+crisps|袋|bag|goes_with|6
+crisps|零食|snack|category|9
+crisps|鹹|salty|property|6
+cross|天橋|footbridge|place|5
+cross|小心|careful|goes_with|4
+cross|斑馬線|zebra crossing|goes_with|7
+cross|橋|bridge|place|4
+cross|紅綠燈|traffic light|goes_with|8
+cross|行人|pedestrian|goes_with|5
+cross|車|car|goes_with|6
+cross|馬路|road|place|9
+crow|不祥|ominous|property|6
+crow|叫|caw|function|6
+crow|唔吉利|unlucky|property|7
+crow|樹|tree|place|4
+crow|烏鴉嘴|jinx|goes_with|5
+crow|翼|wing|part_of|4
+crow|鳥|bird|category|8
+crow|黑|black|property|9
+cry|BB|baby|goes_with|6
+cry|傷心|sad|cause_effect|8
+cry|痛|pain|cause_effect|5
+cry|眼|eyes|goes_with|5
+cry|眼淚|tears|goes_with|9
+cry|笑|laugh|opposite|7
+cry|紙巾|tissue|goes_with|6
+cry|細路|child|goes_with|4
+cucumber|壽司|sushi|goes_with|4
+cucumber|沙律|salad|goes_with|7
+cucumber|涼|cool|property|6
+cucumber|清爽|refreshing|property|5
+cucumber|綠色|green|property|8
+cucumber|蔬菜|vegetable|category|6
+cucumber|長|long|property|4
+cucumber|面膜|face mask|goes_with|4
+cup|咖啡|coffee|goes_with|5
+cup|杯墊|coaster|goes_with|3
+cup|水|water|goes_with|6
+cup|玻璃|glass|property|4
+cup|碗|bowl|same_group|3
+cup|茶|tea|goes_with|7
+cup|茶杯|teacup|same_group|5
+cup|飲|drink|function|6
+curtain|布|cloth|property|5
+curtain|房|room|place|5
+curtain|拉|pull|action_object|6
+curtain|日光|sunlight|goes_with|4
+curtain|窗|window|part_of|9
+curtain|窗口|window|place|5
+curtain|遮光|block light|function|6
+curtain|開|open|action_object|5
+cut|刀|knife|goes_with|9
+cut|切菜|cut vegetables|action_object|6
+cut|剪刀|scissors|goes_with|7
+cut|生果|fruit|action_object|4
+cut|砧板|chopping board|goes_with|6
+cut|紙|paper|action_object|3
+cut|蛋糕|cake|action_object|4
+dance|唱歌|sing|same_group|7
+dance|大媽|aunties|goes_with|4
+dance|節奏|rhythm|goes_with|4
+dance|腳|feet|goes_with|5
+dance|舞台|stage|place|5
+dance|舞廳|dance hall|place|5
+dance|芭蕾舞|ballet|same_group|4
+dance|音樂|music|goes_with|9
+daughterinlaw|兒子|son|goes_with|8
+daughterinlaw|奉茶|serve tea|goes_with|4
+daughterinlaw|婆媳|mother and daughter-in-law|goes_with|7
+daughterinlaw|媳婦|daughter-in-law|similar|4
+daughterinlaw|孫|grandchild|goes_with|5
+daughterinlaw|家婆|mother-in-law|goes_with|9
+daughterinlaw|新娘|bride|goes_with|4
+daughterinlaw|結婚|marriage|cause_effect|6
+daughter|仔|son|opposite|8
+daughter|女兒|daughter|similar|6
+daughter|媽媽|mother|goes_with|7
+daughter|屋企|family|goes_with|5
+daughter|新抱|daughter-in-law|goes_with|2
+daughter|爸爸|father|goes_with|6
+daughter|細路女|girl|similar|5
+daughter|讀書|study|goes_with|4
+deep|井|well|goes_with|5
+deep|坑|pit|goes_with|3
+deep|水|water|goes_with|6
+deep|洞|hole|goes_with|3
+deep|海|sea|goes_with|6
+deep|深海|deep sea|goes_with|4
+deep|淺|shallow|opposite|9
+deep|游水池|pool|goes_with|4
+deer|動物|animal|category|6
+deer|奈良|Nara|place|4
+deer|斑比|Bambi|goes_with|6
+deer|森林|forest|place|7
+deer|聖誕|Christmas|goes_with|7
+deer|角|antlers|part_of|9
+deer|跑|run|action_object|5
+deer|麋鹿|elk|similar|5
+dentures|口|mouth|place|6
+dentures|戴|wear|action_object|6
+dentures|水杯|glass of water|goes_with|5
+dentures|牙|teeth|part_of|9
+dentures|牙醫|dentist|goes_with|7
+dentures|牙齒|tooth|part_of|4
+dentures|老人家|elderly|goes_with|8
+dentures|食嘢|eat|function|5
+desk|做功課|do homework|function|6
+desk|寫字|write|function|6
+desk|書|book|goes_with|7
+desk|書房|study|place|5
+desk|椅|chair|goes_with|9
+desk|櫃桶|drawer|part_of|5
+desk|辦公室|office|place|7
+desk|電腦|computer|goes_with|7
+dice|六|six|part_of|6
+dice|大細|big small|goes_with|7
+dice|擲|throw|action_object|9
+dice|賭|gamble|goes_with|8
+dice|賭場|casino|place|6
+dice|飛行棋|ludo|goes_with|5
+dice|骰寶|sic bo|same_group|6
+dice|點數|pips|part_of|7
+dictionary|厚|thick|property|4
+dictionary|字|word|goes_with|9
+dictionary|學校|school|place|4
+dictionary|學生|student|goes_with|5
+dictionary|意思|meaning|function|7
+dictionary|書|book|category|7
+dictionary|查|look up|action_object|8
+dictionary|英文|English|goes_with|5
+difficult|功課|homework|goes_with|3
+difficult|問題|problem|goes_with|5
+difficult|好難|very difficult|similar|4
+difficult|容易|easy|opposite|9
+difficult|數學|maths|goes_with|3
+difficult|考試|exam|goes_with|3
+difficult|艱難|hard|similar|4
+difficult|難題|difficult problem|goes_with|4
+dirty|乾淨|clean|opposite|9
+dirty|垃圾|rubbish|goes_with|6
+dirty|廁所|toilet|goes_with|3
+dirty|泥|mud|goes_with|5
+dirty|洗|wash|cause_effect|5
+dirty|細菌|germs|goes_with|4
+dirty|街|street|goes_with|3
+dirty|衫|clothes|goes_with|3
+doctor|病|sick|goes_with|8
+doctor|病人|patient|goes_with|6
+doctor|睇醫生|see doctor|action_object|5
+doctor|聽筒|stethoscope|goes_with|6
+doctor|藥|medicine|goes_with|7
+doctor|診所|clinic|place|6
+doctor|護士|nurse|same_group|7
+doctor|醫院|hospital|place|8
+dog|吠|bark|action_object|6
+dog|寵物|pet|category|7
+dog|忠心|loyal|property|6
+dog|汪汪|woof|goes_with|7
+dog|狗糧|dog food|goes_with|6
+dog|貓|cat|opposite|8
+dog|遛狗|walk dog|action_object|6
+dog|骨|bone|goes_with|8
+dolphin|水族館|aquarium|place|7
+dolphin|海|sea|place|9
+dolphin|海洋公園|Ocean Park|place|9
+dolphin|游|swim|action_object|6
+dolphin|白海豚|pink dolphin|same_group|6
+dolphin|聰明|clever|property|7
+dolphin|表演|performance|goes_with|6
+dolphin|跳|jump|action_object|6
+door|窗|window|same_group|7
+door|鎖|lock|part_of|5
+door|鎖匙|key|goes_with|7
+door|門口|doorway|place|5
+door|門把|handle|part_of|5
+door|門鐘|doorbell|goes_with|5
+door|開|open|action_object|7
+door|關|close|action_object|6
+dragonfruit|水果|fruit|category|7
+dragonfruit|火|fire|part_of|4
+dragonfruit|熱帶|tropical|place|5
+dragonfruit|白肉|white flesh|part_of|4
+dragonfruit|粉紅色|pink|property|5
+dragonfruit|紅肉|red flesh|part_of|5
+dragonfruit|紅色|red|property|6
+dragonfruit|黑籽|black seeds|part_of|6
+drawer|拉|pull|action_object|7
+drawer|放嘢|store things|function|6
+drawer|文具|stationery|goes_with|5
+drawer|書枱|desk|place|6
+drawer|櫃|cabinet|part_of|7
+drawer|衫|clothes|goes_with|4
+drawer|鎖匙|keys|goes_with|5
+draw|圖|picture|cause_effect|6
+draw|畫|painting|similar|6
+draw|畫家|painter|goes_with|4
+draw|筆|pen|goes_with|8
+draw|紙|paper|goes_with|7
+draw|蠟筆|crayon|goes_with|4
+draw|鉛筆|pencil|goes_with|6
+draw|顏色|colour|goes_with|5
+dress|公主|princess|goes_with|4
+dress|女仔|girl|goes_with|7
+dress|婚紗|wedding dress|same_group|5
+dress|旗袍|qipao|same_group|4
+dress|結婚|wedding|goes_with|5
+dress|著|wear|action_object|6
+dress|衫|clothes|category|5
+dress|靚|pretty|property|6
+drink_v|咖啡|coffee|goes_with|5
+drink_v|啤酒|beer|goes_with|4
+drink_v|奶茶|milk tea|goes_with|6
+drink_v|杯|cup|goes_with|6
+drink_v|水|water|action_object|8
+drink_v|渴|thirsty|cause_effect|7
+drink_v|茶|tea|action_object|7
+drink_v|食|eat|same_group|7
+driver|小巴|minibus|place|6
+driver|巴士|bus|place|7
+driver|揸車|drive|function|8
+driver|方向盤|steering wheel|part_of|5
+driver|的士|taxi|place|7
+driver|路|road|goes_with|4
+driver|車|car|goes_with|9
+driver|駕駛執照|driving licence|goes_with|5
+drive|司機|driver|goes_with|7
+drive|塞車|traffic jam|goes_with|6
+drive|方向盤|steering wheel|part_of|8
+drive|油|petrol|goes_with|5
+drive|紅綠燈|traffic light|goes_with|5
+drive|路|road|goes_with|6
+drive|車|car|action_object|9
+drive|駕駛執照|driving licence|goes_with|6
+drum|大聲|loud|property|6
+drum|打|beat|action_object|9
+drum|樂器|instrument|category|8
+drum|節奏|rhythm|goes_with|5
+drum|聲|sound|goes_with|5
+drum|舞獅|lion dance|goes_with|6
+drum|鼓棍|drumstick|goes_with|7
+drum|龍舟|dragon boat|goes_with|6
+dry|乾燥|arid|similar|4
+dry|口渴|thirsty|cause_effect|3
+dry|太陽|sun|goes_with|4
+dry|曬|sun-dry|cause_effect|4
+dry|毛巾|towel|goes_with|3
+dry|沙|sand|goes_with|3
+dry|沙漠|desert|goes_with|4
+dry|濕|wet|opposite|9
+duck|嘎嘎|quack|goes_with|6
+duck|水|water|place|7
+duck|游|swim|function|6
+duck|燒鴨|roast duck|goes_with|8
+duck|鴨仔|duckling|similar|5
+duck|鴨蛋|duck egg|part_of|4
+duck|鵝|goose|same_group|5
+duck|黃色|yellow|property|5
+dumpling|包|fold|action_object|6
+dumpling|水餃|boiled dumplings|same_group|8
+dumpling|煎餃|pan-fried dumplings|same_group|7
+dumpling|蝦餃|har gow|same_group|7
+dumpling|雲吞|wonton|same_group|6
+dumpling|餃子皮|dumpling wrapper|part_of|6
+dumpling|餡|filling|part_of|7
+dumpling|點心|dim sum|category|7
+durian|刺|spikes|part_of|8
+durian|好食|delicious|property|5
+durian|榴槤酥|durian puff|goes_with|6
+durian|水果之王|king of fruits|goes_with|6
+durian|泰國|thailand|place|5
+durian|臭|smelly|property|9
+durian|貴|expensive|property|5
+durian|馬來西亞|malaysia|place|6
+dustpan|地下|floor|goes_with|5
+dustpan|垃圾|rubbish|goes_with|7
+dustpan|塵|dust|goes_with|6
+dustpan|掃地|sweep floor|function|7
+dustpan|掃把|broom|goes_with|9
+dustpan|清潔|cleaning|category|5
+earrings|女人|woman|goes_with|5
+earrings|戴|wear|action_object|6
+earrings|珠寶|jewellery|category|6
+earrings|耳|ear|place|9
+earrings|耳洞|pierced hole|part_of|4
+earrings|金|gold|property|5
+earrings|鑽石|diamond|goes_with|3
+earrings|項鏈|necklace|same_group|5
+ear|助聽器|hearing aid|goes_with|4
+ear|眼|eye|same_group|6
+ear|耳仔痛|earache|cause_effect|4
+ear|耳環|earring|goes_with|6
+ear|耳筒|earphones|goes_with|7
+ear|聽|hear|function|9
+ear|聾|deaf|cause_effect|4
+ear|鼻|nose|same_group|5
+easy|冇難度|no difficulty|similar|3
+easy|問題|problem|goes_with|3
+easy|好似|like|goes_with|2
+easy|方便|convenient|goes_with|3
+easy|簡單|simple|similar|6
+easy|考試|exam|goes_with|3
+easy|輕鬆|relaxed|similar|5
+easy|難|difficult|opposite|9
+eat|嘴|mouth|part_of|6
+eat|碗|bowl|goes_with|5
+eat|筷子|chopsticks|goes_with|7
+eat|飯|rice|action_object|8
+eat|飲|drink|same_group|7
+eat|飽|full|cause_effect|7
+eat|餐廳|restaurant|place|6
+eat|餓|hungry|opposite|6
+eggplant|吸油|absorbs oil|property|4
+eggplant|煎釀三寶|stuffed three treasures|goes_with|4
+eggplant|煲仔|clay pot|goes_with|3
+eggplant|紫色|purple|property|9
+eggplant|肉碎|minced pork|goes_with|3
+eggplant|蔬菜|vegetable|category|7
+eggplant|長|long|property|5
+eggplant|魚香茄子|yuxiang eggplant|goes_with|6
+eggtart|下午茶|afternoon tea|goes_with|5
+eggtart|奶茶|milk tea|goes_with|6
+eggtart|泰昌|Tai Cheong|place|7
+eggtart|甜|sweet|property|7
+eggtart|茶餐廳|cha chaan teng|place|7
+eggtart|蛋|egg|part_of|9
+eggtart|酥皮|puff pastry|part_of|6
+eggtart|麵包店|bakery|place|6
+eggwaffle|圓球|small balls|property|5
+eggwaffle|旺角|Mong Kok|place|7
+eggwaffle|格仔|grid|property|6
+eggwaffle|熱|hot|property|5
+eggwaffle|脆|crispy|property|6
+eggwaffle|街頭小食|street snack|category|7
+eggwaffle|雞蛋|egg|part_of|7
+eggwaffle|魚蛋|fish ball|same_group|6
+egg|早餐|breakfast|goes_with|6
+egg|殼|shell|part_of|4
+egg|煎蛋|fried egg|same_group|6
+egg|茶葉蛋|tea egg|same_group|4
+egg|蛋撻|egg tart|goes_with|5
+egg|蛋白|egg white|part_of|5
+egg|蛋黃|yolk|part_of|6
+egg|雞|chicken|goes_with|6
+elbow|屈|bend|action_object|6
+elbow|手|arm|part_of|8
+elbow|手臂|arm|part_of|6
+elbow|撞到|bump|cause_effect|5
+elbow|痛|pain|property|5
+elbow|膝頭|knee|same_group|7
+elbow|豬手|pork knuckle|similar|4
+elbow|關節|joint|category|6
+elephant|動物園|zoo|place|6
+elephant|大|big|property|9
+elephant|灰色|grey|property|6
+elephant|耳仔大|big ears|property|4
+elephant|象牙|ivory|part_of|6
+elephant|重|heavy|property|5
+elephant|長鼻|long trunk|part_of|8
+elephant|馬戲團|circus|place|4
+empty|冇嘢|nothing|similar|6
+empty|杯|cup|goes_with|5
+empty|樽|bottle|goes_with|4
+empty|滿|full|opposite|9
+empty|空間|space|goes_with|3
+empty|箱|box|goes_with|3
+empty|肚餓|hungry|goes_with|3
+empty|袋|bag|goes_with|3
+enter|入去|go in|similar|5
+enter|入口|entrance|goes_with|7
+enter|出|exit|opposite|9
+enter|房|room|place|5
+enter|請入|please come in|goes_with|4
+enter|進|go in|similar|3
+enter|門|door|goes_with|8
+enter|電梯|lift|place|3
+envelope|信|letter|goes_with|9
+envelope|利是|red packet|goes_with|7
+envelope|地址|address|part_of|5
+envelope|寄信|send letter|function|7
+envelope|紙|paper|category|4
+envelope|郵局|post office|place|6
+envelope|郵票|stamp|goes_with|8
+eraser|學生|student|goes_with|5
+eraser|寫錯|write wrong|cause_effect|6
+eraser|擦|erase|function|9
+eraser|文具|stationery|category|7
+eraser|書包|schoolbag|place|4
+eraser|橡膠|rubber|property|4
+eraser|白色|white|property|4
+eraser|鉛筆|pencil|goes_with|9
+escalator|上落|up and down|function|7
+escalator|企|stand|action_object|6
+escalator|商場|mall|place|8
+escalator|地鐵站|MTR station|place|6
+escalator|扶手|handrail|part_of|6
+escalator|梯級|steps|part_of|6
+escalator|站|stand|action_object|6
+escalator|電梯|lift|similar|6
+estate|住|live|function|7
+estate|公屋|public housing|goes_with|9
+estate|商場|mall|part_of|5
+estate|大廈|building|part_of|7
+estate|居屋|HOS flat|same_group|5
+estate|街市|wet market|goes_with|7
+estate|鄰居|neighbour|goes_with|6
+estate|電梯|lift|part_of|5
+evening|夜晚|night|sequence|7
+evening|天黑|get dark|cause_effect|7
+evening|屋企|home|place|6
+evening|收工|finish work|goes_with|7
+evening|晚飯|dinner|goes_with|9
+evening|煮飯|cook|goes_with|7
+evening|落日|sunset|goes_with|6
+evening|黃昏|dusk|similar|6
+exercise|健康|health|cause_effect|7
+exercise|健身室|gym|place|5
+exercise|打太極|tai chi|goes_with|5
+exercise|汗|sweat|cause_effect|6
+exercise|游水|swimming|goes_with|6
+exercise|行山|hiking|goes_with|4
+exercise|跑步|running|goes_with|7
+exercise|運動場|sports ground|place|5
+expensive|名牌|brand|goes_with|5
+expensive|平|cheap|opposite|9
+expensive|樓|property|goes_with|5
+expensive|珠寶|jewellery|goes_with|4
+expensive|租金|rent|goes_with|4
+expensive|貴價|high-priced|similar|3
+expensive|錢|money|goes_with|7
+expensive|餐廳|restaurant|goes_with|4
+eyebrow|毛|hair|property|6
+eyebrow|濃|thick|property|5
+eyebrow|皺|frown|action_object|4
+eyebrow|眼|eye|goes_with|9
+eyebrow|眼眉筆|brow pencil|goes_with|5
+eyebrow|紋|tattoo|action_object|5
+eyebrow|臉|face|part_of|7
+eyebrow|黑|black|property|5
+eyedrops|乾|dry|cause_effect|6
+eyedrops|樽|bottle|goes_with|4
+eyedrops|滴|drip|action_object|9
+eyedrops|眼|eye|goes_with|9
+eyedrops|眼痕|itchy eyes|cause_effect|4
+eyedrops|眼科|eye clinic|place|5
+eyedrops|眼鏡|glasses|goes_with|4
+eyedrops|紅眼|pink eye|cause_effect|5
+eye|眨|blink|action_object|4
+eye|眼淚|tears|cause_effect|6
+eye|眼珠|eyeball|part_of|5
+eye|眼眉|eyebrow|part_of|5
+eye|眼鏡|glasses|goes_with|6
+eye|睇|see|function|9
+eye|耳|ear|same_group|6
+eye|鼻|nose|same_group|5
+face|化妝|makeup|goes_with|5
+face|口|mouth|part_of|7
+face|洗面|wash face|action_object|7
+face|眼|eyes|part_of|8
+face|表情|expression|property|4
+face|面紅|blush|cause_effect|3
+face|頭|head|goes_with|6
+face|鼻|nose|part_of|7
+fall|受傷|injury|cause_effect|6
+fall|地下|floor|place|4
+fall|樓梯|stairs|place|5
+fall|滑|slippery|cause_effect|5
+fall|痛|pain|cause_effect|5
+fall|老人|elderly|goes_with|4
+fall|跌低|fall down|similar|6
+fall|跌親|hurt by falling|cause_effect|5
+fan|冷氣|air conditioner|same_group|6
+fan|夏天|summer|goes_with|8
+fan|涼|cool|property|6
+fan|葉|blades|part_of|3
+fan|轉|spin|property|5
+fan|電|electricity|goes_with|3
+fan|風|wind|goes_with|9
+farmer|牛|cow|goes_with|5
+farmer|田|field|place|9
+farmer|種|plant|function|9
+farmer|稻米|rice|goes_with|7
+farmer|蔬菜|vegetables|goes_with|7
+farmer|農場|farm|place|8
+farmer|鄉下|countryside|place|5
+farmer|鋤頭|hoe|goes_with|6
+far|外國|overseas|goes_with|4
+far|好遠|very far|similar|3
+far|搭車|take a ride|goes_with|4
+far|距離|distance|goes_with|5
+far|近|near|opposite|9
+far|遠啲|further|similar|3
+far|遠足|hiking|goes_with|3
+far|飛機|aeroplane|goes_with|3
+fast|兔仔|rabbit|goes_with|3
+fast|快車|express|goes_with|4
+fast|急|urgent|similar|4
+fast|慢|slow|opposite|9
+fast|跑|run|goes_with|6
+fast|車|car|goes_with|6
+fast|飛機|aeroplane|goes_with|4
+fast|高鐵|high speed rail|goes_with|5
+fatherinlaw|外母|mother-in-law|goes_with|8
+fatherinlaw|女兒|daughter|goes_with|8
+fatherinlaw|女婿|son-in-law|goes_with|7
+fatherinlaw|家公|husband's father|same_group|5
+fatherinlaw|岳父|father-in-law|similar|2
+fatherinlaw|結婚|marriage|cause_effect|5
+fatherinlaw|老婆|wife|goes_with|6
+fatherinlaw|過年|new year|goes_with|3
+father|仔女|children|goes_with|5
+father|嚴|strict|property|4
+father|媽媽|mum|same_group|9
+father|屋企|home|place|5
+father|父親節|father's day|goes_with|7
+father|賺錢|earn money|function|5
+father|返工|work|goes_with|6
+father|阿爸|dad|similar|6
+fat|油|oil|goes_with|4
+fat|減肥|diet|cause_effect|6
+fat|瘦|skinny|opposite|9
+fat|肚腩|belly|goes_with|5
+fat|肥肉|fat meat|goes_with|5
+fat|胖|chubby|similar|3
+fat|豬|pig|goes_with|5
+fat|食多|eat much|cause_effect|4
+ferry|天星小輪|Star Ferry|goes_with|8
+ferry|搭|take|action_object|5
+ferry|海|sea|place|9
+ferry|碼頭|pier|place|8
+ferry|維港|Victoria Harbour|place|6
+ferry|船|boat|similar|8
+ferry|長洲|Cheung Chau|place|5
+ferry|離島|outlying island|place|6
+film|劇情|plot|part_of|5
+film|導演|director|goes_with|7
+film|戲院|cinema|place|9
+film|明星|star|goes_with|6
+film|演員|actor|goes_with|8
+film|爆谷|popcorn|goes_with|7
+film|睇戲|watch film|function|9
+film|荷里活|Hollywood|goes_with|6
+find|唔見|missing|sequence|7
+find|地圖|map|goes_with|3
+find|手機|mobile phone|action_object|5
+find|搜|search|similar|4
+find|搵到|found|sequence|5
+find|搵嘢|look for things|action_object|4
+find|眼鏡|glasses|action_object|5
+find|鎖匙|key|action_object|6
+fingernail|剪|cut|action_object|9
+fingernail|手指|finger|part_of|9
+fingernail|指甲油|nail polish|goes_with|7
+fingernail|污糟|dirty|property|3
+fingernail|甲鉗|nail clipper|goes_with|7
+fingernail|美甲|manicure|goes_with|5
+fingernail|腳甲|toenail|same_group|5
+fingernail|長|long|property|5
+finger|五隻|five|property|6
+finger|戒指|ring|goes_with|7
+finger|手|hand|goes_with|9
+finger|手指公|thumb|part_of|3
+finger|拇指|thumb|part_of|6
+finger|指|point|function|6
+finger|指甲|fingernail|part_of|7
+finger|腳趾|toe|similar|5
+fireman|999|999|goes_with|6
+fireman|救人|rescue|function|7
+fireman|救火|put out fire|function|9
+fireman|水|water|goes_with|7
+fireman|消防局|fire station|place|6
+fireman|消防車|fire engine|goes_with|8
+fireman|火|fire|goes_with|9
+fireman|頭盔|helmet|goes_with|5
+fire|水|water|opposite|7
+fire|消防員|firefighter|goes_with|8
+fire|火柴|matches|goes_with|5
+fire|火警|fire alarm|goes_with|6
+fire|煙|smoke|goes_with|7
+fire|熱|hot|property|9
+fire|燒|burn|function|8
+fire|紅色|red|property|6
+fishball|串|skewer|property|6
+fishball|咖喱|curry|goes_with|8
+fishball|牛雜|beef offal|same_group|6
+fishball|竹籤|bamboo stick|goes_with|5
+fishball|街頭小食|street snack|category|8
+fishball|辣|spicy|property|5
+fishball|魚|fish|part_of|7
+fishball|魚蛋粉|fish ball noodles|goes_with|6
+fishingrod|海|sea|place|6
+fishingrod|耐性|patience|goes_with|4
+fishingrod|釣魚|fishing|function|9
+fishingrod|長|long|property|5
+fishingrod|魚|fish|goes_with|9
+fishingrod|魚線|fishing line|part_of|7
+fishingrod|魚鉤|hook|part_of|7
+fishingrod|魚餌|bait|goes_with|7
+fish|水|water|place|8
+fish|海|sea|place|6
+fish|游|swim|function|8
+fish|蒸魚|steamed fish|goes_with|6
+fish|金魚|goldfish|same_group|6
+fish|釣|fish|action_object|6
+fish|魚缸|fish tank|place|6
+fish|魚蛋|fish ball|goes_with|6
+fix|壞|broken|opposite|6
+fix|好返|fixed again|cause_effect|4
+fix|工具|tools|goes_with|8
+fix|師傅|technician|goes_with|7
+fix|維修|repair|similar|6
+fix|螺絲批|screwdriver|goes_with|5
+fix|鎚|hammer|goes_with|5
+fix|電器|appliance|action_object|5
+flower|玫瑰|rose|same_group|8
+flower|花園|garden|place|6
+flower|花店|florist|place|6
+flower|花瓣|petal|part_of|6
+flower|花瓶|vase|goes_with|6
+flower|蜜蜂|bee|goes_with|6
+flower|靚|pretty|property|7
+flower|香|fragrant|property|7
+fly|天|sky|place|6
+fly|天空|sky|place|4
+fly|機場|airport|place|5
+fly|翼|wing|part_of|5
+fly|雲|cloud|place|3
+fly|風箏|kite|goes_with|4
+fly|飛機|aeroplane|goes_with|9
+fly|鳥|bird|goes_with|8
+fog|天氣|weather|category|7
+fog|山|mountain|place|6
+fog|早晨|early morning|goes_with|5
+fog|汽車|car|goes_with|4
+fog|濕|damp|property|5
+fog|白|white|property|6
+fog|睇唔到|can't see|cause_effect|7
+fog|迷濛|hazy|property|4
+fold|摺好|folded|cause_effect|4
+fold|晾衫|hang clothes|sequence|3
+fold|毛巾|towel|action_object|4
+fold|洗衫|laundry|sequence|5
+fold|紙|paper|action_object|5
+fold|衣櫃|wardrobe|place|5
+fold|衫|clothes|action_object|9
+fold|被|blanket|action_object|6
+follow|帶路|lead|opposite|6
+follow|影子|shadow|goes_with|3
+follow|後面|behind|place|6
+follow|背後|back|goes_with|3
+follow|腳步|footsteps|goes_with|3
+follow|跟住|then|similar|5
+follow|跟蹤|tail|similar|3
+follow|跟隨|pursue|similar|5
+football|世界盃|World Cup|goes_with|8
+football|入球|score|action_object|6
+football|波|ball|similar|6
+football|球員|player|goes_with|7
+football|球場|pitch|place|8
+football|球門|goal|part_of|7
+football|踢|kick|action_object|9
+football|運動|sports|category|8
+foot|手|hand|same_group|7
+foot|腳板|sole|part_of|5
+foot|腳趾|toes|part_of|7
+foot|腿|leg|part_of|5
+foot|行|walk|function|8
+foot|襪|socks|goes_with|7
+foot|踢|kick|function|5
+foot|鞋|shoes|goes_with|7
+forget|唔見|missing|cause_effect|4
+forget|唔記得|don't remember|similar|6
+forget|失憶|amnesia|goes_with|3
+forget|笨|silly|goes_with|3
+forget|老人|elderly|goes_with|4
+forget|腦|brain|place|3
+forget|記得|remember|opposite|9
+forget|記性|memory|goes_with|5
+fork|刀|knife|same_group|8
+fork|匙羹|spoon|same_group|6
+fork|尖|pointed|property|4
+fork|意粉|spaghetti|goes_with|4
+fork|西餐|western food|goes_with|6
+fork|金屬|metal|property|2
+fork|食|eat|function|6
+friday|下班|finish work|goes_with|4
+friday|五|five|goes_with|3
+friday|放假|day off|goes_with|6
+friday|星期|week|category|5
+friday|星期六|saturday|sequence|6
+friday|週末|weekend|goes_with|7
+fridge|冷藏|refrigerate|function|5
+fridge|凍|cold|property|9
+fridge|廚房|kitchen|place|7
+fridge|牛奶|milk|goes_with|6
+fridge|門|door|part_of|5
+fridge|雪|ice|part_of|4
+fridge|雪凍|chilled|property|4
+fridge|雪櫃貼|fridge magnet|goes_with|4
+friend|一齊玩|play together|goes_with|6
+friend|傾偈|chat|goes_with|7
+friend|同事|colleague|same_group|5
+friend|同學|classmate|goes_with|6
+friend|好|good|property|6
+friend|幫手|help|goes_with|5
+friend|食飯|have a meal|goes_with|5
+friend|飲茶|dim sum|goes_with|5
+frog|叫|croak|function|5
+frog|水|water|goes_with|5
+frog|池塘|pond|place|6
+frog|田雞|frog|similar|4
+frog|綠色|green|property|7
+frog|蝌蚪|tadpole|part_of|6
+frog|蟲|insect|goes_with|3
+frog|跳|jump|function|8
+fry|油|oil|goes_with|8
+fry|炒|stir fry|similar|5
+fry|煎堆|fried dumpling|goes_with|2
+fry|煎蛋|fried egg|action_object|5
+fry|蛋|egg|action_object|7
+fry|鑊|wok|goes_with|7
+fry|香|fragrant|cause_effect|4
+fry|魚|fish|action_object|5
+full_tummy|唔食|not eat|cause_effect|3
+full_tummy|滿足|satisfied|cause_effect|4
+full_tummy|肚|stomach|part_of|6
+full_tummy|肚餓|hungry|opposite|9
+full_tummy|食好多|eat lots|cause_effect|4
+full_tummy|食撐|overeat|cause_effect|5
+full_tummy|食飯|eat|cause_effect|7
+full_tummy|飯|rice|goes_with|5
+full|人|people|goes_with|4
+full|停車場|car park|goes_with|3
+full|巴士|bus|goes_with|3
+full|杯|cup|goes_with|5
+full|水|water|goes_with|4
+full|空|empty|opposite|9
+full|袋|bag|goes_with|3
+full|飽|full tummy|similar|5
+garden|公園|park|similar|5
+garden|園藝|gardening|function|5
+garden|樹|trees|goes_with|7
+garden|淋水|water plants|function|6
+garden|種|plant|action_object|5
+garden|花|flowers|goes_with|9
+garden|草|grass|goes_with|6
+garden|蝴蝶|butterfly|goes_with|4
+garlic|洋蔥|onion|same_group|6
+garlic|炒菜|stir-fry|goes_with|6
+garlic|臭|smelly|property|6
+garlic|蒜蓉|minced garlic|same_group|7
+garlic|蒜蓉包|garlic bread|goes_with|5
+garlic|薑|ginger|same_group|6
+garlic|調味|season|function|6
+garlic|辣|pungent|property|5
+get_dressed|冷衫|sweater|action_object|3
+get_dressed|早上|morning|goes_with|3
+get_dressed|衣櫃|wardrobe|place|5
+get_dressed|衫|clothes|action_object|9
+get_dressed|裙|skirt|action_object|3
+get_dressed|褲|trousers|action_object|6
+get_dressed|襪|socks|action_object|4
+get_dressed|鞋|shoes|action_object|5
+get_up|刷牙|brush teeth|sequence|6
+get_up|床|bed|place|7
+get_up|早|early|goes_with|6
+get_up|早餐|breakfast|sequence|5
+get_up|洗面|wash face|sequence|5
+get_up|瞓|lie down|opposite|7
+get_up|瞓覺|sleep|opposite|3
+get_up|鬧鐘|alarm clock|goes_with|6
+gift|包裝|wrapping|goes_with|6
+gift|生日|birthday|goes_with|7
+gift|禮物盒|gift box|goes_with|5
+gift|絲帶|ribbon|goes_with|5
+gift|聖誕|christmas|goes_with|7
+gift|送|give|action_object|8
+gift|開心|happy|cause_effect|5
+gift|驚喜|surprise|cause_effect|6
+ginger|去腥|remove fishy smell|function|6
+ginger|蒜|garlic|same_group|6
+ginger|蒸魚|steamed fish|goes_with|6
+ginger|蔥|spring onion|same_group|7
+ginger|薑汁|ginger juice|same_group|4
+ginger|薑茶|ginger tea|goes_with|6
+ginger|辣|spicy|property|8
+ginger|驅寒|dispel cold|function|6
+giraffe|動物|animal|category|5
+giraffe|動物園|zoo|place|7
+giraffe|斑點|spots|part_of|6
+giraffe|樹葉|leaves|goes_with|6
+giraffe|長|long|property|9
+giraffe|非洲|Africa|place|6
+giraffe|頸|neck|part_of|9
+giraffe|高|tall|property|8
+girl|洋娃娃|doll|goes_with|4
+girl|漂亮|pretty|property|6
+girl|男仔|boy|opposite|9
+girl|粉紅色|pink|property|4
+girl|細路|child|category|5
+girl|裙|skirt|goes_with|6
+girl|辮|braid|goes_with|4
+girl|長髮|long hair|property|4
+give|利是|red packet|action_object|6
+give|手|hand|part_of|6
+give|拎|take|opposite|5
+give|收|receive|opposite|8
+give|生日|birthday|goes_with|4
+give|禮物|gift|action_object|8
+give|送|send|similar|5
+give|錢|money|action_object|6
+glasses|太陽眼鏡|sunglasses|same_group|6
+glasses|戴|wear|action_object|7
+glasses|眼|eye|goes_with|8
+glasses|睇|see|function|7
+glasses|老花|presbyopia|cause_effect|5
+glasses|視光師|optometrist|goes_with|4
+glasses|近視|short-sighted|cause_effect|7
+glasses|鏡片|lens|part_of|5
+glass|打爛|shatter|cause_effect|6
+glass|易碎|fragile|property|7
+glass|杯|cup|same_group|7
+glass|水|water|goes_with|6
+glass|眼鏡|glasses|goes_with|5
+glass|窗|window|goes_with|6
+glass|透明|transparent|property|9
+glass|鏡|mirror|same_group|6
+gloves|五隻手指|five fingers|part_of|3
+gloves|冬天|winter|goes_with|8
+gloves|冷|cold|cause_effect|6
+gloves|戴|wear|action_object|6
+gloves|手|hand|place|9
+gloves|暖|warm|property|6
+gloves|橡膠|rubber|property|3
+gloves|頸巾|scarf|same_group|6
+glue|小學|primary school|place|4
+glue|手工|handicraft|goes_with|6
+glue|文具|stationery|category|6
+glue|白色|white|property|4
+glue|紙|paper|goes_with|7
+glue|透明膠紙|sticky tape|similar|5
+glue|黏|sticky|property|7
+glue|黐|stick|function|9
+go_home|屋企|home|place|8
+go_home|屋邨|housing estate|place|4
+go_home|巴士|bus|goes_with|5
+go_home|放學|after school|sequence|5
+go_home|放工|finish work|sequence|6
+go_home|港鐵|mtr|goes_with|6
+go_home|瞓覺|sleep|sequence|4
+go_home|鎖匙|key|goes_with|5
+go_out|入|enter|opposite|8
+go_out|出口|exit|goes_with|6
+go_out|出街|go out|similar|5
+go_out|外面|outside|place|5
+go_out|玩|play|goes_with|4
+go_out|行街|go shopping|goes_with|5
+go_out|門|door|goes_with|6
+go_out|食飯|eat out|goes_with|5
+goldfish|寵物|pet|category|7
+goldfish|水|water|goes_with|7
+goldfish|游|swim|action_object|6
+goldfish|金色|golden|property|7
+goldfish|金魚街|Goldfish Street|place|7
+goldfish|養|keep|action_object|7
+goldfish|魚|fish|category|9
+goldfish|魚缸|fish tank|place|9
+good_night|夜晚|night|goes_with|5
+good_night|床|bed|goes_with|5
+good_night|早安|good morning|opposite|6
+good_night|晚安|good night|similar|6
+good_night|月亮|moon|goes_with|4
+good_night|熄燈|lights out|goes_with|4
+good_night|瞓覺|sleep|goes_with|9
+good_night|被|blanket|goes_with|4
+good|乖|well-behaved|goes_with|3
+good|勁|great|similar|3
+good|壞|bad|opposite|9
+good|好人|good person|goes_with|3
+good|好嘢|great stuff|similar|4
+good|好食|delicious|goes_with|4
+good|讚|praise|goes_with|5
+good|靚|pretty|similar|4
+go|出去|go out|similar|5
+go|去邊|go where|similar|5
+go|嚟|come|opposite|9
+go|屋企|home|place|4
+go|旅行|travel|goes_with|5
+go|行|walk|similar|5
+go|車|car|goes_with|4
+go|返工|go to work|goes_with|4
+granddaughter|公公|maternal grandpa|goes_with|4
+granddaughter|女|girl|property|6
+granddaughter|女兒|daughter|goes_with|6
+granddaughter|嫲嫲|grandma|goes_with|8
+granddaughter|孫仔|grandson|same_group|8
+granddaughter|爺爺|grandpa|goes_with|7
+granddaughter|疼|dote|action_object|6
+granddaughter|細路女|girl|category|5
+grandfather|公園|park|place|4
+grandfather|外公|maternal grandpa|similar|5
+grandfather|婆婆|grandma|same_group|7
+grandfather|孫|grandchild|goes_with|6
+grandfather|拐杖|walking stick|goes_with|5
+grandfather|爺爺|paternal grandpa|similar|4
+grandfather|老|old|property|6
+grandfather|飲茶|dim sum|goes_with|4
+grandmother|公公|grandpa|same_group|6
+grandmother|外婆|maternal grandma|similar|5
+grandmother|嫲嫲|paternal grandma|similar|4
+grandmother|孫|grandchild|goes_with|6
+grandmother|慈祥|kind|property|5
+grandmother|白頭髮|white hair|property|5
+grandmother|老|old|property|6
+grandmother|阿婆|old lady|similar|5
+grandson|兒子|son|goes_with|6
+grandson|利是|red packet|goes_with|5
+grandson|嫲嫲|grandma|goes_with|8
+grandson|孫女|granddaughter|same_group|8
+grandson|爺爺|grandpa|goes_with|8
+grandson|疼|dote|action_object|6
+grandson|第三代|third generation|property|4
+grandson|細路|child|category|6
+grapes|一串|a bunch|property|4
+grapes|提子乾|raisin|goes_with|5
+grapes|水果|fruit|category|6
+grapes|紅酒|red wine|goes_with|5
+grapes|紫色|purple|property|6
+grapes|葡萄|grape|similar|6
+grass|公園|park|place|5
+grass|割草|mow|action_object|6
+grass|樹|tree|goes_with|4
+grass|牛|cow|goes_with|5
+grass|綠色|green|property|9
+grass|花|flower|goes_with|4
+grass|草地|lawn|place|7
+grass|葉|leaf|goes_with|4
+guitar|唱歌|sing|goes_with|4
+guitar|弦|string|part_of|7
+guitar|彈|play|action_object|8
+guitar|樂隊|band|goes_with|5
+guitar|歌|song|goes_with|6
+guitar|琴|piano|same_group|4
+guitar|結他手|guitarist|goes_with|4
+guitar|音樂|music|category|7
+hairdresser|剪刀|scissors|goes_with|8
+hairdresser|剪髮|haircut|function|9
+hairdresser|染髮|dye hair|function|7
+hairdresser|洗頭|wash hair|function|6
+hairdresser|鏡|mirror|goes_with|5
+hairdresser|電髮|perm|function|6
+hairdresser|頭髮|hair|goes_with|8
+hairdresser|髮廊|salon|place|9
+hairdryer|吹|blow|function|8
+hairdryer|梳|comb|goes_with|4
+hairdryer|洗頭|wash hair|sequence|7
+hairdryer|熱|hot|property|7
+hairdryer|電|electricity|goes_with|5
+hairdryer|頭髮|hair|goes_with|9
+hairdryer|風|wind|property|5
+hairdryer|髮廊|hair salon|place|5
+hair|剪|cut|action_object|8
+hair|染髮|dye hair|action_object|5
+hair|梳|comb|goes_with|6
+hair|洗頭|wash hair|action_object|7
+hair|長|long|property|6
+hair|頭|head|place|7
+hair|髮廊|hair salon|place|7
+hair|黑色|black|property|7
+hammer|工具|tool|category|8
+hammer|師傅|workman|goes_with|3
+hammer|手柄|handle|part_of|4
+hammer|敲|hit|function|8
+hammer|木|wood|goes_with|5
+hammer|螺絲批|screwdriver|same_group|6
+hammer|釘|nail|goes_with|9
+hammer|鐵|iron|property|4
+handkerchief|口袋|pocket|place|6
+handkerchief|布|cloth|property|6
+handkerchief|抹|wipe|function|7
+handkerchief|抹汗|wipe sweat|function|8
+handkerchief|白色|white|property|4
+handkerchief|眼淚|tears|goes_with|6
+handkerchief|紙巾|tissue|similar|8
+handkerchief|鼻涕|snot|goes_with|5
+hand|手套|gloves|goes_with|4
+hand|手指|finger|part_of|9
+hand|手掌|palm|part_of|6
+hand|手臂|arm|part_of|4
+hand|拍|clap|function|5
+hand|握手|shake hands|action_object|6
+hand|洗|wash|action_object|6
+hand|腳|foot|same_group|7
+hang_clothes|乾|dry|cause_effect|5
+hang_clothes|天台|rooftop|place|4
+hang_clothes|晾衫架|drying rack|goes_with|6
+hang_clothes|洗衫|laundry|sequence|7
+hang_clothes|衣架|hanger|goes_with|7
+hang_clothes|衫|clothes|action_object|9
+hang_clothes|陽光|sunshine|goes_with|6
+hang_clothes|露台|balcony|place|3
+hanger|掛|hang|action_object|6
+hanger|晒衫|dry laundry|function|6
+hanger|晾衫|hang clothes|function|7
+hanger|膠|plastic|property|4
+hanger|衣櫃|wardrobe|place|7
+hanger|衫|clothes|goes_with|9
+hanger|鐵|metal|property|3
+happy|傷心|sad|opposite|8
+happy|唱歌|sing|cause_effect|4
+happy|快樂|joyful|similar|6
+happy|朋友|friend|goes_with|4
+happy|生日|birthday|goes_with|5
+happy|禮物|gift|goes_with|5
+happy|笑|laugh|cause_effect|9
+happy|笑容|smile|property|6
+hard|木|wood|goes_with|4
+hard|牆|wall|goes_with|3
+hard|石頭|stone|goes_with|7
+hard|軟|soft|opposite|9
+hard|鐵|iron|goes_with|5
+hard|鑽石|diamond|goes_with|3
+hard|難|difficult|similar|3
+hard|餅乾|biscuit|goes_with|3
+hargow|燒賣|siu mai|same_group|8
+hargow|皮|wrapper|part_of|5
+hargow|蒸籠|steamer|goes_with|6
+hargow|蝦|shrimp|part_of|9
+hargow|透明|translucent|property|5
+hargow|酒樓|restaurant|place|5
+hargow|飲茶|dim sum meal|goes_with|8
+hargow|點心|dim sum|category|9
+hat|冷帽|beanie|same_group|4
+hat|太陽|sun|function|6
+hat|帽子|cap|similar|3
+hat|戴|wear|action_object|8
+hat|棒球帽|baseball cap|same_group|5
+hat|草帽|straw hat|same_group|4
+hat|遮|shield|function|4
+hat|頭|head|place|8
+headphones|戴|wear|action_object|6
+headphones|手機|phone|goes_with|7
+headphones|歌|song|goes_with|6
+headphones|線|cable|part_of|6
+headphones|耳|ears|place|8
+headphones|耳塞|earbuds|similar|5
+headphones|聽|listen|function|9
+headphones|音樂|music|goes_with|9
+head|帽|hat|goes_with|6
+head|腦|brain|part_of|7
+head|腳|feet|opposite|3
+head|身體|body|category|5
+head|面|face|part_of|6
+head|頭痛|headache|cause_effect|7
+head|頭髮|hair|part_of|8
+head|頸|neck|goes_with|6
+healthy|強壯|strong|similar|4
+healthy|早瞓|sleep early|goes_with|4
+healthy|生果|fruit|goes_with|6
+healthy|病|sick|opposite|9
+healthy|蔬菜|vegetables|goes_with|6
+healthy|身體|body|goes_with|5
+healthy|運動|exercise|goes_with|7
+healthy|飲食|diet|goes_with|4
+hearingaid|戴|wear|action_object|6
+hearingaid|老人家|elderly|goes_with|8
+hearingaid|耳|ear|part_of|9
+hearingaid|耳聾|deaf|cause_effect|5
+hearingaid|聲|sound|goes_with|5
+hearingaid|聽|hear|function|9
+hearingaid|重聽|hard of hearing|cause_effect|7
+hearingaid|電池|battery|part_of|6
+heart|心臟病|heart disease|cause_effect|5
+heart|心跳|heartbeat|function|7
+heart|情人節|valentine's day|goes_with|4
+heart|愛|love|goes_with|9
+heart|紅色|red|property|6
+heart|肺|lung|same_group|4
+heart|胸口|chest|place|4
+heart|血|blood|function|4
+heavy|搬|move|goes_with|3
+heavy|石頭|stone|goes_with|6
+heavy|磅|weight scale|goes_with|4
+heavy|行李|luggage|goes_with|6
+heavy|袋|bag|goes_with|5
+heavy|輕|light|opposite|9
+heavy|重量|weight|goes_with|5
+heavy|鐵|iron|goes_with|4
+help|多謝|thanks|sequence|8
+help|搭手|lend a hand|similar|4
+help|救命|save life|goes_with|5
+help|朋友|friend|goes_with|6
+help|義工|volunteer|goes_with|5
+help|醫院|hospital|goes_with|4
+help|需要|need|goes_with|4
+here|位置|position|goes_with|4
+here|來|come|goes_with|3
+here|係呢度|right here|similar|3
+here|呢邊|this side|similar|6
+here|嗰度|there|opposite|9
+here|地方|place|goes_with|3
+here|近|near|goes_with|5
+here|邊度|where|same_group|3
+hold|手|hand|part_of|8
+hold|拎|carry|similar|4
+hold|拖手|hold hands|similar|5
+hold|放|put down|opposite|4
+hold|緊|tightly|property|5
+hold|袋|bag|action_object|5
+hold|遮|umbrella|action_object|5
+honey|樽|jar|goes_with|5
+honey|檸檬|lemon|goes_with|6
+honey|甜|sweet|property|8
+honey|糖|sugar|same_group|6
+honey|蜂巢|beehive|place|6
+honey|蜜糖水|honey water|goes_with|6
+honey|蜜蜂|bee|goes_with|9
+honey|黃色|yellow|property|6
+horse|快|fast|property|6
+horse|沙田|sha tin|place|5
+horse|賽馬|horse racing|goes_with|9
+horse|跑馬地|happy valley|place|6
+horse|馬場|racecourse|place|6
+horse|馬會|jockey club|goes_with|5
+horse|騎|ride|action_object|7
+horse|騎師|jockey|goes_with|5
+hospital|急症室|emergency room|part_of|6
+hospital|救護車|ambulance|goes_with|7
+hospital|病人|patient|goes_with|8
+hospital|病床|hospital bed|part_of|6
+hospital|睇病|see doctor|function|5
+hospital|藥|medicine|goes_with|6
+hospital|護士|nurse|goes_with|8
+hospital|醫生|doctor|goes_with|9
+hot|冷|cold|opposite|9
+hot|冷氣|air conditioner|goes_with|5
+hot|夏天|summer|goes_with|8
+hot|太陽|sun|goes_with|7
+hot|汗|sweat|cause_effect|7
+hot|火|fire|goes_with|6
+hot|熱氣|heatiness|goes_with|4
+hot|熱水|hot water|goes_with|6
+house|住|live|function|7
+house|客廳|living room|part_of|5
+house|屋企|home|similar|7
+house|屋邨|housing estate|place|5
+house|屋頂|roof|part_of|6
+house|房|room|part_of|6
+house|窗|window|part_of|6
+house|門|door|part_of|6
+how_much|價錢|price|goes_with|8
+how_much|多少|how many|similar|5
+how_much|平|cheap|goes_with|4
+how_much|數量|quantity|goes_with|4
+how_much|街市|wet market|place|4
+how_much|貴|expensive|goes_with|5
+how_much|買嘢|shopping|goes_with|6
+how_much|錢|money|goes_with|7
+how|咩|what|same_group|3
+how|問題|question|goes_with|4
+how|教|teach|goes_with|4
+how|方法|method|goes_with|7
+how|步驟|steps|goes_with|4
+how|點|how|similar|3
+how|點做|how to do|goes_with|5
+how|點解|why|same_group|3
+hug|BB|baby|goes_with|5
+hug|媽媽|mother|goes_with|6
+hug|愛|love|goes_with|6
+hug|抱|hold in arms|similar|6
+hug|暖|warm|property|6
+hug|朋友|friend|goes_with|4
+hug|親嘴|kiss|same_group|5
+hungry|早餐|breakfast|goes_with|4
+hungry|聲|stomach growl|goes_with|4
+hungry|肚|stomach|part_of|8
+hungry|食|eat|sequence|9
+hungry|食物|food|goes_with|6
+hungry|飯|rice|goes_with|6
+hungry|飽|full|opposite|8
+hungry|餐廳|restaurant|place|4
+husband|丈夫|husband|similar|5
+husband|夫妻|couple|goes_with|7
+husband|屋企|home|place|5
+husband|戒指|ring|goes_with|4
+husband|爸爸|father|goes_with|5
+husband|結婚|marry|goes_with|8
+husband|老婆|wife|opposite|9
+husband|返工|go to work|goes_with|3
+icecream|凍|cold|property|8
+icecream|夏天|summer|place|7
+icecream|甜|sweet|property|5
+icecream|甜筒|cone|part_of|6
+icecream|融|melt|cause_effect|4
+icecream|雪糕批|ice cream sandwich|same_group|3
+icecream|雪糕車|ice cream van|place|5
+iron_clothes|平|flat|cause_effect|5
+iron_clothes|洗衫|laundry|sequence|3
+iron_clothes|熨斗|iron|goes_with|9
+iron_clothes|熨衫板|ironing board|goes_with|6
+iron_clothes|熱|hot|property|4
+iron_clothes|皺|wrinkled|opposite|3
+iron_clothes|衫|clothes|action_object|8
+iron_clothes|襯衫|shirt|action_object|5
+iron|熨板|ironing board|goes_with|5
+iron|熨衫|iron clothes|function|9
+iron|熱|hot|property|6
+iron|燙|scalding|property|5
+iron|衫|clothes|goes_with|8
+iron|襯衫|shirt|goes_with|4
+iron|電|electricity|goes_with|3
+island|大嶼山|Lantau|place|6
+island|度假|holiday|goes_with|6
+island|沙灘|beach|goes_with|7
+island|海|sea|goes_with|9
+island|渡輪|ferry|goes_with|6
+island|船|boat|goes_with|8
+island|長洲|Cheung Chau|place|6
+island|離島|outlying island|similar|6
+jacket|冬天|winter|goes_with|7
+jacket|冷|cold|cause_effect|7
+jacket|拉鏈|zip|part_of|6
+jacket|着|wear|action_object|6
+jacket|衫|clothes|category|8
+jacket|袋|pocket|part_of|5
+jacket|褲|trousers|same_group|4
+jacket|西裝|suit|similar|3
+jadebracelet|婆婆|grandma|goes_with|6
+jadebracelet|廟街|Temple Street|place|4
+jadebracelet|戴|wear|action_object|6
+jadebracelet|手|hand|place|7
+jadebracelet|玉|jade|part_of|9
+jadebracelet|綠色|green|property|7
+jadebracelet|貴|expensive|property|6
+jadebracelet|首飾|jewellery|category|7
+jam|多士|toast|goes_with|7
+jam|早餐|breakfast|goes_with|6
+jam|樽|jar|goes_with|5
+jam|牛油|butter|goes_with|5
+jam|甜|sweet|property|8
+jam|花生醬|peanut butter|same_group|5
+jam|草莓|strawberry|goes_with|8
+jam|麵包|bread|goes_with|9
+jigsaw|一塊塊|pieces|part_of|7
+jigsaw|圖|picture|part_of|7
+jigsaw|拼|piece together|function|8
+jigsaw|益智|educational|property|6
+jigsaw|細路|children|goes_with|5
+jigsaw|耐性|patience|goes_with|5
+jigsaw|遊戲|game|category|6
+jigsaw|難|difficult|property|5
+juice|凍|cold|property|4
+juice|榨汁機|juicer|goes_with|4
+juice|樽|bottle|goes_with|3
+juice|橙汁|orange juice|same_group|7
+juice|水果|fruit|goes_with|7
+juice|汽水|soft drink|same_group|4
+juice|維他命|vitamin|function|3
+juice|飲|drink|action_object|6
+jumper|冬天|winter|goes_with|9
+jumper|冷|cold|cause_effect|9
+jumper|外套|jacket|same_group|5
+jumper|大褸|coat|same_group|6
+jumper|暖|warm|property|8
+jumper|毛線|wool|goes_with|8
+jumper|穿|wear|action_object|7
+jumper|織|knit|action_object|6
+jump|彈床|trampoline|goes_with|4
+jump|腳|leg|part_of|4
+jump|落|down|opposite|3
+jump|蛙|frog|goes_with|4
+jump|跳繩|skipping rope|goes_with|6
+jump|跳舞|dance|similar|3
+jump|跳高|high jump|similar|6
+jump|高|high|property|5
+kettle|咖啡|coffee|goes_with|3
+kettle|廚房|kitchen|place|5
+kettle|水|water|goes_with|8
+kettle|滾|boiling|property|6
+kettle|煲水|boil water|function|9
+kettle|熱|hot|property|6
+kettle|茶|tea|goes_with|6
+kettle|電水煲|electric kettle|similar|6
+key|一串|a bunch|property|4
+key|唔見|lost|cause_effect|4
+key|屋企|home|place|4
+key|汽車|car|goes_with|4
+key|鎖|lock|goes_with|9
+key|鎖匙扣|keychain|goes_with|6
+key|門|door|goes_with|7
+key|開門|open door|function|8
+kick|功夫|kung fu|goes_with|3
+kick|射門|shoot|goes_with|4
+kick|波|ball|action_object|9
+kick|球場|pitch|place|5
+kick|腳|foot|goes_with|8
+kick|足球|football|goes_with|8
+kick|踢館|challenge|similar|2
+kiss|BB|baby|goes_with|4
+kiss|嘴|lips|part_of|7
+kiss|嘴唇|lips|part_of|5
+kiss|情侶|couple|goes_with|6
+kiss|愛|love|goes_with|7
+kiss|攬|hug|same_group|6
+kiss|結婚|wedding|goes_with|4
+kitchen_room|刀|knife|goes_with|6
+kitchen_room|洗碗|wash dishes|function|5
+kitchen_room|煮飯|cook|function|9
+kitchen_room|爐|stove|part_of|7
+kitchen_room|碗|bowl|goes_with|5
+kitchen_room|鑊|wok|goes_with|6
+kitchen_room|雪櫃|fridge|part_of|7
+kitchen_room|食物|food|goes_with|6
+kite|公園|park|place|6
+kite|天空|sky|place|7
+kite|放|release|action_object|6
+kite|紙|paper|property|5
+kite|細路|children|goes_with|6
+kite|線|string|part_of|8
+kite|風|wind|goes_with|9
+kite|飛|fly|action_object|9
+kiwi|啡色|brown|property|4
+kiwi|新西蘭|new zealand|place|6
+kiwi|毛|fuzzy skin|part_of|5
+kiwi|水果|fruit|category|6
+kiwi|籽|seeds|part_of|5
+kiwi|綠色|green|property|8
+kiwi|維他命C|vitamin c|function|5
+kiwi|酸|sour|property|7
+knee|屈|bend|action_object|5
+knee|痛|pain|cause_effect|7
+knee|老人家|elderly|goes_with|4
+knee|腳|leg|goes_with|9
+knee|行路|walk|function|5
+knee|跌親|fall and hurt|cause_effect|5
+knee|跪|kneel|function|6
+knee|關節|joint|part_of|5
+knife|刀柄|handle|part_of|3
+knife|切|cut|function|8
+knife|利|sharp|property|7
+knife|危險|dangerous|property|5
+knife|叉|fork|same_group|7
+knife|廚房|kitchen|place|6
+knife|砧板|chopping board|goes_with|6
+knife|菜刀|cleaver|same_group|5
+knit|冬天|winter|goes_with|5
+knit|冷衫|sweater|action_object|6
+knit|圍巾|scarf|action_object|5
+knit|嬰兒|baby|goes_with|3
+knit|毛線|wool|goes_with|9
+knit|織|weave|similar|3
+knit|針|needle|goes_with|7
+knit|阿婆|grandma|goes_with|4
+knock|入嚟|come in|sequence|5
+knock|拍門|bang door|similar|4
+knock|邊個|who is it|sequence|4
+knock|鎚|hammer|goes_with|3
+knock|門|door|action_object|9
+knock|門鈴|doorbell|similar|5
+knock|開門|open door|sequence|6
+know|唔知|don't know|opposite|9
+know|學|learn|goes_with|3
+know|明白|understand|similar|6
+know|朋友|acquaintance|goes_with|3
+know|知|know|similar|2
+know|知識|knowledge|goes_with|5
+know|聰明|smart|goes_with|3
+know|識|know|similar|6
+lamp|亮|bright|property|7
+lamp|光|light|function|6
+lamp|夜晚|night|goes_with|5
+lamp|燈泡|bulb|part_of|7
+lamp|開|switch on|action_object|6
+lamp|開關|switch|part_of|5
+lamp|電|electricity|goes_with|5
+lamp|黑|dark|opposite|5
+laugh|口|mouth|goes_with|4
+laugh|喊|cry|opposite|7
+laugh|喜劇|comedy|goes_with|4
+laugh|大笑|laugh loudly|similar|4
+laugh|微笑|smile|similar|5
+laugh|搞笑|funny|property|6
+laugh|笑話|joke|goes_with|7
+laugh|開心|happy|cause_effect|9
+lead|前面|front|place|6
+lead|導遊|tour guide|goes_with|5
+lead|引|guide|similar|3
+lead|狗|dog|goes_with|4
+lead|跟|follow|opposite|8
+lead|路|road|action_object|5
+lead|領導|leader|goes_with|4
+lead|領隊|team leader|goes_with|5
+leaf|植物|plant|category|5
+leaf|樹|tree|goes_with|9
+leaf|秋天|autumn|goes_with|6
+leaf|綠色|green|property|8
+leaf|花|flower|goes_with|5
+leaf|草|grass|same_group|4
+leaf|落|fall|function|6
+leaf|黃色|yellow|property|4
+learn|功課|homework|goes_with|4
+learn|學校|school|place|7
+learn|學生|student|goes_with|6
+learn|教|teach|opposite|6
+learn|書|book|goes_with|6
+learn|知識|knowledge|cause_effect|3
+learn|老師|teacher|goes_with|7
+learn|考試|exam|goes_with|4
+leg|大腿|thigh|part_of|6
+leg|手|hand|same_group|4
+leg|椅|chair|part_of|4
+leg|腳|foot|same_group|6
+leg|膝頭哥|knee|part_of|7
+leg|行|walk|function|9
+leg|褲|trousers|goes_with|6
+leg|跑|run|function|6
+lemontea|冰|ice|goes_with|7
+lemontea|凍檸茶|iced lemon tea|similar|8
+lemontea|奶茶|milk tea|same_group|8
+lemontea|檸檬|lemon|part_of|9
+lemontea|茶|tea|category|8
+lemontea|茶餐廳|cha chaan teng|place|9
+lemontea|酸|sour|property|7
+lemontea|飲品|drink|category|7
+lemon|凍檸茶|iced lemon tea|goes_with|5
+lemon|檸檬茶|lemon tea|goes_with|8
+lemon|水果|fruit|category|5
+lemon|維他命C|vitamin c|function|4
+lemon|酸|sour|property|9
+lemon|黃色|yellow|property|7
+letter|信封|envelope|goes_with|9
+letter|信箱|mailbox|place|7
+letter|地址|address|part_of|6
+letter|寄|send|action_object|8
+letter|寫|write|action_object|7
+letter|郵局|post office|place|8
+letter|郵差|postman|goes_with|7
+letter|郵票|stamp|goes_with|8
+lettuce|三文治|sandwich|goes_with|6
+lettuce|沙律|salad|goes_with|8
+lettuce|漢堡包|hamburger|goes_with|7
+lettuce|綠色|green|property|8
+lettuce|脆|crisp|property|6
+lettuce|菜|vegetable|category|8
+lettuce|蔬菜|vegetables|category|7
+lettuce|蠔油|oyster sauce|goes_with|6
+library|借書|borrow books|function|9
+library|圖書證|library card|goes_with|5
+library|學生|student|goes_with|5
+library|安靜|quiet|property|8
+library|書|book|goes_with|9
+library|書架|bookshelf|part_of|6
+library|睇書|read|function|8
+library|還書|return books|function|6
+lie_down|休息|rest|goes_with|6
+lie_down|床|bed|place|9
+lie_down|攤|lie flat|similar|3
+lie_down|枕頭|pillow|goes_with|6
+lie_down|梳化|sofa|place|5
+lie_down|病|sick|goes_with|3
+lie_down|瞓覺|sleep|goes_with|6
+lie_down|起身|get up|opposite|7
+lift|上落|up and down|function|7
+lift|大廈|building|place|7
+lift|層|floor|goes_with|7
+lift|按鈕|button|part_of|8
+lift|撳|press|action_object|7
+lift|樓|building|place|7
+lift|樓梯|stairs|opposite|8
+lift|等|wait|action_object|6
+lightbulb|光|light|property|8
+lightbulb|換|change|action_object|7
+lightbulb|燈|lamp|part_of|9
+lightbulb|爛|broken|property|5
+lightbulb|著|switch on|action_object|6
+lightbulb|開關|switch|goes_with|5
+lightbulb|電|electricity|goes_with|7
+lightbulb|黃色|yellow|property|3
+lighter|打火|spark|action_object|6
+lighter|氣體|gas|part_of|4
+lighter|火|fire|goes_with|8
+lighter|火柴|matches|similar|7
+lighter|煙|cigarette|goes_with|9
+lighter|煙民|smoker|goes_with|4
+lighter|點|light|function|6
+lightning|光|light|property|7
+lightning|危險|dangerous|property|5
+lightning|天|sky|place|6
+lightning|快|fast|property|5
+lightning|落雨|rain|goes_with|8
+lightning|閃|flash|property|6
+lightning|雷|thunder|goes_with|9
+lightning|雷暴|thunderstorm|similar|5
+lightweight|方便|convenient|goes_with|3
+lightweight|棉花|cotton|goes_with|3
+lightweight|紙|paper|goes_with|5
+lightweight|羽毛|feather|goes_with|5
+lightweight|薄|thin|goes_with|3
+lightweight|袋|bag|goes_with|3
+lightweight|重|heavy|opposite|9
+lightweight|風|wind|goes_with|3
+like|喜歡|like|similar|5
+like|心|heart|goes_with|4
+like|愛|love|similar|7
+like|朋友|friend|goes_with|3
+like|興趣|interest|goes_with|5
+like|討厭|dislike|opposite|8
+like|鍾|fond|similar|2
+like|開心|happy|cause_effect|6
+lion|兇|fierce|property|7
+lion|動物園|zoo|place|6
+lion|吼|roar|function|6
+lion|森林|forest|place|3
+lion|老虎|tiger|same_group|7
+lion|舞獅|lion dance|goes_with|7
+lion|非洲|Africa|place|6
+lion|鬃毛|mane|part_of|7
+lips|乾|dry|property|5
+lips|化妝|makeup|goes_with|4
+lips|口紅|lipstick|goes_with|8
+lips|嘴|mouth|part_of|9
+lips|潤唇膏|lip balm|goes_with|4
+lips|牙|teeth|goes_with|4
+lips|紅色|red|property|6
+lips|親|kiss|function|7
+listen|收音機|radio|goes_with|6
+listen|歌|song|action_object|7
+listen|老師|teacher|goes_with|5
+listen|耳|ear|part_of|9
+listen|耳筒|earphones|goes_with|6
+listen|聲|sound|goes_with|7
+listen|講|speak|opposite|6
+listen|音樂|music|goes_with|8
+livingroom|傾偈|chat|function|6
+livingroom|客人|guest|goes_with|5
+livingroom|屋企|home|place|5
+livingroom|梳化|sofa|part_of|9
+livingroom|睇電視|watch tv|function|6
+livingroom|茶几|coffee table|part_of|6
+livingroom|電視|television|part_of|9
+livingroom|飯廳|dining room|same_group|4
+lock|大門|front door|action_object|4
+lock|安全|safety|cause_effect|5
+lock|密碼|password|goes_with|3
+lock|賊|thief|goes_with|4
+lock|鎖匙|key|goes_with|9
+lock|門|door|action_object|8
+lock|開鎖|unlock|opposite|7
+longan|圓|round|property|6
+longan|夏天|summer|goes_with|6
+longan|核|seed|part_of|7
+longan|殼|shell|part_of|7
+longan|甜|sweet|property|8
+longan|生果|fruit|category|9
+longan|荔枝|lychee|same_group|8
+longan|黑色|black|property|5
+long|尺|ruler|goes_with|4
+long|短|short|opposite|9
+long|繩|rope|goes_with|6
+long|耐|long time|similar|4
+long|蛇|snake|goes_with|4
+long|褲|trousers|goes_with|4
+long|路|road|goes_with|6
+long|頭髮|hair|goes_with|6
+look|書|book|action_object|6
+look|眼|eyes|part_of|9
+look|眼鏡|glasses|goes_with|7
+look|睇醫生|see doctor|goes_with|4
+look|聽|listen|same_group|4
+look|鏡|mirror|goes_with|5
+look|電影|movie|action_object|6
+look|電視|television|action_object|8
+lorry|司機|driver|goes_with|7
+lorry|大|big|property|7
+lorry|搬屋|move house|goes_with|6
+lorry|貨|goods|goes_with|9
+lorry|貨櫃|container|goes_with|5
+lorry|貨櫃車|container truck|same_group|5
+lorry|車|vehicle|category|7
+lorry|運|transport|function|8
+lotusroot|孔|holes|part_of|8
+lotusroot|排骨|pork ribs|goes_with|7
+lotusroot|池塘|pond|place|5
+lotusroot|湯|soup|goes_with|9
+lotusroot|花生|peanut|goes_with|8
+lotusroot|蓮花|lotus flower|part_of|5
+lotusroot|蔬菜|vegetables|category|7
+lotusroot|豬展|pork shank|goes_with|6
+lotus|佛|Buddha|goes_with|6
+lotus|月餅|mooncake|goes_with|7
+lotus|池塘|pond|place|7
+lotus|粉紅色|pink|property|5
+lotus|花|flower|category|7
+lotus|蓮子|lotus seed|part_of|8
+lotus|蓮蓉|lotus paste|goes_with|7
+lotus|蓮藕|lotus root|part_of|6
+loud|喇叭|loudspeaker|goes_with|5
+loud|大聲|loud voice|similar|6
+loud|耳|ear|goes_with|4
+loud|雷|thunder|goes_with|3
+loud|雷聲|thunder|goes_with|3
+loud|靜|quiet|opposite|8
+loud|音樂|music|goes_with|4
+loud|鬧|scold|goes_with|3
+low|低|low|similar|5
+low|價錢|price|goes_with|3
+low|凳|stool|goes_with|4
+low|天花|ceiling|goes_with|3
+low|屋|house|goes_with|3
+low|矮子|short person|goes_with|3
+low|細路|child|goes_with|3
+low|高|high|opposite|9
+lung|X光|X-ray|goes_with|5
+lung|內臟|organs|category|5
+lung|呼吸|breathe|function|9
+lung|心|heart|same_group|6
+lung|煙|smoke|cause_effect|7
+lung|空氣|air|goes_with|6
+lung|肺炎|pneumonia|cause_effect|7
+lung|胸口|chest|place|6
+lychee|剝殼|peel|action_object|6
+lychee|夏天|summer|goes_with|5
+lychee|核|seed|part_of|6
+lychee|水果|fruit|category|6
+lychee|甜|sweet|property|7
+lychee|白肉|white flesh|part_of|4
+lychee|紅色|red|property|7
+lychee|龍眼|longan|same_group|5
+magazine|報攤|newsstand|place|7
+magazine|報紙|newspaper|same_group|8
+magazine|封面|cover|part_of|5
+magazine|明星|celebrity|goes_with|5
+magazine|時裝|fashion|goes_with|5
+magazine|書|book|category|6
+magazine|睇|read|action_object|8
+magazine|雜誌舖|magazine shop|place|4
+mahjong|四個人|four players|goes_with|7
+mahjong|打|play|action_object|9
+mahjong|新年|new year|goes_with|6
+mahjong|碰|pung|action_object|5
+mahjong|筒|dots|part_of|5
+mahjong|賭|gamble|goes_with|7
+mahjong|食糊|win|action_object|8
+mahjong|麻雀館|mahjong parlour|place|7
+mall|冷氣|air-con|property|6
+mall|商店|shop|part_of|6
+mall|店舖|shops|part_of|8
+mall|扶手電梯|escalator|part_of|6
+mall|減價|sale|goes_with|6
+mall|行街|stroll|function|8
+mall|買嘢|shopping|function|9
+mall|食飯|eat|function|6
+mango|核|stone|part_of|4
+mango|楊枝甘露|mango sago pomelo|goes_with|7
+mango|水果|fruit|category|7
+mango|熱帶|tropical|place|5
+mango|甜|sweet|property|6
+mango|芒果布甸|mango pudding|goes_with|7
+mango|芒果班戟|mango pancake|goes_with|6
+mango|黃色|yellow|property|8
+map|世界|world|goes_with|5
+map|地方|place|goes_with|6
+map|導航|navigation|similar|4
+map|方向|direction|function|7
+map|旅行|travel|goes_with|7
+map|睇|read|action_object|6
+map|街道|street|goes_with|5
+map|路|road|goes_with|8
+market|水果|fruit|goes_with|6
+market|濕|wet|property|5
+market|肉|meat|goes_with|7
+market|菜|vegetables|goes_with|8
+market|討價還價|haggle|action_object|3
+market|買餸|buy groceries|function|8
+market|阿姐|vendor|goes_with|3
+market|魚|fish|goes_with|7
+mask|口|mouth|part_of|5
+mask|外科|surgical|property|6
+mask|感冒|cold|cause_effect|6
+mask|戴|wear|action_object|8
+mask|新冠|covid|goes_with|7
+mask|病毒|virus|cause_effect|8
+mask|藍色|blue|property|5
+mask|醫院|hospital|place|5
+matches|危險|dangerous|property|4
+matches|火|fire|goes_with|9
+matches|火機|lighter|similar|8
+matches|煙|smoke|goes_with|6
+matches|燒|burn|function|6
+matches|盒|box|goes_with|5
+matches|蠟燭|candle|goes_with|6
+matches|點|light|action_object|7
+maternalaunt|外婆|maternal grandma|goes_with|6
+maternalaunt|姊妹|sisters|goes_with|4
+maternalaunt|姨丈|uncle by marriage|goes_with|8
+maternalaunt|媽媽|mother|goes_with|8
+maternalaunt|舅父|mother's brother|same_group|7
+maternalaunt|表兄弟姊妹|cousins|goes_with|6
+maternalaunt|親戚|relatives|category|6
+maternalaunt|阿姨|aunt|similar|5
+maternaluncle|兄弟|brothers|goes_with|4
+maternaluncle|外婆|maternal grandma|goes_with|6
+maternaluncle|姨媽|mother's sister|same_group|7
+maternaluncle|媽媽|mother|goes_with|8
+maternaluncle|拜年|new year visit|goes_with|3
+maternaluncle|舅母|aunt by marriage|goes_with|8
+maternaluncle|表兄弟姊妹|cousins|goes_with|6
+maternaluncle|親戚|relatives|category|6
+medicaloil|婆婆|grandma|goes_with|5
+medicaloil|搽|apply|action_object|9
+medicaloil|氣味|smell|property|7
+medicaloil|痛|pain|goes_with|7
+medicaloil|紅色|red|property|6
+medicaloil|肌肉|muscle|place|5
+medicaloil|薄荷|mint|property|5
+medicaloil|跌打|bruise treatment|function|7
+medicine|中藥|chinese medicine|same_group|6
+medicine|病|illness|cause_effect|7
+medicine|苦|bitter|property|6
+medicine|藥丸|pill|same_group|6
+medicine|藥房|pharmacy|place|5
+medicine|醫生|doctor|goes_with|8
+medicine|醫院|hospital|place|6
+medicine|食|take|action_object|7
+microwave|叮|heat up|function|9
+microwave|廚房|kitchen|place|7
+microwave|快|fast|property|6
+microwave|焗爐|oven|same_group|7
+microwave|熱|heat|function|8
+microwave|翻熱|reheat|function|7
+microwave|食物|food|goes_with|6
+microwave|飯盒|lunch box|goes_with|6
+milktea|凍奶茶|iced milk tea|same_group|6
+milktea|奶|milk|part_of|7
+milktea|港式奶茶|hk milk tea|similar|9
+milktea|熱|hot|property|6
+milktea|珍珠奶茶|bubble tea|same_group|7
+milktea|絲襪奶茶|stocking milk tea|same_group|8
+milktea|茶|tea|part_of|7
+milktea|茶餐廳|cha chaan teng|place|9
+milk|奶粉|milk powder|similar|4
+milk|早餐|breakfast|goes_with|3
+milk|營養|nutritious|property|4
+milk|牛|cow|goes_with|7
+milk|白色|white|property|7
+milk|飲|drink|action_object|6
+milk|麥皮|oatmeal|goes_with|3
+mine|你嘅|yours|opposite|8
+mine|佢嘅|his hers|same_group|5
+mine|嘅|possessive|goes_with|3
+mine|嘢|thing|goes_with|3
+mine|屬於我|belongs to me|similar|5
+mine|我|me|goes_with|7
+mine|擁有|own|goes_with|3
+mine|自己|self|goes_with|4
+minibus|八達通|Octopus card|goes_with|6
+minibus|司機|driver|goes_with|7
+minibus|巴士|bus|same_group|7
+minibus|有落|stopping|action_object|6
+minibus|紅色|red|property|5
+minibus|綠色|green|property|6
+minibus|落車|get off|action_object|8
+minibus|車|vehicle|category|6
+mirror|化妝|make-up|goes_with|6
+mirror|反射|reflection|cause_effect|6
+mirror|影|image|cause_effect|5
+mirror|洗手間|bathroom|place|6
+mirror|照|reflect|function|9
+mirror|照鏡子|look in mirror|action_object|6
+mirror|玻璃|glass|part_of|7
+mirror|面|face|goes_with|8
+mobile|WhatsApp|WhatsApp|goes_with|7
+mobile|充電|charge|goes_with|7
+mobile|屏幕|screen|part_of|5
+mobile|打電話|make a call|function|9
+mobile|相|photo|function|5
+mobile|短訊|text message|goes_with|5
+mobile|電池|battery|part_of|4
+mobile|電話|phone|similar|6
+monday|一|one|goes_with|3
+monday|假期後|after holiday|goes_with|2
+monday|星期|week|category|6
+monday|星期二|tuesday|sequence|6
+monday|星期日|sunday|sequence|4
+monday|返工|go to work|goes_with|7
+money|使|spend|action_object|6
+money|八達通|octopus|goes_with|5
+money|利是|lucky money|goes_with|6
+money|硬幣|coin|same_group|6
+money|賺|earn|action_object|6
+money|銀包|wallet|goes_with|6
+money|銀紙|banknote|same_group|7
+money|銀行|bank|place|7
+monkey|動物園|zoo|place|6
+monkey|孫悟空|sun wukong|goes_with|6
+monkey|尾巴|tail|part_of|5
+monkey|樹|tree|place|6
+monkey|爬樹|climb tree|function|6
+monkey|猩猩|gorilla|same_group|6
+monkey|頑皮|naughty|property|6
+monkey|香蕉|banana|goes_with|9
+monk|佛|Buddha|goes_with|8
+monk|光頭|bald head|property|8
+monk|唸經|chant|action_object|8
+monk|寺廟|temple|place|9
+monk|尼姑|nun|same_group|6
+monk|木魚|wooden fish|goes_with|6
+monk|袈裟|robe|goes_with|5
+monk|齋|vegetarian|goes_with|7
+mooncake|中秋節|Mid-Autumn Festival|goes_with|9
+mooncake|圓|round|property|6
+mooncake|月亮|moon|goes_with|7
+mooncake|燈籠|lantern|goes_with|7
+mooncake|禮盒|gift box|goes_with|6
+mooncake|美心|Maxim's|place|6
+mooncake|蓮蓉|lotus paste|part_of|8
+mooncake|蛋黃|egg yolk|part_of|8
+moon|中秋|mid-autumn|goes_with|8
+moon|光|light|function|5
+moon|圓|round|property|6
+moon|天空|sky|place|6
+moon|太陽|sun|same_group|8
+moon|星|star|goes_with|7
+moon|晚上|night|goes_with|8
+moon|月餅|mooncake|goes_with|7
+mop_v|乾淨|clean|cause_effect|5
+mop_v|地下|floor|action_object|7
+mop_v|地拖|mop|goes_with|8
+mop_v|掃地|sweep|same_group|6
+mop_v|水|water|goes_with|6
+mop_v|水桶|bucket|goes_with|6
+mop_v|清潔|cleaning|goes_with|4
+mop|地下|floor|goes_with|8
+mop|屋企|home|place|4
+mop|抹地|mop the floor|function|8
+mop|掃把|broom|same_group|8
+mop|水桶|bucket|goes_with|7
+mop|清潔|cleaning|category|6
+mop|濕|wet|property|5
+morning|上學|go to school|goes_with|6
+morning|太陽|sun|goes_with|7
+morning|早晨|good morning|goes_with|8
+morning|早餐|breakfast|goes_with|9
+morning|晨運|morning exercise|goes_with|6
+morning|起身|get up|action_object|8
+morning|返工|go to work|goes_with|7
+morning|飲茶|yum cha|goes_with|5
+mosquito|叮|bite|function|9
+mosquito|嗡嗡聲|buzz|property|5
+mosquito|夏天|summer|goes_with|6
+mosquito|殺蟲水|insecticide|goes_with|5
+mosquito|痕|itch|cause_effect|9
+mosquito|蚊帳|mosquito net|goes_with|5
+mosquito|蚊香|mosquito coil|goes_with|8
+mosquito|血|blood|goes_with|6
+motherinlaw|兒子|son|goes_with|7
+motherinlaw|奉茶|serve tea|goes_with|4
+motherinlaw|婆媳|mother and daughter-in-law|goes_with|7
+motherinlaw|家公|father-in-law|same_group|7
+motherinlaw|屋企|home|place|4
+motherinlaw|新抱|daughter-in-law|goes_with|9
+motherinlaw|煲湯|make soup|goes_with|3
+motherinlaw|老公|husband|goes_with|6
+mother|仔女|children|goes_with|5
+mother|屋企|home|place|6
+mother|愛|love|goes_with|5
+mother|母親節|mother's day|goes_with|7
+mother|煮飯|cook|function|6
+mother|爸爸|dad|same_group|9
+mother|生日|birthday|goes_with|4
+mother|阿媽|mum|similar|6
+motorbike|兩個轆|two wheels|part_of|7
+motorbike|引擎|engine|part_of|5
+motorbike|快|fast|property|6
+motorbike|油|petrol|goes_with|6
+motorbike|車|vehicle|category|7
+motorbike|頭盔|helmet|goes_with|8
+motorbike|飛車|speeding|cause_effect|4
+motorbike|騎|ride|action_object|8
+mountain|太平山|Victoria Peak|place|7
+mountain|山頂|summit|part_of|6
+mountain|攀|climb|function|6
+mountain|樹|trees|goes_with|6
+mountain|海|sea|opposite|5
+mountain|行山|hiking|function|9
+mountain|風景|scenery|property|5
+mountain|高|tall|property|8
+mouth|口罩|mask|goes_with|6
+mouth|唇|lips|part_of|5
+mouth|牙|teeth|part_of|7
+mouth|舌|tongue|part_of|6
+mouth|講|speak|function|8
+mouth|開|open|action_object|5
+mouth|面|face|place|6
+mouth|食|eat|function|8
+mtr|八達通|octopus|goes_with|9
+mtr|搭|take|action_object|6
+mtr|擠|crowded|property|6
+mtr|月台|platform|place|6
+mtr|港鐵|mtr|similar|6
+mtr|站|station|place|8
+mtr|車廂|carriage|part_of|5
+mtr|閘機|gate|part_of|5
+mug|咖啡|coffee|goes_with|9
+mug|手柄|handle|part_of|8
+mug|杯|cup|similar|6
+mug|熱|hot|property|7
+mug|熱飲|hot drink|goes_with|6
+mug|茶|tea|goes_with|8
+mug|辦公室|office|place|5
+mug|陶瓷|ceramic|property|5
+mushroom|傘|umbrella|part_of|5
+mushroom|冬菇|shiitake|same_group|8
+mushroom|森林|forest|place|5
+mushroom|洋菇|button mushroom|same_group|6
+mushroom|菇|mushroom|similar|4
+mushroom|蔬菜|vegetable|category|6
+mushroom|蘑菇湯|mushroom soup|goes_with|6
+mushroom|金菇|enoki|same_group|6
+nail|尖|sharp|property|6
+nail|敲|hit|action_object|7
+nail|木|wood|goes_with|7
+nail|牆|wall|place|5
+nail|生鏽|rust|property|4
+nail|螺絲|screw|similar|5
+nail|鎚仔|hammer|goes_with|9
+nail|鐵|iron|property|6
+nappy|BB|baby|goes_with|9
+nappy|奶粉|formula milk|goes_with|5
+nappy|尿|urine|goes_with|7
+nappy|屎|poo|goes_with|7
+nappy|成人|adult|goes_with|4
+nappy|換|change|action_object|8
+nappy|濕|wet|property|5
+nappy|紙|paper|property|3
+narrow|唐樓|tong lau|goes_with|3
+narrow|小路|small path|goes_with|4
+narrow|後巷|back lane|goes_with|5
+narrow|擠|crowded|cause_effect|4
+narrow|樓梯|stairs|goes_with|4
+narrow|窄路|narrow road|goes_with|5
+narrow|細|small|similar|3
+narrow|闊|wide|opposite|9
+near|唔遠|not far|similar|4
+near|屋企|home|goes_with|3
+near|步行|walk|goes_with|4
+near|距離|distance|goes_with|3
+near|近啲|closer|similar|3
+near|遠|far|opposite|9
+near|附近|nearby|similar|6
+near|隔離|next to|similar|5
+necklace|周大福|Chow Tai Fook|place|3
+necklace|戴|wear|action_object|6
+necklace|玉|jade|goes_with|4
+necklace|珍珠|pearl|goes_with|6
+necklace|珠寶|jewellery|category|7
+necklace|金|gold|property|6
+necklace|鑽石|diamond|goes_with|4
+necklace|頸|neck|place|9
+neck|喉嚨|throat|part_of|5
+neck|痛|pain|cause_effect|6
+neck|長|long|property|5
+neck|領呔|tie|goes_with|5
+neck|頭|head|goes_with|7
+neck|頸巾|scarf|goes_with|6
+neck|頸椎|cervical spine|part_of|3
+neck|頸鏈|necklace|goes_with|7
+neighbour|友善|friendly|property|5
+neighbour|嘈|noisy|cause_effect|6
+neighbour|大廈|building|place|7
+neighbour|屋邨|housing estate|place|6
+neighbour|打招呼|greet|action_object|6
+neighbour|鄰舍|neighbourhood|similar|5
+neighbour|鄰里|neighbours|similar|5
+neighbour|隔離|next door|place|9
+nephew|兄弟|brother|goes_with|6
+nephew|利是|red packet|goes_with|5
+nephew|叔叔|uncle|goes_with|6
+nephew|姐姐|elder sister|goes_with|5
+nephew|姪女|niece|same_group|8
+nephew|疼|dote|action_object|3
+nephew|細路|child|category|6
+nephew|親戚|relatives|category|7
+newspaper|報紙檔|newsstand|place|6
+newspaper|新聞|news|part_of|9
+newspaper|睇|read|action_object|8
+newspaper|茶餐廳|cha chaan teng|place|4
+newspaper|蘋果日報|apple daily|same_group|4
+newspaper|雜誌|magazine|same_group|5
+newspaper|頭條|headline|part_of|5
+newspaper|馬經|horse racing guide|part_of|4
+newyear|利是|red packet|goes_with|9
+newyear|團年飯|reunion dinner|goes_with|7
+newyear|年糕|new year cake|goes_with|6
+newyear|恭喜發財|wishing prosperity|goes_with|7
+newyear|拜年|pay new year call|action_object|6
+newyear|舞獅|lion dance|goes_with|5
+newyear|花市|flower market|place|7
+newyear|賀年|new year visit|goes_with|6
+new|嶄新|brand new|similar|4
+new|手機|mobile phone|goes_with|5
+new|新年|new year|goes_with|4
+new|新鮮|fresh|goes_with|3
+new|舊|old|opposite|9
+new|衫|clothes|goes_with|4
+new|車|car|goes_with|4
+new|電腦|computer|goes_with|3
+niece|兄弟|brother|goes_with|5
+niece|利是|red packet|goes_with|5
+niece|女|girl|property|5
+niece|姊妹|sister|goes_with|4
+niece|姑姐|aunt|goes_with|5
+niece|姪仔|nephew|same_group|8
+niece|細路女|girl|category|5
+niece|親戚|relatives|category|7
+night|夜市|night market|place|5
+night|夢|dream|goes_with|6
+night|日|day|opposite|8
+night|星|stars|goes_with|7
+night|月亮|moon|goes_with|9
+night|燈|light|goes_with|6
+night|瞓覺|sleep|function|9
+night|黑|dark|property|9
+nod|同意|agree|cause_effect|7
+nod|好|good|goes_with|4
+nod|打招呼|greeting|goes_with|3
+nod|搖頭|shake head|opposite|9
+nod|明白|understand|cause_effect|4
+nod|頭|head|part_of|8
+noodles|即食麵|instant noodles|same_group|7
+noodles|撈麵|tossed noodles|same_group|4
+noodles|湯麵|noodle soup|goes_with|7
+noodles|筷子|chopsticks|goes_with|6
+noodles|米粉|rice vermicelli|same_group|5
+noodles|長|long|property|3
+noodles|雲吞麵|wonton noodles|goes_with|8
+noon|下晝|afternoon|sequence|6
+noon|十二點|twelve o'clock|part_of|7
+noon|午休|lunch break|goes_with|5
+noon|午飯|lunch|goes_with|9
+noon|午餐|lunch|goes_with|6
+noon|太陽|sun|goes_with|7
+noon|熱|hot|property|6
+noon|食飯|eat|goes_with|8
+nose|呼吸|breathe|function|6
+nose|嘴|mouth|same_group|6
+nose|眼|eye|same_group|6
+nose|聞|smell|function|9
+nose|面|face|place|7
+nose|鼻孔|nostril|part_of|5
+nose|鼻敏感|rhinitis|cause_effect|5
+nose|鼻水|snot|cause_effect|5
+notebook|功課|homework|goes_with|6
+notebook|學校|school|place|7
+notebook|寫字|write|function|7
+notebook|書|book|similar|6
+notebook|筆|pen|goes_with|8
+notebook|紙|paper|part_of|6
+notebook|記|take notes|function|4
+nurse|打針|give injection|function|7
+nurse|照顧|take care|function|6
+nurse|病人|patient|goes_with|7
+nurse|白衣|white uniform|goes_with|5
+nurse|藥|medicine|goes_with|5
+nurse|診所|clinic|place|4
+nurse|醫生|doctor|same_group|9
+nurse|醫院|hospital|place|9
+octopus|便利店|convenience store|place|7
+octopus|卡|card|category|7
+octopus|嘟|tap|action_object|8
+octopus|增值|top up|action_object|8
+octopus|巴士|bus|goes_with|7
+octopus|搭車|take transport|function|9
+octopus|港鐵|MTR|goes_with|8
+octopus|銀包|wallet|place|6
+oil|橄欖油|olive oil|same_group|7
+oil|水|water|opposite|6
+oil|汽油|petrol|same_group|6
+oil|油膩|greasy|property|6
+oil|炒|stir-fry|function|7
+oil|炸|deep fry|function|7
+oil|煮|cook|function|6
+oil|花生油|peanut oil|same_group|6
+ointment|傷口|wound|goes_with|7
+ointment|搽|apply|action_object|9
+ointment|濕疹|eczema|goes_with|5
+ointment|痕癢|itchy|function|6
+ointment|皮膚|skin|place|7
+ointment|紅花油|medicated oil|same_group|4
+ointment|藥|medicine|category|8
+ointment|蚊叮|mosquito bite|goes_with|5
+old_age|公公|grandpa|goes_with|5
+old_age|嫲嫲|grandma|goes_with|5
+old_age|年紀|age|goes_with|5
+old_age|後生|young|opposite|8
+old_age|柺杖|walking stick|goes_with|5
+old_age|白頭髮|white hair|goes_with|5
+old_age|皺紋|wrinkle|goes_with|5
+old_age|老人家|elderly|goes_with|7
+old_man|公公|grandpa|similar|5
+old_man|公園|park|place|6
+old_man|打麻雀|play mahjong|goes_with|5
+old_man|拐杖|walking stick|goes_with|7
+old_man|晨運|morning exercise|goes_with|5
+old_man|白頭髮|white hair|property|6
+old_man|老人家|elderly|category|8
+old_man|老太太|old lady|goes_with|7
+old_woman|公園|park|place|4
+old_woman|婆婆|granny|similar|7
+old_woman|拐杖|walking stick|goes_with|5
+old_woman|白頭髮|white hair|property|6
+old_woman|老人家|elderly|category|8
+old_woman|老伯伯|old man|goes_with|7
+old_woman|街市|wet market|place|5
+old_woman|買餸|buy groceries|goes_with|5
+old|古董|antique|goes_with|3
+old|壞|spoiled|goes_with|3
+old|屋|house|goes_with|3
+old|新|new|opposite|9
+old|書|book|goes_with|3
+old|破|tattered|goes_with|4
+old|舊衫|old clothes|goes_with|4
+old|車|car|goes_with|3
+onion|切|chop|action_object|6
+onion|流眼淚|tears|cause_effect|9
+onion|炒|stir-fry|action_object|4
+onion|紫色|purple|property|4
+onion|蒜頭|garlic|same_group|6
+onion|蔥|spring onion|same_group|7
+onion|蔬菜|vegetable|category|6
+onion|辣|pungent|property|5
+open|盒|box|action_object|4
+open|窗|window|action_object|7
+open|鎖|lock|goes_with|5
+open|鎖匙|key|goes_with|6
+open|門|door|action_object|9
+open|閂|close|opposite|9
+open|開燈|turn on light|action_object|5
+open|電視|television|action_object|3
+orange|剝皮|peel|action_object|4
+orange|橙汁|orange juice|goes_with|7
+orange|橙色|orange colour|property|7
+orange|水果|fruit|category|7
+orange|維他命C|vitamin c|function|4
+orange|蘋果|apple|same_group|5
+oven|廚房|kitchen|place|7
+oven|微波爐|microwave|same_group|7
+oven|烘焙|baking|goes_with|6
+oven|焗|bake|function|9
+oven|焗盤|baking tray|goes_with|6
+oven|熱|hot|property|8
+oven|蛋糕|cake|goes_with|7
+oven|麵包|bread|goes_with|7
+pain|受傷|injury|cause_effect|7
+pain|喊|cry|cause_effect|5
+pain|止痛藥|painkiller|goes_with|5
+pain|病|illness|cause_effect|6
+pain|藥|medicine|goes_with|7
+pain|醫生|doctor|goes_with|8
+pain|醫院|hospital|place|6
+pain|頭痛|headache|same_group|5
+pancake|平底鑊|frying pan|goes_with|6
+pancake|早餐|breakfast|goes_with|7
+pancake|煎|pan fry|action_object|7
+pancake|牛油|butter|goes_with|7
+pancake|糖漿|syrup|goes_with|9
+pancake|蜜糖|honey|goes_with|6
+pancake|鬆餅|waffle|same_group|6
+pancake|麵粉|flour|part_of|6
+panda|中國|China|place|7
+panda|動物園|zoo|place|6
+panda|可愛|cute|property|7
+panda|海洋公園|Ocean Park|place|5
+panda|熊|bear|category|6
+panda|竹|bamboo|goes_with|9
+panda|食|eat|function|4
+panda|黑白|black and white|property|9
+papaya|木瓜牛奶|papaya milk|goes_with|7
+papaya|橙色|orange|property|7
+papaya|甜|sweet|property|7
+papaya|生果|fruit|category|9
+papaya|籽|seeds|part_of|6
+papaya|芒果|mango|same_group|6
+papaya|軟|soft|property|6
+papaya|黃色|yellow|property|7
+paper|報紙|newspaper|same_group|5
+paper|寫字|write|function|7
+paper|影印|photocopy|function|4
+paper|摺|fold|action_object|4
+paper|書|book|goes_with|6
+paper|白色|white|property|5
+paper|筆|pen|goes_with|8
+paper|紙巾|tissue|same_group|3
+park|太極|tai chi|goes_with|5
+park|散步|stroll|function|7
+park|樹|trees|goes_with|7
+park|滑梯|slide|part_of|6
+park|玩|play|function|6
+park|花|flowers|goes_with|6
+park|草地|lawn|part_of|5
+park|長者|elderly|goes_with|5
+parrot|嘴|beak|part_of|4
+parrot|學舌|mimic|function|9
+parrot|寵物|pet|category|5
+parrot|籠|cage|place|6
+parrot|綠色|green|property|5
+parrot|講嘢|talk|function|8
+parrot|顏色|colourful|property|7
+parrot|鳥|bird|category|8
+pay|信用卡|credit card|goes_with|5
+pay|八達通|octopus card|goes_with|8
+pay|找數|settle the bill|same_group|5
+pay|收據|receipt|cause_effect|4
+pay|收銀|cashier|place|6
+pay|現金|cash|goes_with|5
+pay|買嘢|shopping|sequence|5
+pay|錢|money|action_object|9
+peach|壽桃|longevity bun|goes_with|7
+peach|核|stone|part_of|5
+peach|桃樹|peach tree|part_of|4
+peach|桃花|peach blossom|part_of|6
+peach|水果|fruit|category|6
+peach|水蜜桃|juicy peach|same_group|6
+peach|甜|sweet|property|5
+peach|粉紅色|pink|property|6
+peanut|殼|shell|part_of|5
+peanut|煲湯|soup|goes_with|3
+peanut|花生油|peanut oil|goes_with|4
+peanut|花生糖|peanut candy|same_group|4
+peanut|花生醬|peanut butter|goes_with|7
+peanut|豆|bean|category|4
+peanut|過敏|allergy|cause_effect|5
+peanut|零食|snack|category|5
+pear|水果|fruit|category|7
+pear|潤肺|moisten lungs|function|4
+pear|糖水|sweet soup|goes_with|5
+pear|蘋果|apple|same_group|5
+pear|雪梨|snow pear|same_group|6
+pear|黃色|yellow|property|3
+peas|圓|round|property|6
+peas|小|small|property|6
+peas|炒飯|fried rice|goes_with|6
+peas|粟米|corn|goes_with|5
+peas|紅蘿蔔|carrot|goes_with|5
+peas|綠色|green|property|8
+peas|蔬菜|vegetable|category|6
+peas|豆莢|pod|part_of|6
+peel|橙|orange|action_object|5
+peel|洋蔥|onion|action_object|4
+peel|生果|fruit|action_object|7
+peel|皮|skin|action_object|8
+peel|薯仔|potato|action_object|4
+peel|蘋果|apple|action_object|5
+peel|蝦|prawn|action_object|3
+pencil|削|sharpen|action_object|6
+pencil|學校|school|place|6
+pencil|寫字|write|function|7
+pencil|擦膠|eraser|goes_with|8
+pencil|筆|pen|same_group|8
+pencil|簿|notebook|goes_with|5
+pencil|鉛筆盒|pencil case|goes_with|5
+pen|原子筆|ball pen|same_group|5
+pen|墨水|ink|part_of|6
+pen|字|words|cause_effect|5
+pen|寫|write|function|9
+pen|書|book|goes_with|4
+pen|簽名|sign|action_object|4
+pen|紙|paper|goes_with|7
+pen|鉛筆|pencil|same_group|6
+pepper|四川|sichuan|place|4
+pepper|火辣|fiery|property|5
+pepper|紅色|red|property|7
+pepper|辣|spicy|property|9
+pepper|辣椒油|chilli oil|goes_with|5
+pepper|辣椒粉|chilli powder|goes_with|4
+pepper|辣椒醬|chilli sauce|goes_with|6
+pepper|青椒|green pepper|same_group|5
+persimmon|柿餅|dried persimmon|goes_with|6
+persimmon|橙|orange|property|7
+persimmon|澀|astringent|property|5
+persimmon|甜|sweet|property|7
+persimmon|生果|fruit|category|8
+persimmon|秋天|autumn|goes_with|6
+persimmon|紅色|red|property|7
+persimmon|軟|soft|property|6
+pharmacy|口罩|mask|goes_with|5
+pharmacy|屈臣氏|Watsons|same_group|6
+pharmacy|感冒|cold|cause_effect|5
+pharmacy|藥|medicine|goes_with|9
+pharmacy|藥劑師|pharmacist|goes_with|8
+pharmacy|處方|prescription|goes_with|6
+pharmacy|買藥|buy medicine|function|8
+pharmacy|醫生|doctor|goes_with|6
+phone|手機|mobile phone|similar|8
+phone|打|call|action_object|6
+phone|短訊|text message|goes_with|4
+phone|聽|answer|action_object|6
+phone|講電話|talk on phone|action_object|6
+phone|電話卡|phone card|goes_with|2
+phone|電話號碼|phone number|goes_with|6
+phone|響|ring|property|7
+physio|復康|rehabilitation|function|9
+physio|拉筋|stretching|action_object|6
+physio|按摩|massage|similar|5
+physio|病人|patient|goes_with|7
+physio|腳|leg|goes_with|5
+physio|跌打|injury|goes_with|5
+physio|運動|exercise|goes_with|8
+physio|醫院|hospital|place|7
+piano|小提琴|violin|same_group|5
+piano|彈|play|action_object|9
+piano|樂器|instrument|category|8
+piano|琴鍵|keys|part_of|9
+piano|細路|children|goes_with|5
+piano|老師|teacher|goes_with|5
+piano|音樂|music|goes_with|9
+piano|黑白|black and white|property|7
+pick_up|啲嘢|things|action_object|3
+pick_up|地下|floor|place|6
+pick_up|垃圾|rubbish|action_object|5
+pick_up|手|hand|goes_with|4
+pick_up|拎|carry|similar|4
+pick_up|跌低|dropped|sequence|6
+pick_up|錢|money|action_object|5
+pick_up|電話|phone|action_object|3
+pier|上船|board|action_object|6
+pier|天星小輪|Star Ferry|goes_with|5
+pier|海|sea|place|8
+pier|渡輪|ferry|goes_with|7
+pier|維港|Victoria Harbour|place|5
+pier|船|boat|goes_with|9
+pier|離島|outlying island|place|5
+pier|魚|fish|goes_with|4
+pig|泥|mud|goes_with|5
+pig|粉紅色|pink|property|6
+pig|肥|fat|property|8
+pig|豬仔|piglet|similar|4
+pig|豬扒|pork chop|goes_with|5
+pig|豬肉|pork|function|8
+pig|農場|farm|place|6
+pig|食|eat|function|4
+pillbox|提醒|reminder|function|5
+pillbox|星期|week|part_of|6
+pillbox|格|compartment|part_of|5
+pillbox|老人家|elderly|goes_with|8
+pillbox|藥丸|pill|goes_with|9
+pillbox|藥房|pharmacy|place|4
+pillbox|醫生|doctor|goes_with|5
+pillbox|食藥|take medicine|function|8
+pillow|床|bed|goes_with|9
+pillow|枕頭套|pillowcase|part_of|6
+pillow|睡房|bedroom|place|6
+pillow|瞓覺|sleep|function|9
+pillow|舒服|comfortable|property|6
+pillow|被|blanket|goes_with|7
+pillow|軟|soft|property|8
+pillow|頭|head|place|7
+pill|每日|every day|property|3
+pill|水|water|goes_with|6
+pill|病|illness|cause_effect|6
+pill|苦|bitter|property|4
+pill|藥|medicine|category|9
+pill|藥房|pharmacy|place|4
+pill|醫生|doctor|goes_with|6
+pill|食|eat|action_object|7
+pineapplebun|冇菠蘿|no pineapple|property|6
+pineapplebun|奶茶|milk tea|goes_with|7
+pineapplebun|牛油|butter|goes_with|9
+pineapplebun|脆皮|crispy crust|property|6
+pineapplebun|茶餐廳|cha chaan teng|place|8
+pineapplebun|菠蘿油|pineapple bun with butter|similar|6
+pineapplebun|餅店|bakery|place|5
+pineapplebun|麵包|bread|category|8
+pineapple|咕嚕肉|sweet and sour pork|goes_with|4
+pineapple|水果|fruit|category|6
+pineapple|菠蘿包|pineapple bun|goes_with|8
+pineapple|菠蘿油|pineapple bun with butter|goes_with|7
+pineapple|酸|sour|property|5
+pineapple|黃色|yellow|property|5
+pingpong|打|play|action_object|8
+pingpong|枱|table|goes_with|8
+pingpong|球|ball|part_of|8
+pingpong|球拍|racket|part_of|7
+pingpong|白色|white|property|4
+pingpong|網|net|part_of|5
+pingpong|羽毛球|badminton|same_group|6
+pingpong|運動|sports|category|7
+pizza|切|slice|action_object|5
+pizza|圓|round|property|6
+pizza|外賣|takeaway|goes_with|5
+pizza|必勝客|pizza hut|goes_with|8
+pizza|意大利|italy|place|8
+pizza|焗爐|oven|goes_with|5
+pizza|芝士|cheese|goes_with|9
+pizza|蕃茄|tomato|goes_with|6
+plane|國泰|cathay pacific|goes_with|6
+plane|天空|sky|place|6
+plane|機場|airport|place|9
+plane|機師|pilot|goes_with|7
+plane|機票|ticket|goes_with|6
+plane|空姐|air stewardess|goes_with|5
+plane|翼|wing|part_of|6
+plane|飛|fly|function|9
+plasticbag|垃圾|rubbish|goes_with|8
+plasticbag|環保|environmental|goes_with|8
+plasticbag|紙袋|paper bag|opposite|6
+plasticbag|膠|plastic|property|7
+plasticbag|街市|wet market|place|6
+plasticbag|裝|hold|function|8
+plasticbag|買餸|shop for groceries|goes_with|7
+plasticbag|超級市場|supermarket|place|6
+plate|刀叉|knife and fork|goes_with|4
+plate|圓|round|property|5
+plate|打爛|smash|cause_effect|3
+plate|洗|wash|action_object|5
+plate|盛|serve|function|3
+plate|碗|bowl|same_group|7
+plate|碟頭飯|rice with topping|goes_with|5
+plate|餸|dishes|goes_with|6
+playground|公園|park|similar|7
+playground|屋邨|housing estate|place|4
+playground|沙|sand|part_of|5
+playground|滑梯|slide|part_of|9
+playground|玩|play|function|9
+playground|細路|children|goes_with|8
+playground|蹺蹺板|seesaw|part_of|7
+playground|鞦韆|swing|part_of|9
+playingcards|大細王|jokers|part_of|5
+playingcards|撲克|poker|similar|5
+playingcards|新年|new year|goes_with|5
+playingcards|洗牌|shuffle|action_object|7
+playingcards|派牌|deal|action_object|6
+playingcards|賭|gamble|goes_with|7
+playingcards|鋤大D|big two|same_group|8
+playingcards|麻雀|mahjong|same_group|7
+play|公園|park|place|6
+play|小朋友|children|goes_with|7
+play|打機|video games|goes_with|5
+play|朋友|friend|goes_with|5
+play|波|ball|goes_with|5
+play|玩具|toy|goes_with|8
+play|遊戲|game|goes_with|6
+play|開心|happy|cause_effect|5
+plug_in|充電|charge|function|6
+plug_in|拔|unplug|opposite|5
+plug_in|拖板|extension cord|goes_with|6
+plug_in|插座|socket|goes_with|9
+plug_in|插頭|plug|goes_with|8
+plug_in|電|electricity|goes_with|7
+plug_in|電器|appliance|goes_with|4
+plug|三腳|three pins|part_of|7
+plug|拖板|extension lead|same_group|5
+plug|插|insert|action_object|7
+plug|插蘇|socket|goes_with|9
+plug|電|electricity|goes_with|9
+plug|電器|appliance|goes_with|6
+plug|電線|wire|goes_with|7
+point|嗰度|over there|goes_with|4
+point|地圖|map|goes_with|4
+point|手指|finger|goes_with|9
+point|指路|give directions|function|4
+point|揀|choose|function|5
+point|方向|direction|goes_with|5
+point|睇|look|goes_with|5
+point|食指|index finger|part_of|6
+policeman|制服|uniform|goes_with|6
+policeman|報案|report a case|goes_with|5
+policeman|巡邏|patrol|function|5
+policeman|差人|police|similar|8
+policeman|捉賊|catch thief|function|8
+policeman|槍|gun|goes_with|5
+policeman|犯人|criminal|goes_with|7
+policeman|警署|police station|place|7
+pomelo|中秋節|Mid-Autumn Festival|goes_with|8
+pomelo|剝|peel|action_object|6
+pomelo|大|big|property|7
+pomelo|柚子葉|pomelo leaves|goes_with|7
+pomelo|沙田|Sha Tin|place|8
+pomelo|甜|sweet|property|5
+pomelo|生果|fruit|category|8
+pomelo|皮|peel|part_of|7
+pond|公園|park|place|6
+pond|水|water|property|8
+pond|池|pool|similar|5
+pond|荷花|lotus|goes_with|6
+pond|錦鯉|koi|goes_with|6
+pond|青蛙|frog|goes_with|7
+pond|魚|fish|goes_with|9
+pond|鴨|duck|goes_with|5
+popcorn|可樂|cola|goes_with|6
+popcorn|戲院|cinema|place|8
+popcorn|爆|pop|function|6
+popcorn|玉米|corn|part_of|7
+popcorn|甜|sweet|property|6
+popcorn|脆|crispy|property|5
+popcorn|零食|snack|category|7
+popcorn|電影|movie|goes_with|9
+pork|叉燒|char siu|goes_with|7
+pork|咕嚕肉|sweet and sour|goes_with|5
+pork|排骨|ribs|part_of|5
+pork|燒肉|roast pork|same_group|6
+pork|肉|meat|category|8
+pork|街市|wet market|place|5
+pork|豬|pig|goes_with|7
+pork|豬扒|pork chop|same_group|6
+postman|信|letter|goes_with|9
+postman|信箱|mailbox|goes_with|7
+postman|包裹|parcel|goes_with|7
+postman|綠色|green|property|7
+postman|送|deliver|function|8
+postman|郵局|post office|place|8
+postman|郵票|stamp|goes_with|6
+postman|電單車|motorbike|goes_with|5
+postoffice|信|letter|goes_with|9
+postoffice|信封|envelope|goes_with|6
+postoffice|信箱|mailbox|goes_with|6
+postoffice|包裹|parcel|goes_with|7
+postoffice|寄|send|function|8
+postoffice|綠色|green|property|7
+postoffice|郵差|postman|goes_with|7
+postoffice|郵票|stamp|goes_with|8
+potato|咖喱|curry|goes_with|5
+potato|泥土|soil|place|3
+potato|焗薯|baked potato|same_group|4
+potato|蔬菜|vegetable|category|6
+potato|薯條|chips|goes_with|8
+potato|薯片|crisps|goes_with|6
+potato|薯蓉|mashed potato|same_group|5
+pot|廚房|kitchen|place|5
+pot|湯|soup|goes_with|6
+pot|火煱|hot pot|goes_with|5
+pot|煮|cook|function|8
+pot|煲仔飯|clay pot rice|goes_with|6
+pot|熱|hot|property|3
+pot|蓋|lid|part_of|6
+pot|鑊|wok|same_group|6
+pour|出|pour out|same_group|3
+pour|杯|cup|goes_with|6
+pour|樽|bottle|goes_with|5
+pour|水|water|action_object|7
+pour|湯|soup|action_object|4
+pour|茶|tea|action_object|6
+pour|酒|wine|action_object|4
+printer|卡紙|paper jam|cause_effect|5
+printer|墨水|ink|part_of|8
+printer|影印|photocopy|similar|7
+printer|打|print|function|6
+printer|文件|document|goes_with|6
+printer|紙|paper|goes_with|9
+printer|辦公室|office|place|7
+printer|電腦|computer|goes_with|8
+pull|手把|handle|goes_with|3
+pull|拉鏈|zipper|goes_with|4
+pull|拔河|tug of war|goes_with|4
+pull|推|push|opposite|9
+pull|繩|rope|action_object|6
+pull|行李喼|suitcase|action_object|4
+pull|門|door|action_object|6
+pumpkin|南瓜湯|pumpkin soup|goes_with|7
+pumpkin|南瓜籽|pumpkin seeds|part_of|5
+pumpkin|圓|round|property|6
+pumpkin|橙色|orange|property|8
+pumpkin|灰姑娘|cinderella|goes_with|5
+pumpkin|燈籠|lantern|goes_with|6
+pumpkin|萬聖節|halloween|goes_with|9
+pumpkin|蔬菜|vegetable|category|6
+push|嬰兒車|stroller|action_object|4
+push|手推車|trolley|action_object|5
+push|拉|pull|opposite|9
+push|推薦|recommend|similar|2
+push|車|car|action_object|4
+push|輪椅|wheelchair|action_object|5
+push|門|door|action_object|6
+put|位置|position|goes_with|3
+put|拎|pick up|opposite|3
+put|擺|place|similar|4
+put|枱|table|place|6
+put|櫃|cabinet|place|5
+put|物件|item|action_object|2
+put|袋|bag|place|5
+pyjamas|夜晚|night|goes_with|6
+pyjamas|床|bed|goes_with|7
+pyjamas|棉|cotton|property|3
+pyjamas|着|wear|action_object|4
+pyjamas|睡房|bedroom|place|6
+pyjamas|瞓覺|sleep|function|9
+pyjamas|舒服|comfortable|property|5
+pyjamas|衫|clothes|category|5
+qipao|中國|China|goes_with|7
+qipao|女人|woman|goes_with|6
+qipao|婚禮|wedding|goes_with|6
+qipao|新年|new year|goes_with|6
+qipao|紅色|red|property|5
+qipao|裁縫|tailor|goes_with|5
+qipao|裙|skirt|similar|6
+qipao|開叉|slit|part_of|5
+quiet|冇聲|no sound|similar|5
+quiet|嘈|loud|opposite|8
+quiet|圖書館|library|goes_with|7
+quiet|夜晚|night|goes_with|5
+quiet|安靜|peaceful|similar|5
+quiet|瞓覺|sleep|goes_with|4
+quiet|細聲|low voice|goes_with|4
+quiet|醫院|hospital|goes_with|3
+rabbit|兔仔|bunny|similar|4
+rabbit|可愛|cute|property|5
+rabbit|寵物|pet|category|5
+rabbit|毛|fur|part_of|4
+rabbit|白色|white|property|6
+rabbit|紅蘿蔔|carrot|goes_with|8
+rabbit|跳|jump|function|7
+rabbit|長耳|long ears|part_of|7
+radio|商業電台|Commercial Radio|goes_with|3
+radio|天線|antenna|part_of|3
+radio|新聞|news|goes_with|6
+radio|歌|song|goes_with|7
+radio|聽|listen|function|8
+radio|電台|radio station|goes_with|6
+radio|電視|television|similar|4
+rainbow|七色|seven colours|property|7
+rainbow|天|sky|place|6
+rainbow|太陽|sun|goes_with|5
+rainbow|彩色|colourful|property|6
+rainbow|紅|red|part_of|4
+rainbow|雨|rain|cause_effect|8
+rainbow|雲|cloud|goes_with|4
+rainbow|靚|beautiful|property|5
+raincoat|濕|wet|property|5
+raincoat|落雨|rain|goes_with|9
+raincoat|遮|umbrella|same_group|8
+raincoat|防水|waterproof|property|8
+raincoat|雨傘|umbrella|same_group|7
+raincoat|雨靴|rain boots|goes_with|6
+raincoat|颱風|typhoon|goes_with|4
+raincoat|黃色|yellow|property|4
+rain|天氣|weather|category|6
+rain|水|water|property|4
+rain|濕|wet|cause_effect|7
+rain|遮|umbrella|goes_with|9
+rain|雨衣|raincoat|goes_with|5
+rain|雲|cloud|cause_effect|6
+rain|雷|thunder|goes_with|5
+rain|颱風|typhoon|goes_with|5
+rat|偷|steal|function|5
+rat|尾巴|tail|part_of|5
+rat|洞|hole|place|4
+rat|老鼠夾|mousetrap|goes_with|5
+rat|芝士|cheese|goes_with|6
+rat|蟑螂|cockroach|same_group|5
+rat|貓|cat|goes_with|8
+rat|髒|dirty|property|5
+razor|刀片|blade|part_of|6
+razor|剃鬚|shave|function|8
+razor|泡沫|foam|goes_with|4
+razor|男人|man|goes_with|5
+razor|鋒利|sharp|property|4
+razor|鬚|beard|goes_with|9
+read_v|圖書館|library|place|7
+read_v|報紙|newspaper|action_object|7
+read_v|字|words|goes_with|6
+read_v|學校|school|place|5
+read_v|書|book|action_object|9
+read_v|眼|eyes|goes_with|5
+read_v|眼鏡|glasses|goes_with|6
+read_v|雜誌|magazine|action_object|5
+receipt|價錢|price|part_of|7
+receipt|商店|shop|place|6
+receipt|單|bill|similar|6
+receipt|收銀|cashier|goes_with|6
+receipt|紙|paper|property|6
+receipt|証明|proof|function|6
+receipt|買嘢|shopping|goes_with|8
+receipt|退貨|return goods|goes_with|5
+redbeansoup|熱|hot|property|4
+redbeansoup|甜|sweet|property|8
+redbeansoup|甜品店|dessert shop|place|6
+redbeansoup|糖水|sweet soup|category|9
+redbeansoup|紅豆|red beans|part_of|7
+redbeansoup|綠豆沙|mung bean soup|same_group|7
+redbeansoup|芝麻糊|sesame paste soup|same_group|5
+redbeansoup|陳皮|dried tangerine peel|part_of|7
+reddates|中藥|Chinese medicine|category|6
+reddates|枸杞|goji berries|goes_with|7
+reddates|桂圓|longan|goes_with|6
+reddates|煲湯|make soup|function|7
+reddates|甜|sweet|property|7
+reddates|紅色|red|property|8
+reddates|補血|blood tonic|function|7
+reddates|養生|health|goes_with|6
+redpacket|封|packet|goes_with|7
+redpacket|恭喜發財|good fortune|goes_with|7
+redpacket|拜年|new year visit|goes_with|7
+redpacket|新年|new year|goes_with|9
+redpacket|派|hand out|action_object|7
+redpacket|紅色|red|property|8
+redpacket|細路|children|goes_with|7
+redpacket|錢|money|goes_with|9
+remember|唔記得|don't remember|opposite|4
+remember|回憶|memories|goes_with|5
+remember|忘記|forget|opposite|9
+remember|筆記|notes|function|5
+remember|老人家|elderly|goes_with|3
+remember|背|memorise|similar|4
+remember|腦|brain|place|6
+remember|記性|memory|goes_with|7
+remote|冷氣|air conditioner|goes_with|6
+remote|掣|button|part_of|6
+remote|梳化|sofa|place|3
+remote|轉台|change channel|function|6
+remote|電池|battery|part_of|6
+remote|電視|television|goes_with|9
+restaurant|侍應|waiter|goes_with|7
+restaurant|廚房|kitchen|part_of|5
+restaurant|枱|table|part_of|6
+restaurant|茶餐廳|cha chaan teng|same_group|7
+restaurant|買單|pay bill|sequence|6
+restaurant|食飯|eat a meal|function|9
+restaurant|餐牌|menu|goes_with|7
+restaurant|點菜|order food|action_object|6
+rest|坐|sit|goes_with|5
+rest|床|bed|place|5
+rest|攤|lie flat|similar|4
+rest|放假|holiday|goes_with|5
+rest|梳化|sofa|place|5
+rest|瞓覺|sleep|similar|6
+rest|累|tired|cause_effect|7
+rest|茶|tea|goes_with|3
+ricecooker|保溫|keep warm|function|6
+ricecooker|廚房|kitchen|place|7
+ricecooker|水|water|goes_with|6
+ricecooker|洗米|wash rice|sequence|6
+ricecooker|煮飯|cook rice|function|9
+ricecooker|米|rice|goes_with|7
+ricecooker|電|electricity|goes_with|6
+ricecooker|飯|rice|goes_with|9
+ricedumpling|包|wrap|action_object|6
+ricedumpling|端午節|Dragon Boat Festival|goes_with|9
+ricedumpling|粽葉|bamboo leaves|part_of|7
+ricedumpling|糯米|glutinous rice|part_of|8
+ricedumpling|蛋黃|egg yolk|part_of|5
+ricedumpling|豬肉|pork|part_of|5
+ricedumpling|鹹肉粽|savory dumpling|same_group|5
+ricedumpling|龍舟|dragon boat|goes_with|8
+riceroll|叉燒|barbecue pork|part_of|7
+riceroll|牛肉|beef|part_of|6
+riceroll|甜醬|sweet sauce|goes_with|7
+riceroll|蒸|steam|action_object|6
+riceroll|蝦|shrimp|part_of|7
+riceroll|豉油|soy sauce|goes_with|7
+riceroll|飲茶|dim sum meal|goes_with|8
+riceroll|點心|dim sum|category|9
+rice|炒飯|fried rice|same_group|4
+rice|白飯|plain rice|similar|5
+rice|碗|bowl|goes_with|6
+rice|筷子|chopsticks|goes_with|5
+rice|米|uncooked rice|similar|7
+rice|電飯煲|rice cooker|goes_with|6
+rice|食|eat|action_object|7
+rice|餸|dishes|goes_with|7
+ring|圓|round|property|4
+ring|戴|wear|action_object|6
+ring|手指|finger|place|8
+ring|求婚|propose|goes_with|6
+ring|結婚|wedding|goes_with|8
+ring|金|gold|property|6
+ring|鑽石|diamond|part_of|7
+ring|首飾|jewellery|category|7
+river|橋|bridge|goes_with|6
+river|水|water|goes_with|8
+river|流|flow|function|5
+river|海|sea|goes_with|5
+river|深圳河|Shenzhen River|place|4
+river|船|boat|goes_with|4
+river|長|long|property|4
+river|魚|fish|goes_with|6
+roastgoose|叉燒|barbecue pork|same_group|7
+roastgoose|深井|Sham Tseng|place|9
+roastgoose|燒味|roast meats|category|7
+roastgoose|燒味店|siu mei shop|place|7
+roastgoose|燒鴨|roast duck|same_group|7
+roastgoose|脆皮|crispy skin|property|6
+roastgoose|酸梅醬|plum sauce|goes_with|8
+roastgoose|飯|rice|goes_with|7
+rock|大|big|property|5
+rock|山|mountain|place|8
+rock|岩石|bedrock|similar|4
+rock|沙|sand|goes_with|5
+rock|海邊|seaside|place|5
+rock|爬|climb|action_object|5
+rock|硬|hard|property|9
+rock|重|heavy|property|7
+rope|吊|hang|function|5
+rope|拉|pull|action_object|6
+rope|粗|thick|property|5
+rope|綁|tie|function|9
+rope|繩結|knot|part_of|7
+rope|船|boat|goes_with|4
+rope|跳繩|skipping|goes_with|7
+rope|長|long|property|6
+rose|刺|thorn|part_of|8
+rose|情人節|Valentine's Day|goes_with|8
+rose|愛情|love|goes_with|7
+rose|紅|red|property|9
+rose|花|flower|category|9
+rose|花店|florist|place|5
+rose|送|give|action_object|6
+rose|香|fragrant|property|6
+rough|手|hand|goes_with|3
+rough|樹皮|bark|goes_with|3
+rough|滑|smooth|opposite|8
+rough|皮膚|skin|goes_with|4
+rough|石頭|stone|goes_with|5
+rough|砂紙|sandpaper|goes_with|5
+rough|粗|coarse|similar|3
+rough|路|road|goes_with|3
+rubbishbin|丟|throw away|action_object|7
+rubbishbin|回收|recycling|same_group|5
+rubbishbin|垃圾|rubbish|goes_with|9
+rubbishbin|廚房|kitchen|place|4
+rubbishbin|膠袋|plastic bag|goes_with|5
+rubbishbin|臭|smelly|property|6
+rubbishbin|街|street|place|5
+ruler|厘米|centimetre|part_of|6
+ruler|學校|school|place|5
+ruler|數字|numbers|part_of|5
+ruler|文具|stationery|category|7
+ruler|畫線|draw line|function|6
+ruler|直|straight|property|6
+ruler|量|measure|function|9
+ruler|長度|length|goes_with|7
+run|快|fast|property|8
+run|攰|tired|cause_effect|6
+run|比賽|race|goes_with|5
+run|汗|sweat|cause_effect|6
+run|腳|leg|goes_with|7
+run|行路|walk|same_group|6
+run|運動|exercise|category|7
+run|鞋|shoes|goes_with|6
+sad|唔開心|unhappy|similar|4
+sad|喊|cry|cause_effect|9
+sad|失戀|breakup|goes_with|4
+sad|心|heart|part_of|4
+sad|悲傷|sorrow|similar|4
+sad|眼淚|tears|goes_with|7
+sad|開心|happy|opposite|9
+sad|難過|upset|similar|6
+saltedegg|月餅|mooncake|goes_with|4
+saltedegg|皮蛋|century egg|same_group|7
+saltedegg|粥|congee|goes_with|8
+saltedegg|蒸肉餅|steamed pork patty|goes_with|7
+saltedegg|蛋|egg|category|5
+saltedegg|蛋黃|egg yolk|part_of|8
+saltedegg|鴨蛋|duck egg|part_of|6
+saltedegg|鹹|salty|property|8
+salty|口渴|thirsty|cause_effect|4
+salty|海水|sea water|goes_with|5
+salty|淡|bland|opposite|6
+salty|薯片|crisps|goes_with|3
+salty|豉油|soy sauce|goes_with|4
+salty|鹹蛋|salted egg|goes_with|5
+salty|鹹魚|salted fish|goes_with|6
+salty|鹽|salt|goes_with|9
+salt|海|sea|place|6
+salt|煮餸|cooking|function|5
+salt|白色|white|property|7
+salt|糖|sugar|opposite|7
+salt|胡椒|pepper|same_group|7
+salt|調味|season|function|7
+salt|鹹|salty|property|9
+salt|鹽樽|salt shaker|goes_with|5
+sandals|夏天|summer|goes_with|7
+sandals|拖鞋|slippers|same_group|7
+sandals|沙灘|beach|place|6
+sandals|涼|cool|property|5
+sandals|腳|foot|goes_with|7
+sandals|腳趾|toes|part_of|4
+sandals|襪|socks|opposite|3
+sandals|鞋|shoe|category|8
+sandwich|午餐肉|luncheon meat|part_of|5
+sandwich|吞拿魚|tuna|part_of|5
+sandwich|早餐|breakfast|goes_with|6
+sandwich|火腿|ham|part_of|7
+sandwich|芝士|cheese|part_of|5
+sandwich|茶餐廳|cha chaan teng|place|5
+sandwich|蛋|egg|part_of|6
+sandwich|麵包|bread|part_of|9
+sand|城堡|castle|goes_with|6
+sand|沙漠|desert|place|6
+sand|沙灘|beach|place|9
+sand|海|sea|place|8
+sand|玩沙|play with sand|function|5
+sand|石|stone|goes_with|5
+sand|細|fine|property|6
+sand|黃色|yellow|property|5
+saturday|放假|day off|goes_with|6
+saturday|星期五|friday|sequence|4
+saturday|星期日|sunday|same_group|7
+saturday|行街|go shopping|goes_with|5
+saturday|週末|weekend|goes_with|8
+saturday|飲茶|dim sum|goes_with|4
+sausage|早餐|breakfast|goes_with|6
+sausage|煎|pan fry|action_object|5
+sausage|熱狗|hot dog|same_group|7
+sausage|肉|meat|category|6
+sausage|腸仔|cocktail sausage|similar|5
+sausage|臘味飯|preserved meat rice|goes_with|6
+sausage|臘腸|chinese sausage|same_group|9
+sausage|豬肉|pork|part_of|5
+say|句|sentence|goes_with|3
+say|嘴|mouth|part_of|6
+say|廣東話|cantonese|goes_with|4
+say|聲|voice|goes_with|5
+say|聽|listen|sequence|4
+say|語言|language|goes_with|4
+say|講笑|joke|goes_with|3
+say|講話|speak|similar|5
+scales|公斤|kilogram|goes_with|6
+scales|數字|number|part_of|4
+scales|斤兩|catty and tael|part_of|7
+scales|磅|weigh|function|8
+scales|肥|fat|goes_with|4
+scales|街市|wet market|place|7
+scales|買餸|buy groceries|goes_with|6
+scales|重|weight|goes_with|8
+scared|勇敢|brave|opposite|6
+scared|嚇親|startled|cause_effect|5
+scared|尖叫|scream|cause_effect|4
+scared|恐怖片|horror movie|goes_with|5
+scared|蛇|snake|goes_with|3
+scared|驚鬼|afraid of ghost|goes_with|5
+scared|鬼|ghost|goes_with|7
+scared|黑|dark|goes_with|5
+scarf|冬天|winter|goes_with|9
+scarf|冷|cold|cause_effect|7
+scarf|圍|wrap|action_object|6
+scarf|手襪|gloves|same_group|6
+scarf|暖|warm|property|6
+scarf|羊毛|wool|property|5
+scarf|頸|neck|place|8
+school|功課|homework|goes_with|7
+school|學生|student|goes_with|9
+school|書包|school bag|goes_with|6
+school|校服|school uniform|goes_with|7
+school|老師|teacher|goes_with|9
+school|考試|exam|goes_with|6
+school|課室|classroom|part_of|6
+school|讀書|study|function|8
+scissors|刀|knife|same_group|5
+scissors|利|sharp|property|6
+scissors|剪|cut|function|9
+scissors|剪布|cut cloth|action_object|3
+scissors|手工|handicraft|goes_with|4
+scissors|理髮師|barber|goes_with|4
+scissors|紙|paper|action_object|6
+scissors|頭髮|hair|action_object|5
+scratch|手指|finger|goes_with|4
+scratch|抓花|scratch mark|cause_effect|2
+scratch|痕|itchy|cause_effect|8
+scratch|癢|itch|cause_effect|8
+scratch|皮膚|skin|goes_with|4
+scratch|蚊|mosquito|goes_with|6
+scratch|貓|cat|goes_with|4
+scratch|頭|head|place|3
+screwdriver|工具|tool|category|8
+screwdriver|手柄|handle|part_of|4
+screwdriver|扭|twist|function|7
+screwdriver|維修|repair|function|5
+screwdriver|螺絲|screw|goes_with|9
+screwdriver|鉗|pliers|same_group|5
+screwdriver|鎚仔|hammer|same_group|7
+seaweed|壽司|sushi|goes_with|8
+seaweed|日本|Japan|place|6
+seaweed|海|sea|place|8
+seaweed|海帶|kelp|same_group|7
+seaweed|湯|soup|goes_with|8
+seaweed|薄|thin|property|5
+seaweed|飯團|rice ball|goes_with|6
+seaweed|黑色|black|property|7
+sea|水|water|goes_with|8
+sea|沙灘|beach|goes_with|7
+sea|浪|waves|part_of|6
+sea|游水|swim|function|6
+sea|維多利亞港|Victoria Harbour|place|6
+sea|船|boat|goes_with|7
+sea|藍色|blue|property|7
+sea|魚|fish|goes_with|7
+securityguard|保護|protect|function|6
+securityguard|制服|uniform|goes_with|8
+securityguard|夜更|night shift|property|5
+securityguard|大廈|building|place|9
+securityguard|登記|register|action_object|6
+securityguard|門口|entrance|place|7
+securityguard|閉路電視|CCTV|goes_with|6
+securityguard|阿叔|uncle|goes_with|6
+sellotape|一卷|a roll|part_of|4
+sellotape|剪刀|scissors|goes_with|7
+sellotape|包禮物|wrap gifts|function|5
+sellotape|文具|stationery|category|6
+sellotape|紙|paper|goes_with|7
+sellotape|膠水|glue|similar|6
+sellotape|透明|transparent|property|6
+sellotape|黐|stick|function|8
+sell|生意|business|goes_with|5
+sell|老闆|boss|goes_with|5
+sell|舖頭|shop|place|6
+sell|街市|market|place|5
+sell|貨|goods|action_object|4
+sell|買|buy|opposite|9
+sell|錢|money|goes_with|7
+seniorcentre|傾偈|chat|function|6
+seniorcentre|唱歌|singing|function|5
+seniorcentre|打麻雀|play mahjong|function|6
+seniorcentre|朋友|friends|goes_with|6
+seniorcentre|活動|activity|function|7
+seniorcentre|社工|social worker|goes_with|6
+seniorcentre|老人家|elderly|goes_with|9
+seniorcentre|運動|exercise|function|7
+sew|布|cloth|action_object|4
+sew|破|torn|cause_effect|3
+sew|線|thread|goes_with|8
+sew|縫紉機|sewing machine|goes_with|6
+sew|衫|clothes|action_object|6
+sew|裁縫|tailor|goes_with|5
+sew|針|needle|goes_with|9
+sew|鈕|button|action_object|3
+shake_hands|同意|agree|cause_effect|4
+shake_hands|手|hand|part_of|8
+shake_hands|打招呼|greet|goes_with|6
+shake_hands|朋友|friend|goes_with|4
+shake_hands|生意|business|goes_with|5
+shake_hands|禮貌|manners|goes_with|4
+shake_hands|簽約|sign contract|goes_with|3
+shake_head|唔同意|disagree|cause_effect|6
+shake_head|唔好|no|cause_effect|4
+shake_head|唔要|don't want|cause_effect|5
+shake_head|拒絕|refuse|cause_effect|4
+shake_head|頭|head|part_of|7
+shake_head|點頭|nod|opposite|9
+shallow|水|water|goes_with|6
+shallow|池塘|pond|goes_with|3
+shallow|沙灘|beach|goes_with|4
+shallow|河|river|goes_with|3
+shallow|深|deep|opposite|9
+shallow|淺水|shallow water|goes_with|5
+shallow|游水池|pool|goes_with|5
+shallow|細路|child|goes_with|3
+shampoo|沐浴露|shower gel|same_group|6
+shampoo|沖涼|shower|goes_with|6
+shampoo|泡泡|bubbles|property|5
+shampoo|洗頭|wash hair|function|9
+shampoo|浴室|bathroom|place|6
+shampoo|護髮素|conditioner|goes_with|7
+shampoo|頭髮|hair|goes_with|8
+shampoo|香|fragrant|property|5
+shave|剃刀|razor|goes_with|5
+shave|泡沫|foam|goes_with|4
+shave|洗面|wash face|sequence|3
+shave|男人|man|goes_with|5
+shave|鬚|beard|action_object|8
+shave|鬚刨|razor|goes_with|8
+shave|鬚根|stubble|goes_with|2
+sheep|咩咩|baa|property|5
+sheep|山羊|goat|same_group|4
+sheep|牛|cow|same_group|4
+sheep|牧場|farm|place|5
+sheep|白色|white|property|6
+sheep|羊毛|wool|part_of|8
+sheep|羊肉|mutton|goes_with|5
+sheep|草|grass|goes_with|6
+shirt|校服|uniform|goes_with|5
+shirt|熨|iron|action_object|5
+shirt|衫|clothes|category|6
+shirt|褲|trousers|goes_with|7
+shirt|返工|work|goes_with|5
+shirt|鈕|button|part_of|7
+shirt|領|collar|part_of|6
+shirt|領呔|tie|goes_with|7
+shoes|波鞋|sports shoes|same_group|7
+shoes|皮鞋|leather shoes|same_group|6
+shoes|腳|foot|goes_with|7
+shoes|著|wear|action_object|7
+shoes|襪|socks|goes_with|8
+shoes|鞋帶|shoelace|part_of|6
+shoes|鞋店|shoe shop|place|5
+shoes|高踭鞋|high heels|same_group|5
+shop|商場|mall|place|5
+shop|店員|shop assistant|goes_with|6
+shop|招牌|signboard|part_of|5
+shop|老闆|boss|goes_with|6
+shop|貨|goods|goes_with|6
+shop|買嘢|shopping|function|8
+shop|錢|money|goes_with|5
+shop|顧客|customer|goes_with|6
+shorts|T恤|T-shirt|goes_with|6
+shorts|夏天|summer|goes_with|8
+shorts|沙灘|beach|place|5
+shorts|短|short|property|7
+shorts|腳|leg|goes_with|5
+shorts|褲|trousers|category|8
+shorts|運動|sport|goes_with|4
+shorts|長褲|long trousers|opposite|6
+short|少|few|goes_with|3
+short|時間|time|goes_with|3
+short|短褲|shorts|goes_with|4
+short|矮|low|similar|5
+short|裙|skirt|goes_with|3
+short|褲|shorts|goes_with|5
+short|長|long|opposite|9
+short|頭髮|hair|goes_with|5
+shoulder|手臂|arm|goes_with|7
+shoulder|按摩|massage|function|6
+shoulder|揹|carry on back|action_object|5
+shoulder|書包|school bag|goes_with|5
+shoulder|痛|pain|cause_effect|6
+shoulder|肩帶|strap|part_of|3
+shoulder|膊|shoulder|part_of|3
+shoulder|頸|neck|goes_with|6
+shout|吵架|quarrel|goes_with|4
+shout|喉嚨|throat|goes_with|3
+shout|嘈|noisy|cause_effect|6
+shout|嘴|mouth|part_of|5
+shout|大聲|loud|property|8
+shout|救命|help|goes_with|4
+shout|發脾氣|lose temper|goes_with|5
+shout|鬧|scold|goes_with|5
+shower|水|water|goes_with|7
+shower|沐浴露|shower gel|goes_with|5
+shower|沖涼|take a bath|function|9
+shower|洗頭|wash hair|action_object|3
+shower|浴室|bathroom|place|8
+shower|熱水|hot water|goes_with|6
+shrimp|殼|shell|part_of|6
+shrimp|海|sea|place|6
+shrimp|海鮮|seafood|category|8
+shrimp|紅色|red|property|6
+shrimp|蒜蓉蝦|garlic prawn|goes_with|5
+shrimp|蝦仁|shrimp meat|part_of|6
+shrimp|蝦餃|har gow|goes_with|9
+shrimp|蟹|crab|same_group|7
+sick|健康|healthy|opposite|8
+sick|床|bed|goes_with|5
+sick|感冒|cold|goes_with|5
+sick|發燒|fever|goes_with|6
+sick|睇醫生|see doctor|goes_with|5
+sick|藥|medicine|goes_with|7
+sick|醫生|doctor|goes_with|9
+sick|醫院|hospital|place|8
+sing|卡拉OK|karaoke|place|8
+sing|歌|song|action_object|9
+sing|歌手|singer|goes_with|6
+sing|演唱會|concert|goes_with|5
+sing|聲|voice|goes_with|6
+sing|跳舞|dance|same_group|6
+sing|音樂|music|goes_with|6
+sing|麥克風|microphone|goes_with|7
+sink|廚房|kitchen|place|7
+sink|水|water|goes_with|8
+sink|水龍頭|tap|goes_with|9
+sink|洗|wash|function|8
+sink|洗手|wash hands|function|6
+sink|洗手間|bathroom|place|6
+sink|洗碗|wash dishes|function|7
+sink|碗碟|dishes|goes_with|6
+sister|哥哥|brother|opposite|7
+sister|女人|woman|category|3
+sister|妹妹|younger sister|opposite|7
+sister|姊妹|sisters|similar|6
+sister|媽媽|mother|goes_with|4
+sister|家姐|older sister|similar|7
+sister|屋企|family|goes_with|6
+sister|爸爸|father|goes_with|4
+sit|企|stand|opposite|8
+sit|休息|rest|function|5
+sit|凳|stool|goes_with|7
+sit|坐低|sit down|similar|3
+sit|屁股|bottom|goes_with|4
+sit|巴士|bus|place|4
+sit|梳化|sofa|goes_with|7
+sit|椅|chair|goes_with|9
+siumai|茶|tea|goes_with|5
+siumai|蒸籠|steamer|goes_with|7
+siumai|蝦餃|shrimp dumpling|same_group|8
+siumai|豬肉|pork|part_of|7
+siumai|酒樓|restaurant|place|6
+siumai|飲茶|dim sum meal|goes_with|9
+siumai|黃色|yellow|property|5
+siumai|點心|dim sum|category|9
+skinny|唔食|not eating|cause_effect|3
+skinny|弱|weak|goes_with|3
+skinny|模特兒|model|goes_with|3
+skinny|病|sick|goes_with|3
+skinny|瘦削|thin|similar|4
+skinny|竹竿|bamboo pole|goes_with|3
+skinny|肥|fat|opposite|9
+skinny|骨|bone|goes_with|5
+skin|乾|dry|property|5
+skin|敏感|allergy|cause_effect|6
+skin|曬黑|tan|cause_effect|5
+skin|白|fair|property|6
+skin|美容|beauty|goes_with|6
+skin|膚色|skin colour|property|5
+skin|護膚|skincare|goes_with|6
+skin|面|face|goes_with|5
+sleepy|床|bed|goes_with|6
+sleepy|打呵欠|yawn|goes_with|6
+sleepy|攰|tired|similar|5
+sleepy|枕頭|pillow|goes_with|4
+sleepy|眼|eyes|part_of|5
+sleepy|瞓覺|sleep|goes_with|9
+sleepy|累|tired|similar|4
+sleepy|閉眼|close eyes|goes_with|4
+sleep|夜晚|night|goes_with|8
+sleep|床|bed|goes_with|9
+sleep|攰|tired|cause_effect|7
+sleep|枕頭|pillow|goes_with|7
+sleep|發夢|dream|goes_with|6
+sleep|睡房|bedroom|place|6
+sleep|被|blanket|goes_with|6
+sleep|醒|wake|opposite|7
+slippers|人字拖|flip-flops|similar|5
+slippers|屋企|home|place|8
+slippers|拖|slip on|action_object|3
+slippers|浴室|bathroom|place|5
+slippers|着|wear|action_object|5
+slippers|腳|foot|place|7
+slippers|襪|socks|goes_with|3
+slippers|鞋|shoes|category|8
+slow|塞車|traffic jam|goes_with|3
+slow|快|fast|opposite|9
+slow|慢慢|slowly|similar|4
+slow|烏龜|tortoise|goes_with|7
+slow|等|wait|goes_with|4
+slow|老人|elderly|goes_with|3
+slow|蝸牛|snail|goes_with|6
+slow|行|walk|goes_with|5
+small|BB|baby|goes_with|4
+small|大|big|opposite|9
+small|少|few|goes_with|3
+small|屋|house|goes_with|4
+small|細路|child|goes_with|4
+small|蚊|mosquito|goes_with|3
+small|螞蟻|ant|goes_with|5
+small|迷你|mini|similar|3
+smile|友善|friendly|goes_with|3
+smile|嘴|mouth|part_of|6
+smile|相|photo|goes_with|4
+smile|笑|laugh|similar|8
+smile|笑容|smile|similar|3
+smile|開心|happy|goes_with|8
+smile|靚|pretty|goes_with|2
+smile|面|face|place|5
+smooth|光滑|glossy|similar|3
+smooth|冰|ice|goes_with|4
+smooth|地板|floor|goes_with|3
+smooth|玻璃|glass|goes_with|4
+smooth|皮膚|skin|goes_with|6
+smooth|粗糙|rough|opposite|8
+smooth|絲綢|silk|goes_with|5
+smooth|鏡|mirror|goes_with|4
+snake|咬|bite|function|6
+snake|毒|poison|goes_with|7
+snake|爬|crawl|function|5
+snake|眼鏡蛇|cobra|same_group|5
+snake|蛇羹|snake soup|goes_with|6
+snake|蟒蛇|python|same_group|4
+snake|長|long|property|7
+snake|驚|scared|cause_effect|6
+sneeze|傷風|cold|goes_with|4
+sneeze|噴嚏|sneeze|similar|2
+sneeze|感冒|cold|cause_effect|7
+sneeze|紙巾|tissue|goes_with|6
+sneeze|花粉|pollen|goes_with|4
+sneeze|鼻|nose|part_of|8
+sneeze|鼻敏感|allergic rhinitis|goes_with|5
+sneeze|鼻水|runny nose|goes_with|5
+snow|下雪|snowfall|cause_effect|5
+snow|冬天|winter|goes_with|7
+snow|冷|cold|property|9
+snow|日本|Japan|place|4
+snow|滑雪|ski|function|6
+snow|白色|white|property|8
+snow|融|melt|property|4
+snow|雪人|snowman|goes_with|7
+soap|乾淨|clean|cause_effect|5
+soap|水|water|goes_with|6
+soap|沖涼|shower|goes_with|5
+soap|泡|bubbles|cause_effect|8
+soap|洗|wash|function|7
+soap|洗手|wash hands|function|8
+soap|洗手液|hand wash|similar|4
+soap|香|fragrant|property|5
+socks|一對|a pair|property|6
+socks|暖|warm|function|4
+socks|棉|cotton|property|3
+socks|絲襪|stockings|same_group|4
+socks|腳|foot|goes_with|7
+socks|臭|smelly|property|4
+socks|著|wear|action_object|6
+socks|鞋|shoes|goes_with|9
+sodawater|冰|ice|goes_with|5
+sodawater|可樂|cola|same_group|8
+sodawater|樽|bottle|goes_with|6
+sodawater|汽|fizz|property|6
+sodawater|甜|sweet|property|5
+sodawater|雪碧|sprite|same_group|6
+sodawater|飲|drink|action_object|6
+sodawater|飲品|drink|category|7
+sofa|傢俬|furniture|category|7
+sofa|咕𠱸|cushion|part_of|6
+sofa|坐|sit|function|9
+sofa|客廳|living room|place|9
+sofa|瞓|lie down|function|6
+sofa|舒服|comfortable|property|7
+sofa|軟|soft|property|7
+sofa|電視|tv|goes_with|7
+soft|床|bed|goes_with|4
+soft|枕頭|pillow|goes_with|6
+soft|梳化|sofa|goes_with|4
+soft|棉花|cotton|goes_with|5
+soft|毛巾|towel|goes_with|3
+soft|硬|hard|opposite|9
+soft|豆腐|tofu|goes_with|4
+soft|麵包|bread|goes_with|5
+soninlaw|丈夫|husband|similar|6
+soninlaw|外孫|grandchild|goes_with|3
+soninlaw|外母|mother-in-law|goes_with|6
+soninlaw|外父|father-in-law|goes_with|7
+soninlaw|女兒|daughter|goes_with|9
+soninlaw|新郎|groom|goes_with|4
+soninlaw|結婚|marriage|cause_effect|6
+soninlaw|親家|in-laws|category|4
+son|兒子|son|similar|5
+son|女|daughter|opposite|8
+son|媽媽|mother|goes_with|7
+son|孫|grandchild|goes_with|3
+son|屋企|family|goes_with|6
+son|爸爸|father|goes_with|7
+son|細路|child|category|5
+son|讀書|study|goes_with|5
+soup|匙羹|spoon|goes_with|7
+soup|湯麵|noodle soup|goes_with|4
+soup|煲|simmer|action_object|6
+soup|熱|hot|property|7
+soup|碗|bowl|goes_with|5
+soup|老火湯|slow-cooked soup|same_group|7
+soup|飲|drink|action_object|8
+soup|餐湯|set meal soup|goes_with|4
+sour|乳酪|yogurt|goes_with|3
+sour|梅子|plum|goes_with|3
+sour|橙|orange|goes_with|3
+sour|檸檬|lemon|goes_with|9
+sour|甜|sweet|opposite|7
+sour|酸梅|sour plum|goes_with|5
+sour|酸菜|pickles|goes_with|4
+sour|醋|vinegar|goes_with|7
+soymilk|早餐|breakfast|goes_with|7
+soymilk|油炸鬼|fried dough stick|goes_with|6
+soymilk|白色|white|property|6
+soymilk|維他奶|vitasoy|same_group|9
+soymilk|豆|bean|part_of|9
+soymilk|豆腐|tofu|same_group|6
+soymilk|飲|drink|action_object|6
+soymilk|黃豆|soybean|part_of|8
+soysauce|廚房|kitchen|place|5
+soysauce|炒菜|stir-fry|goes_with|6
+soysauce|瓶|bottle|goes_with|6
+soysauce|生抽|light soy|same_group|5
+soysauce|蒸魚|steamed fish|goes_with|6
+soysauce|醋|vinegar|same_group|6
+soysauce|鹹|salty|property|8
+soysauce|黑色|black|property|7
+spatula|廚具|kitchenware|category|5
+spatula|廚房|kitchen|place|7
+spatula|手柄|handle|part_of|4
+spatula|炒|stir-fry|function|8
+spatula|煮飯|cook|function|6
+spatula|鐵|metal|property|4
+spatula|鑊|wok|goes_with|9
+spatula|餸|dishes|goes_with|5
+spicy|咖喱|curry|goes_with|4
+spicy|四川菜|sichuan food|goes_with|4
+spicy|汗|sweat|cause_effect|3
+spicy|火鍋|hot pot|goes_with|5
+spicy|胡椒|pepper|goes_with|4
+spicy|芥末|wasabi|goes_with|3
+spicy|辣椒|chili|goes_with|9
+spicy|麻辣|numbing spicy|goes_with|4
+spinach|大力水手|Popeye|goes_with|9
+spinach|湯|soup|goes_with|5
+spinach|炒|stir-fry|action_object|5
+spinach|營養|nutrition|property|6
+spinach|綠色|green|property|9
+spinach|菜|vegetable|category|7
+spinach|蔬菜|vegetables|category|8
+spinach|鐵質|iron|part_of|7
+spoon|刀|knife|same_group|4
+spoon|叉|fork|same_group|6
+spoon|湯|soup|goes_with|8
+spoon|碗|bowl|goes_with|4
+spoon|舀|scoop|function|5
+spoon|茶匙|teaspoon|same_group|4
+spoon|食|eat|function|6
+spoon|飯|rice|goes_with|4
+springonion|切|chop|action_object|6
+springonion|洋蔥|onion|same_group|6
+springonion|綠色|green|property|7
+springonion|蒜|garlic|goes_with|5
+springonion|蒸魚|steamed fish|goes_with|8
+springonion|蔬菜|vegetables|category|6
+springonion|薑|ginger|goes_with|8
+springonion|香|fragrant|property|5
+springroll|新年|new year|goes_with|4
+springroll|春天|spring|goes_with|4
+springroll|油|oil|goes_with|5
+springroll|炸|deep-fried|property|8
+springroll|脆|crispy|property|7
+springroll|蔬菜|vegetables|part_of|5
+springroll|飲茶|dim sum meal|goes_with|6
+springroll|點心|dim sum|category|7
+staircase|上樓|go upstairs|function|7
+staircase|扶手|handrail|part_of|7
+staircase|梯級|steps|part_of|7
+staircase|樓|building|place|5
+staircase|落樓|go downstairs|function|6
+staircase|行|walk|action_object|8
+staircase|跌|fall|cause_effect|6
+staircase|電梯|lift|opposite|8
+stamp|信|letter|goes_with|8
+stamp|信封|envelope|goes_with|7
+stamp|寄|post|function|7
+stamp|收藏|collect|function|4
+stamp|蓋印|stamp seal|similar|3
+stamp|貼|stick|action_object|5
+stamp|郵局|post office|place|8
+stand|企直|stand straight|similar|4
+stand|坐|sit|opposite|9
+stand|排隊|queue|goes_with|6
+stand|攰|tired|cause_effect|4
+stand|港鐵|MTR|place|5
+stand|等|wait|goes_with|4
+stand|腳|legs|goes_with|7
+stand|起身|get up|similar|4
+stapler|揿|press|action_object|5
+stapler|文件|document|goes_with|5
+stapler|文具|stationery|category|7
+stapler|書枱|desk|place|4
+stapler|紙|paper|goes_with|8
+stapler|辦公室|office|place|7
+stapler|釘|staple|goes_with|8
+stapler|釘住|staple together|function|6
+star|夜晚|night|goes_with|7
+star|天空|sky|place|8
+star|太陽|sun|same_group|6
+star|明星|celebrity|similar|6
+star|星座|constellation|part_of|5
+star|月亮|moon|same_group|7
+star|流星|shooting star|same_group|5
+star|閃|twinkle|property|6
+station|八達通|Octopus card|goes_with|6
+station|月台|platform|part_of|7
+station|港鐵|MTR|goes_with|8
+station|火車|train|goes_with|8
+station|等車|wait for train|function|6
+station|車|vehicle|goes_with|6
+station|車票|ticket|goes_with|6
+station|閘口|gate|part_of|6
+steam|熱|hot|property|4
+steam|燙|scalding|cause_effect|3
+steam|蒸氣|steam|similar|6
+steam|蒸籠|steamer|goes_with|7
+steam|飯|rice|action_object|3
+steam|魚|fish|action_object|6
+steam|點心|dim sum|goes_with|7
+stir|匙羹|spoon|goes_with|8
+stir|咖啡|coffee|action_object|6
+stir|奶茶|milk tea|action_object|4
+stir|湯|soup|action_object|5
+stir|炒|stir fry|similar|4
+stir|糖|sugar|goes_with|4
+stir|鑊|wok|goes_with|3
+stomach|屙肚|diarrhoea|cause_effect|5
+stomach|肚痛|stomachache|cause_effect|8
+stomach|肚腩|belly fat|property|5
+stomach|胃|stomach|part_of|6
+stomach|腸|intestines|part_of|5
+stomach|食|eat|function|7
+stomach|飽|full|property|7
+stomach|餓|hungry|property|7
+stool|四隻腳|four legs|part_of|4
+stool|圓|round|property|3
+stool|坐|sit|function|9
+stool|廚房|kitchen|place|3
+stool|枱|table|goes_with|6
+stool|椅|chair|same_group|9
+stool|矮|short|property|5
+strawberry|乳酪|yoghurt|goes_with|3
+strawberry|忌廉|cream|goes_with|5
+strawberry|水果|fruit|category|7
+strawberry|甜|sweet|property|5
+strawberry|紅色|red|property|8
+street|商店|shops|goes_with|5
+street|斑馬線|zebra crossing|part_of|5
+street|紅綠燈|traffic light|part_of|6
+street|行人|pedestrians|goes_with|6
+street|行街|go shopping|function|7
+street|路燈|street lamp|part_of|6
+street|車|cars|goes_with|8
+street|馬路|road|similar|7
+stretch|伸展|stretching|similar|4
+stretch|做運動|exercise|goes_with|5
+stretch|手|hand|action_object|8
+stretch|拉筋|stretching exercise|similar|5
+stretch|瑜伽|yoga|goes_with|3
+stretch|縮手|pull back|opposite|4
+stretch|腳|leg|action_object|4
+strong|健身|fitness|goes_with|4
+strong|力量|strength|goes_with|4
+strong|大力|strong power|similar|6
+strong|大力士|strongman|goes_with|4
+strong|弱|weak|opposite|8
+strong|爸爸|father|goes_with|3
+strong|牛|ox|goes_with|3
+strong|肌肉|muscle|goes_with|7
+student|功課|homework|goes_with|8
+student|同學|classmate|goes_with|6
+student|學校|school|place|9
+student|書包|schoolbag|goes_with|7
+student|校服|uniform|goes_with|8
+student|老師|teacher|goes_with|9
+student|考試|exam|goes_with|7
+student|讀書|study|function|9
+sugary|汽水|soft drink|goes_with|4
+sugary|甜品|dessert|goes_with|5
+sugary|糖|sugar|goes_with|9
+sugary|糖果|sweets|goes_with|5
+sugary|糖水|dessert soup|goes_with|5
+sugary|苦|bitter|opposite|7
+sugary|蛋糕|cake|goes_with|6
+sugary|蜜糖|honey|goes_with|5
+sugar|咖啡|coffee|goes_with|6
+sugar|甜|sweet|property|9
+sugar|白色|white|property|6
+sugar|砂糖|granulated sugar|same_group|6
+sugar|糖尿病|diabetes|cause_effect|6
+sugar|茶|tea|goes_with|5
+sugar|蛀牙|cavities|cause_effect|6
+sugar|鹽|salt|opposite|7
+suit|外套|jacket|part_of|7
+suit|婚禮|wedding|goes_with|5
+suit|恤衫|shirt|goes_with|8
+suit|正式|formal|property|7
+suit|老闆|boss|goes_with|4
+suit|褲|trousers|part_of|7
+suit|返工|go to work|goes_with|8
+suit|領呔|tie|goes_with|9
+summer|冬天|winter|opposite|7
+summer|冷氣|air conditioning|goes_with|6
+summer|出汗|sweat|cause_effect|5
+summer|太陽|sun|goes_with|5
+summer|游水|swim|action_object|6
+summer|熱|hot|property|8
+summer|西瓜|watermelon|goes_with|5
+sunday|休息|rest|goes_with|5
+sunday|放假|day off|goes_with|6
+sunday|教堂|church|goes_with|4
+sunday|星期一|monday|sequence|4
+sunday|星期六|saturday|same_group|7
+sunday|週末|weekend|goes_with|7
+sunday|飲茶|dim sum|goes_with|5
+sunglasses|夏天|summer|goes_with|7
+sunglasses|太陽|sun|goes_with|9
+sunglasses|戴|wear|action_object|7
+sunglasses|曬|sunbathe|cause_effect|4
+sunglasses|沙灘|beach|place|6
+sunglasses|眼|eyes|goes_with|8
+sunglasses|眼鏡|glasses|category|7
+sunglasses|黑色|black|property|7
+sun|光|light|function|7
+sun|夏天|summer|goes_with|6
+sun|天空|sky|place|7
+sun|太陽光|sunshine|goes_with|5
+sun|日頭|daytime|goes_with|5
+sun|曬|sunbathe|action_object|6
+sun|月亮|moon|same_group|8
+sun|熱|hot|property|8
+supermarket|惠康|Wellcome|place|7
+supermarket|推車|trolley|goes_with|6
+supermarket|收銀|cashier|part_of|6
+supermarket|百佳|ParknShop|place|7
+supermarket|街市|wet market|similar|5
+supermarket|貨架|shelf|part_of|5
+supermarket|買嘢|shopping|function|8
+supermarket|食物|food|goes_with|6
+sweep|地下|floor|action_object|6
+sweep|垃圾|rubbish|action_object|6
+sweep|塵|dust|action_object|5
+sweep|拖地|mop|same_group|5
+sweep|掃把|broom|goes_with|9
+sweep|清潔|cleaning|goes_with|4
+sweep|畚箕|dustpan|goes_with|5
+sweetpotato|冬天|winter|goes_with|7
+sweetpotato|烤番薯|roasted sweet potato|same_group|8
+sweetpotato|焗|bake|action_object|6
+sweetpotato|熱|hot|property|6
+sweetpotato|甜|sweet|property|8
+sweetpotato|番薯糖水|sweet potato dessert|goes_with|6
+sweetpotato|薯仔|potato|same_group|6
+sweetpotato|街邊|street|place|5
+swim|夏天|summer|goes_with|6
+swim|救生員|lifeguard|goes_with|6
+swim|水|water|goes_with|9
+swim|泳帽|swim cap|goes_with|5
+swim|泳池|swimming pool|place|8
+swim|泳衣|swimsuit|goes_with|8
+swim|泳鏡|goggles|goes_with|6
+swim|海灘|beach|place|6
+syringe|打針|get an injection|function|9
+syringe|疫苗|vaccine|goes_with|5
+syringe|痛|pain|cause_effect|6
+syringe|細路|child|goes_with|3
+syringe|護士|nurse|goes_with|7
+syringe|醫生|doctor|goes_with|7
+syringe|醫院|hospital|place|6
+syringe|驚|scared|cause_effect|4
+table|傢俬|furniture|category|6
+table|圓枱|round table|same_group|6
+table|書枱|desk|same_group|6
+table|木|wood|property|6
+table|枱面|tabletop|part_of|6
+table|椅|chair|goes_with|9
+table|食飯|eat meals|function|8
+table|餐枱|dining table|same_group|7
+tailor|布|cloth|goes_with|7
+tailor|線|thread|goes_with|7
+tailor|縫|sew|function|8
+tailor|縫紉機|sewing machine|goes_with|6
+tailor|衫|clothes|goes_with|9
+tailor|西裝|suit|goes_with|6
+tailor|量身|measure|function|8
+tailor|針|needle|goes_with|7
+talk|嘴|mouth|part_of|8
+talk|朋友|friend|goes_with|7
+talk|聊天|chat|similar|4
+talk|聲|voice|goes_with|6
+talk|聽|listen|opposite|7
+talk|語言|language|goes_with|5
+talk|講嘢|speak|similar|6
+talk|電話|phone|goes_with|7
+tall|人|person|goes_with|5
+tall|樓|building|goes_with|5
+tall|樹|tree|goes_with|4
+tall|矮|short|opposite|9
+tall|籃球|basketball|goes_with|4
+tall|身高|height|goes_with|4
+tall|長頸鹿|giraffe|goes_with|6
+tall|高樓|skyscraper|goes_with|5
+tangyuan|元宵|Lantern Festival|goes_with|6
+tangyuan|冬至|Winter Solstice|goes_with|9
+tangyuan|圓|round|property|8
+tangyuan|團圓|reunion|goes_with|7
+tangyuan|湯|soup|goes_with|7
+tangyuan|甜|sweet|property|7
+tangyuan|糯米|glutinous rice|part_of|8
+tangyuan|芝麻|sesame|part_of|8
+tap|廚房|kitchen|place|6
+tap|水|water|goes_with|9
+tap|水喉|tap|similar|6
+tap|洗手|wash hands|function|7
+tap|洗手盆|sink|goes_with|7
+tap|洗手間|bathroom|place|6
+tap|開|turn on|action_object|7
+tap|關|turn off|action_object|7
+taxi|司機|driver|goes_with|7
+taxi|咪錶|meter|part_of|6
+taxi|招手|hail|action_object|6
+taxi|搭|take|action_object|6
+taxi|的士站|taxi stand|place|6
+taxi|紅色|red|property|8
+taxi|貴|expensive|property|6
+taxi|車費|fare|goes_with|5
+teacher|功課|homework|goes_with|6
+teacher|學校|school|place|9
+teacher|學生|student|goes_with|9
+teacher|教書|teach|function|8
+teacher|書|book|goes_with|5
+teacher|考試|exam|goes_with|4
+teacher|課室|classroom|place|6
+teacher|黑板|blackboard|goes_with|6
+teach|學|learn|opposite|7
+teach|學校|school|place|6
+teach|學生|student|goes_with|7
+teach|書|book|goes_with|5
+teach|老師|teacher|goes_with|9
+teach|補習|tutoring|goes_with|3
+teach|課堂|classroom|place|4
+teach|黑板|blackboard|goes_with|5
+teahouse|侍應|waiter|goes_with|6
+teahouse|多士|toast|goes_with|7
+teahouse|奶茶|milk tea|goes_with|9
+teahouse|常餐|set breakfast|goes_with|7
+teahouse|檸茶|lemon tea|goes_with|6
+teahouse|港式|Hong Kong style|property|6
+teahouse|菠蘿油|pineapple bun with butter|goes_with|7
+teahouse|餐蛋麵|set meal noodles|goes_with|7
+teapot|壺嘴|spout|part_of|5
+teapot|沖茶|brew tea|function|7
+teapot|熱水|hot water|goes_with|7
+teapot|瓷|porcelain|property|4
+teapot|茶|tea|goes_with|9
+teapot|茶杯|teacup|goes_with|8
+teapot|茶樓|tea house|place|6
+teapot|飲茶|yum cha|goes_with|7
+tea|咖啡|coffee|same_group|6
+tea|奶茶|milk tea|same_group|7
+tea|普洱|pu-erh|same_group|5
+tea|熱|hot|property|5
+tea|茶壺|teapot|goes_with|6
+tea|茶杯|teacup|goes_with|7
+tea|茶餐廳|cha chaan teng|place|6
+tea|飲茶|dim sum|goes_with|9
+temple|佛|Buddha|goes_with|7
+temple|和尚|monk|goes_with|8
+temple|拜神|worship|function|9
+temple|求籤|fortune stick|function|7
+temple|燒香|burn incense|action_object|7
+temple|菩薩|Buddha figure|goes_with|5
+temple|香|incense|goes_with|9
+temple|黃大仙|Wong Tai Sin|place|7
+text|WhatsApp|whatsapp|goes_with|7
+text|回覆|reply|sequence|4
+text|手機|mobile phone|goes_with|8
+text|打字|typing|action_object|6
+text|朋友|friend|goes_with|3
+text|訊息|message|similar|5
+text|電話|phone|goes_with|5
+there|位置|position|goes_with|4
+there|呢度|here|opposite|9
+there|嗰邊|that side|similar|6
+there|嗰頭|over there|similar|3
+there|對面|opposite|goes_with|3
+there|指|point|goes_with|3
+there|遠|far|goes_with|5
+there|邊度|where|same_group|4
+thermometer|度數|degrees|goes_with|6
+thermometer|探熱|take temperature|function|8
+thermometer|水銀|mercury|part_of|2
+thermometer|生病|sick|cause_effect|5
+thermometer|發燒|fever|goes_with|9
+thermometer|細|small|property|3
+thermometer|醫生|doctor|goes_with|5
+thick|冬天|winter|goes_with|4
+thick|大褸|coat|goes_with|4
+thick|書|book|goes_with|6
+thick|牆|wall|goes_with|3
+thick|薄|thin|opposite|9
+thick|衣服|clothes|goes_with|4
+thick|被|blanket|goes_with|5
+thick|麵包|bread|goes_with|3
+think|主意|idea|goes_with|6
+think|問題|problem|goes_with|6
+think|答案|answer|goes_with|5
+think|考慮|consider|similar|5
+think|聰明|smart|property|5
+think|腦|brain|part_of|9
+think|諗計|think of idea|similar|3
+think|頭|head|goes_with|6
+thin|厚|thick|opposite|9
+thin|夏天|summer|goes_with|3
+thin|瘦|skinny|similar|3
+thin|紙|paper|goes_with|7
+thin|薄冰|thin ice|goes_with|3
+thin|薄餅|pizza|goes_with|5
+thin|衣服|clothes|goes_with|4
+thin|餅|pancake|goes_with|3
+thirsty|口|mouth|part_of|6
+thirsty|水|water|goes_with|9
+thirsty|汽水|soft drink|goes_with|4
+thirsty|熱|hot|cause_effect|5
+thirsty|茶|tea|goes_with|4
+thirsty|運動|exercise|cause_effect|4
+thirsty|飲|drink|sequence|9
+thirsty|飲品|drinks|goes_with|4
+thread|布|cloth|goes_with|5
+thread|細|thin|property|5
+thread|縫|sew|function|8
+thread|縫紉機|sewing machine|goes_with|5
+thread|衫|clothes|goes_with|7
+thread|裁縫|tailor|goes_with|6
+thread|針|needle|goes_with|9
+thread|顏色|colour|property|4
+throat|咳|cough|goes_with|8
+throat|喉痛|sore throat|property|9
+throat|嗌|shout|function|6
+throat|感冒|cold|cause_effect|7
+throat|潤喉糖|throat lozenge|goes_with|6
+throat|說話|speak|function|6
+throat|頸|neck|place|6
+throat|飲水|drink water|function|6
+throw|垃圾|rubbish|action_object|6
+throw|接|catch|sequence|7
+throw|擲|hurl|similar|3
+throw|波|ball|action_object|8
+throw|石頭|stone|action_object|4
+throw|遠|far|property|3
+throw|飛碟|frisbee|action_object|3
+thumb|大|big|property|5
+thumb|手|hand|goes_with|7
+thumb|手指|finger|goes_with|9
+thumb|指甲|nail|part_of|4
+thumb|讚|like|function|8
+thumb|豎起|thumbs up|action_object|6
+thumb|食指|index finger|same_group|4
+thunder|大聲|loud|property|7
+thunder|天|sky|place|5
+thunder|打|strike|action_object|6
+thunder|落雨|rain|goes_with|8
+thunder|閃電|lightning|goes_with|9
+thunder|雲|cloud|goes_with|5
+thunder|雷暴|thunderstorm|similar|6
+thunder|驚|scared|cause_effect|6
+thursday|四|four|goes_with|3
+thursday|快放假|almost weekend|goes_with|3
+thursday|星期|week|category|6
+thursday|星期三|wednesday|sequence|5
+thursday|星期五|friday|sequence|7
+tie_v|結|knot|cause_effect|6
+tie_v|繩|rope|action_object|7
+tie_v|蝴蝶結|bow|cause_effect|3
+tie_v|辮|braid|action_object|3
+tie_v|鞋帶|shoelace|action_object|8
+tie_v|領呔|tie|action_object|4
+tie_v|頭髮|hair|action_object|3
+tie_v|鬆|loose|opposite|3
+tie|恤衫|shirt|goes_with|8
+tie|打|tie|action_object|7
+tie|正式|formal|property|6
+tie|男人|man|goes_with|4
+tie|西裝|suit|goes_with|9
+tie|返工|go to work|goes_with|6
+tie|領帶夾|tie clip|part_of|3
+tie|頸|neck|place|7
+tiger|兇|fierce|property|7
+tiger|動物園|zoo|place|5
+tiger|條紋|stripes|property|7
+tiger|森林|forest|place|5
+tiger|猛獸|beast|category|5
+tiger|獅子|lion|same_group|7
+tiger|虎標萬金油|tiger balm|goes_with|4
+tiger|貓|cat|same_group|4
+tired|休息|rest|sequence|7
+tired|咖啡|coffee|goes_with|4
+tired|床|bed|goes_with|5
+tired|眼瞓|sleepy|similar|7
+tired|瞓覺|sleep|cause_effect|9
+tired|累|tired|similar|4
+tired|返工|work|cause_effect|7
+tired|運動|exercise|cause_effect|5
+tissue|傷風|cold|cause_effect|4
+tissue|廁紙|toilet paper|same_group|5
+tissue|抹嘴|wipe mouth|function|5
+tissue|擦鼻|wipe nose|function|6
+tissue|紙|paper|category|6
+tissue|茶餐廳|cha chaan teng|place|4
+tissue|鼻水|runny nose|goes_with|6
+today|天氣|weather|goes_with|5
+today|日曆|calendar|goes_with|4
+today|日頭|daytime|same_group|3
+today|星期|week|part_of|4
+today|琴日|yesterday|opposite|7
+today|而家|now|similar|5
+today|聽日|tomorrow|opposite|6
+toe|十隻|ten|property|5
+toe|手指|finger|similar|6
+toe|拖鞋|slippers|goes_with|3
+toe|腳|foot|goes_with|9
+toe|腳趾甲|toenail|part_of|7
+toe|襪|socks|goes_with|4
+toe|踢親|stub toe|cause_effect|5
+toe|鞋|shoes|goes_with|5
+tofu|白色|white|property|8
+tofu|臭豆腐|stinky tofu|same_group|7
+tofu|蛋白質|protein|function|6
+tofu|豆|bean|goes_with|8
+tofu|豆漿|soy milk|goes_with|6
+tofu|豆腐花|tofu pudding|same_group|7
+tofu|軟|soft|property|7
+tofu|麻婆豆腐|mapo tofu|goes_with|6
+toiletpaper|一卷|a roll|part_of|6
+toiletpaper|廁所|toilet|place|9
+toiletpaper|抹|wipe|function|7
+toiletpaper|搶購|panic buying|goes_with|4
+toiletpaper|浴室|bathroom|place|5
+toiletpaper|白色|white|property|4
+toiletpaper|紙巾|tissue|similar|7
+toiletpaper|馬桶|toilet bowl|goes_with|5
+toilet|公廁|public toilet|same_group|5
+toilet|小便|pee|function|5
+toilet|屙屎|poop|function|5
+toilet|廁紙|toilet paper|goes_with|7
+toilet|沖水|flush|action_object|6
+toilet|洗手|wash hands|sequence|5
+toilet|洗手間|restroom|similar|7
+toilet|馬桶|toilet bowl|part_of|6
+tomato|水果|fruit|category|4
+tomato|紅色|red|property|8
+tomato|蔬菜|vegetable|category|4
+tomato|蕃茄湯|tomato soup|goes_with|5
+tomato|蕃茄炒蛋|tomato and egg|goes_with|6
+tomato|蕃茄醬|ketchup|goes_with|7
+tomato|薯條|chips|goes_with|3
+tomorrow|今日|today|opposite|7
+tomorrow|後日|day after tomorrow|same_group|5
+tomorrow|星期|week|same_group|3
+tomorrow|琴日|yesterday|opposite|5
+tomorrow|約|appointment|goes_with|3
+tomorrow|聽朝|tomorrow morning|same_group|4
+tongue|伸出|stick out|action_object|4
+tongue|味道|taste|function|7
+tongue|嘴|mouth|place|8
+tongue|牙齒|teeth|goes_with|6
+tongue|牛脷|ox tongue|goes_with|3
+tongue|甜|sweet|goes_with|4
+tongue|舔|lick|action_object|6
+tongue|講嘢|talk|function|6
+toothbrush|刷牙|brush teeth|function|8
+toothbrush|口|mouth|goes_with|4
+toothbrush|早上|morning|sequence|4
+toothbrush|毛|bristles|part_of|4
+toothbrush|洗手間|bathroom|place|6
+toothbrush|漱口|rinse mouth|sequence|3
+toothbrush|牙|teeth|goes_with|7
+toothbrush|牙膏|toothpaste|goes_with|9
+toothpaste|刷牙|brush teeth|function|8
+toothpaste|浴室|bathroom|place|3
+toothpaste|漱口|rinse mouth|sequence|3
+toothpaste|牙刷|toothbrush|goes_with|9
+toothpaste|牙齒|teeth|goes_with|6
+toothpaste|薄荷|mint|property|4
+toothpick|剔牙|pick teeth|function|8
+toothpick|尖|pointed|property|4
+toothpick|木|wood|property|5
+toothpick|牙|teeth|goes_with|9
+toothpick|牙線|dental floss|similar|4
+toothpick|細|small|property|5
+toothpick|酒樓|restaurant|place|5
+toothpick|食飯|meal|goes_with|7
+tooth|刷牙|brush teeth|function|5
+tooth|口|mouth|place|5
+tooth|咬|bite|function|6
+tooth|牙刷|toothbrush|goes_with|8
+tooth|牙痛|toothache|cause_effect|6
+tooth|牙膏|toothpaste|goes_with|8
+tooth|牙醫|dentist|goes_with|8
+tooth|蛀牙|cavity|cause_effect|6
+towel|抹身|dry off|function|7
+towel|沖涼|shower|goes_with|8
+towel|浴室|bathroom|place|6
+towel|白色|white|property|3
+towel|酒店|hotel|place|3
+towel|面盆|wash basin|goes_with|4
+trafficlight|斑馬線|zebra crossing|goes_with|7
+trafficlight|等|wait|action_object|6
+trafficlight|紅|red|part_of|9
+trafficlight|綠|green|part_of|9
+trafficlight|車|car|goes_with|6
+trafficlight|過馬路|cross the road|function|9
+trafficlight|馬路|road|place|6
+trafficlight|黃|yellow|part_of|8
+train|地鐵|mtr|same_group|6
+train|搭|take|action_object|6
+train|火車站|train station|place|7
+train|站|station|place|6
+train|車廂|carriage|part_of|6
+train|軌|track|part_of|5
+train|鐵路|railway|place|7
+train|長|long|property|6
+tram|二層|double-decker|property|7
+tram|叮叮|ding ding|similar|8
+tram|慢|slow|property|6
+tram|車|vehicle|category|5
+tram|軌道|tracks|part_of|6
+tram|電|electricity|goes_with|5
+tram|電線|overhead wire|part_of|5
+tram|香港島|Hong Kong island|place|7
+tree|公園|park|place|6
+tree|森林|forest|place|6
+tree|樹幹|trunk|part_of|7
+tree|樹枝|branch|part_of|7
+tree|樹根|root|part_of|6
+tree|綠色|green|property|7
+tree|葉|leaf|part_of|8
+tree|鳥|bird|goes_with|6
+trolley|推|push|action_object|8
+trolley|籃|basket|part_of|6
+trolley|行李|luggage|goes_with|5
+trolley|街市|wet market|place|5
+trolley|貨品|goods|goes_with|7
+trolley|買餸|shop for groceries|function|7
+trolley|超級市場|supermarket|place|9
+trolley|轆|wheel|part_of|7
+trousers|恤衫|shirt|goes_with|6
+trousers|牛仔褲|jeans|same_group|7
+trousers|皮帶|belt|goes_with|6
+trousers|短褲|shorts|same_group|6
+trousers|著|wear|action_object|6
+trousers|衫|clothes|category|6
+trousers|袋|pocket|part_of|5
+trousers|長|long|property|5
+tshirt|印花|print|property|3
+tshirt|圓領|round neck|property|4
+tshirt|夏天|summer|goes_with|8
+tshirt|棉|cotton|property|5
+tshirt|着|wear|action_object|5
+tshirt|短袖|short sleeve|property|6
+tshirt|短褲|shorts|goes_with|6
+tshirt|衫|shirt|category|8
+tuesday|二|two|goes_with|3
+tuesday|星期|week|category|6
+tuesday|星期一|monday|sequence|6
+tuesday|星期三|wednesday|sequence|7
+tuesday|返工|go to work|goes_with|4
+turn_off|慳電|save power|cause_effect|4
+turn_off|燈|light|action_object|8
+turn_off|瞓覺|sleep|goes_with|6
+turn_off|開燈|turn on|opposite|8
+turn_off|開關|switch|goes_with|7
+turn_off|電視|television|action_object|3
+turn_off|黑|dark|cause_effect|6
+turn_on|光|light|cause_effect|6
+turn_on|天黑|dark|goes_with|4
+turn_on|熄燈|turn off|opposite|8
+turn_on|燈|light|action_object|8
+turn_on|開關|switch|goes_with|7
+turn_on|電|electricity|goes_with|5
+turn_on|電視|television|action_object|3
+turnipcake|年糕|new year cake|same_group|7
+turnipcake|新年|new year|goes_with|8
+turnipcake|煎|pan-fry|action_object|8
+turnipcake|臘腸|waxed sausage|part_of|7
+turnipcake|芋頭糕|taro cake|same_group|5
+turnipcake|蘿蔔|radish|part_of|6
+turnipcake|飲茶|dim sum meal|goes_with|8
+turnipcake|點心|dim sum|category|9
+turn|右|right|goes_with|5
+turn|左|left|goes_with|5
+turn|方向盤|steering wheel|goes_with|6
+turn|紅綠燈|traffic light|goes_with|4
+turn|路口|junction|place|5
+turn|車|car|goes_with|5
+turn|轉彎|turn corner|similar|5
+turn|轉身|turn around|similar|4
+turtle|兔子|rabbit|goes_with|6
+turtle|慢|slow|property|9
+turtle|殼|shell|part_of|8
+turtle|水|water|place|4
+turtle|烏龜|tortoise|similar|5
+turtle|爬|crawl|function|4
+turtle|長壽|long life|property|5
+turtle|龜苓膏|turtle jelly|goes_with|6
+tv|劇|drama|goes_with|6
+tv|客廳|living room|place|6
+tv|新聞|news|goes_with|6
+tv|無綫|tvb|goes_with|5
+tv|睇|watch|action_object|9
+tv|節目|programme|goes_with|6
+tv|遙控|remote control|goes_with|7
+tv|電視機|television set|similar|5
+type|字|words|action_object|6
+type|手機|mobile phone|goes_with|5
+type|打|hit|similar|2
+type|滑鼠|mouse|goes_with|3
+type|辦公室|office|place|3
+type|鍵盤|keyboard|goes_with|9
+type|電腦|computer|goes_with|8
+typhoon|停工|work suspended|cause_effect|6
+typhoon|八號風球|signal no. 8|goes_with|9
+typhoon|夏天|summer|goes_with|6
+typhoon|天文台|observatory|goes_with|8
+typhoon|放假|day off|cause_effect|8
+typhoon|落雨|raining|goes_with|7
+typhoon|雨|rain|goes_with|8
+typhoon|風|wind|goes_with|9
+ugly|怪|strange|goes_with|3
+ugly|恐怖|scary|goes_with|3
+ugly|蛇|snake|goes_with|2
+ugly|蟲|insect|goes_with|3
+ugly|衫|clothes|goes_with|2
+ugly|難睇|unsightly|similar|5
+ugly|靚|beautiful|opposite|8
+ugly|鬼|ghost|goes_with|3
+umbrella|太陽|sun|function|4
+umbrella|摺遮|folding umbrella|same_group|5
+umbrella|擔遮|hold umbrella|action_object|6
+umbrella|濕|wet|cause_effect|4
+umbrella|落雨|raining|cause_effect|9
+umbrella|遮雞|open umbrella|action_object|3
+umbrella|雨衣|raincoat|same_group|5
+umbrella|颱風|typhoon|goes_with|5
+uncle|伯父|father's older brother|same_group|6
+uncle|堂兄弟|cousins|goes_with|6
+uncle|姑姐|father's sister|same_group|5
+uncle|嬸嬸|aunt|goes_with|8
+uncle|屋企人|family|category|6
+uncle|拜年|new year visit|goes_with|4
+uncle|爸爸|father|goes_with|7
+uncle|親戚|relatives|category|7
+understand|唔明|don't understand|opposite|9
+understand|學|learn|goes_with|3
+understand|清楚|clear|goes_with|4
+understand|理解|comprehend|similar|3
+understand|知道|know|similar|6
+understand|老師|teacher|goes_with|3
+understand|聽得明|can understand|similar|5
+understand|解釋|explain|goes_with|5
+underwear|內衣|undergarments|similar|6
+underwear|底|under|property|5
+underwear|換|change|action_object|7
+underwear|洗|wash|action_object|5
+underwear|胸圍|bra|same_group|6
+underwear|衫|clothes|category|6
+underwear|褲|pants|category|7
+underwear|襪|socks|same_group|5
+undress|冲涼|shower|sequence|6
+undress|換衫|change clothes|similar|5
+undress|洗澡|bathe|sequence|7
+undress|睡衣|pyjamas|goes_with|5
+undress|瞓覺|sleep|sequence|5
+undress|脫衫|take off clothes|similar|5
+undress|衣櫃|wardrobe|goes_with|3
+unlock|密碼|password|goes_with|5
+unlock|手機|mobile phone|action_object|4
+unlock|指紋|fingerprint|goes_with|3
+unlock|鎖匙|key|goes_with|9
+unlock|鎖門|lock|opposite|8
+unlock|門|door|action_object|7
+unlock|開門|open door|sequence|5
+vacuum|吸塵|vacuum|function|8
+vacuum|地板|floor|goes_with|7
+vacuum|垃圾|rubbish|goes_with|6
+vacuum|掃地|sweep floor|similar|5
+vacuum|清潔|clean|function|6
+vacuum|灰塵|dust|goes_with|6
+vacuum|聲大|loud|property|3
+vegetable|健康|healthy|property|7
+vegetable|洗|wash|action_object|4
+vegetable|炒|stir-fry|action_object|5
+vegetable|綠色|green|property|7
+vegetable|肉|meat|opposite|4
+vegetable|菜心|choy sum|same_group|6
+vegetable|街市|wet market|place|7
+vegetable|青菜|greens|same_group|6
+vest|內衣|underwear|category|7
+vest|夏天|summer|goes_with|5
+vest|婆婆|grandma|goes_with|3
+vest|恤衫|shirt|same_group|5
+vest|無袖|sleeveless|property|7
+vest|白色|white|property|5
+vest|衫|clothes|category|8
+vinegar|白醋|white vinegar|same_group|5
+vinegar|薑|ginger|goes_with|5
+vinegar|豉油|soy sauce|same_group|6
+vinegar|豬腳薑|pork trotter in ginger|goes_with|6
+vinegar|酸|sour|property|9
+vinegar|酸辣湯|hot and sour soup|goes_with|5
+vinegar|醬油|soy sauce|same_group|5
+vinegar|黑醋|black vinegar|same_group|6
+violin|弦|strings|part_of|8
+violin|拉|play|action_object|9
+violin|樂器|instrument|category|8
+violin|樂團|orchestra|place|6
+violin|琴弓|bow|part_of|8
+violin|鋼琴|piano|same_group|6
+violin|音樂|music|goes_with|8
+violin|音樂會|concert|place|5
+waist|瘦|slim|property|6
+waist|皮帶|belt|goes_with|8
+waist|纖幼|slim|property|6
+waist|肥|fat|property|5
+waist|脊椎|spine|goes_with|5
+waist|腰圍|waist size|part_of|6
+waist|腰痛|backache|cause_effect|7
+waist|褲頭|waistband|goes_with|7
+waiter|小費|tip|goes_with|6
+waiter|招待|serve|function|6
+waiter|茶餐廳|tea restaurant|place|6
+waiter|落單|place order|function|7
+waiter|買單|bill|goes_with|6
+waiter|食物|food|goes_with|7
+waiter|餐廳|restaurant|place|9
+waiter|點菜|order|function|8
+wait|坐|sit|goes_with|3
+wait|巴士|bus|place|5
+wait|排隊|queue|goes_with|6
+wait|焦急|anxious|cause_effect|3
+wait|等人|wait for someone|action_object|6
+wait|耐|long time|property|6
+wait|耐性|patience|goes_with|5
+wait|電梯|lift|place|5
+wake_up|夢|dream|sequence|3
+wake_up|床|bed|place|5
+wake_up|早上|morning|goes_with|6
+wake_up|早餐|breakfast|sequence|4
+wake_up|眼|eyes|part_of|4
+wake_up|瞓覺|sleep|opposite|8
+wake_up|起身|get up|sequence|6
+wake_up|鬧鐘|alarm clock|goes_with|7
+walkingframe|復康|rehabilitation|goes_with|7
+walkingframe|拐杖|walking stick|same_group|8
+walkingframe|老人家|elderly|goes_with|9
+walkingframe|腳|leg|goes_with|5
+walkingframe|行路|walk|function|9
+walkingframe|跌|fall|cause_effect|6
+walkingframe|輪椅|wheelchair|same_group|7
+walkingframe|醫院|hospital|place|4
+walkingstick|公公|grandpa|goes_with|3
+walkingstick|扶|support|function|5
+walkingstick|木|wood|property|3
+walkingstick|老人家|elderly|goes_with|9
+walkingstick|腳|leg|goes_with|5
+walkingstick|行路|walk|function|8
+walkingstick|輪椅|wheelchair|same_group|4
+walk|慢|slow|property|4
+walk|散步|stroll|similar|6
+walk|腳|foot|goes_with|8
+walk|行街|stroll|similar|5
+walk|跑步|run|same_group|6
+walk|路|road|goes_with|7
+walk|運動|exercise|category|5
+walk|鞋|shoes|goes_with|6
+wallet|信用卡|credit card|goes_with|6
+wallet|俾人偷|stolen|cause_effect|3
+wallet|八達通|Octopus card|goes_with|6
+wallet|散紙|coins|goes_with|5
+wallet|袋|pocket|place|5
+wallet|身份證|ID card|goes_with|6
+wallet|銀紙|banknotes|goes_with|7
+wallet|錢|money|goes_with|9
+walnut|合桃糊|walnut paste soup|goes_with|8
+walnut|合桃酥|walnut cookie|goes_with|6
+walnut|杏仁|almond|same_group|6
+walnut|果仁|nuts|category|8
+walnut|殼|shell|part_of|7
+walnut|糖水|sweet soup|goes_with|5
+walnut|腦|brain|goes_with|7
+walnut|補腦|brain tonic|function|6
+want|唔要|don't want|opposite|7
+want|想|think|similar|4
+want|我想|i want|similar|3
+want|欲望|desire|similar|3
+want|要|need|similar|7
+want|買|buy|goes_with|4
+want|錢|money|goes_with|3
+want|食|eat|goes_with|3
+wardrobe|傢俬|furniture|category|6
+wardrobe|床|bed|goes_with|6
+wardrobe|房|bedroom|place|8
+wardrobe|掛|hang|function|7
+wardrobe|衣架|hanger|goes_with|7
+wardrobe|衫|clothes|goes_with|9
+wardrobe|褲|trousers|goes_with|6
+wardrobe|門|door|part_of|6
+ward|吊鹽水|drip|goes_with|5
+ward|探病|visit patient|goes_with|7
+ward|探病時間|visiting hours|goes_with|5
+ward|病人|patient|goes_with|9
+ward|病床|hospital bed|part_of|8
+ward|護士|nurse|goes_with|8
+ward|醫生|doctor|goes_with|7
+ward|醫院|hospital|place|8
+warm|冬天|winter|goes_with|6
+warm|凍|cold|opposite|5
+warm|大褸|coat|goes_with|4
+warm|暖氣|heater|goes_with|5
+warm|暖水|warm water|goes_with|5
+warm|熱|hot|similar|6
+warm|被|blanket|goes_with|4
+warm|陽光|sunshine|goes_with|5
+wash_hands|乾淨|clean|cause_effect|5
+wash_hands|毛巾|towel|goes_with|6
+wash_hands|水|water|goes_with|8
+wash_hands|水龍頭|tap|goes_with|5
+wash_hands|洗手間|toilet|place|6
+wash_hands|消毒|disinfect|goes_with|5
+wash_hands|番梘|soap|goes_with|9
+wash_hands|細菌|germs|goes_with|5
+washing_machine|乾衣機|dryer|same_group|5
+washing_machine|晾衫|hang clothes|sequence|4
+washing_machine|水|water|goes_with|5
+washing_machine|洗衣店|laundry shop|place|3
+washing_machine|洗衣粉|detergent|goes_with|6
+washing_machine|洗衫|wash clothes|function|9
+washing_machine|衫|clothes|goes_with|8
+washingpowder|晒衫|dry laundry|sequence|5
+washingpowder|柔順劑|softener|same_group|5
+washingpowder|水|water|goes_with|5
+washingpowder|泡泡|bubbles|property|6
+washingpowder|洗衣機|washing machine|goes_with|8
+washingpowder|洗衫|do laundry|function|9
+washingpowder|衫|clothes|goes_with|7
+wash|乾淨|clean|cause_effect|7
+wash|毛巾|towel|goes_with|7
+wash|水|water|goes_with|8
+wash|沐浴露|shower gel|goes_with|7
+wash|洗頭|wash hair|goes_with|6
+wash|浴室|bathroom|place|8
+wash|番梘|soap|goes_with|7
+wash|花灑|shower|goes_with|7
+watch|戴|wear|action_object|7
+watch|手|hand|place|6
+watch|時間|time|function|9
+watch|智能手錶|smart watch|same_group|5
+watch|準時|on time|property|4
+watch|針|hand|part_of|5
+watch|錶帶|strap|part_of|6
+watch|鐘|clock|same_group|6
+watermelon|凍|cold|property|4
+watermelon|夏天|summer|place|7
+watermelon|多水|juicy|property|5
+watermelon|水果|fruit|category|6
+watermelon|紅色|red|property|6
+watermelon|綠色|green|property|6
+watermelon|西瓜子|watermelon seeds|part_of|6
+water|凍|cold|property|5
+water|樽裝水|bottled water|same_group|5
+water|水喉|tap|goes_with|6
+water|海|sea|place|5
+water|湯|soup|similar|2
+water|濕|wet|property|5
+water|熱水|hot water|same_group|6
+water|飲|drink|action_object|8
+wave|你好|hello|goes_with|6
+wave|再見|goodbye|goes_with|9
+wave|手|hand|part_of|9
+wave|打招呼|greet|function|6
+wave|招手|beckon|similar|5
+wave|拜拜|bye-bye|goes_with|4
+wave|朋友|friend|goes_with|4
+wave|的士|taxi|goes_with|4
+weak|強|strong|opposite|8
+weak|抵抗力|immunity|goes_with|3
+weak|病|sick|goes_with|5
+weak|瘦|skinny|goes_with|3
+weak|累|tired|goes_with|4
+weak|老人|elderly|goes_with|4
+weak|虛弱|frail|similar|5
+weak|餓|hungry|goes_with|3
+wear|口罩|mask|action_object|6
+wear|帽|hat|action_object|5
+wear|戒指|ring|action_object|5
+wear|手錶|watch|action_object|4
+wear|眼鏡|glasses|action_object|5
+wear|著|put on|similar|4
+wear|衫|clothes|action_object|8
+wear|鞋|shoes|action_object|5
+wednesday|三|three|goes_with|3
+wednesday|星期|week|category|6
+wednesday|星期二|tuesday|sequence|5
+wednesday|星期四|thursday|sequence|6
+wednesday|週中|midweek|same_group|3
+week|七日|seven days|part_of|5
+week|日曆|calendar|goes_with|4
+week|星期一|monday|part_of|5
+week|星期日|sunday|part_of|6
+week|月|month|category|5
+week|返工|work|goes_with|4
+week|週末|weekend|part_of|6
+wet|乾|dry|opposite|9
+wet|毛巾|towel|goes_with|4
+wet|水|water|goes_with|9
+wet|淋|drench|cause_effect|4
+wet|潮濕|humid|similar|4
+wet|落雨|raining|cause_effect|5
+wet|衫|clothes|goes_with|4
+wet|雨|rain|goes_with|7
+what|乜嘢|what|similar|4
+what|咩事|what matter|similar|4
+what|問題|question|goes_with|5
+what|幾時|when|same_group|4
+what|邊個|who|same_group|5
+what|邊度|where|same_group|5
+what|點樣|how|same_group|4
+what|點解|why|same_group|5
+wheelchair|坐|sit|action_object|4
+wheelchair|推|push|action_object|5
+wheelchair|病人|patient|goes_with|7
+wheelchair|老人家|elderly|goes_with|6
+wheelchair|行唔到|cannot walk|cause_effect|5
+wheelchair|輪|wheel|part_of|7
+wheelchair|醫院|hospital|place|7
+when|今日|today|goes_with|3
+when|手錶|watch|goes_with|3
+when|日子|date|goes_with|4
+when|時間|time|goes_with|7
+when|邊個|who|same_group|3
+when|邊度|where|same_group|4
+when|鐘|clock|goes_with|5
+when|點解|why|same_group|3
+where|位置|location|goes_with|5
+where|呢度|here|opposite|4
+where|問路|ask way|goes_with|5
+where|嗰度|there|opposite|4
+where|地圖|map|goes_with|6
+where|幾時|when|same_group|5
+where|方向|direction|goes_with|4
+where|邊個|who|same_group|4
+whiteradish|湯|soup|goes_with|8
+whiteradish|煲|simmer|action_object|6
+whiteradish|牛筋|beef tendon|goes_with|5
+whiteradish|牛腩|beef brisket|goes_with|9
+whiteradish|白色|white|property|8
+whiteradish|紅蘿蔔|carrot|same_group|8
+whiteradish|蔬菜|vegetables|category|7
+whiteradish|蘿蔔糕|turnip cake|goes_with|8
+who|人|person|goes_with|6
+who|你|you|goes_with|3
+who|佢|he she|goes_with|3
+who|名|name|goes_with|4
+who|咩|what|same_group|5
+who|問|ask|goes_with|3
+who|邊個啊|who is it|similar|4
+who|邊度|where|same_group|4
+why|原因|reason|goes_with|7
+why|咩事|what matter|goes_with|3
+why|問題|question|goes_with|5
+why|因為|because|sequence|7
+why|小朋友|child|goes_with|4
+why|理由|reason|goes_with|4
+why|答案|answer|goes_with|4
+why|解釋|explain|goes_with|4
+wide|大|big|similar|5
+wide|大路|main road|goes_with|3
+wide|客廳|living room|goes_with|3
+wide|河|river|goes_with|3
+wide|海|sea|goes_with|4
+wide|窄|narrow|opposite|9
+wide|闊落|spacious|similar|5
+wide|馬路|road|goes_with|6
+wife|太太|wife|similar|6
+wife|夫妻|couple|goes_with|7
+wife|媽媽|mother|goes_with|5
+wife|屋企|home|place|5
+wife|戒指|ring|goes_with|4
+wife|煮飯|cook|goes_with|3
+wife|結婚|marry|goes_with|8
+wife|老公|husband|opposite|9
+window|光|light|goes_with|4
+window|景|view|function|4
+window|玻璃|glass|part_of|7
+window|窗簾|curtain|goes_with|7
+window|門|door|same_group|7
+window|開|open|action_object|6
+window|關|close|action_object|4
+window|風|wind|goes_with|4
+wind|八號風球|signal no 8|goes_with|6
+wind|吹|blow|function|8
+wind|大|strong|property|5
+wind|天氣|weather|category|5
+wind|涼|cool|property|5
+wind|風扇|fan|goes_with|5
+wind|風筝|kite|goes_with|5
+wind|颱風|typhoon|goes_with|7
+wine|法國|france|place|7
+wine|白酒|white wine|same_group|7
+wine|紅色|red|property|6
+wine|紅酒杯|wine glass|goes_with|7
+wine|葡萄|grape|part_of|8
+wine|酒|alcohol|category|8
+wine|醉|drunk|cause_effect|6
+wine|開瓶器|corkscrew|goes_with|6
+wintermelon|冬瓜盅|winter melon soup in melon|goes_with|7
+wintermelon|冬瓜茶|winter melon tea|goes_with|7
+wintermelon|夏天|summer|goes_with|6
+wintermelon|大|big|property|7
+wintermelon|湯|soup|goes_with|9
+wintermelon|瓜|melon|category|7
+wintermelon|白色|white|property|6
+wintermelon|蔬菜|vegetables|category|6
+winter|冷衫|sweater|goes_with|6
+winter|凍|cold|property|8
+winter|夏天|summer|opposite|7
+winter|大褸|coat|goes_with|6
+winter|暖|warm|goes_with|3
+winter|火鍋|hot pot|goes_with|6
+winter|聖誕|christmas|goes_with|4
+wipe|乾淨|clean|cause_effect|5
+wipe|抹布|rag|goes_with|8
+wipe|抹窗|wipe window|action_object|4
+wipe|枱|table|action_object|7
+wipe|污糟|dirty|opposite|3
+wipe|玻璃|glass|action_object|3
+wipe|紙巾|tissue|goes_with|6
+wok|廚房|kitchen|place|7
+wok|油|oil|goes_with|7
+wok|火|fire|goes_with|7
+wok|炒|stir-fry|function|9
+wok|煮|cook|function|6
+wok|鑊氣|wok hei|cause_effect|8
+wok|鑊鏟|spatula|goes_with|8
+wok|黑色|black|property|6
+wonton|湯|soup|goes_with|8
+wonton|皮|wrapper|part_of|4
+wonton|蝦|shrimp|part_of|7
+wonton|豬肉|pork|part_of|5
+wonton|韭黃|yellow chives|goes_with|4
+wonton|餃子|dumpling|similar|5
+wonton|麥奀記|Mak's Noodle|place|5
+wonton|麵|noodles|goes_with|9
+wool|冬天|winter|goes_with|7
+wool|冷衫|jumper|goes_with|8
+wool|圍巾|scarf|goes_with|6
+wool|婆婆|grandma|goes_with|5
+wool|暖|warm|property|7
+wool|織|knit|action_object|9
+wool|羊|sheep|goes_with|8
+wool|針|needle|goes_with|6
+worry|唔開心|unhappy|cause_effect|5
+worry|失眠|insomnia|cause_effect|4
+worry|媽媽|mother|goes_with|5
+worry|家人|family|goes_with|3
+worry|煩惱|troubled|similar|6
+worry|病|sick|goes_with|3
+worry|皺眉|frown|goes_with|3
+worry|驚|afraid|similar|5
+wrist|手|hand|part_of|9
+wrist|手踭|elbow|same_group|4
+wrist|手錶|watch|goes_with|9
+wrist|手鐲|bracelet|goes_with|6
+wrist|扭傷|sprain|cause_effect|5
+wrist|脈搏|pulse|goes_with|6
+wrist|腳眼|ankle|same_group|4
+wrist|關節|joint|category|5
+write_v|信|letter|action_object|5
+write_v|字|words|action_object|7
+write_v|手|hand|goes_with|5
+write_v|筆|pen|goes_with|9
+write_v|簿|notebook|goes_with|6
+write_v|紙|paper|goes_with|7
+write_v|讀|read|same_group|6
+write_v|鉛筆|pencil|goes_with|6
+yawn|傳染|contagious|property|3
+yawn|口|mouth|part_of|5
+yawn|張開口|open mouth|part_of|5
+yawn|無聊|bored|cause_effect|3
+yawn|眼瞓|sleepy|goes_with|9
+yawn|瞓覺|sleep|goes_with|8
+yawn|累|tired|cause_effect|6
+yesterday|今日|today|opposite|7
+yesterday|前日|day before yesterday|same_group|4
+yesterday|昨天|yesterday (written)|similar|2
+yesterday|琴晚|last night|same_group|5
+yesterday|聽日|tomorrow|opposite|6
+yesterday|過去|past|similar|3
+yoghurt|健康|healthy|property|6
+yoghurt|奶|milk|part_of|6
+yoghurt|牛奶|milk|part_of|7
+yoghurt|生果|fruit|goes_with|6
+yoghurt|白色|white|property|7
+yoghurt|益生菌|probiotics|part_of|5
+yoghurt|酸|sour|property|6
+yoghurt|雪櫃|fridge|place|5
+young|學生|student|goes_with|6
+young|年輕|young|similar|3
+young|後生仔|young man|goes_with|5
+young|有力|energetic|goes_with|4
+young|細路|child|goes_with|5
+young|老|old|opposite|8
+young|青春|youth|goes_with|5
+young|靚仔|handsome|goes_with|3
+yours|你|you|goes_with|7
+yours|佢嘅|his hers|same_group|5
+yours|嘅|possessive|goes_with|3
+yours|嘢|thing|goes_with|3
+yours|屬於你|belongs to you|similar|5
+yours|我嘅|mine|opposite|8
+yours|擁有|own|goes_with|3
+yours|自己|self|goes_with|3
+yuenyeung|凍飲|cold drink|property|3
+yuenyeung|咖啡|coffee|part_of|8
+yuenyeung|奶茶|milk tea|similar|8
+yuenyeung|檸茶|lemon tea|same_group|4
+yuenyeung|港式|Hong Kong style|property|4
+yuenyeung|茶餐廳|tea restaurant|place|7
+yuenyeung|飲|drink|action_object|5

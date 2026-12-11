@@ -15,6 +15,7 @@ val copyPack = tasks.register<Copy>("copyPack") {
     from("../../content/pack/bank_ext.tsv") { rename { "bank.tsv" } }
     from("../../content/phrases.tsv")
     from("../../content/pack/pack.json")
+    from("../../content/pack/network.tsv")
     from("../../content/img") { into("img") }
     from("../../content/audio") { into("audio") }
     into(layout.buildDirectory.dir("generated/packAssets"))
