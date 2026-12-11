@@ -67,7 +67,8 @@ val LocalAccess = compositionLocalOf { Access() }
     }
 }
 @Composable fun CarerTheme(content: @Composable () -> Unit) = MaterialTheme(
-    colorScheme = lightColorScheme(primary = Color(0xFF4A5A68), onPrimary = Color.White, background = CarerBg, surface = CarerBg, onBackground = CarerInk, onSurface = CarerInk, secondaryContainer = Color(0xFFD5DAE0)),
+    colorScheme = lightColorScheme(primary = Color(0xFF4A5A68), onPrimary = Color.White, background = CarerBg, surface = CarerBg, onBackground = CarerInk, onSurface = CarerInk, secondaryContainer = Color(0xFFD5DAE0),
+        surfaceContainerLowest = Color(0xFFF2F4F6), surfaceContainerLow = Color(0xFFE9ECEF), surfaceContainer = Color(0xFFDDE1E6), surfaceContainerHigh = Color(0xFFD5DAE0), surfaceContainerHighest = Color(0xFFCDD3DA), surfaceVariant = Color(0xFFDDE1E6), surfaceTint = Color.Transparent),
     content = content,
 )
 

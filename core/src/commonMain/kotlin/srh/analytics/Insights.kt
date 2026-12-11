@@ -40,7 +40,7 @@ object Insights {
         out += Kpi("latency", "Median time to a full answer", Stats.median(lat)?.let { r1(it / 1000.0) } ?: "–", "s", "includes carer rating time when carer-rated",
             ws.map { w -> Stats.median(r.practice.filter { Stats.week(it.at, r.env.tzOffsetMs) == w && it.full && it.latencyMs in 1..Analytics.LATENCY_CAP }.map { it.latencyMs })?.let { it / 1000.0 } })
         val v = r.volume
-        out += Kpi("days", "Days practised", "${v.activeDays}", "", "streak ${v.currentStreak} · longest ${v.longestStreak}", ws.map { (v.daysByWeek[it] ?: 0).toDouble() })
+        out += Kpi("days", "Days practised", "${v.activeDays}", "", "${v.daysByWeek[ws.lastOrNull() ?: 0L] ?: 0} days this week", ws.map { (v.daysByWeek[it] ?: 0).toDouble() })
         if (v.timedActivities > 0) out += Kpi("time", "Time on task", fmtMinutes(v.totalTimeMs), "", "${v.timedActivities} activities", ws.map { (v.timeByWeek[it] ?: 0L) / 60_000.0 })
         return out
     }
