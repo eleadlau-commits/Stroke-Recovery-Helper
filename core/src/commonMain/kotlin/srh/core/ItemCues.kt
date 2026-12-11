@@ -33,13 +33,21 @@ object ItemCues {
     fun get(id: String, kind: CueKind): ItemCue? = of(id).firstOrNull { it.kind == kind }
 
     /** The first sound of a word: Cantonese its first syllable (one character), English its first letter, or the two letters of one sound (th, sh, ch ...). */
-    fun firstSound(word: String, lang: Lang): String {
+    fun firstSound(word: String, lang: Lang, jyutping: String? = null): String {
         val w = Gloss.strip(word).trim()
         if (w.isEmpty()) return ""
+        // a one-character word: its first character is the whole answer, so give the opening sound in Jyutping instead (杯 bui1 -> b…)
+        if (lang == Lang.YUE && w.length == 1) return jyutping?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }?.let { jyutOnset(it) + "…" } ?: ""
         if (lang == Lang.YUE) return w.take(1)
         val lower = w.lowercase()
         val n = if (lower.length > 2 && lower.take(2) in DIGRAPHS) 2 else 1
         return w.take(n).replaceFirstChar { it.uppercase() } + "…"
+    }
+    /** The Jyutping initial (gw, kw, ng, b, ...); a syllable with no initial gives its first letter (屋 uk1 -> u). */
+    private fun jyutOnset(jp: String): String {
+        val syl = jp.split(' ').first()
+        for (i in listOf("gw", "kw", "ng")) if (syl.startsWith(i) && syl.length > 2) return i
+        return syl.take(1)
     }
     private val DIGRAPHS = setOf("th", "sh", "ch", "ph", "wh", "kn", "wr", "qu")
 

@@ -30,7 +30,7 @@ class ItemCuesTest {
             assertTrue(Cue.FEATURE_CLUE in cues && Cue.SEMANTIC in cues, "$cues")
         }
         assertEquals(listOf("the day after Wednesday"), ladder("thursday", Lang.EN).first { it.first == Cue.FEATURE_CLUE }.second)
-        assertEquals("Th…", ItemCues.firstSound("Thursday", Lang.EN)); assertEquals("星", ItemCues.firstSound("星期四", Lang.YUE))
+        assertEquals("Th…", ItemCues.firstSound("Thursday", Lang.EN)); assertEquals("星", ItemCues.firstSound("星期四", Lang.YUE)); assertEquals("b…", ItemCues.firstSound("杯", Lang.YUE, "bui1")); assertEquals("gw…", ItemCues.firstSound("瓜", Lang.YUE, "gwaa1"))
         // the self-cueing card asks only what can be answered: group, what comes before, first sound
         assertEquals(listOf(CueKind.GROUP, CueKind.CLUE, CueKind.FIRST_SOUND), ItemCues.selfQuestions("thursday").map { it.kind })
     }
@@ -53,6 +53,9 @@ class ItemCuesTest {
                 // every step shows something (only the first, unprompted step is empty)
                 steps.drop(1).forEach { (c, lines) -> assertTrue(lines.isNotEmpty() && lines.all { it.isNotBlank() }, "${b.id} $lang $c") }
                 assertEquals(cues.size, cues.distinct().size)
+                // the first-sound step never shows the whole word (one-character Cantonese words get the Jyutping onset)
+                val first = steps.first { it.first == Cue.FIRST_SYLLABLE || it.first == Cue.FIRST_SOUND }.second.single()
+                assertTrue(first != (if (lang == Lang.YUE) b.yue else Gloss.strip(b.english)), "${b.id} $lang: $first")
             }
             assertEquals(CueKind.FIRST_SOUND, ItemCues.selfQuestions(b.id).last().kind)
         }
@@ -97,13 +100,13 @@ class ItemCuesTest {
                 val before = when (k) { CueKind.GROUP -> oldGroup; CueKind.USE -> oldUse; CueKind.PLACE -> oldPlace; CueKind.CARRIER -> oldCarrier; CueKind.CLUE -> ""
                     CueKind.FIRST_SOUND -> b.yue.take(1) + " / " + Gloss.strip(b.english).take(1).uppercase() + "…" }
                 val (shown, ay, ae) = when {
-                    k == CueKind.FIRST_SOUND -> Triple(true, ItemCues.firstSound(b.yue, Lang.YUE), ItemCues.firstSound(b.english, Lang.EN))
+                    k == CueKind.FIRST_SOUND -> Triple(true, ItemCues.firstSound(b.yue, Lang.YUE, b.jyutping), ItemCues.firstSound(b.english, Lang.EN))
                     c != null -> Triple(true, c.yue, c.en)
                     else -> Triple(false, "", "")
                 }
                 val wasCard = k in oldCard
                 val issue = when {
-                    k == CueKind.FIRST_SOUND -> if (ae != before.substringAfter(" / ")) "English: the first sound, not just the first letter" else "kept"
+                    k == CueKind.FIRST_SOUND -> listOfNotNull("Cantonese: one-character word, opening sound in Jyutping instead of the whole word".takeIf { ay != before.substringBefore(" / ") }, "English: the first sound, not just the first letter".takeIf { ae != before.substringAfter(" / ") }).joinToString("; ").ifEmpty { "kept" }
                     !shown && (before.isNotEmpty() || wasCard) -> "suppressed: no sensible answer for this item" + (if (before.isNotEmpty()) " (was: $before)" else "") + (if (wasCard) "; question removed from the self-cueing card" else "")
                     !shown -> "none: no sensible answer"
                     k == CueKind.CLUE -> "added: item-specific clue (${c!!.key}); self-card question \"${ItemCues.question(k, c.key, Lang.EN)}\""
