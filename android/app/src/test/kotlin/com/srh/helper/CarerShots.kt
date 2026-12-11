@@ -105,7 +105,14 @@ class CarerShots(v: V) : ShotTest(v, carerArea = true) {
     /** The Azure page with a key saved (switches, Download voices now, voice choices): what the carer sees after Save key. Used for the setup guide. */
     @Test fun onlineWithKey() {
         c.online.azureRegion = "eastasia"; OnlineHub.testAzureKey = "0123456789abcdef0123456789abcdef"
-        try { route("Azure speech checking", "c10-online-key", pages = 7) } finally { OnlineHub.testAzureKey = null }
+        try {
+            area()
+            if (!setting("Azure speech checking")) { missing("c10-online-key", "Settings row not found"); return }
+            // The number of words to download is counted off the main thread.
+            runCatching { rule.waitUntil(20_000) { !has(tr("Counting the words to download…")) } }; settle()
+            shot("c10-online-key")
+            for (i in 2..7) { scrollPage(); shot("c10-online-key-$i") }
+        } finally { OnlineHub.testAzureKey = null }
     }
     @Test fun backup() { area(); if (subSetting("Data", "Backup and restore")) { shot("c11-backup"); scrollPage(); shot("c11-backup-2") } else missing("c11-backup", "row not found") }
     @Test fun help() = route("How to use", "c12-help", pages = 3)
