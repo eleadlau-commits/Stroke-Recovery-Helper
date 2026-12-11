@@ -28,7 +28,7 @@ private fun readPool(c: Ctx, lang: Lang): List<ReadItem> {
     val phrases = c.bank.phrases
     val own = c.online.approved().filter { it.lang == lang }.map { ReadItem("g_" + it.text.hashCode().toUInt().toString(16), lang, it.text, if (lang == Lang.YUE) c.suggestJyutping(it.text).ifBlank { null } else null) }
     return (words + phrases).filter { if (lang == Lang.YUE) it.yue.isNotBlank() else it.english.isNotBlank() }
-        .map { if (lang == Lang.YUE) writtenItem(ReadItem(it.id, Lang.YUE, it.yue, it.jyutping.ifBlank { null })) else ReadItem(it.id, Lang.EN, it.english) } + own
+        .map { if (lang == Lang.YUE) writtenItem(ReadItem(it.id, Lang.YUE, it.yue, it.jyutping.ifBlank { null })) else ReadItem(it.id, Lang.EN, Gloss.strip(it.english)) } + own
 }
 
 /** In Standard Written Chinese the person reads the written form (看電視); the spoken Cantonese (睇電視) rides along, and reading either counts. */

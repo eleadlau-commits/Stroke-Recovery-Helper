@@ -36,7 +36,7 @@ class Bank(val items: List<BankItem>, probeIds: List<String>? = null, baselineId
             }
             listOf(
                 Lexeme("${b.id}.yue", b.id, Lang.YUE, forms, b.loan),
-                Lexeme("${b.id}.en", b.id, Lang.EN, listOf(Form(b.english, FormKind.TEXT, phonemes = b.phonemes))),
+                Lexeme("${b.id}.en", b.id, Lang.EN, listOf(Form(Gloss.strip(b.english), FormKind.TEXT, phonemes = b.phonemes))),   // no carer gloss: matched, shown and spoken bare
             )
         }
         return Lexicon(concepts, lex, emptyList(), realWords = realWords)

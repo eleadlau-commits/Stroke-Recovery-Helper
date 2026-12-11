@@ -16,7 +16,7 @@ class T(val yue: String, val en: String, val person: Boolean = false) {
 
 /** One picture or chip with its two labels. [glyph] is an emoji or short text such as "$5". [verbatim]: a letter or character in a spelling game, shown as it is (never converted to written Chinese). */
 class Cell(val glyph: String, val en: String = "", val yue: String = "", val key: String = "", val verbatim: Boolean = false) {
-    fun label(l: Lang) = if (l == Lang.YUE) (if (verbatim) yue else srh.core.Written.show(yue)) else en
+    fun label(l: Lang) = if (l == Lang.YUE) (if (verbatim) yue else srh.core.Written.show(yue)) else srh.core.Gloss.strip(en)
     override fun equals(other: Any?) = other is Cell && other.glyph == glyph && other.en == en && other.yue == yue
     override fun hashCode() = glyph.hashCode() * 31 + en.hashCode()
 }

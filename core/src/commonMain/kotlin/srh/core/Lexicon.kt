@@ -2,6 +2,16 @@ package srh.core
 
 fun norm(s: String): String = s.lowercase().filter { it.isLetterOrDigit() }
 
+/**
+ * English labels may carry a bracketed gloss for the carer ("put on (hat, glasses)", "short (height)", "father-in-law (husband's father)").
+ * The patient never sees or hears it: matching, every voice (phone, Azure, placeholder) and patient screens use [strip]; carer screens may keep it.
+ */
+object Gloss {
+    private val bracket = Regex("""\s*[(（][^()（）]*[)）]""")
+    /** [s] without bracketed glosses (unchanged if nothing would be left). */
+    fun strip(s: String): String = if ('(' !in s && '（' !in s) s else bracket.replace(s, "").replace(Regex("""\s{2,}"""), " ").trim().ifEmpty { s }
+}
+
 fun isHan(c: Char) = c in '一'..'鿿' || c in '㐀'..'䶿'
 fun isLatin(c: Char) = c in 'a'..'z' || c in 'A'..'Z'
 

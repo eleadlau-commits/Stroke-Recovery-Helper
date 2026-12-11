@@ -902,7 +902,7 @@ object GlyphStore {
 private fun writeItems(c: Ctx, lang: Lang): List<WriteItem> = c.practiceIds().mapNotNull { id ->
     val b = c.bank.find(id) ?: return@mapNotNull null
     // Written Cantonese keeps the bank's written form (雪櫃 → 冰箱 where given); Standard Written Chinese converts the rest too (瞓覺 → 睡覺).
-    if (lang == Lang.YUE) WriteItem(id, b.written.ifEmpty { Written.show(b.yue) }) else b.english.takeIf { w -> w.isNotEmpty() && w.all { it in 'a'..'z' || it in 'A'..'Z' } }?.let { WriteItem(id, it) }
+    if (lang == Lang.YUE) WriteItem(id, b.written.ifEmpty { Written.show(b.yue) }) else srh.core.Gloss.strip(b.english).takeIf { w -> w.isNotEmpty() && w.all { it in 'a'..'z' || it in 'A'..'Z' } }?.let { WriteItem(id, it) }
 }
 
 /** Draws one glyph's outlines (Chinese) or centre lines (letters) inside the box. */

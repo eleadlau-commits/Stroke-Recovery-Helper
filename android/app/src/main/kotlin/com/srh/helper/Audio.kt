@@ -71,10 +71,11 @@ class Audio(private val ctx: Context) {
     /** The phone's own text-to-speech, if it has this language. */
     fun speakPhone(text: String?, l: Lang) {
         if (text != null && text.isNotBlank() && ttsHas(l)) {
+            val said = if (l == Lang.EN) srh.core.Gloss.strip(text) else text   // never read a carer gloss aloud
             val r = tts?.setLanguage(locale(l))
             if (r != null && r >= TextToSpeech.LANG_AVAILABLE) {
                 val u = "u" + System.nanoTime(); ttsUtterance = u; playing = true
-                if (tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, u) != TextToSpeech.SUCCESS) { ttsUtterance = null; playing = player != null }
+                if (tts?.speak(said, TextToSpeech.QUEUE_FLUSH, null, u) != TextToSpeech.SUCCESS) { ttsUtterance = null; playing = player != null }
             }
         }
     }
@@ -87,7 +88,8 @@ class Audio(private val ctx: Context) {
         stop()
         if (file != null && file.exists() && file.length() > 0 && playFile(file)) return
         // Text on screen may be Standard Written Chinese; the voice always speaks the Cantonese behind it.
-        val text = fallbackText?.takeIf { it.isNotBlank() }?.let { if (l == Lang.YUE) srh.core.Written.spokenOf(it) else it } ?: return
+        // English: a bracketed carer gloss ("short (height)") is never spoken, by Azure or the phone.
+        val text = fallbackText?.takeIf { it.isNotBlank() }?.let { if (l == Lang.YUE) srh.core.Written.spokenOf(it) else srh.core.Gloss.strip(it) } ?: return
         val last = otherwise ?: { speakPhone(text, l) }
         val n = natural
         if (useNatural && n != null) {

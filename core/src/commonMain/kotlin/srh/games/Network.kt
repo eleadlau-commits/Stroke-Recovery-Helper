@@ -63,7 +63,7 @@ class WordNetwork(val concepts: List<NetConcept>, val links: List<NetLink>, /** 
                 if (line.startsWith("@")) { mode = line.substring(1); continue }
                 val p = line.split('|')
                 when (mode) {
-                    "concepts" -> if (p.size >= 9) cs.add(NetConcept(p[0], p[1], p[2], p[3], p[4], p[5].toInt(), p[6].toInt() / 10.0, p[7][0], p[8] == "1",
+                    "concepts" -> if (p.size >= 9) cs.add(NetConcept(p[0], srh.core.Gloss.strip(p[1]), p[2], p[3], p[4], p[5].toInt(), p[6].toInt() / 10.0, p[7][0], p[8] == "1",
                         p.getOrElse(9) { "?" }, p.getOrNull(10)?.toIntOrNull() ?: -1, p.getOrNull(11) == "1"))
                     "clusters" -> sim.add(line.split(',').map { it.trim().toInt() }.toIntArray())
                     "links" -> if (p.size >= 7) ls.add(NetLink(p[0].toInt(), p[1].toInt(), p[2], p[3].toInt() / 99.0, p[4].toInt() / 99.0, p[5], p[6].toInt()))

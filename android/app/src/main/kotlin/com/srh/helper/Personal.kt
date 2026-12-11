@@ -21,7 +21,7 @@ import srh.games.T
 /** Load the carer's feature picks from the log into the feature set. Called when the app starts and whenever the word list reloads. */
 fun loadPersonalFacets(c: Ctx) {
     val bank = c.bank
-    Facets.setPersonal(Facets.personalFromLog(c.store.readLog()) { id -> bank.find(id)?.let { T(it.yue, it.english) to it.emoji } })
+    Facets.setPersonal(Facets.personalFromLog(c.store.readLog()) { id -> bank.find(id)?.let { T(it.yue, srh.core.Gloss.strip(it.english)) to it.emoji } })
 }
 
 private val editable = listOf(Facet.TYPE, Facet.USE, Facet.PLACE, Facet.LOOK, Facet.WITH, Facet.PART)
