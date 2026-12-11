@@ -23,7 +23,7 @@ class FItem(val id: String, val name: T, val emoji: String, val sense: String, v
     val isVerb get() = sense.startsWith("v:")
     /** Bare verb (Cantonese, English) for verbs: 煮 / cook. */
     val bare: T get() = sense.split(":").let { T(it.getOrElse(1) { name.yue }, it.getOrElse(2) { name.en }) }
-    fun cell() = Cell(emoji, name.en, name.yue, id)
+    fun cell() = Cell(Facets.glyphFix[id] ?: emoji, name.en, name.yue, id)
 }
 class FFact(val yes: Set<String>, val no: Set<String>, val maybe: Set<String>)
 
@@ -38,6 +38,14 @@ class PersonalFacts(val id: String, val name: T, val emoji: String, val picks: M
 
 object Facets {
     val terms: Map<Pair<Facet, String>, FTerm>
+    private val yueFix = mapOf((Facet.USE to "read") to "睇書")
+    /**
+     * Items whose pack picture shows another sense of the word (fish: a cooked dish, rice: the plant, lamp: a lamp not a bulb, phone: a desk
+     * phone, not a mobile). The screen shows their emoji in the feature activities until the pictures are replaced.
+     */
+    val senseClash = setOf("fish", "rice", "lamp", "phone")
+    /** Emoji that mislead (a basket for a towel): a neutral one instead. The pack picture is used whenever the screen has all pictures. */
+    internal val glyphFix = mapOf("towel" to "🛁")
     private val baseItems: List<FItem>
     private val baseFacts: Map<Pair<String, Facet>, FFact>
     private var personalItems: List<FItem> = emptyList()
@@ -58,6 +66,8 @@ object Facets {
                 "fact" -> fs[p[1] to Facet.of(p[2])] = FFact(set(p[3]), set(p[4]), set(p[5]))
             }
         }
+        // wording fixes on top of the generated data (content/src/facets.txt): spoken Cantonese
+        for ((k, yue) in yueFix) ts[k]?.let { t -> ts[k] = FTerm(t.facet, t.key, T(yue, t.text.en), t.parents) }
         terms = ts; baseItems = its; baseFacts = fs
     }
 
@@ -173,11 +183,25 @@ object Facets {
             else -> t
         }
     }
-    private fun question(f: Facet, t: T): T = when (f) {
-        Facet.TYPE -> T("佢係唔係${t.yue}？", "Is it ${t.en}?"); Facet.USE -> T("係唔係用嚟${t.yue}？", "Do you use it to ${t.en}?")
-        Facet.PLACE -> T("喺唔喺${t.yue}搵到？", "Is it found in the ${t.en}?"); Facet.LOOK -> T("佢係唔係${t.yue}？", "Is it ${t.en}?")
-        Facet.WITH -> T("佢同${t.yue}係唔係一齊？", "Does it go with ${t.en}?"); Facet.PART -> T("佢有冇${t.yue}？", "Does it have ${t.en}?")
-        else -> t
+    /** Group names that take no article in English ("Is it food?", but "Is it an animal?"). */
+    private val massType = setOf("food", "plantpart", "meat", "dairy", "clothes", "shoes_t", "furniture", "cutlery", "dishes", "stationery", "toiletries", "jewellery", "weather")
+    fun typeEn(k: String, en: String) = if (k in massType) en else (if (en.first() in "aeiou") "an " else "a ") + en
+    /** Where a place is, in English: "in the kitchen", "on a farm", "in outer space". */
+    fun placeEn(k: String, en: String) = when (k) { "farm" -> "on a farm"; "street" -> "on the street"; "tree" -> "in a tree"; "space" -> "in outer space"; else -> "in the $en" }
+    private fun lookYue(t: String) = when {
+        t.length == 1 -> "佢${t}唔${t}？"                                   // 佢甜唔甜？
+        t == "透明" -> "佢透唔透明？"
+        t.startsWith("有") -> "佢有冇${t.drop(1)}？"
+        t.endsWith("造") -> "佢係唔係${t}嘅？"
+        else -> "佢係唔係${t}？"
+    }
+    private fun question(f: Facet, k: String): T { val t = term(f, k).text
+        return when (f) {
+            Facet.TYPE -> T("佢係唔係${t.yue}？", "Is it ${typeEn(k, t.en)}?"); Facet.USE -> T("係唔係用嚟${t.yue}？", "Do you use it to ${t.en}?")
+            Facet.PLACE -> T("喺唔喺${t.yue}搵到？", "Is it found ${placeEn(k, t.en)}?"); Facet.LOOK -> T(lookYue(t.yue), "Is it ${t.en}?")
+            Facet.WITH -> T("佢係唔係同${t.yue}一齊用？", "Does it go with ${t.en}?"); Facet.PART -> T("佢有冇${t.yue}？", "Does it have ${t.en}?")
+            else -> t
+        }
     }
     private fun sfaPrompt(f: Facet, it: FItem): T { val v = it.bare
         return when (f) {
@@ -208,8 +232,7 @@ object Facets {
             val f = SEM.filter { ff -> yesDirect(x.id, ff).isNotEmpty() && no(x.id, ff).isNotEmpty() }.ifEmpty { return null }.pick(rng)
             val truth = rng.nextBoolean()
             val k = (if (truth) yesDirect(it.id, f) else no(it.id, f)).toList().pick(rng)
-            val t = term(f, k).text
-            return PickQ(Game.FEATURES, level, question(f, t), Stim.Big(it.cell()), listOf(Gen.YES, Gen.NO), listOf(if (truth) 0 else 1), item = it.id,
+            return PickQ(Game.FEATURES, level, question(f, k), Stim.Big(it.cell()), listOf(Gen.YES, Gen.NO), listOf(if (truth) 0 else 1), item = it.id,
                 why = if (truth) reason1(it, f, k, true) else reason1(it, f, k, false), hints = listOf(Hint(HintKind.REPLAY), Hint(HintKind.ANSWER)))
         }
         val (nTrue, nFalse) = when (level) { 2 -> 2 to 2; 3 -> 3 to 3; else -> 3 to 5 }
@@ -234,7 +257,7 @@ object Facets {
     private fun sentence(it: FItem, who: T, what: T?, where: T?): T {
         val v = it.bare
         val en = withArticle(who.en) + " " + third(v.en) + (what?.let { " " + withArticle(it.en) } ?: "") + (if (what == null && where != null) " in the ${where.en}" else "") + "."
-        val yue = who.yue + (if (what == null && where != null) "喺${where.yue}${it.name.yue}" else v.yue + (what?.yue ?: ""))
+        val yue = (if (who.yue == "人") "有個人" else who.yue) + (if (what == null && where != null) "喺${where.yue}${it.name.yue}" else v.yue + (what?.yue ?: ""))
         return T(yue, en.replaceFirstChar { c -> c.uppercase() })
     }
     /** Who, what and where for the sentence step: the first true agent, plus a true object (or, with none, a true place). */
@@ -284,7 +307,8 @@ object Facets {
         }
         val it = st.item!!; val g = if (verbs) Game.VERBS else Game.DESCRIBE_IT
         val stepNo = st.step++
-        val web = Stim.Web(it.cell(), emptyList())
+        // the name is not shown before the naming step
+        val web = Stim.Web(it.cell(), emptyList(), label = false)
         if (verbs && stepNo == st.steps.size + 1) return sentenceStep(it, level, rng)
         if (stepNo == st.steps.size) {
             // the name (or for verbs: the action) last
@@ -408,7 +432,8 @@ object Facets {
     fun missing(level: Int, rng: Random, ctx: FacetCtx): PickQ? {
         val pool = nouns(ctx)
         val yue = ctx.lang == Lang.YUE
-        val words = items.map { if (yue) it.name.yue else it.name.en.uppercase() }.toSet()
+        // a wrong choice must not make another word: one in the set, or (English) any common word (CUP with T would spell CUT)
+        val words = items.map { if (yue) it.name.yue else it.name.en.uppercase() }.toSet() + (if (yue) emptySet() else CommonWords.en)
         val cand = pool.filter { val w = if (yue) it.name.yue else it.name.en; if (yue) w.length >= 2 else w.length in 3..(if (level <= 2) 4 else 8) && w.all { c -> c.isLetter() } }.ifEmpty { return null }
         val it = cand.pick(rng)
         val w = if (yue) it.name.yue else it.name.en.uppercase()
@@ -445,11 +470,11 @@ object Facets {
     /** Hints for naming (Say it): a use and a place line, and two close words to choose from with the target. Null if the word is not in the set. */
     fun namingHints(conceptId: String, lang: Lang, rng: Random = Random(conceptId.hashCode())): srh.core.CueContent? {
         val it = item(conceptId) ?: return null
-        fun pick(f: Facet) = yesDirect(it.id, f).firstOrNull()?.let { term(f, it).text.of(lang) }
+        fun pick(f: Facet) = yesDirect(it.id, f).firstOrNull()?.let { k -> if (f == Facet.PLACE && lang == Lang.EN) placeEn(k, term(f, k).text.en) else term(f, k).text.of(lang) }
         val sibs = items.filter { o -> o !== it && !o.isVerb && (yes(o.id, Facet.TYPE) intersect yesDirect(it.id, Facet.TYPE)).isNotEmpty() }.shuffled(rng)
         val near = sibs.take(1) + items.filter { o -> o !== it && !o.isVerb && o !in sibs }.shuffled(rng).take(1)
         return srh.core.CueContent(pick(Facet.USE)?.let { if (lang == Lang.YUE) "用嚟$it" else "used to $it" },
-            pick(Facet.PLACE)?.let { if (lang == Lang.YUE) "喺${it}搵到" else "found in the $it" },
+            pick(Facet.PLACE)?.let { if (lang == Lang.YUE) "喺${it}搵到" else "found $it" },
             (near.map { it.name.of(lang) } + it.name.of(lang)).shuffled(rng))
     }
 }

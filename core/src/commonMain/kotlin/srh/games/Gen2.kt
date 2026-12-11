@@ -37,6 +37,10 @@ object DateMath {
     fun nextWeekday(t: Today, dow: Int): Today = addDays(t, ((dow - t.dow + 6) % 7) + 1)
     /** 0 winter, 1 spring, 2 summer, 3 autumn (northern hemisphere, the UK). */
     fun season(month: Int): Int = when (month) { 12, 1, 2 -> 0; 3, 4, 5 -> 1; 6, 7, 8 -> 2; else -> 3 }
+    /** Hong Kong seasons as people there say them: summer runs from May to September, autumn is October and November. */
+    fun seasonHK(month: Int): Int = when (month) { 12, 1, 2 -> 0; 3, 4 -> 1; in 5..9 -> 2; else -> 3 }
+    /** Monday of the week after [t]'s week. */
+    fun nextWeekMonday(t: Today): Today = addDays(t, 7 - t.dow)
 }
 
 /** Generated, parameterised content for orientation, number work and short stories, so it does not run out. */
@@ -53,13 +57,16 @@ object Gen2 {
     private val monthEn = listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
     private val monthYue = listOf("一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月")
     private val seasonCells = listOf(cell("❄️", "winter", "冬天"), cell("🌸", "spring", "春天"), cell("☀️", "summer", "夏天"), cell("🍂", "autumn", "秋天"))
+    // Hong Kong winter is cool, not snowy: a wind picture, never snow
+    private val seasonCellsHK = listOf(cell("🌬️", "winter", "冬天")) + seasonCells.drop(1)
     fun weekday(i: Int) = cell("", dayEn[i], dayYue[i])
     fun month(m: Int) = cell("", monthEn[m - 1], monthYue[m - 1])
     fun year(y: Int) = cell("", "$y", "${y}年")
     fun date(t: Today) = cell("", "${t.day} ${monthEn[t.month - 1]}", "${t.month}月${t.day}號")
     fun number(n: Int) = cell("$n", "$n", "$n")
 
-    fun orient(level: Int, rng: Random, t: Today): PickQ {
+    /** [hk]: Hong Kong seasons (the currency setting stands for where the person lives). */
+    fun orient(level: Int, rng: Random, t: Today, hk: Boolean = true): PickQ {
         val kind = when (level) {
             1 -> listOf("day", "month"); 2 -> listOf("day", "month", "season"); 3 -> listOf("yesterday", "tomorrow", "year", "season")
             4 -> listOf("date", "after", "before"); 5 -> listOf("nextDay", "daysUntil", "date"); else -> listOf("inDays", "inDaysDow", "agoDate")
@@ -70,16 +77,17 @@ object Gen2 {
         return when (kind) {
             "day" -> q(T("今日係星期幾？", "What day is it today?"), weekday(t.dow), days)
             "month" -> q(T("而家係幾月？", "What month is it?"), month(t.month), (1..12).map { month(it) })
-            "season" -> q(T("而家係邊個季節？", "What season is it?"), seasonCells[DateMath.season(t.month)], seasonCells)
+            "season" -> { val cells = if (hk) seasonCellsHK else seasonCells; q(T("而家係邊個季節？", "What season is it?"), cells[if (hk) DateMath.seasonHK(t.month) else DateMath.season(t.month)], cells) }
             "year" -> q(T("今年係邊一年？", "What year is it?"), year(t.year), listOf(year(t.year - 1), year(t.year + 1), year(t.year - 2), year(t.year + 2)))
             "yesterday" -> q(T("尋日係星期幾？", "What day was yesterday?"), weekday((t.dow + 6) % 7), days)
             "tomorrow" -> q(T("聽日係星期幾？", "What day is tomorrow?"), weekday((t.dow + 1) % 7), days)
             "date" -> q(T("今日係幾多號？", "What is today's date?"), date(t), listOf(-1, 1, -10, 10, 7, -7, 30).map { date(DateMath.addDays(t, it)) })
             "after" -> { val d = rng.nextInt(7); q(T("${dayYue[d]}之後係星期幾？", "What day comes after ${dayEn[d]}?"), weekday((d + 1) % 7), days) }
             "before" -> { val d = rng.nextInt(7); q(T("${dayYue[d]}之前係星期幾？", "What day comes before ${dayEn[d]}?"), weekday((d + 6) % 7), days) }
-            "nextDay" -> { val d = rng.nextInt(7); val target = DateMath.nextWeekday(t, d)
-                q(T("下個${dayYue[d]}係幾多號？", "What is the date of next ${dayEn[d]}?"), date(target), listOf(-7, 7, 1, -1, 14).map { date(DateMath.addDays(target, it)) }) }
-            "daysUntil" -> { val d = rng.nextInt(7); val k = DateMath.nextWeekday(t, d).days - t.days
+            // 下個星期五 is the Friday of next week (not the coming Friday, which may be this week): asked that way in both languages
+            "nextDay" -> { val d = rng.nextInt(7); val target = DateMath.addDays(DateMath.nextWeekMonday(t), d)
+                q(T("下個${dayYue[d]}係幾多號？", "What is the date on ${dayEn[d]} next week?"), date(target), listOf(-7, 7, 1, -1, 14).map { date(DateMath.addDays(target, it)) }) }
+            "daysUntil" -> { val d = (0..6).filter { it != t.dow }.pick(rng); val k = DateMath.nextWeekday(t, d).days - t.days
                 q(T("仲有幾多日到${dayYue[d]}？", "How many days until ${dayEn[d]}?"), number(k.toInt()), listOf(-1, 1, 2, -2, 7).map { number((k + it).toInt()).takeIf { c -> c.glyph.toInt() > 0 } ?: number(k.toInt() + 3) }) }
             "inDays" -> { val k = listOf(3, 5, 7, 10, 14, 21).pick(rng); val target = DateMath.addDays(t, k)
                 q(T("${k}日之後係幾多號？", "What will the date be in $k days?"), date(target), listOf(-1, 1, -7, 7, 10, -10).map { date(DateMath.addDays(target, it)) }) }
@@ -92,7 +100,7 @@ object Gen2 {
 
     // ---------------------------------------------------------------- numbers
     private val countThings = listOf("🍎", "⭐", "🐟", "🔑", "☕", "🍌")
-    fun calc(level: Int, rng: Random): PickQ {
+    fun calc(level: Int, rng: Random, cur: Currency = Currency.HKD): PickQ {
         val n = when (level) { 1 -> 3; 2 -> 3; 3 -> 4; else -> 4 }
         fun opts(right: Int, near: List<Int>): Pair<List<Cell>, List<Int>> = uniq(number(right), near.filter { it >= 0 }.map { number(it) } + (1..9).map { number(right + it) }, n, rng)
         fun build(prompt: T, stim: Stim, right: Int, near: List<Int>): PickQ { val (o, a) = opts(right, near); return PickQ(Game.CALC, level, prompt, stim, o, a, labels = false) }
@@ -100,7 +108,8 @@ object Gen2 {
         when (level) {
             1 -> { val k = 1 + rng.nextInt(5); val g = countThings.pick(rng); return build(T("有幾多個？", "How many?"), Stim.Row(List(k) { cell(g, "", "") }), k, listOf(k - 1, k + 1, k + 2)) }
             2 -> { val a = 1 + rng.nextInt(5); val b = 1 + rng.nextInt(5); val g = countThings.pick(rng)
-                return build(T("一共有幾多個？", "How many altogether?"), Stim.Row(List(a) { cell(g, "", "") } + listOf(cell("+", "", "")) + List(b) { cell(g, "", "") }), a + b, listOf(a + b - 1, a + b + 1, a, b)) }
+                // each group on its own row, so a row never splits a group
+                return build(T("一共有幾多個？", "How many altogether?"), Stim.Rows(listOf(List(a) { cell(g, "", "") }, listOf(cell("+", "", "")), List(b) { cell(g, "", "") })), a + b, listOf(a + b - 1, a + b + 1, a, b)) }
             3 -> { val a = 2 + rng.nextInt(12); val b = 1 + rng.nextInt(minOf(a, 9)); val add = rng.nextBoolean()
                 val r = if (add) a + b else a - b; return build(ask, Stim.Big(cell(if (add) "$a + $b" else "$a − $b", "", "")), r, listOf(r - 1, r + 1, if (add) a - b else a + b)) }
             4 -> { val add = rng.nextBoolean(); val a = 10 + rng.nextInt(80); val b = 1 + rng.nextInt(9)
@@ -114,7 +123,9 @@ object Gen2 {
                 0 -> { val a = 3 + rng.nextInt(8); val b = 2 + rng.nextInt(8); val g = listOf("apples" to "個蘋果", "eggs" to "隻蛋", "cups" to "隻杯").pick(rng)
                     build(T("你有${a}${g.second}，再買${b}${g.second}。而家有幾多？", "You have $a ${g.first} and buy $b more. How many now?"), Stim.None, a + b, listOf(a + b - 1, a + b + 1, a - b, b)) }
                 1 -> { val cost = 10 + rng.nextInt(40); val pay = listOf(50, 100).first { it > cost }; val r = pay - cost
-                    build(T("你俾$${pay}，要$${cost}。找返幾多錢？", "You pay \$$pay for something that costs \$$cost. How much change?"), Stim.None, r, listOf(r + 10, r - 10, r + 5, r - 5)) }
+                    fun m(v: Int) = Gen.fmt(cur, v * 100)
+                    val (o, a) = uniq(cell(m(r), m(r), m(r)), listOf(r + 10, r - 10, r + 5, r - 5, r + 1, r - 1, r + 2).filter { it > 0 }.map { cell(m(it), m(it), m(it)) }, n, rng)
+                    PickQ(Game.CALC, level, T("一樣嘢要${m(cost)}，你畀${m(pay)}，要找返幾多錢？", "Something costs ${m(cost)} and you pay ${m(pay)}. How much change?"), Stim.None, o, a, labels = false) }
                 2 -> { val a = 3 + rng.nextInt(8); val b = 3 + rng.nextInt(8); val r = a * b
                     build(T("$a 包，每包 $b 個。一共幾多個？", "$a bags with $b in each. How many altogether?"), Stim.None, r, listOf(r + a, r - b, a + b, r + 10)) }
                 else -> { val b = 2 + rng.nextInt(8); val r = 2 + rng.nextInt(8); val a = b * r
@@ -128,7 +139,7 @@ object Gen2 {
     class Act(val key: String, val verbEn: String, val pastEn: String, val yue: String, val objects: List<Cell>, val places: List<Cell>)
     private fun c(g: String, en: String, yue: String) = Cell(g, en, yue, "")
     val people = listOf(Person("👩", "woman", "個女人"), Person("👨", "man", "個男人"), Person("👧", "girl", "個女仔"), Person("👦", "boy", "個男仔"), Person("👵", "grandma", "婆婆"), Person("👴", "grandpa", "公公"))
-    private val kitchen = c("🍳", "kitchen", "廚房"); private val bedroom = c("🛌", "bedroom", "睡房"); private val garden = c("🌷", "garden", "花園"); private val shop = c("🏪", "shop", "商店")
+    private val kitchen = c("🍳", "kitchen", "廚房"); private val bedroom = c("🛌", "bedroom", "睡房"); private val garden = c("🌷", "garden", "花園"); private val shop = c("🏪", "shop", "舖頭")
     private val bathroom = c("🚿", "bathroom", "浴室"); private val hospital = c("🏥", "hospital", "醫院")
     val places = listOf(kitchen, bedroom, garden, shop, bathroom, hospital)
     private val foods = listOf(c("🍎", "an apple", "蘋果"), c("🍞", "some bread", "麵包"), c("🥚", "an egg", "隻蛋"), c("🍌", "a banana", "香蕉"), c("🍚", "some rice", "飯"))
@@ -160,6 +171,8 @@ object Gen2 {
         }
     }
     private fun personCell(p: Person) = Cell(p.glyph, p.en, p.yue)
+    /** What someone did, as a choice: "ate an apple" / 食咗蘋果. */
+    private fun deed(s: Scene) = Cell(s.obj.glyph, "${s.act.pastEn} ${s.obj.en}", "${s.act.yue}${s.obj.yue}")
     private fun joinT(l: List<T>) = T(l.joinToString("") { it.yue }, l.joinToString(" ") { it.en })
 
     fun story(level: Int, rng: Random): PickQ {
@@ -168,11 +181,21 @@ object Gen2 {
         val s = sc.pick(rng); val n = when (level) { 1 -> 2; 2 -> 3; else -> 4 }
         val kinds = buildList { add("what"); add("where"); if (sc.map { it.who }.toSet().size > 1) add("who"); if (sc.size >= 2 && sc.map { it.who }.toSet().size == 1) add("first"); if (level >= 3) add("yesno") }
         val prompt: T; val right: Cell; val wrong: List<Cell>; var yesno: Boolean? = null
+        // a wrong option is never something the story also supports (the woman may have eaten twice)
         when (kinds.pick(rng)) {
-            "what" -> { prompt = T("${s.who.yue}${s.act.yue}啲乜？", "What did the ${s.who.en} ${s.act.verbEn}?".replace("eat?", "eat?")); right = s.obj; wrong = s.act.objects }
-            "where" -> { prompt = T("${s.who.yue}喺邊度${s.act.yue}${s.obj.yue}？", "Where did the ${s.who.en} ${s.act.verbEn} ${s.obj.en}?"); right = s.place; wrong = places }
-            "who" -> { prompt = T("邊個喺${s.place.yue}${s.act.yue}${s.obj.yue}？", "Who ${s.act.pastEn} ${s.obj.en} in the ${s.place.en}?"); right = personCell(s.who); wrong = people.map { personCell(it) } }
-            "first" -> { val f = sc[0]; prompt = T("${f.who.yue}最先做咗啲乜？", "What did the ${f.who.en} do first?"); right = f.obj; wrong = sc.drop(1).map { it.obj } + f.act.objects }
+            "what" -> { prompt = T("${s.who.yue}${s.act.yue}啲乜？", "What did the ${s.who.en} ${s.act.verbEn}?"); right = s.obj
+                // the same kind of thing first (other foods for "eat"); never anything this person did with this action in the story
+                val free = { o: Cell -> sc.none { it.who == s.who && it.act == s.act && it.obj == o } && o != s.obj }
+                wrong = s.act.objects.filter(free).distinct().shuffled(rng).take(n - 1).let { w -> w + acts.flatMap { it.objects }.filter(free).distinct().filter { it !in w }.shuffled(rng) }.take(n - 1) }
+            "where" -> { prompt = T("${s.who.yue}喺邊度${s.act.yue}${s.obj.yue}？", "Where did the ${s.who.en} ${s.act.verbEn} ${s.obj.en}?"); right = s.place
+                wrong = places.filter { p -> sc.none { it.who == s.who && it.act == s.act && it.obj == s.obj && it.place == p } } }
+            "who" -> { prompt = T("邊個喺${s.place.yue}${s.act.yue}${s.obj.yue}？", "Who ${s.act.pastEn} ${s.obj.en} in the ${s.place.en}?"); right = personCell(s.who)
+                wrong = people.filter { p -> sc.none { it.who == p && it.act == s.act && it.obj == s.obj && it.place == s.place } }.map { personCell(it) } }
+            "first" -> { val f = sc[0]
+                // the choices are things she did (or might have done), never bare objects
+                prompt = T("${f.who.yue}最先做咗啲乜？", "What did the ${f.who.en} do first?"); right = deed(f)
+                val later = sc.drop(1).map { deed(it) }.filter { it != right }
+                wrong = later + acts.flatMap { a -> a.objects.map { o -> deed(Scene(f.who, a, o, a.places[0])) } }.filter { d -> sc.none { deed(it) == d } }.shuffled(rng) }
             else -> { val truth = rng.nextBoolean(); yesno = truth
                 val shown = if (truth) s.place else places.filter { p -> p != s.place && sc.none { o -> o.who == s.who && o.act == s.act && o.obj == s.obj && o.place == p } }.pick(rng)
                 prompt = T("${s.who.yue}喺${shown.yue}${s.act.yue}${s.obj.yue}，係咪？", "Did the ${s.who.en} ${s.act.verbEn} ${s.obj.en} in the ${shown.en}?"); right = if (truth) Gen.YES else Gen.NO; wrong = listOf(Gen.YES, Gen.NO) }
@@ -201,13 +224,13 @@ class DescribeEngine(
     override val finished get() = stopped || (asked >= total && scenes.isEmpty())
     init { deal() }
     private fun deal() { scenes = Gen2.scenes(minOf(level, 4).let { if (it <= 1) 1 else it - 1 }.coerceAtLeast(1), rng); hints = 0; shownAt = clock() }
-    /** Level 1 to 2 show the pictures, 3+ describe two or three events in order. */
-    val showPictures get() = level <= 3
+    /** The opening instruction, said when a scene appears. Past tense, like the model sentence (食咗 / ate). */
+    val instruction get() = T("講吓發生咗咩事", "Tell me what happened")
 
     /** The feature prompts for the first scene, in ladder order. */
     val prompts: List<T> get() = scenes.firstOrNull()?.let { s -> listOf(
-        T("邊個？", "Who is it?"), T("佢做緊乜嘢？", "What are they doing?"),
-        T("${s.act.yue.removeSuffix("咗")}乜嘢？", "What do they ${s.act.verbEn}?"), T("喺邊度？", "Where are they?"),
+        T("邊個？", "Who is it?"), T("佢做咗乜嘢？", "What did they do?"),
+        T("佢${s.act.yue}乜嘢？", "What did they ${s.act.verbEn}?"), T("喺邊度？", "Where were they?"),
         T("而家用一句講晒佢。", "Now say it all in one sentence.")) }.orEmpty()
     /** Steps after the prompts: 1 the words (who, what, where), 2 the whole sentence. */
     val reveals get() = (hints - prompts.size).coerceAtLeast(0)

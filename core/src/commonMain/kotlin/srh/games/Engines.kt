@@ -70,15 +70,26 @@ class PickEngine(
     var reveal: List<Int>? = null; private set
     override val finished get() = stopped || (asked >= total && cur == null && reveal == null)
 
+    /** True when no question could be made at all (for example no words in this language): the screen says so kindly instead of crashing. */
+    var unavailable = false; private set
+    private fun draw(): PickQ? {
+        repeat(4) { runCatching { return Gen.make(game, level, rng, currency, web, people, today, pack, fx).let { if (gentle) Gen.gentle(it, rng) else it } } }
+        // nothing at this level: try the easier levels before giving up
+        for (l in level - 1 downTo 1) runCatching { return Gen.make(game, l, rng, currency, web, people, today, pack, fx).let { if (gentle) Gen.gentle(it, rng) else it } }
+        return null
+    }
+
     fun current(): PickQ? {
         if (finished) return null
         cur?.let { return it }
-        var q = Gen.make(game, level, rng, currency, web, people, today, pack, fx).let { if (gentle) Gen.gentle(it, rng) else it }; var tries = 0
-        // multi-step describing keeps one item across several questions, so it is never re-drawn for variety
-        while (game != Game.DESCRIBE_IT && game != Game.VERBS && tries++ < 6 && sig(q) in recent) q = Gen.make(game, level, rng, currency, web, people, today, pack, fx).let { if (gentle) Gen.gentle(it, rng) else it }
+        var q = draw() ?: run { unavailable = asked == 0; stop(); return null }
+        var tries = 0
+        // multi-step describing and word webs keep one item across several questions, so they are never re-drawn for variety (a re-draw would skip a step)
+        while (game != Game.DESCRIBE_IT && game != Game.VERBS && game != Game.WEB && tries++ < 6 && sig(q) in recent) q = draw() ?: break
         recent.addLast(sig(q)); if (recent.size > 4) recent.removeFirst()
-        cur = q; step = 0; done.clear(); shownAt = clock(); hidden.clear(); lit.clear(); clue = null; hintStep = 0
-        if (mostToLeast) repeat(fadeFrom.coerceAtMost(ladder.size - 1)) { hint() }
+        cur = q; step = 0; done.clear(); shownAt = clock(); hidden.clear(); lit.clear(); clue = null; hintStep = 0; helped = 0; heavyUsed = false; pre = 0
+        // most-to-least: start helped. These steps are not the person's request, so they never count as help; a replay is skipped (the question is read out anyway).
+        if (mostToLeast && q.spoken == null) { while (pre < fadeFrom && hintStep < ladder.size - 1) { if (step(preApplied = true) == null) break; pre++ } }
         return q
     }
 
@@ -99,24 +110,39 @@ class PickEngine(
     /** Text of the last clue or count hint, to show. */
     var clue: T? = null; private set
     private var fadeFrom = if (mostToLeast) 2 else 0
+    /** Hints the person (or carer) asked for that did something; pre-applied most-to-least steps are not counted. */
+    private var helped = 0
+    private var heavyUsed = false
+    private var pre = 0
     /** Next step of the ladder; returns it so the screen can replay audio etc. ANSWER reveals (logged as helped, not as a success). */
-    fun hint(): Hint? {
-        val q = current() ?: return null
-        if (reveal != null || hintStep >= ladder.size) return null
-        val h = ladder[hintStep++]
-        val wrong = q.options.indices.filter { it !in q.answer && it !in hidden }
-        when (h.kind) {
-            HintKind.CLUE, HintKind.COUNT -> clue = h.text
-            HintKind.FEWER -> hidden += wrong.shuffled(rng).take(wrong.size / 2)
-            HintKind.SHOW_ONE -> q.answer.firstOrNull { it !in done && it !in lit }?.let { lit += it }
-            HintKind.HIGHLIGHT -> lit += q.answer.filter { it !in done }
-            HintKind.ANSWER -> { result(false, clock() - shownAt, ",\"steps\":${q.answer.size},\"fewer\":${hidden.size}", hints = hintStep, heavyHelp = true); reveal = q.answer; fadeFrom = (fadeFrom + 1).coerceAtMost(ladder.size - 1) }
-            HintKind.REPLAY -> {}
+    fun hint(): Hint? { current() ?: return null; return step(preApplied = false) }
+    private fun step(preApplied: Boolean): Hint? {
+        val q = cur ?: return null
+        if (reveal != null) return null
+        while (hintStep < ladder.size) {
+            val h = ladder[hintStep++]
+            val wrong = q.options.indices.filter { it !in q.answer && it !in hidden }
+            when (h.kind) {
+                HintKind.CLUE, HintKind.COUNT -> clue = h.text
+                // taking away choices only helps when there are at least two wrong ones left; otherwise skip the step (it would do nothing but count)
+                HintKind.FEWER -> if (wrong.size < 2) continue else hidden += wrong.shuffled(rng).take(wrong.size / 2)
+                HintKind.SHOW_ONE -> q.answer.firstOrNull { it !in done && it !in lit }?.let { lit += it }
+                HintKind.HIGHLIGHT -> lit += q.answer.filter { it !in done }
+                HintKind.ANSWER -> {
+                    if (preApplied) { hintStep--; return null }
+                    helped++; heavyUsed = true
+                    result(false, clock() - shownAt, ",\"steps\":${q.answer.size},\"fewer\":${hidden.size},\"prehints\":$pre", hints = helped, heavyHelp = true); reveal = q.answer; fadeFrom = (fadeFrom + 1).coerceAtMost(ladder.size - 1)
+                    return h
+                }
+                HintKind.REPLAY -> if (preApplied) continue
+            }
+            if (!preApplied) { helped++; if (h.kind in HEAVY) heavyUsed = true }
+            return h
         }
-        return h
+        return null
     }
-    /** Help counts as heavy when one of the last two steps was used. */
-    private fun heavy() = hintStep >= ladder.size - 2 && hintStep > 0
+    /** Help counts as heavy when it pointed at the answer (lit it, showed one, or gave it), whatever its place on the ladder. */
+    private val HEAVY = setOf(HintKind.HIGHLIGHT, HintKind.SHOW_ONE, HintKind.ANSWER)
     private fun sig(q: PickQ) = q.prompt.en + "|" + q.options.joinToString("") { it.glyph + it.en }
 
     fun answer(i: Int): Tap {
@@ -126,33 +152,43 @@ class PickEngine(
         if (hit) {
             done += i; step++
             if (step == q.answer.size) {
-                result(true, clock() - shownAt, ",\"steps\":${q.answer.size},\"fewer\":${hidden.size}" + (if (q.item.isNotEmpty()) ",\"item\":\"${esc(q.item)}\"" else ""), hints = hintStep, heavyHelp = heavy())
-                if (mostToLeast && fadeFrom > 0 && hintStep <= fadeFrom) fadeFrom--
+                result(true, clock() - shownAt, ",\"steps\":${q.answer.size},\"fewer\":${hidden.size},\"prehints\":$pre" + (if (q.item.isNotEmpty()) ",\"item\":\"${esc(q.item)}\"" else ""), hints = helped, heavyHelp = heavyUsed)
+                if (mostToLeast && fadeFrom > 0 && helped == 0) fadeFrom--
                 return Tap.RIGHT
             }
             return Tap.STEP
         }
         lastWrong = i
-        result(false, clock() - shownAt, ",\"steps\":${q.answer.size},\"fewer\":${hidden.size}" + (if (q.item.isNotEmpty()) ",\"item\":\"${esc(q.item)}\"" else ""), hints = hintStep)
+        result(false, clock() - shownAt, ",\"steps\":${q.answer.size},\"fewer\":${hidden.size},\"prehints\":$pre" + (if (q.item.isNotEmpty()) ",\"item\":\"${esc(q.item)}\"" else ""), hints = helped)
         if (mostToLeast) fadeFrom = (fadeFrom + 1).coerceAtMost(ladder.size - 1)
         reveal = q.answer; return Tap.MISS
     }
     /** The option tapped by mistake, for its explanation. */
     var lastWrong: Int? = null; private set
-    /** Production tier: the person said it; [rating] is GOT, NEAR or NOT. Counts toward the session length only. */
+    /**
+     * Production tier: the person said it; [rating] is GOT, NEAR or NOT (self or carer). Logged as a rating. A NOT also counts as a miss for the
+     * level, so a spoken-only level can ease when it is too hard; GOT and NEAR never raise it (they are not checked by the app).
+     */
     fun rate(rating: String, rater: String) {
         val q = current() ?: return
-        rated(rating, rater, if (q.spoken != null) "say" else "why"); asked++
+        rated(rating, rater, if (q.spoken != null) "say" else "why")
+        if (rating.startsWith("NOT")) result(false, clock() - shownAt, ",\"rated\":true" + (if (q.item.isNotEmpty()) ",\"item\":\"${esc(q.item)}\"" else "")) else asked++
         cur = null; reveal = null; step = 0; done.clear(); lastWrong = null
     }
     /** After a question with a "say why" or "name more" step, the screen calls this instead of [next] (the result is already logged). */
     fun finishRated(rating: String, rater: String) { rated(rating, rater, "why"); next() }
     /** True when the question was answered correctly and the screen can move on. */
-    val answeredRight get() = cur != null && done.size == cur!!.answer.size
+    val answeredRight get() = cur.let { it != null && it.answer.isNotEmpty() && done.size == it.answer.size }
     fun next() { cur = null; reveal = null; step = 0; done.clear(); lastWrong = null }
 }
 
-class OrderQ(val title: T, val hero: String, val tokens: List<Cell>, val say: T = title)
+/**
+ * One order question. [tokens] in the main right order; [alts] other orders that are just as right (今日我喺屋企 / 我今日喺屋企), each a
+ * rearrangement of the same tiles. [pictures] false shows the tiles as words only (the hardest routine level).
+ */
+class OrderQ(val title: T, val hero: String, val tokens: List<Cell>, val say: T = title, val alts: List<List<Cell>> = emptyList(), val pictures: Boolean = true) {
+    val orders: List<List<Cell>> get() = listOf(tokens) + alts.filter { it.size == tokens.size && it.groupingBy { c -> c }.eachCount() == tokens.groupingBy { c -> c }.eachCount() }
+}
 
 /** Put tiles in order: daily routines and sentences. A wrong tile just springs back; "show me" lights the next one. */
 class OrderEngine(
@@ -165,16 +201,19 @@ class OrderEngine(
     private var shownAt = clock()
     private var slips = 0
     private var last: String? = null
+    /** Token indexes in the order the person placed them. Equal tiles (the same character twice) are interchangeable. */
     val placed = mutableListOf<Int>()
+    /** True right after a tile that did not fit, so the screen can say "try another" gently. Cleared by the next right tile. */
+    var slipped = false; private set
     override val finished get() = stopped || (asked >= total && cur == null)
 
     fun current(): OrderQ? {
         if (finished) return null
         cur?.let { return it }
         val q = make()
-        cur = q; placed.clear(); slips = 0; shownAt = clock()
+        cur = q; placed.clear(); slips = 0; slipped = false; shownAt = clock()
         var order = q.tokens.indices.shuffled(rng); var t = 0
-        while (t++ < 20 && order == q.tokens.indices.toList()) order = q.tokens.indices.shuffled(rng)
+        while (t++ < 20 && q.orders.any { o -> order.map { q.tokens[it] } == o }) order = q.tokens.indices.shuffled(rng)
         shown = order
         return q
     }
@@ -187,34 +226,45 @@ class OrderEngine(
             val pool = Content.routines.filter { it.key != last }
             val r = (pool.filter { it.steps.size == want }.ifEmpty { pool.filter { it.steps.size <= want }.ifEmpty { pool } }).pick(rng)
             last = r.key
-            return OrderQ(T("${r.title.yue}：排好步驟", "${r.title.en}: put the steps in order"), r.hero, r.steps)
+            // said when it is done: the steps in order, not the title again
+            val steps = T(r.steps.joinToString("，") { it.yue }, r.steps.joinToString(", ") { it.en }.replaceFirstChar { it.uppercase() } + ".")
+            return OrderQ(T("${r.title.yue}：排好步驟", "${r.title.en}: put the steps in order"), r.hero, r.steps, steps, pictures = level < 4)
         }
         val own = Content.sentences + (pack?.buildable(level.coerceAtMost(4), lang) ?: emptyList())
         val pool = own.filter { it.level == level }.ifEmpty { own.filter { it.level <= level } }.filter { it.hero != last || it.hero == "💬" }.ifEmpty { own }
         val s = pool.pick(rng); last = s.hero
-        val toks = (if (lang == Lang.YUE) s.yue else s.en).map { Cell("", it, it) }
-        return OrderQ(T("砌好個句子", "Build the sentence"), s.hero, toks, T(s.yue.joinToString(""), s.en.joinToString(" ")))
+        val yue = lang == Lang.YUE
+        val toks = (if (yue) s.yue else s.en).map { Cell("", it, it) }
+        // other right orders, matched to the tiles ignoring capitals ("Today I am at home" uses the tile "today")
+        val alts = (if (yue) s.altYue else s.altEn).mapNotNull { o -> val left = toks.toMutableList(); o.map { w -> left.removeAt(left.indexOfFirst { it.en.equals(w, ignoreCase = true) }.takeIf { it >= 0 } ?: return@mapNotNull null) } }
+        return OrderQ(T("砌好個句子", "Build the sentence"), s.hero, toks, T(s.yue.joinToString(""), s.en.joinToString(" ")), alts)
     }
 
     val complete get() = cur != null && placed.size == cur!!.tokens.size
-    /** Tap the tile at screen position [pos]. Returns true if it was the next right one (and is now placed). */
+    /** Accepted orders that still fit what is placed so far. */
+    private fun fitting(q: OrderQ): List<List<Cell>> { val sofar = placed.map { q.tokens[it] }; return q.orders.filter { it.take(sofar.size) == sofar } }
+    /** Tap the tile at screen position [pos]. Returns true if it fits next (and is now placed): any tile with the same word counts. */
     fun tap(pos: Int): Boolean {
         val q = current() ?: return false
         if (complete) return false
         val tok = shown[pos]
         if (tok in placed) return false
-        if (tok == placed.size) {
-            placed += tok
+        if (fitting(q).any { it[placed.size] == q.tokens[tok] }) {
+            placed += tok; slipped = false
             if (complete) { result(slips <= 1, clock() - shownAt, ",\"slips\":$slips"); }
             return true
         }
-        slips++
+        slips++; slipped = true
         return false
     }
     fun undo() { if (placed.isNotEmpty() && !complete) placed.removeLast() }
-    /** Screen position of the tile that goes next. */
-    fun hint(): Int? { current(); if (complete) return null; slips++; return shown.indexOf(placed.size) }
-    fun next() { cur = null; placed.clear() }
+    /** Screen position of a tile that goes next. */
+    fun hint(): Int? {
+        val q = current() ?: return null; if (complete) return null; slips++
+        val want = fitting(q).firstOrNull()?.get(placed.size) ?: return null
+        return shown.indices.firstOrNull { p -> shown[p] !in placed && q.tokens[shown[p]] == want }
+    }
+    fun next() { cur = null; placed.clear(); slipped = false }
 }
 
 /** Memory pairs: turn over two cards at a time. Mismatches turn back; the count of turns only steers the level. */
@@ -229,7 +279,11 @@ class PairsEngine(
     private var turns = 0
     private var startedAt = clock()
     val pairs get() = when (level) { 1 -> 3; 2 -> 4; 3 -> 6; 4 -> 8; 5 -> 10; else -> 12 }
-    val cols get() = if (cards.size <= 6) 3 else 4
+    /** Columns: 3 for six cards, 4 up to sixteen, 5 beyond, so even twelve pairs fit a small phone without clipping. */
+    val cols get() = if (cards.size <= 6) 3 else if (cards.size <= 16) 4 else 5
+    /** Pictures that are hard to tell apart at a glance; a round never deals two from the same set. */
+    private val lookAlike = listOf(setOf("train", "station", "bus"), setOf("hospital", "school", "house"), setOf("fire", "firetruck"), setOf("plate", "bowl"),
+        setOf("sun", "star"), setOf("tree", "leaf", "flower"), setOf("orange", "apple"), setOf("car", "ambulance", "firetruck"))
     /** At the lowest level the cards are shown for a moment first, so the first minute is a win. */
     val peekFirst get() = level == 1
     private var roundsDone = 0
@@ -237,7 +291,11 @@ class PairsEngine(
     init { deal() }
 
     private fun deal() {
-        val pool = Content.words.values.filter { !it.key.startsWith("a_") && !it.key.startsWith("p_") }.shuffled(rng).take(pairs)
+        val pool = mutableListOf<Cell>()
+        for (w in Content.words.values.filter { !it.key.startsWith("a_") && !it.key.startsWith("p_") }.shuffled(rng)) {
+            if (pool.size == pairs) break
+            if (pool.none { p -> lookAlike.any { p.key in it && w.key in it } }) pool += w
+        }
         cards = (pool + pool).shuffled(rng); faceUp.clear(); matched.clear(); first = -1; turns = 0; startedAt = clock()
     }
     val roundComplete get() = matched.size == cards.size
@@ -274,7 +332,7 @@ class ScanEngine(
     class Kit(val target: String, val easy: List<String>, val similar: List<String>)
     private val sets = listOf(
         Kit("🍎", listOf("🐟", "🚗", "⭐", "🔑", "🐱"), listOf("🍅", "🍒", "🍓", "🌶️")),
-        Kit("⭐", listOf("🐱", "🍞", "🚌", "🔑"), listOf("🌙", "☀️", "🔶", "✨")),
+        Kit("⭐", listOf("🐱", "🍞", "🚌", "🔑"), listOf("🌙", "☀️", "🔶", "🌼")),
         Kit("🐱", listOf("🍎", "🚗", "🔑", "🍞"), listOf("🐶", "🐰", "🐭", "🐷")),
         Kit("🔑", listOf("🍎", "🐟", "🚌", "🐱"), listOf("🔨", "🔒", "🔧", "✂️")),
     )
@@ -294,7 +352,8 @@ class ScanEngine(
     fun colOf(i: Int) = i % cols
 
     private fun deal() {
-        val (c, r, n) = when (level) { 1 -> Triple(3, 4, 3); 2 -> Triple(4, 5, 4); 3 -> Triple(5, 6, 5); 4 -> Triple(6, 7, 6); 5 -> Triple(6, 8, 8); else -> Triple(7, 9, 10) }
+        // at most 5 columns and 8 rows, so every tile stays 48 dp or more on a 360 x 640 dp phone
+        val (c, r, n) = when (level) { 1 -> Triple(3, 4, 3); 2 -> Triple(4, 5, 4); 3 -> Triple(4, 6, 5); 4 -> Triple(5, 6, 6); 5 -> Triple(5, 7, 8); else -> Triple(5, 8, 10) }
         cols = c; rows = r
         val s = sets.pick(rng); targetGlyph = s.target
         val pool = if (level >= 3) s.similar else s.easy
@@ -332,6 +391,8 @@ class SequenceEngine(
 ) : GameBase(Game.SEQUENCE, lang, startLevel, clock, sessionId) {
     private val rng = Random(seed)
     var pattern: List<Int> = emptyList(); private set
+    /** Counts every new pattern, so the screen replays even when a new pattern equals the last one. */
+    var round = 0; private set
     var pos = 0; private set
     var retry = false; private set
     private var shownAt = clock()
@@ -351,7 +412,7 @@ class SequenceEngine(
             repeat(n) { var c: Int; do { c = rng.nextInt(cells) } while (l.isNotEmpty() && l.last() == c); l += c }
             p = l; tries++
         } while (tries < 50 && n >= 3 && !(p.any { it % cols == 0 } && p.any { it % cols == cols - 1 }))   // both sides appear
-        pattern = p; pos = 0; retry = false; shownAt = clock()
+        pattern = p; pos = 0; retry = false; shownAt = clock(); round++
     }
     /** RIGHT when the whole pattern is done, STEP while it is going well, MISS on the first slip (then replay it). */
     fun tap(i: Int): Tap {
