@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.sp
 import srh.core.*
 
 /** Pushed (detail) screens inside the carer area. */
-enum class CarerRoute { ADD, CHECKIN, GAMES, BACKUP, CREDITS, HELP, PROFILE, PLACEMENT, ONLINE }
+enum class CarerRoute { ADD, CHECKIN, GAMES, BACKUP, CREDITS, HELP, PROFILE, PLACEMENT, ONLINE, GENERATE }
 private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠"), LIBRARY("Library", "📚"), PROGRESS("Progress", "📈"), SETTINGS("Settings", "⚙️") }
 
 /**
@@ -38,7 +38,7 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
     BackHandler { if (sub != null) { sub = null; editId = null } else if (tab != Tab.HOME) tab = Tab.HOME else onExit() }
     val title = when (sub) {
         CarerRoute.ADD -> if (editId == null) "Add a word" else "Edit word"; CarerRoute.CHECKIN -> "Check-in"; CarerRoute.GAMES -> "Games"; CarerRoute.BACKUP -> "Backup and restore"
-        CarerRoute.CREDITS -> "Credits and licences"; CarerRoute.HELP -> "How to use"; CarerRoute.PROFILE -> "Profile"; CarerRoute.PLACEMENT -> "Placement assessment"; CarerRoute.ONLINE -> "Online features"
+        CarerRoute.CREDITS -> "Credits and licences"; CarerRoute.HELP -> "How to use"; CarerRoute.PROFILE -> "Profile"; CarerRoute.PLACEMENT -> "Placement assessment"; CarerRoute.ONLINE -> "Online features"; CarerRoute.GENERATE -> "Fresh practice sentences"
         null -> when (tab) { Tab.HOME -> "Dashboard"; Tab.LIBRARY -> "Word library"; Tab.PROGRESS -> "Progress"; Tab.SETTINGS -> "Settings" }
     }
     Scaffold(
@@ -63,7 +63,8 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
                 CarerRoute.HELP -> HelpPane()
                 CarerRoute.PROFILE -> ProfilePane(c, pickPhoto)
                 CarerRoute.PLACEMENT -> PlacementScreen(c) { sub = null }
-                CarerRoute.ONLINE -> OnlinePane(c)
+                CarerRoute.ONLINE -> OnlinePane(c) { sub = CarerRoute.GENERATE }
+                CarerRoute.GENERATE -> GeneratePane(c)
                 null -> when (tab) {
                     Tab.HOME -> DashboardPane(c, { sub = CarerRoute.PLACEMENT }, { sub = CarerRoute.CHECKIN }, { editId = null; sub = CarerRoute.ADD }, { tab = Tab.PROGRESS }, onExit)
                     Tab.LIBRARY -> Column(Modifier.fillMaxSize()) {

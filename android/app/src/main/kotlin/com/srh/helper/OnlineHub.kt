@@ -6,6 +6,7 @@ import android.net.NetworkCapabilities
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import srh.core.Lang
 import srh.online.*
 import java.io.File
 import java.io.IOException
@@ -38,6 +39,15 @@ class OnlineHub(private val app: Context, private val store: Store) {
     var talkLevel: Int
         get() = prefs.getInt("talklevel", 1).coerceIn(1, 3)
         set(v) { prefs.edit().putInt("talklevel", v.coerceIn(1, 3)).apply() }
+
+    /** Carer-approved generated practice sentences. Only these ever reach the patient's Read aloud list. */
+    class Approved(val lang: Lang, val kind: String, val text: String)
+    fun approved(): List<Approved> = ((Json.parse(prefs.getString("approved", "[]") ?: "[]") as? List<*>) ?: emptyList<Any>()).mapNotNull { (it as? Map<*, *>)?.let { m ->
+        Approved(runCatching { Lang.valueOf(m["lang"] as String) }.getOrNull() ?: return@mapNotNull null, m["kind"] as? String ?: "SENTENCE", m["text"] as? String ?: return@mapNotNull null) } }
+    fun setApproved(l: List<Approved>) { prefs.edit().putString("approved", Json.write(l.map { mapOf("lang" to it.lang.name, "kind" to it.kind, "text" to it.text) })).apply() }
+    var interests: String
+        get() = prefs.getString("interests", "") ?: ""
+        set(v) { prefs.edit().putString("interests", v).apply() }
 
     // ---- API key, encrypted with a non-exportable Android Keystore key ----
     val hasKey: Boolean get() = prefs.contains("key")

@@ -29,7 +29,7 @@ import java.util.UUID
 // ------------------------------------------------------------------ Carer: Settings > Online features
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-@Composable fun OnlinePane(c: Ctx) {
+@Composable fun OnlinePane(c: Ctx, openGenerate: () -> Unit = {}) {
     val hub = c.online
     var cfg by remember { mutableStateOf(hub.config) }
     fun update(n: OnlineConfig) { cfg = n; hub.config = n }
@@ -41,7 +41,7 @@ import java.util.UUID
     var level by remember { mutableIntStateOf(hub.talkLevel) }
     var summary by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
-    val shown = listOf(Feature.CONVERSATION, Feature.DESCRIBE, Feature.JUDGE, Feature.SUMMARY)
+    val shown = listOf(Feature.CONVERSATION, Feature.DESCRIBE, Feature.JUDGE, Feature.GENERATE, Feature.SUMMARY)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Card(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
             Column(Modifier.padding(14.dp)) {
@@ -69,12 +69,13 @@ import java.util.UUID
         }
         SectionHeader("Features")
         shown.forEach { f ->
-            SettingRow(when (f) { Feature.CONVERSATION -> "💬"; Feature.DESCRIBE -> "🖼️"; Feature.JUDGE -> "⚖️"; else -> "📝" }, f.title, f.leaves,
+            SettingRow(when (f) { Feature.CONVERSATION -> "💬"; Feature.DESCRIBE -> "🖼️"; Feature.JUDGE -> "⚖️"; Feature.GENERATE -> "✨"; else -> "📝" }, f.title, f.leaves,
                 trailing = { Switch(f in cfg.features, { on -> update(cfg.copy(features = if (on) cfg.features + f else cfg.features - f)) }, enabled = cfg.enabled) })
             FlowRow(Modifier.padding(horizontal = 56.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Model.values().forEach { m -> FilterChip(cfg.model(f) == m, { update(cfg.copy(models = cfg.models + (f to m))) }, { Text(m.label, fontSize = 12.sp) }) }
             }
         }
+        SettingRow("✨", "Fresh practice sentences", "Generate sentences, stories and questions at the right level. You approve each one before it is used", { openGenerate() })
         SectionHeader("Conversation difficulty")
         FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(1 to "1 Yes/no, 8 words", 2 to "2 Simple, 14 words", 3 to "3 Open, 25 words").forEach { (v, t) -> FilterChip(level == v, { level = v; hub.talkLevel = v }, { Text(t) }) }
@@ -248,3 +249,54 @@ import java.util.UUID
     }
     text?.let { Text("☁ $it", fontSize = 13.sp, color = CarerInk, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) }
 }
+
+// ------------------------------------------------------------------ Carer: fresh sentences, stories and questions, with approval
+
+/** Generated text is only a draft. Nothing reaches the patient until the carer taps Use; approved items join the Read aloud list. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable fun GeneratePane(c: Ctx) {
+    val hub = c.online
+    var lang by remember { mutableStateOf(c.store.lang) }
+    var kind by remember { mutableStateOf(DraftKind.SENTENCE) }
+    var level by remember { mutableIntStateOf(hub.talkLevel) }
+    var interests by remember { mutableStateOf(hub.interests) }
+    var drafts by remember { mutableStateOf(emptyList<Draft>()) }
+    var approved by remember { mutableStateOf(hub.approved()) }
+    var status by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Text("Sends only the level, the interests you type and a few practised words. Nothing the patient said. Items you approve appear in Read aloud.", fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(lang == Lang.YUE, { lang = Lang.YUE }, { Text("粵") }); FilterChip(lang == Lang.EN, { lang = Lang.EN }, { Text("EN") })
+            DraftKind.values().forEach { k -> FilterChip(kind == k, { kind = k }, { Text(when (k) { DraftKind.SENTENCE -> "Sentences"; DraftKind.STORY -> "Short stories"; DraftKind.QUESTION -> "Questions" }) }) }
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(1 to "Level 1", 2 to "Level 2", 3 to "Level 3").forEach { (v, t) -> FilterChip(level == v, { level = v }, { Text(t) }) } }
+        OutlinedTextField(interests, { interests = it; hub.interests = it }, label = { Text("Interests (e.g. cooking, football, grandchildren)") }, modifier = Modifier.fillMaxWidth())
+        Button(enabled = !busy && hub.ready(Feature.GENERATE), onClick = {
+            busy = true; status = "Writing…"
+            val words = c.pick(5, lang).map { c.wordOf(it, lang) }
+            scope.launch {
+                val r = withContext(Dispatchers.IO) { ContentGenerator(hub.gateway()).make(kind, lang, level, interests.split(',', '，', '、').map { it.trim() }.filter { it.isNotEmpty() }, words) }
+                busy = false
+                when (r) { is Online.Ok -> { drafts = r.value; status = null }; is Online.Offline -> status = "No internet connection."; is Online.Failed -> status = r.message; is Online.Disabled -> status = r.why }
+            }
+        }, modifier = Modifier.padding(top = 8.dp)) { Text("Generate") }
+        if (!hub.ready(Feature.GENERATE)) Text("Switch on Online features and \"Fresh sentences and questions\", add a key and connect to the internet.", fontSize = 12.sp)
+        status?.let { Text(it, fontSize = 13.sp) }
+        if (drafts.isNotEmpty()) SectionHeader("Drafts: check each one")
+        drafts.forEach { d ->
+            ListItem(headlineContent = { Text(d.text, fontSize = 18.sp) }, supportingContent = { if (d.lang == Lang.YUE) Text("Check the wording is natural Cantonese.", fontSize = 12.sp) },
+                trailingContent = { Row { TextButton({ approved = approved + JhApproved(d); hub.setApproved(approved); drafts = drafts - d }) { Text("Use") }; TextButton({ drafts = drafts - d }) { Text("Discard") } } })
+            HorizontalDivider()
+        }
+        SectionHeader("Approved (${approved.size})")
+        approved.forEach { a ->
+            ListItem(headlineContent = { Text(a.text, fontSize = 16.sp) }, supportingContent = { Text((if (a.lang == Lang.YUE) "Cantonese" else "English") + ", " + a.kind.lowercase(), fontSize = 12.sp) },
+                trailingContent = { TextButton({ approved = approved - a; hub.setApproved(approved) }) { Text("Remove") } })
+            HorizontalDivider()
+        }
+        Spacer(Modifier.height(24.dp))
+    }
+}
+private fun JhApproved(d: Draft) = OnlineHub.Approved(d.lang, d.kind.name, d.text)
