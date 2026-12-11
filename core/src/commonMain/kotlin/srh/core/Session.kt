@@ -28,6 +28,8 @@ class Attempt(
     val classifierSuggested: ErrorClass?, var carerOverrode: Boolean = false, val mode: SessionMode = SessionMode.TRAIN,
     /** The step of the cue ladder in force when answered, and the strongest help given (schema v2). */
     val cueLevel: Cue = Cue.NONE, val assist: Assist = Assist.NONE, val carerPresent: Boolean = false,
+    /** What the classifier matched the response to (another concept for a substitution), and whether it was a real word. For the carer maps. */
+    val matched: String? = null, val realWord: Boolean? = null,
 )
 
 /** What the patient sees. Lines only; the UI decides the layout. Never contains a "wrong" message. */
@@ -150,7 +152,8 @@ class SessionEngine(
         val rating = if (e.stage == SupportStage.ERRORLESS || mode != SessionMode.TRAIN) null else Policy.rating(res, cues, latency, e.stage)
         log += Attempt(nextId++, e.conceptId, settings.targetLang, clock(), e.stage, source, text, jyutping, verdict, cls, credit, cues, latency, rating,
             suggestion?.primary, carerOverrode = suggestion != null && suggestion.credit != credit, mode = mode,
-            cueLevel = cueLevel, assist = assist, carerPresent = carerPresent || source == InputSource.CARER)
+            cueLevel = cueLevel, assist = assist, carerPresent = carerPresent || source == InputSource.CARER,
+            matched = suggestion?.matchedConceptId?.takeIf { it != e.conceptId }, realWord = suggestion?.flags?.realWord)
         events += attemptLine(log.last())
         if (e.stage != SupportStage.ERRORLESS && mode == SessionMode.TRAIN) {
             if (credit == Credit.NONE) {
@@ -206,7 +209,8 @@ class SessionEngine(
         fun q(s: String?) = if (s == null) "null" else "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
         return "{\"type\":\"attempt\",\"session\":${q(sessionId)},\"id\":${a.id},\"concept\":${q(a.conceptId)},\"lang\":\"${a.lang}\",\"at\":${a.at},\"stage\":\"${a.stage}\",\"mode\":\"${a.mode}\",\"source\":\"${a.source}\"," +
             "\"text\":${q(a.text)},\"jyutping\":${q(a.jyutping)},\"verdict\":${q(a.verdict?.name)},\"class\":\"${a.errorClass}\",\"credit\":\"${a.credit}\"," +
-            "\"cues\":${a.cuesUsed},\"latencyMs\":${a.latencyMs},\"rating\":${q(a.rating?.name)},\"classifierSuggested\":${q(a.classifierSuggested?.name)},\"carerOverrode\":${a.carerOverrode}," + TrialLog.common(a.cueLevel.name, a.assist, a.carerPresent) + "}"
+            "\"cues\":${a.cuesUsed},\"latencyMs\":${a.latencyMs},\"rating\":${q(a.rating?.name)},\"classifierSuggested\":${q(a.classifierSuggested?.name)},\"carerOverrode\":${a.carerOverrode}," + TrialLog.common(a.cueLevel.name, a.assist, a.carerPresent) +
+            (a.matched?.let { ",\"matched\":${q(it)}" } ?: "") + (a.realWord?.let { ",\"realWord\":$it" } ?: "") + "}"
     }
 
     /** This session's attempts as JSON lines with their current labels, for sharing with the SLT. */
