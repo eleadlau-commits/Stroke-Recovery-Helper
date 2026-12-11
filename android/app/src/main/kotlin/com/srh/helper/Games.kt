@@ -272,7 +272,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
     }
     val acc = LocalAccess.current
     val per = if (n <= 4) 2 else 3
-    val size = ((if (per == 2) 150f else 104f) * acc.tileScale).dp
+    val size = ((if (n <= 2) 172f else if (per == 2) 150f else 104f) * acc.tileScale).dp
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         q.options.withIndex().toList().chunked(per).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

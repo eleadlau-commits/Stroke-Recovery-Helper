@@ -204,8 +204,8 @@ object TapGuard {
 /** Back and Next together, centred (not at the screen edges, so field loss or neglect cannot hide one), with the page dots between. 72 dp wide targets. */
 @Composable fun PagedNav(page: Int, pages: Int, onPage: (Int) -> Unit) {
     @Composable fun arrow(glyph: String, enabled: Boolean, to: Int) {
-        Box(Modifier.width(72.dp).height(60.dp).clip(RoundedCornerShape(20.dp)).background(Pal.TealSoft).graphicsLayer { alpha = if (enabled) 1f else 0.3f }
-            .clickable(enabled = enabled, role = Role.Button) { onPage(to) }, contentAlignment = Alignment.Center) { LineIcon(glyph, 30.dp, Pal.TealDeep, 2.2f) }
+        Box(Modifier.width(88.dp).height(72.dp).clip(RoundedCornerShape(22.dp)).background(Pal.TealSoft).graphicsLayer { alpha = if (enabled) 1f else 0.3f }
+            .clickable(enabled = enabled, role = Role.Button) { onPage(to) }, contentAlignment = Alignment.Center) { LineIcon(glyph, 36.dp, Pal.TealDeep, 2.2f) }
     }
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         arrow("‹", page > 0, page - 1)
