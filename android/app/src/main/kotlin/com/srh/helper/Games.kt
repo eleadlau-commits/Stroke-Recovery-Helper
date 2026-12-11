@@ -67,12 +67,29 @@ class GameSettings(ctx: Context) {
     var gentle: Boolean
         get() = prefs.getBoolean("gentle", false)
         set(v) { prefs.edit().putBoolean("gentle", v).apply() }
+    /** Cantonese wording in the feature activities has not been checked by a native speaker; it reaches the patient only when this is on. */
+    var allowUncheckedYue: Boolean
+        get() = prefs.getBoolean("uncheckedYue", false)
+        set(v) { prefs.edit().putBoolean("uncheckedYue", v).apply() }
+    /** Hint direction: "AUTO" (least to most for language, most to least for memory games), "LEAST" or "MOST" for every game. */
+    var hintMode: String
+        get() = prefs.getString("hintMode", "AUTO") ?: "AUTO"
+        set(v) { prefs.edit().putString("hintMode", v).apply() }
+    /** Seconds before the Hint button is shown more strongly, once (aphasic processing is slow: never rush). */
+    var hintDelaySec: Int
+        get() = prefs.getInt("hintDelay", 12)
+        set(v) { prefs.edit().putInt("hintDelay", v).apply() }
+    fun facetCtx(lang: Lang) = FacetCtx(lang, allowUncheckedYue)
+    fun mostToLeast(g: Game) = when (hintMode) { "MOST" -> true; "LEAST" -> false; else -> g.section == Section.MEMORY }
     fun enabled(): Set<Game> = Game.values().toSet() - disabled
 }
+/** Feature activities need words the patient may see in this language (Cantonese ones wait for a native check unless the carer allows them). */
+private fun playable(gs: GameSettings, g: Game, lang: Lang) = !g.usesFacets || Facets.available(gs.facetCtx(lang))
 
 private fun todayNow(): Today { val cal = java.util.Calendar.getInstance(); return Today(cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH) + 1, cal.get(java.util.Calendar.DAY_OF_MONTH)) }
 /** Games whose answers are written words or numbers: hidden from the home when the person works by sound and pictures only. */
-private val readingGames = setOf(Game.ANSWER, Game.SCRIPT, Game.ORIENT, Game.STORY, Game.CALC, Game.SENTENCE, Game.CLOCK, Game.MONEY, Game.MATCHCLOCK, Game.WRITE, Game.DESCRIBE)
+private val readingGames = setOf(Game.ANSWER, Game.SCRIPT, Game.ORIENT, Game.STORY, Game.CALC, Game.SENTENCE, Game.CLOCK, Game.MONEY, Game.MATCHCLOCK, Game.WRITE, Game.DESCRIBE,
+    Game.FEATURES, Game.WORDMATCH, Game.MISSING, Game.DESCRIBE_IT, Game.VERBS)
 private fun startLevel(c: Ctx, g: Game) = GameLog.levels(c.log)[g] ?: 1
 private fun seed() = (System.nanoTime() % 1_000_000).toInt()
 
@@ -86,7 +103,7 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
     val g = playing
     if (g != null) { GamePlay(c, g, lang, gs, onExit = { playing = null; round++ }); return }
     val audioOnly = LocalAccess.current.audioOnly
-    val order = remember(round, audioOnly) { GameLog.suggestOrder(c.log, gs.enabled()).filter { (it != Game.FAMILY || peopleCells(c).size >= 2) && !(audioOnly && it in readingGames) } }
+    val order = remember(round, audioOnly) { GameLog.suggestOrder(c.log, gs.enabled()).filter { (it != Game.FAMILY || peopleCells(c).size >= 2) && !(audioOnly && it in readingGames) && playable(gs, it, lang) } }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         TopBar(c.uiText("back", lang), onExit)
         PagedGrid(order, 2, 6, Modifier.weight(1f)) { game ->
@@ -104,14 +121,14 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
 @Composable fun GamesToday(c: Ctx, lang: Lang, onExit: () -> Unit) {
     val gs = remember { GameSettings(c.appContext) }
     val audioOnly = LocalAccess.current.audioOnly
-    val g = remember { GameLog.todayPick(c.log, gs.enabled().filter { (it != Game.FAMILY || peopleCells(c).size >= 2) && !(audioOnly && it in readingGames) }.toSet()) }
+    val g = remember { GameLog.todayPick(c.log, gs.enabled().filter { (it != Game.FAMILY || peopleCells(c).size >= 2) && !(audioOnly && it in readingGames) && playable(gs, it, lang) }.toSet()) }
     if (g == null) { LaunchedEffect(Unit) { onExit() }; return }
     GamePlay(c, g, lang, gs, onExit, short = true)
 }
 
 @Composable private fun GamePlay(c: Ctx, g: Game, lang: Lang, gs: GameSettings, onExit: () -> Unit, short: Boolean = false) {
     when (g.family) {
-        Family.PICK -> PickScreen(c, g, lang, gs, onExit, if (short) 5 else 10)
+        Family.PICK -> PickScreen(c, g, lang, gs, onExit, (if (short) 5 else 10) * (if (g == Game.DESCRIBE_IT || g == Game.VERBS) 2 else 1))
         Family.ORDER -> OrderScreen(c, g, lang, onExit, if (short) 2 else 5)
         Family.PAIRS -> PairsScreen(c, lang, onExit, if (short) 1 else 2)
         Family.SCAN -> ScanScreen(c, lang, gs, onExit, if (short) 1 else 3)
@@ -127,7 +144,7 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
 private fun hasPic(c: Ctx, cell: Cell) = cell.key.isNotEmpty() && c.store.hasRealPicture(Content.pictureId(cell.key))
 private fun allPhotos(c: Ctx, q: PickQ): Boolean {
     if (q.game == Game.FAMILY) return true
-    val cells = q.options + when (val s = q.stim) { is Stim.Big -> listOf(s.cell); is Stim.Web -> listOf(s.center) + s.linked; is Stim.Row -> s.cells.filterNotNull(); else -> emptyList() } + (q.study ?: emptyList())
+    val cells = q.options + when (val s = q.stim) { is Stim.Big -> listOf(s.cell); is Stim.Photo -> listOf(s.cell); is Stim.Gap -> listOf(s.cell); is Stim.Web -> listOf(s.center) + s.linked; is Stim.Row -> s.cells.filterNotNull(); else -> emptyList() } + (q.study ?: emptyList())
     val pics = cells.filter { it.glyph.isNotEmpty() && !it.glyph.startsWith("clock:") && it.glyph.none { ch -> ch.isLetterOrDigit() || ch == '$' } }
     return pics.isNotEmpty() && pics.all { hasPic(c, it) }
 }
@@ -202,13 +219,19 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
             Text(s.hero, fontSize = 64.sp)
             Surface(shape = RoundedCornerShape(22.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = Pal.Card) { Text(s.text.of(lang), fontSize = 28.sp, modifier = Modifier.padding(16.dp)) }
         }
+        is Stim.Gap -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            CellTile(s.cell, lang, 170.dp, false, c = c, photos = photos)
+            Text(s.shown.toList().joinToString(" "), fontSize = 46.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+        }
     }
 }
 
 // ---------------------------------------------------------------- pick games
 
 @Composable fun PickScreen(c: Ctx, g: Game, lang: Lang, gs: GameSettings, onExit: () -> Unit, total: Int = 10) {
-    val e = remember { PickEngine(g, lang, startLevel(c, g), total, seed(), { c.now() }, UUID.randomUUID().toString(), gs.currency, if (g == Game.FAMILY) peopleCells(c) else emptyList(), todayNow(), gs.gentle, PackStore.get(c.appContext)) }
+    val e = remember { PickEngine(g, lang, startLevel(c, g), total, seed(), { c.now() }, UUID.randomUUID().toString(), gs.currency, if (g == Game.FAMILY) peopleCells(c) else emptyList(), todayNow(), gs.gentle, PackStore.get(c.appContext),
+        fx = if (g.usesFacets || g == Game.ODD) gs.facetCtx(lang) else null, mostToLeast = gs.mostToLeast(g)) }
+    val rater = if (c.store.carerPresent) "carer" else "self"
     var tick by remember { mutableIntStateOf(0) }
     var studied by remember { mutableStateOf<PickQ?>(null) }   // the shopping list or story the person has said they have read
     var again by remember { mutableStateOf(false) }           // show a hidden story again
@@ -219,8 +242,14 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
     if (e.finished) { LaunchedEffect(Unit) { e.close(); save() }; DoneScreen(c, lang, onExit); return }
     val q = e.current()!!
     LaunchedEffect(q) { c.audio.play(null, (q.passage?.of(lang)?.plus(" ") ?: "") + q.say.of(lang), lang); again = false }
+    // After the carer-set wait, the Hint button is shown more strongly, once. Nothing moves on by itself.
+    var nudge by remember(q) { mutableStateOf(false) }
+    LaunchedEffect(q) { delay(gs.hintDelaySec * 1000L); nudge = true }
+    var showModel by remember(q) { mutableStateOf(false) }
+    var moreCount by remember(q) { mutableIntStateOf(0) }
+    val hold = q.askWhy || q.more != null
     key(tick) {
-        if (e.answeredRight) LaunchedEffect(Unit) { delay(1000); e.next(); save(); tick++ }
+        if (e.answeredRight && !hold) LaunchedEffect(Unit) { delay(1200); e.next(); save(); tick++ }
         val photos = remember(q) { allPhotos(c, q) }
         if ((q.study != null || (q.passage != null && q.hidePassage)) && studied !== q) {
             // shopping list: show the items, wait for Ready, then hide them
@@ -245,28 +274,73 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
             BigButton(c.uiText("listen", lang), "🔊", soft = true, modifier = if (audioOnly) Modifier.fillMaxWidth().heightIn(min = 110.dp) else Modifier) { c.audio.play(null, (if (again) (q.passage?.of(lang)?.plus(" ") ?: "") else "") + q.say.of(lang), lang) }
             StimView(q.stim, lang, c, photos)
             val locked = e.reveal != null || e.answeredRight
+            if (q.spoken != null) {
+                // production tier: say it, then rate it (self or carer); the model is shown only on request
+                Text(if (lang == Lang.YUE) "講出嚟" else "Say it out loud", fontSize = 24.sp)
+                if (showModel) Text(q.spoken.of(lang), fontSize = 30.sp, textAlign = TextAlign.Center)
+                else BigButton(c.uiText("showme", lang), "👁️", soft = true) { showModel = true; c.audio.play(null, q.spoken.of(lang), lang) }
+                RateRow(c, lang) { r -> e.rate(r, rater); save(); tick++ }
+            } else {
+            e.clue?.let { Text(it.of(lang), fontSize = 24.sp, textAlign = TextAlign.Center) }
             OptionGrid(c, photos, q, lang, e, !locked) { i -> e.answer(i); save(); tick++ }
+            if (!locked && e.hintStep < e.ladder.size) BigButton(c.uiText("hint", lang), "💡", soft = !nudge, modifier = Modifier.fillMaxWidth()) {
+                if (e.hint()?.kind == HintKind.REPLAY) c.audio.play(null, q.say.of(lang), lang); save(); tick++ }
             when {
-                e.answeredRight -> Praise(c, lang)
+                e.answeredRight -> {
+                    Praise(c, lang)
+                    q.more?.let { m ->
+                        // generative naming: say more members; a tap counts each one (self or carer)
+                        Text(m.ask.of(lang), fontSize = 24.sp, textAlign = TextAlign.Center)
+                        HandRow(10.dp) {
+                            BigButton("+1", modifier = Modifier.weight(1f)) { moreCount++; tick++ }
+                            Text("$moreCount", fontSize = 34.sp, modifier = Modifier.align(Alignment.CenterVertically))
+                        }
+                        if (showModel) Text(m.model.of(lang), fontSize = 22.sp, textAlign = TextAlign.Center)
+                        else BigButton(c.uiText("showme", lang), "👁️", soft = true) { showModel = true }
+                        BigButton(c.uiText("next", lang), modifier = Modifier.fillMaxWidth()) { e.named(moreCount, rater); e.next(); save(); tick++ }
+                    }
+                    if (q.askWhy) {
+                        Text(if (lang == Lang.YUE) "講吓點解" else "Say why", fontSize = 26.sp)
+                        if (showModel) q.why?.let { Text(it.of(lang), fontSize = 22.sp, textAlign = TextAlign.Center) }
+                        else BigButton(c.uiText("showme", lang), "👁️", soft = true) { showModel = true }
+                        // any sound reason counts; the rating is the person's or the carer's judgement, never scored
+                        RateRow(c, lang) { r -> e.finishRated(r, rater); save(); tick++ }
+                    }
+                }
                 e.reveal != null -> {
+                    // the exact difference for the option tapped by mistake, then the reason, never "wrong"
+                    e.lastWrong?.let { q.notes.getOrNull(it) }?.let { Text(it.of(lang), fontSize = 22.sp, textAlign = TextAlign.Center) }
+                    q.why?.let { Text(it.of(lang), fontSize = 22.sp, textAlign = TextAlign.Center) }
                     Text(c.uiText("together", lang), fontSize = 26.sp)
                     BigButton(c.uiText("next", lang), modifier = Modifier.fillMaxWidth()) { e.next(); save(); tick++ }
                 }
+            }
             }
         }
     }
 }
 
+/** Self or carer rating of something said out loud. Logged as a rating, never as accuracy. */
+@Composable private fun RateRow(c: Ctx, lang: Lang, onRate: (String) -> Unit) {
+    HandRow(8.dp) {
+        BigButton(c.uiText("self.got", lang), modifier = Modifier.weight(1f)) { onRate("GOT") }
+        BigButton(c.uiText("self.near", lang), modifier = Modifier.weight(1f), soft = true) { onRate("NEAR") }
+        BigButton(c.uiText("self.not", lang), modifier = Modifier.weight(1f), soft = true) { onRate("NOT") }
+    }
+}
+
 @Composable private fun OptionGrid(c: Ctx, photos: Boolean, q: PickQ, lang: Lang, e: PickEngine, enabled: Boolean, onTap: (Int) -> Unit) {
-    fun bg(i: Int): Color = when { e.reveal?.contains(i) == true -> Gold; i in e.done -> BlueSoft; else -> Color.White }
+    fun bg(i: Int): Color = when { e.reveal?.contains(i) == true -> Gold; i in e.done -> BlueSoft; i in e.lit -> Gold.copy(alpha = 0.45f); else -> Color.White }
     val n = q.options.size
     if (q.options.all { it.glyph.isEmpty() }) {
+        // word chips: one column up to four, two columns beyond, so nothing scrolls sideways
+        val perRow = if (n > 4) 2 else 1
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            q.options.forEachIndexed { i, o ->
-                Surface(onClick = { if (TapGuard.ok()) onTap(i) }, enabled = enabled, shape = RoundedCornerShape(22.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = bg(i), modifier = Modifier.fillMaxWidth().heightIn(min = (76f * LocalAccess.current.tileScale).dp)) {
+            q.options.withIndex().filter { it.index !in e.hidden }.chunked(perRow).forEach { row -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) { row.forEach { (i, o) ->
+                Surface(onClick = { if (TapGuard.ok()) onTap(i) }, enabled = enabled, shape = RoundedCornerShape(22.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = bg(i), modifier = Modifier.weight(1f).heightIn(min = (76f * LocalAccess.current.tileScale).dp)) {
                     Box(Modifier.padding(16.dp), contentAlignment = Alignment.CenterStart) { Text(o.label(lang), fontSize = 26.sp) }
                 }
-            }
+            } } }
         }
         return
     }
@@ -276,7 +350,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         q.options.withIndex().toList().chunked(per).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                row.forEach { (i, o) -> CellTile(o, lang, size, q.labels && !acc.audioOnly, bg(i), { onTap(i) }, enabled, c, photos) }
+                row.forEach { (i, o) -> if (i in e.hidden) Spacer(Modifier.size(size)) else CellTile(o, lang, size, q.labels && !acc.audioOnly, bg(i), { onTap(i) }, enabled, c, photos) }
             }
         }
     }
@@ -626,6 +700,9 @@ private fun levelEvent(c: Ctx, g: Game, level: Int) = "{\"type\":\"gamelevel\",\
     var cue by remember { mutableStateOf(gs.leftCue) }
     var gentle by remember { mutableStateOf(gs.gentle) }
     var wl by remember { mutableStateOf(gs.writeLang) }
+    var unchecked by remember { mutableStateOf(gs.allowUncheckedYue) }
+    var hm by remember { mutableStateOf(gs.hintMode) }
+    var hd by remember { mutableIntStateOf(gs.hintDelaySec) }
     var ver by remember { mutableIntStateOf(0) }
     val summary = remember(ver) { GameLog.summary(c.log).associateBy { it.game } }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -644,6 +721,22 @@ private fun levelEvent(c: Ctx, g: Game, level: Int) = "{\"type\":\"gamelevel\",\
             Text("Gentle mode: two choices only (for severe difficulty)", fontSize = 15.sp, modifier = Modifier.weight(1f))
             Switch(checked = gentle, onCheckedChange = { gentle = it; gs.gentle = it })
         }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+            Text("Word-meaning activities in Cantonese: allow wording not yet checked by a native speaker (Tell me about it, Which words fit, Which word, What belongs, Which go together, Who does what, Missing letter)", fontSize = 15.sp, modifier = Modifier.weight(1f))
+            Switch(checked = unchecked, onCheckedChange = { unchecked = it; gs.allowUncheckedYue = it })
+        }
+        FlowRow(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Hints:", fontSize = 15.sp, modifier = Modifier.align(Alignment.CenterVertically))
+            listOf("AUTO" to "Build up (language), fade (memory)", "LEAST" to "Always build up", "MOST" to "Always start helped").forEach { (k, label) ->
+                if (k == hm) Button(onClick = {}) { Text(label, fontSize = 13.sp) } else OutlinedButton(onClick = { hm = k; gs.hintMode = k }) { Text(label, fontSize = 13.sp) }
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Wait before the Hint button is shown more strongly: ${hd}s", fontSize = 15.sp, modifier = Modifier.weight(1f))
+            TextButton(onClick = { if (hd > 5) { hd -= 5; gs.hintDelaySec = hd } }) { Text("−", fontSize = 20.sp) }
+            TextButton(onClick = { if (hd < 60) { hd += 5; gs.hintDelaySec = hd } }) { Text("+", fontSize = 20.sp) }
+        }
+        Text("Levels go up only on answers given without hints. A spoken answer (Say it, Say why, Name more) is rated by you or the person and kept apart from right/wrong.", fontSize = 13.sp)
         FlowRow(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Writing in:", fontSize = 15.sp, modifier = Modifier.align(Alignment.CenterVertically))
             listOf("AUTO" to "Patient's", "YUE" to "Chinese", "EN" to "English").forEach { (k, label) ->

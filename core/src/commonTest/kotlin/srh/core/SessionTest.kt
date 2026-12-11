@@ -30,7 +30,8 @@ class SessionTest {
         e.record(Verdict.RIGHT); e.record(Verdict.RIGHT) // kettle, cup errorless
         assertEquals(Cue.NONE, e.current()!!.cue)
         e.giveCue(); assertEquals(Cue.SEMANTIC, e.current()!!.cue)
-        e.giveCue(); e.giveCue(); assertEquals(Cue.FIRST_SYLLABLE, e.current()!!.cue)
+        e.giveCue(); assertEquals(Cue.FEATURE_USE, e.current()!!.cue)
+        e.giveCue(); e.giveCue(); e.giveCue(); assertEquals(Cue.FIRST_SYLLABLE, e.current()!!.cue)
         assertEquals("水", e.current()!!.lines.first())
         e.record(Verdict.RIGHT)
         assertEquals(Cue.NONE, e.current()!!.cue) // next item starts clean

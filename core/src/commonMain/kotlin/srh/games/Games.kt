@@ -32,8 +32,18 @@ enum class Game(val emoji: String, val title: T, val domain: String, val family:
     DESCRIBE("🗣️", T("講吓發生咩事", "Say what is happening"), "Reading and conversation", Family.RATE, "Look at a scene and say what is happening. The carer (or the person) rates it; hints reveal who, what, where."),
     CLOCK("🕒", T("睇鐘", "Read the clock"), "Number, money, time", Family.PICK, "Read an analogue clock."),
     MATCHCLOCK("⏰", T("邊個鐘", "Which clock"), "Number, money, time", Family.PICK, "Given a time in numbers, pick the clock that shows it."),
-    MONEY("💰", T("數銀紙", "Count money"), "Number, money, time", Family.PICK, "Add up coins and notes (HKD or GBP, set by the carer).");
+    MONEY("💰", T("數銀紙", "Count money"), "Number, money, time", Family.PICK, "Add up coins and notes (HKD or GBP, set by the carer)."),
+    // Semantic therapy activities (core/srh/games/Facets.kt, data content/src/facets.txt). Principles: docs/semantic-therapy.md.
+    DESCRIBE_IT("🧠", T("講吓佢", "Tell me about it"), "Semantic links", Family.PICK, "Semantic feature analysis: what group, what for, where, what like, what with, which parts, then name it. Choose at levels 1-2, say it (rated) from 3."),
+    FEATURES("🏷️", T("邊啲字啱", "Which words fit"), "Semantic links", Family.PICK, "Feature matching: is it ...? (yes/no) at level 1, then pick every word that goes with the picture among verified wrong ones."),
+    WORDMATCH("🔤", T("邊個字", "Which word"), "Semantic links", Family.PICK, "Pick the picture's name among close words (its place, use, group, a sibling); a slip explains the exact difference (kitchen is where you find a wok)."),
+    GROUP("🧺", T("邊啲同一類", "What belongs"), "Semantic links", Family.PICK, "Pick every member of a group among non-members, then name more members out loud."),
+    TOGETHER("🧩", T("邊三樣啱", "Which go together"), "Semantic links", Family.PICK, "Pick the 3 that go best with the middle picture, then say why; reasons are shown on request."),
+    VERBS("🏃", T("邊個做乜", "Who does what"), "Language beyond nouns", Family.PICK, "Verb webs (VNeST style): who does it, to what, with what, where, then the action word."),
+    MISSING("✏️", T("補字", "Missing letter"), "Writing", Family.PICK, "Fill the missing letter (English) or character (Cantonese) of a pictured word.");
     val maxLevel get() = when (this) { WRITE, ORIENT, CALC, STORY, PATTERN, ODD, CATEGORY, FOLLOW, CLOCK, MONEY, SCAN, PAIRS, SEQUENCE, LINK -> 6; else -> 4 }
+    /** Needs the feature set (and, in Cantonese, the carer's permission for unchecked wording). */
+    val usesFacets get() = this in setOf(DESCRIBE_IT, FEATURES, WORDMATCH, GROUP, TOGETHER, VERBS, MISSING)
     /** Section on the patient's games screen. */
     val section: Section get() = when (domain) {
         "Attention" -> Section.ATTENTION
@@ -64,7 +74,15 @@ sealed interface Stim {
     class Web(val center: Cell, val linked: List<Cell>) : Stim
     /** Someone says something. */
     class Bubble(val hero: String, val text: T) : Stim
+    /** A picture with its word, one letter or character left out ("PI＿"). */
+    class Gap(val cell: Cell, val shown: String) : Stim
 }
+
+/** One step of a hint ladder. Least to most: each tap gives the next, stronger step; near-reveals sit second to last. */
+enum class HintKind { REPLAY, CLUE, COUNT, FEWER, SHOW_ONE, HIGHLIGHT, ANSWER }
+class Hint(val kind: HintKind, val text: T? = null)
+/** Name more out loud (generative naming); [model] is shown on request afterwards. */
+class More(val ask: T, val model: T)
 
 /** One question. [answer] lists the option indexes to tap, in order (usually one). */
 class PickQ(
@@ -76,6 +94,17 @@ class PickQ(
     val study: List<Cell>? = null,
     /** A short text to read (stories). Hidden after Ready when [hidePassage]. */
     val passage: T? = null, val hidePassage: Boolean = false,
+    /** Per option: why it fits or not (shown after the answer, and for a slip the exact difference). */
+    val notes: List<T?> = emptyList(),
+    /** The model reason, shown after the answer; with [askWhy] the person is first asked to say why (rated, never scored). */
+    val why: T? = null, val askWhy: Boolean = false,
+    /** Production tier: no options; the person says it, then rates (self or carer); [spoken] is the model shown on request. */
+    val spoken: T? = null,
+    val more: More? = null,
+    /** The hint ladder; empty means the default for the game. */
+    val hints: List<Hint> = emptyList(),
+    /** Item key, so hint use can be followed per item. */
+    val item: String = "",
 )
 
 fun <X> List<X>.pick(rng: Random): X = this[rng.nextInt(size)]
@@ -115,12 +144,19 @@ object Gen {
 
     private fun far(rng: Random, not: Set<String>, n: Int) = Content.words.values.filter { it.key !in not && !it.key.startsWith("a_") && !it.key.startsWith("p_") }.shuffled(rng).take(n)
 
-    fun make(game: Game, level: Int, rng: Random, cur: Currency, web: WebState, people: List<Cell> = emptyList(), today: Today = Today.DEFAULT, pack: PackContent? = null): PickQ = when (game) {
+    fun make(game: Game, level: Int, rng: Random, cur: Currency, web: WebState, people: List<Cell> = emptyList(), today: Today = Today.DEFAULT, pack: PackContent? = null, fx: FacetCtx? = null): PickQ = when (game) {
+        Game.DESCRIBE_IT -> fx?.let { Facets.sfa(level, rng, it) } ?: error("no facet items for this language")
+        Game.VERBS -> fx?.let { Facets.sfa(level, rng, it, verbs = true) } ?: error("no verb items for this language")
+        Game.FEATURES -> retry { fx?.let { Facets.featureMatch(level, rng, it) } }
+        Game.WORDMATCH -> retry { fx?.let { Facets.wordMatch(level, rng, it) } }
+        Game.GROUP -> retry { fx?.let { Facets.group(level, rng, it) } }
+        Game.TOGETHER -> retry { fx?.let { Facets.together(level, rng, it) } }
+        Game.MISSING -> retry { fx?.let { Facets.missing(level, rng, it) } }
+        Game.ODD -> (if (fx != null && level >= 2 && rng.nextBoolean()) Facets.odd(level, rng, fx) else null) ?: odd(level, rng)
         Game.PATTERN -> {
             val p = pattern(level, rng)
             PickQ(game, level, T("乜嘢啱放喺空位？", "What fits in the gap?"), Stim.Row(p.full.mapIndexed { i, c -> if (i == p.gap) null else c }), p.options, listOf(p.answerIndex), labels = false)
         }
-        Game.ODD -> odd(level, rng)
         Game.CATEGORY -> category(level, rng)
         Game.LINK -> (if (pack != null && rng.nextInt(3) > 0) (pack.networkLink(level, rng) ?: pack.link(level, rng)) else null) ?: link(level, rng)
         Game.ANSWER -> pack?.answer(level, rng) ?: yesno(level, rng)
@@ -140,12 +176,15 @@ object Gen {
         else -> error("not a pick game: $game")
     }
 
+    private fun retry(f: () -> PickQ?): PickQ { repeat(20) { f()?.let { return it } }; error("no question could be made") }
+
     /** Severe-impairment variant: one right answer and one other, nothing more to look at. Multi-step and any-order questions are left as they are. */
     fun gentle(q: PickQ, rng: Random): PickQ {
         if (q.answer.size != 1 || q.options.size <= 2 || q.study != null) return q
         val right = q.answer[0]; val other = q.options.indices.filter { it != right && q.options[it] != q.options[right] }.ifEmpty { return q }.pick(rng)
         val keep = listOf(right, other).shuffled(rng)
-        return PickQ(q.game, q.level, q.prompt, q.stim, keep.map { q.options[it] }, listOf(keep.indexOf(right)), q.say, q.labels, q.ordered, null, q.passage, q.hidePassage)
+        return PickQ(q.game, q.level, q.prompt, q.stim, keep.map { q.options[it] }, listOf(keep.indexOf(right)), q.say, q.labels, q.ordered, null, q.passage, q.hidePassage,
+            notes = if (q.notes.isEmpty()) emptyList() else keep.map { q.notes.getOrNull(it) }, why = q.why, askWhy = q.askWhy, more = q.more, item = q.item)
     }
 
     private val oddPrompt = T("邊個唔同？", "Which one is different?")
