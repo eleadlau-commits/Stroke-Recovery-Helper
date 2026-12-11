@@ -161,12 +161,13 @@ import java.util.UUID
     val pool = remember { c.matchPool() }
     val e = remember { ChoiceEngine(c.bank, c.lex, c.pick(total, lang, pool), lang, seed = (System.nanoTime() % 100000).toInt(), startSize = c.store.matchSize(lang).coerceAtMost(c.store.matchMax), maxSize = c.store.matchMax, distractorPool = pool, clock = { c.now() }, sessionId = UUID.randomUUID().toString(), carerPresent = c.store.carerPresent) }
     var flash by remember { mutableStateOf<String?>(null) }
+    var flashQ by remember { mutableStateOf<ChoiceQ?>(null) } // the question just answered; the engine has already moved on
     var tick by remember { mutableIntStateOf(0) }
     fun save() { c.store.append(e.drainLog()); c.store.setMatchSize(lang, e.choices) }
     BackHandler { e.stop(); save(); onExit() }
-    LaunchedEffect(flash) { if (flash != null) { delay(1100); flash = null; tick++ } }
+    LaunchedEffect(flash) { if (flash != null) { delay(1100); flash = null; flashQ = null; tick++ } }
     if (e.finished && flash == null) { LaunchedEffect(Unit) { save() }; DoneScreen(c, lang, onExit); return }
-    val q = e.current() ?: ChoiceQ("", emptyList(), "", null, false)
+    val q = flashQ ?: e.current() ?: ChoiceQ("", emptyList(), "", null, false)
     val shownReveal = e.reveal
     key(tick) {
         LaunchedEffect(q.target, shownReveal) { if (shownReveal == null && q.target.isNotEmpty() && flash == null) c.say(q.target, lang) }
@@ -185,12 +186,12 @@ import java.util.UUID
             } else if (shownReveal != null) {
                 Pic(c, shownReveal, 240.dp)
                 Spacer(Modifier.height(16.dp))
-                BigButton(c.uiText("next", lang), modifier = Modifier.fillMaxWidth()) { e.next(); save(); tick++ }
+                BigButton(c.uiText("next", lang), modifier = Modifier.fillMaxWidth()) { e.next(); save(); flashQ = null; tick++ }
             } else {
                 val rows = q.options.chunked(2)
                 rows.forEach { row ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
-                        row.forEach { id -> Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { PicButton(c, id, if (q.options.size <= 2) 150.dp else 140.dp) { val ok = e.answer(id); save(); if (ok) flash = id; tick++ } } }
+                        row.forEach { id -> Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { PicButton(c, id, if (q.options.size <= 2) 150.dp else 140.dp) { val ok = e.answer(id); save(); flashQ = q; if (ok) flash = id; tick++ } } }
                     }
                 }
             }
