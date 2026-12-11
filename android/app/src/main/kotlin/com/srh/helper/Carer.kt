@@ -34,6 +34,7 @@ import java.util.UUID
     var onlyFav by remember { mutableStateOf(false) }
     var open by remember { mutableStateOf<String?>(null) }
     var confirmDelete by remember { mutableStateOf<String?>(null) }
+    var facetsFor by remember { mutableStateOf<String?>(null) }
     var tick by remember { mutableIntStateOf(0) }
     val all = remember(c.version) { c.bank.words }
     val cats = remember(c.version) { all.map { it.category }.distinct().sorted() }
@@ -83,12 +84,15 @@ import java.util.UUID
                             }
                             TextButton(onClick = { c.store.badVoice = if (w.id in c.store.badVoice) c.store.badVoice - w.id else c.store.badVoice + w.id; tick++ }) { Text(if (w.id in c.store.badVoice) "Voice flagged ✓" else "Flag bad voice") }
                             if (mine) { TextButton(onClick = { edit(w.id) }) { Text("Edit") }; TextButton(onClick = { confirmDelete = w.id }) { Text("Delete") } }
+                            // personal feature targets: for the carer's own words or any word with their own photo
+                            if (mine || c.store.photoFile(w.id).exists()) TextButton(onClick = { facetsFor = w.id }) { Text(if (srh.games.Facets.isPersonal(w.id)) "Features ✓" else "Features") }
                         }
                     }
                 }
             }
         }
     }
+    facetsFor?.let { id -> PersonalFacetsDialog(c, id) { facetsFor = null; tick++ } }
     confirmDelete?.let { id ->
         AlertDialog(onDismissRequest = { confirmDelete = null }, title = { Text("Delete this word?") }, text = { Text("Its photo and recordings are deleted too.") },
             confirmButton = { TextButton(onClick = { c.store.deleteCustom(id); confirmDelete = null; open = null; c.reload() }) { Text("Delete") } },

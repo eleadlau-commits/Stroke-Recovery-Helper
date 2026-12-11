@@ -2,6 +2,7 @@ package srh.core
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -9,7 +10,20 @@ import kotlin.test.assertTrue
 class SessionTest {
     private val lex = Seed.lexicon()
     private val clf = Classifier(lex)
-    private fun engine(items: List<String> = listOf("apple", "dog", "cat"), s: Settings = Settings(), clock: () -> Long = { 0L }) = SessionEngine(clf, lex, items, s, clock)
+    private fun engine(items: List<String> = listOf("apple", "dog", "cat"), s: Settings = Settings(), clock: () -> Long = { 0L }, spacing: List<Int> = emptyList()) = SessionEngine(clf, lex, items, s, clock, spacing = spacing)
+
+    @Test fun newWordsNamedRightComeBackAtExpandingGaps() {
+        val e = engine(listOf("apple", "dog", "cat", "cup", "kettle"), spacing = listOf(3, 6))
+        val order = mutableListOf<Pair<String, SupportStage>>()
+        while (!e.finished && order.size < 40) { val p = e.current()!!; order += p.conceptId to p.stage; e.record(Verdict.RIGHT) }
+        // apple: errorless, named, then asked twice more, later each time
+        val idx = order.withIndex().filter { it.value == ("apple" to SupportStage.CUED) }.map { it.index }
+        assertEquals(3, idx.size, "$order")
+        assertTrue(idx[2] - idx[1] > idx[1] - idx[0], "$idx")
+        // a word missed is not spaced (it gets the model and the usual one re-ask instead)
+        val m = engine(listOf("apple"), spacing = listOf(3, 6)); m.advance(); m.record(Verdict.NOT_YET); m.advance()
+        assertTrue(m.attempts.count { it.conceptId == "apple" && it.stage == SupportStage.CUED } <= 2)
+    }
 
     @Test fun errorlessFirstThenNamingTwoItemsLater() {
         val e = engine()
@@ -138,5 +152,19 @@ class SessionTest {
         assertTrue(a.drainLog().single().contains("override"))
         val b = SessionEngine(clf, lex, listOf("dog"), Settings(), { 0L }, "s2"); b.advance()
         assertTrue(b.drainLog()[0].contains("\"session\":\"s2\"") && b.drainLog().isEmpty())
+    }
+
+    @Test fun crossLanguageCueIsItsOwnStepAndReadingJumpsToTheWrittenWord() {
+        val e = SessionEngine(clf, lex, listOf("apple"), Settings(Lang.YUE, Lang.YUE, Lang.YUE), crossLanguage = true, skipErrorless = setOf("apple"), spacing = emptyList())
+        val seen = mutableListOf<Cue>()
+        repeat(12) { seen += e.current()!!.cue; e.giveCue() }
+        assertTrue(Cue.OTHER_LANGUAGE in seen, "$seen")
+        assertTrue(seen.indexOf(Cue.OTHER_LANGUAGE) < seen.indexOf(Cue.WRITTEN_FORM))
+        val off = SessionEngine(clf, lex, listOf("apple"), Settings(Lang.YUE, Lang.YUE, Lang.YUE), skipErrorless = setOf("apple"), spacing = emptyList())
+        val seenOff = mutableListOf<Cue>(); repeat(12) { seenOff += off.current()!!.cue; off.giveCue() }
+        assertFalse(Cue.OTHER_LANGUAGE in seenOff)
+        val r = SessionEngine(clf, lex, listOf("apple"), Settings(Lang.YUE, Lang.YUE, Lang.YUE), skipErrorless = setOf("apple"), spacing = emptyList())
+        r.readCue(); assertEquals(Cue.WRITTEN_FORM, r.current()!!.cue)
+        r.record(Verdict.RIGHT); assertTrue(r.drainLog().any { it.contains("\"cueLevel\":\"WRITTEN_FORM\"") || it.contains("WRITTEN_FORM") })
     }
 }

@@ -33,10 +33,19 @@ class FacetCtx(val lang: Lang, val allowUnchecked: Boolean = false) {
 }
 class SfaState { var item: FItem? = null; var steps: List<Facet> = emptyList(); var step = 0 }
 
+/** The carer's own item (a word with their photo) and the features they picked for it from the term list. */
+class PersonalFacts(val id: String, val name: T, val emoji: String, val picks: Map<Facet, Set<String>>)
+
 object Facets {
     val terms: Map<Pair<Facet, String>, FTerm>
-    val items: List<FItem>
-    private val facts: Map<Pair<String, Facet>, FFact>
+    private val baseItems: List<FItem>
+    private val baseFacts: Map<Pair<String, Facet>, FFact>
+    private var personalItems: List<FItem> = emptyList()
+    private var personalFacts: Map<Pair<String, Facet>, FFact> = emptyMap()
+    /** Built-in items plus the carer's own (theirs replace a built-in one with the same id). */
+    val items: List<FItem> get() = personalItems + baseItems.filter { b -> personalItems.none { it.id == b.id } }
+    private fun factOf(k: Pair<String, Facet>) = if (personalItems.any { it.id == k.first }) personalFacts[k] else baseFacts[k]
+    fun isPersonal(id: String) = personalItems.any { it.id == id }
 
     init {
         val ts = LinkedHashMap<Pair<Facet, String>, FTerm>(); val its = ArrayList<FItem>(); val fs = HashMap<Pair<String, Facet>, FFact>()
@@ -49,7 +58,54 @@ object Facets {
                 "fact" -> fs[p[1] to Facet.of(p[2])] = FFact(set(p[3]), set(p[4]), set(p[5]))
             }
         }
-        terms = ts; items = its; facts = fs
+        terms = ts; baseItems = its; baseFacts = fs
+    }
+
+    /**
+     * The carer's own items. True values are what the carer picked (they saw both languages, so the item counts as checked).
+     * Wrong options are never guessed: a value is offered as wrong only if it is verified false for every built-in item in the same
+     * group (a mug inherits "not wear" from cup, bowl and plate). With no built-in item in its group, a facet has no wrong options and
+     * is asked only as a spoken question.
+     */
+    fun setPersonal(list: List<PersonalFacts>) {
+        val its = list.map { FItem(it.id, it.name, it.emoji, "", true) }
+        val fs = HashMap<Pair<String, Facet>, FFact>()
+        for (p in list) {
+            val groups = p.picks[Facet.TYPE].orEmpty()
+            val kin = baseItems.filter { b -> !b.isVerb && (closure(Facet.TYPE, baseFacts[b.id to Facet.TYPE]?.yes.orEmpty()) intersect groups).isNotEmpty() }
+            for (f in SEM) {
+                val yes = p.picks[f].orEmpty().filter { (f to it) in terms }.toSet()
+                val inherited = if (kin.isEmpty()) emptySet() else kin.map { b -> baseFacts[b.id to f]?.let { ff -> ff.no - closure(f, ff.yes) - closure(f, ff.maybe) } ?: emptySet() }.reduce { a, b -> a intersect b }
+                val no = inherited - closure(f, yes)
+                if (yes.isNotEmpty() || no.isNotEmpty()) fs[p.id to f] = FFact(yes, no, emptySet())
+            }
+        }
+        personalItems = its; personalFacts = fs
+    }
+    /** Personal feature lines from the log (`{"type":"facets","id":..,"T":"a,b",...}`); the last line per item wins. [name] gives the item's words and picture. */
+    fun personalFromLog(lines: List<String>, name: (String) -> Pair<T, String>?): List<PersonalFacts> {
+        fun f(l: String, k: String) = Regex("\"$k\":\"([^\"]*)\"").find(l)?.groupValues?.get(1)
+        val last = LinkedHashMap<String, String>()
+        for (l in lines) if (l.contains("\"type\":\"facets\"")) f(l, "id")?.let { last[it] = l }
+        return last.mapNotNull { (id, l) ->
+            val (n, emoji) = name(id) ?: return@mapNotNull null
+            val picks = SEM.associateWith { fc -> f(l, fc.code)?.split(',')?.filter { it.isNotEmpty() }?.toSet().orEmpty() }.filterValues { it.isNotEmpty() }
+            if (picks.isEmpty()) null else PersonalFacts(id, n, emoji, picks)
+        }
+    }
+    /** The log line that stores a carer's picks. */
+    fun personalLine(id: String, at: Long, picks: Map<Facet, Set<String>>) =
+        "{\"type\":\"facets\",\"id\":\"${id.replace("\"", "")}\",\"at\":$at" + picks.entries.joinToString("") { (k, v) -> ",\"${k.code}\":\"${v.joinToString(",")}\"" } + "}"
+    /** Terms worth offering the carer for a facet: those true for any built-in item in the chosen groups (all terms if none). */
+    fun suggestions(f: Facet, groups: Set<String>): List<FTerm> {
+        val kin = baseItems.filter { b -> (closure(Facet.TYPE, baseFacts[b.id to Facet.TYPE]?.yes.orEmpty()) intersect groups).isNotEmpty() }
+        val keys = kin.flatMap { baseFacts[it.id to f]?.yes.orEmpty() }.toSet()
+        return terms.values.filter { it.facet == f && (keys.isEmpty() || it.key in keys) }
+    }
+    /** Half the time, start with the carer's own items: personal words are the most useful and motivating. */
+    private fun prefer(pool: List<FItem>, rng: Random): List<FItem> {
+        val mine = pool.filter { isPersonal(it.id) }.shuffled(rng)
+        return if (mine.isNotEmpty() && rng.nextBoolean()) mine + pool.filter { !isPersonal(it.id) }.shuffled(rng) else pool.shuffled(rng)
     }
 
     fun item(id: String) = items.firstOrNull { it.id == id }
@@ -59,7 +115,7 @@ object Facets {
         while (todo.isNotEmpty()) { val k = todo.removeFirst(); if (seen.add(k)) todo.addAll(terms[f to k]?.parents ?: emptyList()) }
         return seen
     }
-    fun fact(id: String, f: Facet): FFact? = facts[id to f]
+    fun fact(id: String, f: Facet): FFact? = factOf(id to f)
     /** True values, closed upwards. */
     fun yes(id: String, f: Facet): Set<String> = fact(id, f)?.let { closure(f, it.yes) } ?: emptySet()
     /** Listed true values only (the specific ones, for questions). */
@@ -70,7 +126,7 @@ object Facets {
 
     /** Every inconsistency in the data (the generator refuses these too); empty when sound. */
     fun problems(): List<String> = buildList {
-        for ((k, ff) in facts) {
+        for ((k, ff) in baseFacts) {
             val (id, f) = k
             if (item(id) == null) add("$id: unknown item")
             (ff.yes + ff.no + ff.maybe).filter { (f to it) !in terms }.forEach { add("$id $f: unknown term $it") }
@@ -146,7 +202,7 @@ object Facets {
 
     /** Feature matching. Level 1: is it ...? (yes/no feature check). Level 2+: which words go with the picture (several right). */
     fun featureMatch(level: Int, rng: Random, ctx: FacetCtx): PickQ? {
-        val it = nouns(ctx).shuffled(rng).firstOrNull { i -> SEM.count { yesDirect(i.id, it).isNotEmpty() } >= 3 } ?: return null
+        val it = prefer(nouns(ctx), rng).firstOrNull { i -> SEM.count { yesDirect(i.id, it).isNotEmpty() } >= 2 && SEM.count { no(i.id, it).isNotEmpty() } >= 2 } ?: return null
         if (level == 1) {
             val x = it
             val f = SEM.filter { ff -> yesDirect(x.id, ff).isNotEmpty() && no(x.id, ff).isNotEmpty() }.ifEmpty { return null }.pick(rng)
@@ -170,6 +226,43 @@ object Facets {
         return PickQ(Game.FEATURES, level, T("邊啲字同呢幅圖有關？", "Which words go with the picture?"), Stim.Big(it.cell()), opts, ans, ordered = false,
             notes = notes, item = it.id, hints = multi(ans.size))
     }
+    // ------------------------------------------------------------------ VNeST: a sentence from one set of roles
+
+    private val mass = setOf("rice", "noodles", "soup", "tea", "water", "teeth", "dishes", "shoes", "paper")
+    private fun withArticle(s: String) = if (Regex("^(a|an|the) ").containsMatchIn(s) || s in mass) s else (if (s.first() in "aeiou") "an " else "a ") + s
+    private fun third(v: String) = when { Regex("(sh|ch|s|x)$").containsMatchIn(v) -> v + "es"; Regex("[^aeiou]y$").containsMatchIn(v) -> v.dropLast(1) + "ies"; else -> v + "s" }
+    private fun sentence(it: FItem, who: T, what: T?, where: T?): T {
+        val v = it.bare
+        val en = withArticle(who.en) + " " + third(v.en) + (what?.let { " " + withArticle(it.en) } ?: "") + (if (what == null && where != null) " in the ${where.en}" else "") + "."
+        val yue = who.yue + (if (what == null && where != null) "喺${where.yue}${it.name.yue}" else v.yue + (what?.yue ?: ""))
+        return T(yue, en.replaceFirstChar { c -> c.uppercase() })
+    }
+    /** Who, what and where for the sentence step: the first true agent, plus a true object (or, with none, a true place). */
+    private fun sentenceParts(it: FItem): Triple<String, String?, String?>? {
+        val who = yesDirect(it.id, Facet.WHO).firstOrNull() ?: return null
+        val what = yesDirect(it.id, Facet.WHAT).firstOrNull()
+        val where = if (what == null) yesDirect(it.id, Facet.WHERE).firstOrNull() ?: return null else null
+        return Triple(who, what, where)
+    }
+    /** Build a sentence from one set. Wrong choices: a verified-wrong object (or agent), and at level 2 the roles swapped round. Level 3+: say it. */
+    internal fun sentenceStep(x: FItem, level: Int, rng: Random): PickQ? {
+        val (w, o, p) = sentenceParts(x) ?: return null
+        val who = term(Facet.WHO, w).text; val what = o?.let { k -> term(Facet.WHAT, k).text }; val where = p?.let { k -> term(Facet.WHERE, k).text }
+        val right = sentence(x, who, what, where)
+        val prompt = T("用一句講出嚟：邊個做乜嘢", "Put it in one sentence: who does what")
+        if (level >= 3) return PickQ(Game.VERBS, level, prompt, Stim.Photo(x.cell()), emptyList(), emptyList(), item = x.id, spoken = right)
+        val wrong = buildList {
+            if (what != null) no(x.id, Facet.WHAT).randomOrNull(rng)?.let { k -> add(sentence(x, who, term(Facet.WHAT, k).text, null)) }
+            else no(x.id, Facet.WHERE).randomOrNull(rng)?.let { k -> add(sentence(x, who, null, term(Facet.WHERE, k).text)) }
+            no(x.id, Facet.WHO).randomOrNull(rng)?.let { k -> add(sentence(x, term(Facet.WHO, k).text, what, where)) }
+        }.shuffled(rng)
+        // roles swapped round (the object doing the action): always wrong, and the classic VNeST check
+        val swapped = what?.let { t -> sentence(x, t, T(who.yue, who.en.removePrefix("a ").removePrefix("an ")), null) }
+        val opts = (listOf(right) + (if (level >= 2 && swapped != null) listOf(swapped) + wrong.take(1) else wrong.take(1))).distinctBy { t -> t.en }.shuffled(rng)
+        if (opts.size < 2) return null
+        return PickQ(Game.VERBS, level, prompt, Stim.Photo(x.cell()), opts.map { t -> Cell("", t.en, t.yue, "") }, listOf(opts.indexOf(right)), item = x.id, hints = single(null))
+    }
+
     private fun reason1(it: FItem, f: Facet, k: String, ok: Boolean): T { val t = term(f, k).text; val n = it.name
         return if (ok) when (f) {
             Facet.TYPE -> T("${n.yue}係${t.yue}。", "${n.en}: group \u201c${t.en}\u201d."); else -> T("${n.yue}：${f.label.yue}「${t.yue}」。", "${n.en}: ${f.label.en} \u201c${t.en}\u201d.") }
@@ -181,14 +274,18 @@ object Facets {
         val st = ctx.sfa
         val pool = if (verbs) verbs(ctx) else nouns(ctx)
         val order = if (verbs) listOf(Facet.WHO, Facet.WHAT, Facet.TOOL, Facet.WHERE) else SEM
-        if (st.item == null || st.step > st.steps.size || (st.item!!.isVerb != verbs)) {
-            val it = pool.filter { i -> order.count { yesDirect(i.id, it).isNotEmpty() && no(i.id, it).size >= 2 } >= 3 }.ifEmpty { return null }.pick(rng)
+        // verbs end with a sentence built from one set of roles (VNeST); nouns end with the name
+        if (st.item == null || st.step > st.steps.size + (if (st.item!!.isVerb && verbs && sentenceParts(st.item!!) != null) 1 else 0) || (st.item!!.isVerb != verbs)) {
+            // recognition levels need two verified wrong options per step; spoken levels only need the true values
+            fun ok(i: FItem, f: Facet) = yesDirect(i.id, f).isNotEmpty() && (level >= 3 || no(i.id, f).size >= 2)
+            val it = prefer(pool, rng).firstOrNull { i -> order.count { ok(i, it) } >= 3 } ?: return null
             st.item = it; st.step = 0
-            st.steps = order.filter { f -> yesDirect(it.id, f).isNotEmpty() && no(it.id, f).size >= 2 }.let { fs -> if (level <= 1) fs.take(3) else fs }
+            st.steps = order.filter { f -> ok(it, f) }.let { fs -> if (level <= 1) fs.take(3) else fs }
         }
         val it = st.item!!; val g = if (verbs) Game.VERBS else Game.DESCRIBE_IT
         val stepNo = st.step++
         val web = Stim.Web(it.cell(), emptyList())
+        if (verbs && stepNo == st.steps.size + 1) return sentenceStep(it, level, rng)
         if (stepNo == st.steps.size) {
             // the name (or for verbs: the action) last
             val prompt = if (verbs) T("呢個動作叫乜嘢？", "What is the action called?") else T("你講唔講到佢個名？", "Can you name it?")
@@ -286,7 +383,7 @@ object Facets {
     /** Which word is it? The picture, its name, and words close to it (its place, use, group, a sibling). A slip gets the exact difference. */
     fun wordMatch(level: Int, rng: Random, ctx: FacetCtx): PickQ? {
         val pool = nouns(ctx)
-        val it = pool.shuffled(rng).firstOrNull { i -> listOf(Facet.PLACE, Facet.USE, Facet.WITH, Facet.TYPE, Facet.PART).count { yesDirect(i.id, it).isNotEmpty() } >= 2 } ?: return null
+        val it = prefer(pool, rng).firstOrNull { i -> listOf(Facet.PLACE, Facet.USE, Facet.WITH, Facet.TYPE, Facet.PART).count { yesDirect(i.id, it).isNotEmpty() } >= 2 } ?: return null
         // related words: true features of the target whose text is not another item's name
         val names = pool.map { it.name.en.lowercase() }.toSet()
         val related = listOf(Facet.PLACE, Facet.USE, Facet.WITH, Facet.PART, Facet.TYPE).flatMap { f -> yesDirect(it.id, f).map { f to it } }

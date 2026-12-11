@@ -1,0 +1,165 @@
+# network_checked.tsv: hand-checked sample of word-network links. Hand-checked by Claude 2026-12-11; PROVISIONAL (not yet reviewed by a therapist or native Cantonese speaker).
+# Sample: links in content/pack/network.tsv with conf>=75 (all such links have conf 91) where at least one end has register P; 160 links drawn with random.Random(2026), stratified by type (floor 8 per type, rest proportional). 406 links were eligible; types related and property have no eligible links.
+# Direction convention judged: 'a type b' as read in the data's hand links: a function b = a is used by/for b; a place b = a is the place where b is found; a part_of b; a category b = a is a kind of b; a cause_effect b; a sequence b = a comes before b; action_object = verb|object.
+# verdict: ok (relation true, type and direction right) | wrong_type (related, but type or direction wrong; better_type given, ':rev' = that type holds from b to a) | wrong (not a sensible relation). 'yue?' in note flags a Cantonese form that looks wrong (does not affect verdict).
+# a_id|b_id|type|conf|verdict|better_type|note
+write_v|letter|action_object|91|ok||write -> letter
+call|doctor|action_object|91|ok||call -> doctor
+steam|fish|action_object|91|ok||steam -> fish
+wear|hat|action_object|91|ok||wear -> hat
+knit|scarf|action_object|91|ok||knit -> scarf; yue? verb form 織冷衫 means 'knit a sweater'
+knock|door|action_object|91|ok||knock -> door
+peel|potato|action_object|91|ok||peel -> potato
+stir|soup|action_object|91|ok||stir -> soup
+pay|money|action_object|91|ok||pay -> money
+kick|ball|action_object|91|ok||kick -> ball
+lock|door|action_object|91|ok||lock -> door
+w_bunny|rabbit|category|91|ok||bunny -> rabbit
+w_moose|deer|category|91|ok||moose -> deer; yue? moose usually 駝鹿
+w_ladder|staircase|category|91|wrong_type|same_group|ladder -> staircase; a ladder is not a kind of staircase; both are for climbing
+bee|w_insect|category|91|ok||bee -> insect
+pear|w_fruit|category|91|ok||pear -> fruit; yue? HK everyday word is 生果
+w_comrade|friend|category|91|wrong_type|similar|comrade -> friend; comrade is close in meaning, not a kind of friend; yue? 同志 in HK colloquially means 'gay person'
+chair|w_furniture|category|91|ok||chair -> furniture
+taxi|car|category|91|ok||taxi -> car
+typhoon|w_storm|category|91|ok||typhoon -> storm
+baby|w_child|category|91|ok||baby -> child; yue? 小孩兒 is Mandarin; Cantonese 細路/小朋友
+w_mansion|house|category|91|ok||mansion -> house
+icecream|w_dessert|category|91|ok||ice cream -> dessert
+w_cleaver|knife|category|91|ok||cleaver -> knife
+wool|w_cloth|category|91|ok||wool -> cloth; wool here glossed as yarn 毛線; ok as wool cloth
+wife|w_spouse|category|91|ok||wife -> spouse
+w_rugby|football|category|91|wrong_type|same_group|rugby -> football; to HK speakers football (足球) is soccer; rugby is a sibling sport, not a kind of it
+snake|w_reptile|category|91|ok||snake -> reptile
+friday|w_weekday|category|91|ok||friday -> weekday; yue? 平常日 unusual; 平日/返工日
+w_home|house|category|91|wrong_type|similar|home -> house; a home is not a kind of house; near in meaning
+w_chart|map|category|91|ok||chart -> map
+w_breeze|wind|category|91|ok||breeze -> wind
+bed|w_furniture|category|91|ok||bed -> furniture
+monday|w_weekday|category|91|ok||monday -> weekday; yue? 平常日 unusual; 平日/返工日
+father|w_father|category|91|wrong_type|similar|dad -> father; dad and father are the same thing (synonyms), not a kind of
+w_ale|beer|category|91|ok||ale -> beer
+w_cane|walkingstick|category|91|wrong_type|similar|cane -> walking stick; cane and walking stick are synonyms in everyday speech
+pond|w_lake|category|91|ok||pond -> lake; a pond is a small lake; acceptable
+w_briefs|underwear|category|91|ok||briefs -> underpants
+hot|aircon|cause_effect|91|ok||hot -> air conditioner; need->remedy, not strict cause; explanation must read 'when it is hot you use...'
+listen|w_hear|cause_effect|91|ok||listen -> hear
+sneeze|tissue|cause_effect|91|ok||sneeze -> tissues; need->remedy, not strict cause
+hungry|eat|cause_effect|91|ok||hungry -> eat
+sun|sunglasses|cause_effect|91|ok||sun -> sunglasses; need->remedy, not strict cause
+cold|blanket|cause_effect|91|ok||cold -> blanket; need->remedy, not strict cause
+fall|pain|cause_effect|91|ok||fall -> pain
+sad|cry|cause_effect|91|ok||sad -> cry
+happy|laugh|cause_effect|91|ok||happy -> laugh
+rain|umbrella|cause_effect|91|ok||rain -> umbrella; need->remedy, not strict cause
+hot|fan|cause_effect|91|ok||hot -> fan; need->remedy, not strict cause
+walkingframe|old_woman|function|91|ok||walking frame -> old lady; b is the user, not a purpose
+pillbox|old_woman|function|91|ok||pill box -> old lady; b is the user
+hearingaid|old_man|function|91|ok||hearing aid -> old man; b is the user
+wok|cook|function|91|ok||wok -> chef; b is the user
+thermometer|nurse|function|91|ok||thermometer -> nurse; b is the user
+dustpan|cleaner|function|91|ok||dustpan -> cleaner; b is the user
+dictionary|student|function|91|ok||dictionary -> student; b is the user
+spatula|cook|function|91|ok||spatula -> chef; b is the user
+syringe|nurse|function|91|ok||injection -> nurse; b is the user
+dentures|old_woman|function|91|ok||dentures -> old lady; b is the user
+face|mask|goes_with|91|ok||face -> face mask
+hairdryer|hair|goes_with|91|ok||hairdryer -> hair
+waist|belt|goes_with|91|ok||waist -> belt
+pencil|eraser|goes_with|91|ok||pencil -> eraser
+tailor|qipao|goes_with|91|ok||tailor -> cheongsam
+hammer|nail|goes_with|91|ok||hammer -> nail
+bread|jam|goes_with|91|ok||bread -> jam
+neck|scarf|goes_with|91|ok||neck -> scarf
+foot|socks|goes_with|91|ok||foot -> socks
+fishball|noodles|goes_with|91|ok||fish ball -> noodles
+key|door|goes_with|91|ok||key -> door
+teapot|tea|goes_with|91|ok||teapot -> tea
+biscuit|milk|goes_with|91|ok||biscuit -> milk
+wonton|noodles|goes_with|91|ok||wonton -> noodles
+farmer|vegetable|goes_with|91|ok||farmer -> vegetable
+hargow|tea|goes_with|91|ok||shrimp dumpling -> tea
+fork|knife|goes_with|91|ok||fork -> knife
+shampoo|hair|goes_with|91|ok||shampoo -> hair
+cook|wonton|goes_with|91|ok||chef -> wonton; weak: a chef makes many things
+wok|spatula|goes_with|91|ok||wok -> spatula
+remote|tv|goes_with|91|ok||remote control -> tv; yue? 搖控 should be 遙控
+toothbrush|toothpaste|goes_with|91|ok||toothbrush -> toothpaste
+w_cotton|wool|opposite|91|wrong_type|same_group|cotton -> wool; cotton and wool are both fibres, not opposites
+healthy|sick|opposite|91|ok||healthy -> sick
+happy|sad|opposite|91|ok||happy -> sad
+strong|weak|opposite|91|ok||strong -> weak
+cow|w_bull|opposite|91|wrong_type|same_group|cow -> bull; female/male pair, not opposites in ordinary speech
+cool|warm|opposite|91|ok||cool -> warm
+clean|dirty|opposite|91|ok||clean -> dirty
+get_dressed|undress|opposite|91|ok||get dressed -> undress
+hard|soft|opposite|91|ok||hard -> soft
+big|small|opposite|91|ok||big -> small
+heavy|lightweight|opposite|91|ok||heavy -> lightweight
+hot|cold|opposite|91|ok||hot -> cold
+wet|dry|opposite|91|ok||wet -> dry
+lung|chest|part_of|91|ok||lung -> chest; lungs are inside the chest
+wrist|hand|part_of|91|ok||wrist -> hand; wrist joins hand and arm; acceptable
+w_heel|foot|part_of|91|ok||heel -> foot; yue? 後跟 is the heel of a shoe; body heel 腳踭
+w_eyelid|eye|part_of|91|ok||eyelid -> eye; yue? 瞼 is literary; spoken 眼皮
+w_keyboard|piano|part_of|91|ok||keyboard -> piano
+lips|mouth|part_of|91|ok||lips -> mouth
+chin|face|part_of|91|ok||chin -> face
+hair|head|part_of|91|ok||hair -> head
+thumb|hand|part_of|91|ok||thumb -> hand
+finger|hand|part_of|91|ok||finger -> hand
+tea|w_caffeine|part_of|91|wrong_type|part_of:rev|tea -> caffeine; direction: caffeine is part of tea
+coffee|w_caffeine|part_of|91|wrong_type|part_of:rev|coffee -> caffeine; direction: caffeine is part of coffee
+nose|face|part_of|91|ok||nose -> face
+ankle|foot|part_of|91|ok||ankle -> foot; ankle joins foot and leg; acceptable
+busstop|bus|place|91|ok||bus stop -> bus
+postoffice|stamp|place|91|ok||post office -> stamp
+library|book|place|91|ok||library -> book
+pier|ferry|place|91|ok||ferry pier -> ferry
+drawer|w_dresser|place|91|wrong_type|part_of|drawer -> dresser; a drawer is part of a dresser; not a place
+bathroom|toilet|place|91|ok||bathroom -> toilet
+bedroom|bed|place|91|ok||bedroom -> bed
+ward|nurse|place|91|ok||hospital ward -> nurse
+w_grocery|supermarket|place|91|wrong_type|same_group|grocery -> supermarket; both kinds of shop; a grocery is not a place where a supermarket is
+w_store|mall|place|91|wrong_type|place:rev|store -> shopping mall; direction: the mall is where you find a store (ConceptNet AtLocation stored thing-first)
+bakery|bread|place|91|ok||bakery -> bread
+letter|w_mail|place|91|wrong_type|category|letter -> mail; a letter is a kind of mail; not a place
+sofa|chair|same_group|91|ok||sofa -> chair
+bee|w_wasp|same_group|91|ok||bee -> wasp
+ointment|w_lotion|same_group|91|ok||ointment -> lotion
+cheese|yoghurt|same_group|91|ok||cheese -> yoghurt
+monkey|w_ape|same_group|91|ok||monkey -> ape
+train|w_express|same_group|91|wrong_type|category:rev|train -> express; an express is a kind of train
+wardrobe|w_dresser|same_group|91|ok||wardrobe -> dresser
+pot|w_pan|same_group|91|ok||pot -> pan
+sofa|w_couch|same_group|91|wrong_type|similar|sofa -> couch; sofa and couch are synonyms
+bathroom|bedroom|same_group|91|ok||bathroom -> bedroom
+rabbit|w_hare|same_group|91|ok||rabbit -> hare
+carpet|w_rug|same_group|91|ok||carpet -> rug
+mother|father|same_group|91|ok||mum -> dad
+violin|w_cello|same_group|91|ok||violin -> cello
+knee|elbow|same_group|91|ok||knee -> elbow
+tea|coffee|same_group|91|ok||tea -> coffee
+rat|w_hamster|same_group|91|ok||rat -> hamster
+chin|w_forehead|same_group|91|ok||chin -> forehead
+peel|cut|sequence|91|ok||peel -> cut
+brush_teeth|sleep|sequence|91|ok||brush teeth -> sleep
+buy|cook_v|sequence|91|ok||buy -> cook
+breathe|w_inhale|sequence|91|wrong_type|part_of:rev|breathe -> inhale; inhaling is part of breathing, not a next step
+cut|fry|sequence|91|ok||cut -> fry
+ask|answer|sequence|91|ok||ask -> answer
+eat|brush_teeth|sequence|91|ok||eat -> brush teeth
+cook_v|eat|sequence|91|ok||cook -> eat
+choose|pay|sequence|91|ok||choose -> pay
+call|talk|sequence|91|ok||call -> talk
+unlock|open|sequence|91|ok||unlock -> open
+rat|w_mouse|similar|91|ok||rat -> mouse
+eat|w_feed|similar|91|wrong_type|cause_effect:rev|eat -> feed; feed is giving food so someone eats; not similar
+car|w_auto|similar|91|ok||car -> auto
+hat|w_cap|similar|91|ok||hat -> cap
+w_daddy|father|similar|91|ok||daddy -> dad; yue? 爹 is literary/Mandarin; HK 爹哋
+rice|w_food|similar|91|wrong_type|category|rice -> food; rice is a kind of food, not similar to it
+w_pocket|bag|similar|91|wrong_type|same_group|pocket -> bag; a pocket is not like a bag in ordinary speech; both hold things at most
+eggplant|w_eggplant|similar|91|ok||aubergine -> eggplant
+bathtub|w_tub|similar|91|ok||bath -> tub
+w_monastic|monk|similar|91|ok||monastic -> monk
