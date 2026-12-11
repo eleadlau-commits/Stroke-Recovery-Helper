@@ -372,7 +372,9 @@ internal fun shareLog(c: Ctx): Boolean {
 
 /** Check-in session (baseline or probe): carer taps what happened. No hints, no model, nothing taught. The target word is shown only while the carer holds the line under the picture. */
 @Composable fun CheckSession(c: Ctx, mode: SessionMode, items: List<String>, lang: Lang, onExit: () -> Unit) {
-    val e = remember { SessionEngine(c.clf, c.lex, items, Settings(lang, lang, lang, Hand.EITHER, 60), { c.now() }, UUID.randomUUID().toString(), mode, carerPresent = true) }
+    // The word-list version goes into the log with every answer, so a later list change (a word swapped in a content fix) is compared on the shared words only.
+    val e = remember { SessionEngine(c.clf, c.lex, items, Settings(lang, lang, lang, Hand.EITHER, 60), { c.now() }, UUID.randomUUID().toString(), mode, carerPresent = true,
+        checkSet = CheckSets.version(mode.name, items, if (mode == SessionMode.PROBE) c.bank.probes else c.bank.baseline)) }
     var tick by remember { mutableIntStateOf(0) }
     fun save() = c.store.append(e.drainLog())
     BackHandler { save(); onExit() }

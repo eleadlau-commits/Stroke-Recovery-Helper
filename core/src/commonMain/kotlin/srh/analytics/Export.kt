@@ -47,8 +47,8 @@ object Export {
         h("Check-ins and carry-over")
         for (g in r.generalisation) {
             b.append("${g.lang.display()}: ${g.verdict}\n")
-            for (c in g.practised) b.append("  practised list ${c.listNo}, ${Dates.short(Stats.day(c.at, e.tz(c.at)))}: ${c.full} of ${c.n}\n")
-            for (c in g.probe) b.append("  probe list ${c.listNo}, ${Dates.short(Stats.day(c.at, e.tz(c.at)))}: ${c.full} of ${c.n}\n")
+            for (c in g.practised) b.append("  practised list ${c.listNo}, ${Dates.short(Stats.day(c.at, e.tz(c.at)))}: ${c.full} of ${c.n}${c.set?.let { " (set $it)" } ?: ""}\n")
+            for (c in g.probe) b.append("  probe list ${c.listNo}, ${Dates.short(Stats.day(c.at, e.tz(c.at)))}: ${c.full} of ${c.n}${c.set?.let { " (set $it)" } ?: ""}\n")
         }
         h("Error types")
         for (p in r.errors) { b.append("${p.lang.display()}: ${p.errors} not-fully-correct of ${p.attempts}\n"); p.rows.forEach { b.append("  ${it.bucket.label}: ${it.count} (${(it.share * 100).toInt()}%)\n") } }

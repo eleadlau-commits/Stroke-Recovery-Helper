@@ -464,16 +464,18 @@ private enum class WSort(val label: String) { WORST("Needs most work"), TRIES("M
                 for ((no, list) in all.groupBy { it.listNo }.toSortedMap()) {
                     if (list.any { it.near > 0 }) Note("“+n” = n more named nearly (not counted as full)")
                     if (all.any { it.listNo != no }) Note("Word list $no (${list.first().n} words) · only check-ins on the same list are compared")
+                    if (list.map { it.items }.distinct().size > 1) Note("The words on this list changed between app versions: each check-in is compared with the one before on the words both used.")
                     list.forEachIndexed { i, ci ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(Dates.short(Stats.day(ci.at, r.env.tz(ci.at))), fontSize = 16.sp, maxLines = 1, softWrap = false, modifier = Modifier.widthIn(min = 72.dp).padding(end = 6.dp))
                             RateBar(Rate(ci.full, ci.n), langColor(g.lang), Modifier.weight(1f))
                             Text("  ${ci.full}/${ci.n}" + if (ci.near > 0) " +${ci.near}" else "", fontSize = 16.sp, maxLines = 1, softWrap = false, modifier = Modifier.width(104.dp))
                         }
-                        if (i > 0) { val d = ci.full - list[i - 1].full; val need = Progress.changeNeeded(minOf(ci.n, list[i - 1].n))
-                            Text(if (d >= need) "More named than last time" else if (d <= -need) "Fewer named than last time (a bad day can do this)" else "About the same as last time", fontSize = 16.sp, color = muted, modifier = Modifier.padding(start = 24.dp)) }
+                        if (i > 0) { val sh = ci.vs(list[i - 1]); val d = sh.diff; val need = sh.need
+                            Text(if (d >= need) "More named than last time" else if (d <= -need) "Fewer named than last time (a bad day can do this)" else "About the same as last time", fontSize = 16.sp, color = muted, modifier = Modifier.padding(start = 24.dp))
+                            if (sh.differs) Text("On the ${sh.n} words both used: ${sh.fullA} then ${sh.fullB}", fontSize = 16.sp, color = muted, modifier = Modifier.padding(start = 24.dp)) }
                     }
-                    if (list.size >= 2) Note("A change of ${Progress.changeNeeded(minOf(list.first().n, list.last().n))} or more words is needed before it counts as more than chance.")
+                    if (list.size >= 2) Note("A change of ${list.last().vs(list.first()).need} or more words is needed before it counts as more than chance.")
                 }
             }
         }

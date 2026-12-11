@@ -5,20 +5,52 @@ class WordStat(val conceptId: String, val lang: Lang, val attempts: Int, val ful
     val needsPractice get() = recent >= 2 && recentFull * 2 < recent
 }
 
-/** A check-in (baseline or probe) result: how many of n words were named, and whether a change counts as real. */
-class CheckIn(val mode: String, val lang: Lang, val at: Long, val n: Int, val full: Int, val near: Int)
+/**
+ * A check-in (baseline or probe) result: how many of n words were named, and whether a change counts as real.
+ * [set] is the word-list version logged with it ([CheckSets.version]; null in logs from before it was stored), [named] the words named in full.
+ */
+class CheckIn(val mode: String, val lang: Lang, val at: Long, val n: Int, val full: Int, val near: Int,
+              val set: String? = null, val items: Set<String> = emptySet(), val named: Set<String> = emptySet())
+
+/**
+ * Versions of the check-in word lists. A list can change between app versions (content fixes swap a word: PR 48 replaced "son" with "teacher"),
+ * so every check-in logs "MODE:list:hash" and two check-ins are compared only on the words both used ([CheckSets.shared]).
+ */
+object CheckSets {
+    /** The version string for one check-in list: mode, list number (1 = Words 1-20, as on the carer's check-in page; 0 = not one of them) and a hash of its words in order. */
+    fun version(mode: String, items: List<String>, all: List<String>, size: Int = 20): String {
+        val no = all.chunked(size).indexOfFirst { it == items } + 1
+        val h = items.joinToString("|").fold(1125899906842597L) { acc, ch -> 31 * acc + ch.code }
+        return "$mode:$no:" + (h and 0xFFFFFFFFL).toString(16).padStart(8, '0')
+    }
+    /** "MODE:list" of a version string (null for an older log line without one, or a list that was not one of the standard ones). */
+    fun list(v: String?): String? = v?.substringBeforeLast(':', "")?.takeIf { it.isNotEmpty() && !it.endsWith(":0") }
+    /** True when two check-ins are on the same word list (possibly a different version of it): same logged list, or (older logs) at least half their words in common. */
+    fun sameList(aSet: String?, aItems: Set<String>, bSet: String?, bItems: Set<String>): Boolean {
+        val la = list(aSet); val lb = list(bSet)
+        if (la != null && lb != null) return la == lb
+        val m = minOf(aItems.size, bItems.size)
+        return m > 0 && (aItems intersect bItems).size * 2 >= m
+    }
+    /** Two check-ins on the shared words only: how many shared words, and how many of them each named in full. */
+    class Shared(val n: Int, val fullA: Int, val fullB: Int, val differs: Boolean) { val diff get() = fullB - fullA; val need get() = Progress.changeNeeded(n) }
+    fun shared(aItems: Set<String>, aNamed: Set<String>, bItems: Set<String>, bNamed: Set<String>): Shared {
+        val s = aItems intersect bItems
+        return Shared(s.size, s.count { it in aNamed }, s.count { it in bNamed }, aItems != bItems)
+    }
+}
 
 /** Reads the append-only JSON lines log. Tolerant: skips lines it cannot read. */
 object Progress {
     private fun field(l: String, k: String): String? = Regex("\"$k\":(\"((?:[^\"\\\\]|\\\\.)*)\"|[-0-9.a-z]+)").find(l)?.let { it.groupValues[2].ifEmpty { it.groupValues[1] }.takeIf { v -> v != "null" } }
-    private class Row(val kind: String, val session: String, val concept: String, val lang: Lang, val at: Long, val stage: String, val mode: String, val credit: String, val correct: Boolean?)
+    private class Row(val kind: String, val session: String, val concept: String, val lang: Lang, val at: Long, val stage: String, val mode: String, val credit: String, val correct: Boolean?, val set: String? = null)
 
     private fun rows(lines: List<String>): List<Row> = lines.mapNotNull { l ->
         runCatching {
             val kind = field(l, "type") ?: return@runCatching null
             if (kind == "override") return@runCatching null
             Row(kind, field(l, "session") ?: "", field(l, "concept") ?: return@runCatching null, Lang.valueOf(field(l, "lang") ?: return@runCatching null),
-                field(l, "at")?.toLong() ?: 0L, field(l, "stage") ?: "", field(l, "mode") ?: "TRAIN", field(l, "credit") ?: "", field(l, "correct")?.toBooleanStrictOrNull())
+                field(l, "at")?.toLong() ?: 0L, field(l, "stage") ?: "", field(l, "mode") ?: "TRAIN", field(l, "credit") ?: "", field(l, "correct")?.toBooleanStrictOrNull(), field(l, "set"))
         }.getOrNull()
     }
 
@@ -31,14 +63,16 @@ object Progress {
 
     /** Check-ins: each session of mode BASELINE or PROBE becomes one result. */
     fun checkIns(lines: List<String>): List<CheckIn> = rows(lines).filter { it.kind == "attempt" && (it.mode == "BASELINE" || it.mode == "PROBE") }
-        .groupBy { Triple(it.session, it.mode, it.lang) }.map { (k, v) -> CheckIn(k.second, k.third, v.minOf { it.at }, v.size, v.count { it.credit == "FULL" }, v.count { it.credit == "NEAR" }) }.sortedBy { it.at }
+        .groupBy { Triple(it.session, it.mode, it.lang) }.map { (k, v) -> CheckIn(k.second, k.third, v.minOf { it.at }, v.size, v.count { it.credit == "FULL" }, v.count { it.credit == "NEAR" },
+            v.firstNotNullOfOrNull { it.set }, v.map { it.concept }.toSet(), v.filter { it.credit == "FULL" }.map { it.concept }.toSet()) }.sortedBy { it.at }
 
     /** Words needed to count a change as more than chance: about 30% of a short list, 22.5% of a long one, at least 6. */
     fun changeNeeded(n: Int): Int = maxOf(6, if (n <= 20) kotlin.math.ceil(0.3 * n).toInt() else kotlin.math.ceil(0.225 * n).toInt())
 
-    /** Plain-language change between two check-ins of the same kind and language. */
+    /** Plain-language change between two check-ins of the same kind and language: on the words both used when their word lists are known and differ. */
     fun change(a: CheckIn, b: CheckIn): String {
-        val d = b.full - a.full; val need = changeNeeded(minOf(a.n, b.n))
+        val sh = if (a.items.isNotEmpty() && b.items.isNotEmpty()) CheckSets.shared(a.items, a.named, b.items, b.named) else null
+        val d = sh?.diff ?: (b.full - a.full); val need = sh?.need ?: changeNeeded(minOf(a.n, b.n))
         return when { d >= need -> "More words named than last time"; d <= -need -> "Fewer words named than last time (a bad day can do this)"; else -> "About the same as last time" }
     }
 

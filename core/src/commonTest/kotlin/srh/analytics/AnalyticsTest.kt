@@ -165,6 +165,28 @@ class AnalyticsTest {
         assertTrue(g.verdict.contains("not comparable"), g.verdict); assertEquals(listOf(1, 2), g.practised.map { it.listNo })
     }
 
+    /** PR 48 swapped "son" for "teacher" in the check-in set: the two versions are the same list, compared on the 19 words both used. */
+    @Test fun changedWordListIsComparedOnSharedWordsOnly() {
+        fun ci(session: String, at: Long, swapped: String, named: Set<String>, set: String?) = ((0 until 19).map { "w$it" } + swapped).map { w ->
+            att(w, Lang.YUE, at, if (w in named) "FULL" else "NONE", mode = "BASELINE", stage = "EFFORTFUL", session = session).let { if (set == null) it else it.dropLast(1) + ",\"set\":\"$set\"}" }
+        }
+        val before = ci("b1", t0, "son", (0 until 5).map { "w$it" }.toSet() + "son", null)                       // older log: no set version
+        val after = ci("b2", t0 + 14 * day, "teacher", (0 until 12).map { "w$it" }.toSet() + "teacher", "BASELINE:1:0000abcd")
+        val g = Analytics.build(before + after, env(t0 + 15 * day)).generalisation.first { it.lang == Lang.YUE }
+        assertEquals(listOf(1, 1), g.practised.map { it.listNo }, "one list in two versions")
+        assertEquals("BASELINE:1:0000abcd", g.practised.last().set); assertNull(g.practised.first().set)
+        val sh = g.practised.last().vs(g.practised.first())
+        assertEquals(19, sh.n); assertEquals(5, sh.fullA); assertEquals(12, sh.fullB); assertTrue(sh.differs)
+        assertTrue(g.verdict.contains("Practised words rose"), g.verdict)
+        // on raw totals (6 then 13) the swapped word would count; on shared words the change is 7 of 19
+        assertEquals(7, sh.diff)
+        // two logged versions of the same list are one list even with fewer than half the words in common
+        val v1 = ci("c1", t0, "son", emptySet(), "BASELINE:2:11111111"); val v2 = ci("c2", t0 + day, "teacher", emptySet(), "BASELINE:2:22222222")
+        assertEquals(listOf(1, 1), Analytics.checks(AttemptLog.parse(v1 + v2), Lang.YUE, "BASELINE").map { it.listNo })
+        val v3 = ci("c3", t0 + 2 * day, "son", emptySet(), "BASELINE:3:11111111")
+        assertEquals(listOf(1, 1, 2), Analytics.checks(AttemptLog.parse(v1 + v2 + v3), Lang.YUE, "BASELINE").map { it.listNo }, "a different logged list is never compared")
+    }
+
     @Test fun csvCellsCannotRunAsFormulas() {
         val r = Analytics.build(listOf(att("a1", Lang.EN, t0, "FULL")), AnalyticsEnv(t0 + day, 0, { "=HYPERLINK(1)" }, { _, _ -> "@SUM(A1)" }, emptySet()))
         val row = Export.attemptsCsv(r).lines()[1]

@@ -1079,3 +1079,5 @@ Left hand	左手
 Right hand	右手
 Cantonese: {} of last {} right	廣東話：{} 次正確／最近 {} 次
 English: {} of last {} right	英文：{} 次正確／最近 {} 次
+On the {} words both used: {} then {}	以兩次都有的 {} 個字詞計算：之前說出 {} 個，今次說出 {} 個
+The words on this list changed between app versions: each check-in is compared with the one before on the words both used.	此字表的字詞在不同版本之間有改動：每次測試只以與上一次相同的字詞作比較。
