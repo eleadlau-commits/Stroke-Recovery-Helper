@@ -21,6 +21,7 @@ Atkinson Hyperlegible Next (Latin); Chinese uses the phone's Noto Sans CJK (sans
 - Home tiles are index cards: ink top edge, icon and label left-aligned. Tile order never implies priority except by the placement result (`Store.homeFocus`).
 
 ## Colour rules
+Content colour: `PatientTheme` provides `LocalContentColor = ink` and a text style with **no colour** (a colour there overrides every Button and Surface and made white-on-navy labels dark). Any Surface or Button with a dark background must set its own `contentColor` (white); dark text on a dark fill is a bug.
 No red and no green for right or wrong, anywhere. Never colour as the only cue (colour-vision deficiency): icon plus label always. Text contrast 4.5:1 minimum, aim for 7:1 on patient text. Gold or yellow is never text and never the only cue. Pictures are always shown in full colour.
 
 ## Motion and feedback

@@ -58,7 +58,12 @@ val LocalAccess = compositionLocalOf { Access() }
         MaterialTheme(
             colorScheme = lightColorScheme(primary = primary, onPrimary = Color.White, background = bg, surface = bg, onBackground = ink, onSurface = ink, secondaryContainer = if (a.highContrast) Color(0xFFD6E4EE) else Pal.TealSoft, onSecondaryContainer = ink),
             typography = PatientType,
-        ) { ProvideTextStyle(androidx.compose.ui.text.TextStyle(fontFamily = AtkinsonFamily, color = ink, letterSpacing = 0.2.sp, lineHeight = 1.3.em)) { content() } }
+        ) {
+            // Do NOT set a colour in this text style: it would override every Button and Surface content colour (it made white-on-navy labels dark). Content colour comes from LocalContentColor, set here and by each component.
+            CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides ink) {
+                ProvideTextStyle(androidx.compose.ui.text.TextStyle(fontFamily = AtkinsonFamily, letterSpacing = 0.2.sp, lineHeight = 1.3.em)) { content() }
+            }
+        }
     }
 }
 @Composable fun CarerTheme(content: @Composable () -> Unit) = MaterialTheme(
