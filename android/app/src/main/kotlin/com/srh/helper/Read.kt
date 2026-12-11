@@ -28,8 +28,9 @@ import java.util.UUID
 private fun readPool(c: Ctx, lang: Lang): List<ReadItem> {
     val words = c.practiceIds().mapNotNull { c.bank.find(it) }
     val phrases = c.bank.phrases
+    val own = c.online.approved().filter { it.lang == lang }.map { ReadItem("g_" + it.text.hashCode().toUInt().toString(16), lang, it.text, if (lang == Lang.YUE) c.suggestJyutping(it.text).ifBlank { null } else null) }
     return (words + phrases).filter { if (lang == Lang.YUE) it.yue.isNotBlank() else it.english.isNotBlank() }
-        .map { if (lang == Lang.YUE) ReadItem(it.id, Lang.YUE, it.yue, it.jyutping.ifBlank { null }) else ReadItem(it.id, Lang.EN, it.english) }
+        .map { if (lang == Lang.YUE) ReadItem(it.id, Lang.YUE, it.yue, it.jyutping.ifBlank { null }) else ReadItem(it.id, Lang.EN, it.english) } + own
 }
 
 /** The text with the words that were read well shaded. Nothing is ever marked as wrong. */
@@ -69,7 +70,7 @@ private fun marked(item: ReadItem, score: ReadScore?): AnnotatedString = buildAn
     LaunchedEffect(Unit) { speech.warmUp() }
     if (e.finished) { LaunchedEffect(Unit) { save() }; DoneScreen(c, lang, onExit); return }
     val item = remember(tick) { e.current()!! }
-    fun play() = c.say(item.id, lang)
+    fun play() = if (item.id.startsWith("g_")) c.audio.play(null, item.text, lang) else c.say(item.id, lang)
     fun next() { save(); outcome = null; phase = "idle"; tick++ }
     fun listen() = requestMic { ok ->
         if (ok) {

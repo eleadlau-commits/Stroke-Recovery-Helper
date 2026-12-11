@@ -26,6 +26,8 @@ android {
     buildFeatures { compose = true }
     // Share the engine source with the KMP core module until the core is consumed as a library.
     sourceSets["main"].java.srcDir("../../core/src/commonMain/kotlin")
+    // Optional online layer: a separate module that depends on core, never the other way round.
+    sourceSets["main"].java.srcDir("../../online/src/commonMain/kotlin")
     sourceSets["main"].java.srcDir(if (sherpaAar != null) "src/sherpa/kotlin" else "src/nosherpa/kotlin")
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/speechAssets"))
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/packAssets"))

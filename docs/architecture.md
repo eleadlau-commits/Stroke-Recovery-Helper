@@ -1,6 +1,6 @@
 # Architecture: plug-in modules
 
-Everything runs on the phone. No INTERNET permission. Pure Kotlin core (JVM-tested, reusable on iOS later) plus a thin Android shell.
+Everything runs on the phone and works fully offline. An optional online layer (`online/` module, off by default, see `docs/online.md`) is the only code that can use the network. Pure Kotlin core (JVM-tested, reusable on iOS later) plus a thin Android shell.
 
 ```
 core/ (pure Kotlin)                              android/ (Compose shell)
@@ -33,6 +33,9 @@ Today: `Policy` (cue ladder, ratings), `Progress.words` (needs-practice flag fro
 
 ## 6. Carer library
 Search, category chips, whole-category switch, starred priority words, gallery and camera photos, own voice per language, add/edit/delete own words with suggested Jyutping (`CharPron`). Voice priority: own recording, then bundled voice, then phone TTS.
+
+## 6b. Optional online layer
+`online/` (pure Kotlin, depends on `core`, never the reverse). Every call goes through `Gateway`, which refuses unless the carer switched the feature on and added a key, removes names, enforces a monthly cap and writes an audit line. Features: scored conversation, picture description, advisory semantic judging, content generation (engine), plain-language summary. See `docs/online.md`.
 
 ## 7. Storage and backup
 Append-only `attempts.jsonl` (never overwritten), SharedPreferences for settings and carer words, photos and recordings in app storage. **Backup** writes one zip (settings, custom words, photos, voices, log); **Restore** reads it. A later move to SQLite/SQLDelight with encryption is planned (`db/schema.sql`); the zip format is the stable external interface.

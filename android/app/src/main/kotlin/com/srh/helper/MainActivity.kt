@@ -20,7 +20,7 @@ import srh.core.*
 
 /**
  * Two modes in one app. Patient mode is the default: nothing to set up, big tiles, no scores or labels.
- * Carer area sits behind a long press on the small lock. Everything stays on the device (no INTERNET permission).
+ * Carer area sits behind a long press on the small lock. Everything stays on the device unless the carer switches on an online feature (docs/online.md).
  */
 class MainActivity : ComponentActivity() {
     private lateinit var audio: Audio

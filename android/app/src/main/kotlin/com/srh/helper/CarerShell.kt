@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.sp
 import srh.core.*
 
 /** Pushed (detail) screens inside the carer area. */
-enum class CarerRoute { ADD, CHECKIN, GAMES, BACKUP, CREDITS, HELP, PROFILE, PLACEMENT }
+enum class CarerRoute { ADD, CHECKIN, GAMES, BACKUP, CREDITS, HELP, PROFILE, PLACEMENT, ONLINE, GENERATE }
 private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠"), LIBRARY("Library", "📚"), PROGRESS("Progress", "📈"), SETTINGS("Settings", "⚙️") }
 
 /**
@@ -38,7 +38,7 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
     BackHandler { if (sub != null) { sub = null; editId = null } else if (tab != Tab.HOME) tab = Tab.HOME else onExit() }
     val title = when (sub) {
         CarerRoute.ADD -> if (editId == null) "Add a word" else "Edit word"; CarerRoute.CHECKIN -> "Check-in"; CarerRoute.GAMES -> "Games"; CarerRoute.BACKUP -> "Backup and restore"
-        CarerRoute.CREDITS -> "Credits and licences"; CarerRoute.HELP -> "How to use"; CarerRoute.PROFILE -> "Profile"; CarerRoute.PLACEMENT -> "Placement assessment"
+        CarerRoute.CREDITS -> "Credits and licences"; CarerRoute.HELP -> "How to use"; CarerRoute.PROFILE -> "Profile"; CarerRoute.PLACEMENT -> "Placement assessment"; CarerRoute.ONLINE -> "Online features"; CarerRoute.GENERATE -> "Fresh practice sentences"
         null -> when (tab) { Tab.HOME -> "Dashboard"; Tab.LIBRARY -> "Word library"; Tab.PROGRESS -> "Progress"; Tab.SETTINGS -> "Settings" }
     }
     Scaffold(
@@ -63,6 +63,8 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
                 CarerRoute.HELP -> HelpPane()
                 CarerRoute.PROFILE -> ProfilePane(c, pickPhoto)
                 CarerRoute.PLACEMENT -> PlacementScreen(c) { sub = null }
+                CarerRoute.ONLINE -> OnlinePane(c) { sub = CarerRoute.GENERATE }
+                CarerRoute.GENERATE -> GeneratePane(c)
                 null -> when (tab) {
                     Tab.HOME -> DashboardPane(c, { sub = CarerRoute.PLACEMENT }, { sub = CarerRoute.CHECKIN }, { editId = null; sub = CarerRoute.ADD }, { tab = Tab.PROGRESS }, onExit)
                     Tab.LIBRARY -> Column(Modifier.fillMaxSize()) {
@@ -81,9 +83,9 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
     }
 }
 
-@Composable private fun SectionHeader(text: String) = Text(CarerText.tr(text).let { if (CarerText.lang == Lang.YUE) it else it.uppercase() }, fontSize = 12.sp, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 4.dp))
+@Composable internal fun SectionHeader(text: String) = Text(CarerText.tr(text).let { if (CarerText.lang == Lang.YUE) it else it.uppercase() }, fontSize = 12.sp, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 4.dp))
 
-@Composable private fun SettingRow(icon: String, title: String, subtitle: String? = null, onClick: (() -> Unit)? = null, trailing: (@Composable () -> Unit)? = null) {
+@Composable internal fun SettingRow(icon: String, title: String, subtitle: String? = null, onClick: (() -> Unit)? = null, trailing: (@Composable () -> Unit)? = null) {
     ListItem(
         headlineContent = { Text(CarerText.tr(title), fontSize = 17.sp) },
         supportingContent = subtitle?.let { { Text(CarerText.tr(it), fontSize = 13.sp) } },
@@ -200,6 +202,8 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
         SettingRow("🔒", "Lock to Patient mode", "Opens straight to the patient's home. Hold the lock to get back here", trailing = { Switch(locked, { locked = it; c.store.lockPatient = it }) })
         OutlinedTextField(pin, { v -> pin = v.filter { it.isDigit() }.take(4); c.store.pin = if (pin.length == 4) pin else "" }, label = { Text("Carer PIN (4 digits, optional)") }, singleLine = true,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), supportingText = { Text(if (c.store.pin.length == 4) "PIN is on" else "No PIN. Clear the box to switch it off.") })
+        SectionHeader("Online (optional)")
+        SettingRow("☁️", "Online features", if (c.online.config.enabled) "On: conversation practice, second opinions, summaries" else "Off. The app works fully offline", { open(CarerRoute.ONLINE) })
         SectionHeader("Data")
         SettingRow("💾", "Backup and restore", "Words, photos, voices, settings and log in one file", { open(CarerRoute.BACKUP) })
         SettingRow("📤", "Share practice log", "Send the log file by email or chat", { shareLog(c) })
