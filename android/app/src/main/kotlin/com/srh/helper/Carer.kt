@@ -17,6 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import srh.core.*
 import java.util.UUID
 
@@ -134,16 +137,27 @@ import java.util.UUID
         if (uri != null) { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION); folder = uri.toString(); c.store.syncUri = folder }
     }
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Backup saves your own words, photos, recordings, settings and the practice log in one file. Keep it somewhere safe (a cloud drive, email to yourself). Restoring on a new phone puts everything back.", fontSize = 15.sp)
+        Text("Backup saves your own words, photos, recordings, settings and the practice log in one file. This file is NOT encrypted: it holds names, photos and voice recordings, so keep it somewhere private. (Sync, below, is encrypted.) Restoring merges into what is already on this phone.", fontSize = 15.sp)
         Button(onClick = { export.launch("stroke-helper-backup.zip") }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Save backup", fontSize = 18.sp) }
         OutlinedButton(onClick = { import.launch(arrayOf("application/zip", "application/octet-stream")) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Restore from backup", fontSize = 18.sp) }
         HorizontalDivider()
         Text("Sync between two phones", fontSize = 18.sp)
-        Text("Pick a folder in Google Drive, OneDrive or on the phone. \"Save to folder\" writes one file there; on the other phone pick the same folder and press \"Restore from folder\". No account with us and no server: the file stays in your own storage. Practice logs from both phones are merged without duplicates; words, photos, voices and settings come from the file.", fontSize = 14.sp)
+        Text("Pick a folder in Google Drive, OneDrive or on the phone. \"Save to folder\" writes one encrypted file there; on the other phone pick the same folder, enter the same passphrase and press \"Restore from folder\". No account with us and no server. Settings and your own words are merged item by item (the most recently edited version of each wins, nothing is wiped); photos and voices are replaced only by newer ones; practice logs from both phones are merged without duplicates.", fontSize = 14.sp)
+        var pass by remember { mutableStateOf("") }; var hasPass by remember { mutableStateOf(c.online.hasSyncPass) }
+        if (hasPass) {
+            Text("Sync passphrase is set on this phone. Use the same one on the other phone.", fontSize = 14.sp)
+            TextButton(onClick = { c.online.clearSyncPass(); hasPass = false }) { Text("Change passphrase") }
+        } else {
+            OutlinedTextField(pass, { pass = it }, label = { Text("Sync passphrase (at least ${srh.online.SyncCrypto.MIN_PASSPHRASE} characters)") }, singleLine = true,
+                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth(),
+                supportingText = { Text("Not your PIN: a 4-digit PIN is too easy to guess. If you forget the passphrase the sync file cannot be opened; your phone still has everything.") })
+            Button(enabled = pass.length >= srh.online.SyncCrypto.MIN_PASSPHRASE, onClick = { c.online.saveSyncPass(pass); pass = ""; hasPass = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Save passphrase", fontSize = 16.sp) }
+        }
         OutlinedButton(onClick = { pickFolder.launch(null) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { LineIcon("📁", 22.dp, CarerInk); Spacer(Modifier.width(8.dp)); Text(if (folder.isEmpty()) "Choose sync folder" else "Folder: " + (android.net.Uri.parse(folder).lastPathSegment ?: folder).substringAfterLast(':'), fontSize = 16.sp) }
-        if (folder.isNotEmpty()) {
-            Button(onClick = { msg = runCatching { syncSave(ctx, c.store, folder) }.getOrElse { "Save failed: ${it.message}" } }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Save to folder", fontSize = 17.sp) }
-            OutlinedButton(onClick = { msg = runCatching { syncRestore(ctx, c, folder) }.getOrElse { "Restore failed: ${it.message}" } }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Restore from folder", fontSize = 17.sp) }
+        val scope = rememberCoroutineScope(); var busy by remember { mutableStateOf(false) }
+        if (folder.isNotEmpty() && hasPass) {
+            Button(enabled = !busy, onClick = { busy = true; msg = "Saving…"; scope.launch { msg = withContext(Dispatchers.IO) { runCatching { syncSave(ctx, c.store, folder, c.online.syncPass() ?: error("Passphrase missing")) }.getOrElse { "Save failed: ${it.message}" } }; busy = false } }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Save to folder", fontSize = 17.sp) }
+            OutlinedButton(enabled = !busy, onClick = { busy = true; msg = "Restoring…"; scope.launch { msg = withContext(Dispatchers.IO) { runCatching { syncRestore(ctx, c, folder, c.online.syncPass() ?: error("Passphrase missing")) }.getOrElse { "Restore failed: ${it.message}" } }; c.reload(); busy = false } }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Restore from folder", fontSize = 17.sp) }
         }
         if (msg.isNotEmpty()) Text(msg, fontSize = 16.sp)
     }
@@ -153,20 +167,23 @@ private const val SYNC_FILE = "stroke-helper-sync.zip"
 
 private fun syncDir(ctx: android.content.Context, folder: String) = androidx.documentfile.provider.DocumentFile.fromTreeUri(ctx, android.net.Uri.parse(folder)) ?: error("Folder not available")
 
-/** Writes the whole backup into the chosen folder, replacing the previous sync file. */
-private fun syncSave(ctx: android.content.Context, store: Store, folder: String): String {
+/** Writes the whole backup into the chosen folder as an encrypted file (passphrase), replacing the previous sync file. */
+private fun syncSave(ctx: android.content.Context, store: Store, folder: String, pass: String): String {
     val dir = syncDir(ctx, folder)
-    val f = dir.findFile(SYNC_FILE) ?: dir.createFile("application/zip", SYNC_FILE.removeSuffix(".zip")) ?: error("Could not create the file in that folder")
-    ctx.contentResolver.openOutputStream(f.uri, "wt")!!.use { store.exportZip(it) }
-    return "Saved to the folder at " + java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale.getDefault()).format(java.util.Date()) + "."
+    val zip = java.io.ByteArrayOutputStream().also { store.exportZip(it) }.toByteArray()
+    val f = dir.findFile(SYNC_FILE) ?: dir.createFile("application/octet-stream", SYNC_FILE.removeSuffix(".zip")) ?: error("Could not create the file in that folder")
+    ctx.contentResolver.openOutputStream(f.uri, "wt")!!.use { srh.online.SyncCrypto.encrypt(pass, zip, it) }
+    return "Saved (encrypted) to the folder at " + java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale.getDefault()).format(java.util.Date()) + "."
 }
 
-/** Reads the sync file from the folder and merges it in (log is merged, the rest comes from the file). */
-private fun syncRestore(ctx: android.content.Context, c: Ctx, folder: String): String {
+/** Decrypts the sync file completely first (a wrong passphrase changes nothing), then merges it in. */
+private fun syncRestore(ctx: android.content.Context, c: Ctx, folder: String, pass: String): String {
     val f = syncDir(ctx, folder).findFile(SYNC_FILE) ?: return "No sync file in that folder yet. Press Save to folder on the other phone first."
-    val n = ctx.contentResolver.openInputStream(f.uri)!!.use { c.store.importZip(it) }
-    c.reload()
-    return "Restored ($n files), file from " + java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale.getDefault()).format(java.util.Date(f.lastModified())) + "."
+    val raw = ctx.contentResolver.openInputStream(f.uri)!!.use { it.readBytes() }
+    val zip = if (srh.online.SyncCrypto.isEncrypted(raw)) try { srh.online.SyncCrypto.decrypt(pass, raw.inputStream()) } catch (e: srh.online.WrongPassphrase) { return "Wrong passphrase for this file. Nothing was changed." }
+              else return "That file is not encrypted (it was saved by an older version). Press Save to folder on the other phone again, then restore."
+    val n = zip.inputStream().use { c.store.importZip(it) }
+    return "Merged ($n photos/voices updated), file from " + java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale.getDefault()).format(java.util.Date(f.lastModified())) + "."
 }
 
 @Composable internal fun CheckInPane(c: Ctx, start: (SessionMode, List<String>, Lang) -> Unit) {

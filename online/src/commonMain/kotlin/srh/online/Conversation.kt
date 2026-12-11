@@ -45,7 +45,7 @@ class ConversationEngine(
             is Online.Ok -> {
                 val turn = parse(r.value) ?: run { history.removeAt(history.size - 1); return Online.Failed("Unreadable reply.") }
                 history += LlmMessage("assistant", turn.reply); turns++
-                log += Json.write(linkedMapOf("type" to "talk_turn", "session" to sessionId, "scenario" to scenario.id, "lang" to lang.name, "level" to level, "at" to now(), "meaning" to turn.meaning, "source" to source, "chars" to t.length))
+                log += Json.write(linkedMapOf("type" to "talk_turn", "session" to sessionId, "scenario" to scenario.id, "lang" to lang.name, "level" to level, "at" to now(), "meaning" to turn.meaning, "estimate" to true, "source" to source, "chars" to t.length))
                 return Online.Ok(turn)
             }
             else -> { history.removeAt(history.size - 1); return when (r) { is Online.Disabled -> r; Online.Offline -> Online.Offline; is Online.Failed -> r; else -> Online.Failed("") } }
@@ -78,7 +78,7 @@ class ConversationEngine(
     }
 }
 
-/** Reads the conversation lines out of the append-only log for the carer's Progress. */
+/** Reads the conversation lines (the "meaning" 0 to 3 is the AI partner's own estimate, never an accuracy figure; the analytics reader ignores these lines). out of the append-only log for the carer's Progress. */
 object TalkStats {
     class Summary(val turns: Int, val sessions: Int, val meanMeaning: Double?, val byScenario: Map<String, Int>)
     fun read(lines: List<String>): Summary {

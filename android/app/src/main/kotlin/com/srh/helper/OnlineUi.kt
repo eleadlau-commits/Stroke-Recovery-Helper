@@ -38,6 +38,7 @@ import java.util.UUID
     var status by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var audit by remember { mutableStateOf(hub.audit()) }
+    var callsUsed by remember { mutableIntStateOf(hub.callsThisMonth()) }
     var level by remember { mutableIntStateOf(hub.talkLevel) }
     var summary by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -47,7 +48,7 @@ import java.util.UUID
             Column(Modifier.padding(14.dp)) {
                 Text("Optional. The app works fully without it.", fontSize = 16.sp)
                 Spacer(Modifier.height(4.dp))
-                Text("Online features use Claude, an AI model from Anthropic, over the internet. Nothing is sent until you switch a feature on below and add your own API key. Calls are billed to your own Anthropic account. Each feature says exactly what it sends, and every call is listed at the bottom of this page. Names you entered are removed first. Photos and voice recordings are never sent. The offline results always stay the main record.", fontSize = 13.sp)
+                Text("Online features use Claude, an AI model from Anthropic, over the internet. Nothing is sent until you switch a feature on below and add your own API key. Calls are billed to your own Anthropic account. Each feature says exactly what it sends, and every call is listed at the bottom of this page. Before sending, the app filters out the names in the profile, your own custom words, phone numbers, e-mails and addresses. That is a filter, not a guarantee: whatever the person says or types in a conversation (a relative's name, for instance) is sent as it is. Photos and voice recordings are never sent. The offline results always stay the main record.", fontSize = 13.sp)
             }
         }
         SettingRow("☁️", "Use online features", if (cfg.enabled) "On" else "Off (nothing is sent)", trailing = { Switch(cfg.enabled, { update(cfg.copy(enabled = it)) }) })
@@ -56,7 +57,7 @@ import java.util.UUID
             if (hasKey) {
                 Text("Key saved on this phone, encrypted (${hub.keyHint()}). It is not included in backups.", fontSize = 13.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
-                    Button(enabled = !busy, onClick = { busy = true; status = "Testing…"; scope.launch { val r = withContext(Dispatchers.IO) { hub.test() }; busy = false; audit = hub.audit()
+                    Button(enabled = !busy, onClick = { busy = true; status = "Testing…"; scope.launch { val r = withContext(Dispatchers.IO) { hub.test() }; busy = false; audit = hub.audit(); callsUsed = hub.callsThisMonth()
                         status = when (r) { is Online.Ok -> "Connected."; is Online.Offline -> "No internet connection."; is Online.Failed -> r.message; is Online.Disabled -> r.why } } }) { Text("Test") }
                     OutlinedButton(onClick = { hub.clearKey(); hasKey = false; status = "Key removed." }) { Text("Remove key") }
                 }
@@ -82,20 +83,20 @@ import java.util.UUID
             listOf(1 to "1 Short", 2 to "2 Medium", 3 to "3 Open").forEach { (v, t) -> FilterChip(level == v, { level = v; hub.talkLevel = v }, { Text(t) }) }
         }
         SectionHeader("Limit")
-        SettingRow("🔢", "Calls per month: ${cfg.monthlyCallCap}", "Online features stop when this is reached", trailing = {})
+        SettingRow("🔢", "Calls per month: ${cfg.monthlyCallCap}", "Used in the last 30 days: $callsUsed of ${cfg.monthlyCallCap} (the Test button counts). Online features stop at the limit", trailing = {})
         Slider(cfg.monthlyCallCap.toFloat(), { update(cfg.copy(monthlyCallCap = (it / 50).toInt() * 50)) }, valueRange = 50f..2000f, modifier = Modifier.padding(horizontal = 16.dp))
         SectionHeader("Plain-language summary of this week")
         Column(Modifier.padding(horizontal = 16.dp)) {
             Button(enabled = !busy && hub.ready(Feature.SUMMARY), onClick = { busy = true; summary = "Writing…"; scope.launch {
                 val lines = withContext(Dispatchers.Default) { val tz = java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis()).toLong()
                     Summary.weekly(Analytics.build(c.log, AnalyticsEnv(c.now(), tz, { id -> c.bank.find(id)?.category ?: "other" }, { id, l -> c.wordOf(id, l) }, c.bank.probes.toSet(), c.practiceIds()))) }
-                val r = withContext(Dispatchers.IO) { SummaryWriter(hub.gateway()).rewrite(lines) }; busy = false; audit = hub.audit()
+                val r = withContext(Dispatchers.IO) { SummaryWriter(hub.gateway()).rewrite(lines) }; busy = false; audit = hub.audit(); callsUsed = hub.callsThisMonth()
                 summary = when (r) { is Online.Ok -> r.value; is Online.Offline -> "No internet connection."; is Online.Failed -> r.message; is Online.Disabled -> r.why } } }) { Text("Write summary") }
             summary?.let { Text(it, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp)) }
         }
-        SectionHeader("Conversation practice so far")
+        SectionHeader("Conversation practice so far (estimate)")
         val ts = remember(c.version) { TalkStats.read(c.log) }
-        Text(if (ts.turns == 0) "None yet." else "${ts.turns} turns in ${ts.sessions} conversations. Average meaning got across: ${"%.1f".format(ts.meanMeaning ?: 0.0)} of 3.", fontSize = 14.sp, modifier = Modifier.padding(horizontal = 16.dp))
+        Text(if (ts.turns == 0) "None yet." else "${ts.turns} turns in ${ts.sessions} conversations. Estimate by the AI partner of how much got across (0 to 3): average ${"%.1f".format(ts.meanMeaning ?: 0.0)}. It is a rough guide, not a measured score, and is not part of the accuracy figures.", fontSize = 14.sp, modifier = Modifier.padding(horizontal = 16.dp))
         SectionHeader("What was sent (latest first)")
         if (audit.isEmpty()) Text("Nothing has been sent from this phone.", fontSize = 14.sp, modifier = Modifier.padding(horizontal = 16.dp))
         audit.take(30).forEach { e ->

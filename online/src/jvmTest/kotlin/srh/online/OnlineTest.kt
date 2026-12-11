@@ -91,4 +91,41 @@ class OnlineTest {
         assertEquals(2, g.size); assertTrue(g.none { it.approved })
         assertTrue(SummaryWriter(gw(FakeLlm { Online.Ok("A good week.") })).rewrite(listOf("This week: 3 sessions")) is Online.Ok)
     }
+
+    @Test fun redactor_filters_contact_details_and_custom_words() {
+        val r = Redactor(listOf("Mei"), listOf("Auntie Fong", "茶"))
+        assertEquals("the person is at [address], [postcode].", r.clean("Mei is at 12 High Street, SW1A 1AA."))
+        assertEquals("call [number] or [email]", r.clean("call +44 20 7946 0958 or a.b@mail.co.uk"))
+        assertEquals("a personal word came", r.clean("auntie fong came"))
+        assertEquals("[address]", r.clean("住喺彌敦道123號"))
+        assertEquals("Week 2026-12-11: 20 of 30 named", r.clean("Week 2026-12-11: 20 of 30 named"))   // dates and counts are not phone numbers
+        assertEquals("see [link]", r.clean("see https://example.com/x"))
+    }
+
+    @Test fun effort_rejected_is_retried_without_it_and_remembered() {
+        val bodies = ArrayList<String>()
+        val http = object : HttpTransport { override fun post(url: String, headers: Map<String, String>, body: String, timeoutMs: Int): HttpReply { bodies += body
+            return if (body.contains("output_config")) HttpReply(400, """{"error":{"message":"output_config.effort is not supported for this model"}}""") else HttpReply(200, """{"content":[{"type":"text","text":"OK"}]}""") } }
+        val c = ClaudeClient(http, "k"); val req = LlmRequest("s", listOf(LlmMessage("user", "x")), "claude-haiku-5-5", 20)
+        assertEquals("OK", (c.complete(req) as Online.Ok).value); assertEquals(2, bodies.size)
+        assertEquals("OK", (c.complete(req) as Online.Ok).value); assertEquals(3, bodies.size)   // second call goes straight to no-effort
+    }
+
+    @Test fun conversation_estimates_never_enter_accuracy_figures() {
+        val e = ConversationEngine(gw(FakeLlm { Online.Ok("""{"reply":"ok","gist":"g","meaning":3,"choices":[]}""") }), Scenarios.byId("cafe"), Lang.EN, 1, "s", { 5L })
+        e.say("tea", "TYPED"); val lines = e.drainLog()
+        assertTrue(lines.single().contains("\"estimate\":true"))
+        assertTrue(srh.analytics.AttemptLog.parse(lines).isEmpty())
+    }
+
+    @Test fun sync_file_is_encrypted_authenticated_and_needs_the_passphrase() {
+        val plain = "settings and words and names".toByteArray()
+        val out = java.io.ByteArrayOutputStream(); SyncCrypto.encrypt("correct horse", plain, out); val file = out.toByteArray()
+        assertTrue(SyncCrypto.isEncrypted(file)); assertFalse(String(file).contains("names"))
+        assertContentEquals(plain, SyncCrypto.decrypt("correct horse", file.inputStream()))
+        assertFailsWith<WrongPassphrase> { SyncCrypto.decrypt("correct hors3", file.inputStream()) }
+        val tampered = file.copyOf().also { it[it.size - 3] = (it[it.size - 3].toInt() xor 1).toByte() }
+        assertFailsWith<WrongPassphrase> { SyncCrypto.decrypt("correct horse", tampered.inputStream()) }
+        assertFailsWith<IllegalArgumentException> { SyncCrypto.encrypt("1234", plain, java.io.ByteArrayOutputStream()) }
+    }
 }

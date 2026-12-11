@@ -28,6 +28,7 @@ android {
     sourceSets["main"].java.srcDir("../../core/src/commonMain/kotlin")
     // Optional online layer: a separate module that depends on core, never the other way round.
     sourceSets["main"].java.srcDir("../../online/src/commonMain/kotlin")
+    sourceSets["main"].java.srcDir("../../online/src/jvmMain/kotlin")   // SyncCrypto (javax.crypto only)
     sourceSets["main"].java.srcDir(if (sherpaAar != null) "src/sherpa/kotlin" else "src/nosherpa/kotlin")
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/speechAssets"))
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/packAssets"))
