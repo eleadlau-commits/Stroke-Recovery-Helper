@@ -334,7 +334,7 @@ private fun JhApproved(d: Draft) = OnlineHub.Approved(d.lang, d.kind.name, d.tex
         } else {
             OutlinedTextField(region, { region = it.trim().lowercase() }, label = { Text("Region, e.g. eastasia") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(keyText, { keyText = it }, label = { Text("Paste Azure Speech key (KEY 1)") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
-            Button(enabled = keyText.trim().length >= 20 && Regex("[a-z0-9]{3,30}").matches(region), onClick = { hub.azureRegion = region; hub.saveAzureKey(keyText); keyText = ""; hasKey = hub.hasAzureKey; status = "Saved. Press Test, then switch it on." }, modifier = Modifier.padding(top = 6.dp)) { Text("Save key") }
+            Button(enabled = keyText.trim().length >= 20 && Regex("[a-z0-9]{3,30}").matches(region), onClick = { hub.azureRegion = region; hub.saveAzureKey(keyText); keyText = ""; hasKey = hub.hasAzureKey; status = "Saved. Natural voices are downloading in the background; switch on speech checking below if you want it."; hub.autoDownload { c.voiceTexts() } }, modifier = Modifier.padding(top = 6.dp)) { Text("Save key") }
             Text("Make a Speech resource in the Azure portal on the Free F0 tier (region East Asia is closest for Cantonese), then copy KEY 1 and the region from its Keys and Endpoint page.", fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
         }
         status?.let { Text(it, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp)) }
@@ -372,9 +372,9 @@ private fun JhApproved(d: Draft) = OnlineHub.Approved(d.lang, d.kind.name, d.tex
             "Each sound is saved on this phone and plays without internet from then on. Your own recordings always come first. " +
             "Anything not downloaded uses the phone's own voice, unless you switch on fetching during practice below.", fontSize = 16.sp)
         if (!hub.hasAzureKey) { Text("Add the Azure key and region above first.", fontSize = 16.sp, modifier = Modifier.padding(top = 6.dp)); return@Column }
-        SettingRow("🔊", "Use natural voices", if (on) "On: words are sent as text to Azure to make the voice" else "Off (nothing is sent)", trailing = { Switch(on, { on = it; hub.ttsOn = it; refresh++ }) })
+        SettingRow("🔊", "Use natural voices", if (on) "On: words are sent as text to Azure to make the voice" else "Off (nothing is sent)", trailing = { Switch(on, { on = it; hub.ttsOn = it; refresh++; if (it) hub.autoDownload { texts } }) })
         var live by remember { mutableStateOf(hub.ttsLive) }
-        if (on) SettingRow("☁", "Fetch missing voices during practice", if (live) "On: a word not downloaded yet is fetched when first played (the online mark shows); the phone voice speaks if it takes over 2 s" else "Off: only downloaded voices are used during practice", trailing = { Switch(live, { live = it; hub.ttsLive = it }) })
+        if (on) SettingRow("☁", "Fetch missing voices during practice", if (live) "On: a word not downloaded yet is fetched when first played (the online mark shows); the phone voice speaks if it takes over 2 s" else "Off: only downloaded voices are used during practice (others use the phone or built-in voice)", trailing = { Switch(live, { live = it; hub.ttsLive = it }) })
         for (l in Lang.values()) {
             Text(if (l == Lang.YUE) "Cantonese voice" else "English voice", fontSize = 16.sp, modifier = Modifier.padding(top = 6.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

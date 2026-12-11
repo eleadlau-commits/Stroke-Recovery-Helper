@@ -157,7 +157,7 @@ class OnlineHub(private val app: Context, private val store: Store) {
 
     // ---- Natural voices (Azure neural text-to-speech, same key). Only written text is sent; the sound is saved here and played offline after. ----
     var ttsOn: Boolean
-        get() = prefs.getBoolean("tts_on", false)
+        get() = prefs.getBoolean("tts_on", hasAzureKey)   // on by default once an Azure key is saved
         set(v) { prefs.edit().putBoolean("tts_on", v).apply() }
     fun ttsVoice(l: Lang): NeuralVoice = NeuralVoice.byId(prefs.getString("tts_voice_${l.name}", null))?.takeIf { it.lang == l } ?: NeuralVoice.default(l)
     fun setTtsVoice(v: NeuralVoice) { prefs.edit().putString("tts_voice_${v.lang.name}", v.id).apply() }
@@ -196,7 +196,7 @@ class OnlineHub(private val app: Context, private val store: Store) {
     }
     /** Carer switch: fetch a voice that is not downloaded yet when it is first played during practice (shows the online mark). Off by default: "Download voices" covers practice alone. */
     var ttsLive: Boolean
-        get() = prefs.getBoolean("tts_live", false)
+        get() = prefs.getBoolean("tts_live", true)
         set(v) { prefs.edit().putBoolean("tts_live", v).apply() }
     private val inFlight = java.util.Collections.synchronizedSet(HashSet<String>())
     /** True when a new natural voice can be fetched right now: switched on, key and region, phone online, allowance left. */
@@ -273,6 +273,11 @@ class OnlineHub(private val app: Context, private val store: Store) {
             }
             voiceJob = voiceJob.copy(running = false, message = if (waiting > 0) "Done for this month. $waiting more will fit after the free allowance resets on the 1st." else "Done. These voices now play without internet.")
         }
+    }
+    /** Downloads missing library voices in the background (app start, key saved, switch turned on), so practice uses natural voices without the carer having to tap Download. */
+    fun autoDownload(texts: () -> Map<Lang, List<String>>) {
+        if (job?.isActive == true || !ttsOn || azureCreds() == null || !connected() || ttsCharsLeft() <= 0) return
+        jobScope.launch { runCatching { val t = texts(); if (voicePlan(t).first > 0) startVoiceDownload(t) } }
     }
     fun cancelVoiceDownload() { job?.cancel(); voiceJob = voiceJob.copy(running = false, message = "Stopped. Finished voices are kept.") }
 

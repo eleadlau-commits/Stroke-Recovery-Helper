@@ -88,6 +88,7 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
             override fun canFetch(text: String) = online.canFetchVoice() && online.mayVoiceOnline(text)
             override fun fetch(text: String, l: Lang, timeoutMs: Int) = online.fetchVoice(text, l, timeoutMs)
         }
+        runCatching { online.autoDownload { voiceTexts() } }   // natural voices for the library, in the background, if switched on and online
     }
     fun reload() { bank = store.bank(); lex = bank.lexicon(); clf = Classifier(lex); runCatching { loadPersonalFacets(this) }; version++ }
     /** Words in practice: switched on, category on, and with a real picture or emoji (no blank pictures in picture exercises). */
