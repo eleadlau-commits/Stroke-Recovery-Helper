@@ -21,6 +21,35 @@ class NetworkTest {
         assertTrue(hand.all { it.strength >= 0.84 && it.conf >= 0.9 })
     }
 
+    /** The links that get a typed question or sentence must have a hand-check error rate under 10% (content/src/network_checked.tsv). */
+    @Test fun typedLinksPassTheHandCheck() {
+        val rows = File("../content/src/network_checked.tsv").readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('|') }
+        var n = 0; var bad = 0
+        for (r in rows) {
+            val a = net.indexOf(r[0]) ?: continue; val b = net.indexOf(r[1]) ?: continue
+            val l = net.links(a).firstOrNull { it.other(a) == b && it.type == r[2] } ?: continue
+            if (!l.typedOk) continue
+            n++; if (r[4] != "ok") bad++
+        }
+        assertTrue(n >= 50, "only $n hand-checked typed links")
+        assertTrue(bad * 10 < n, "typed links: $bad of $n wrong in the hand check (10% or more): use the neutral prompt")
+    }
+
+    /** "Which is the opposite?" only for hand-made links (the base build asked duck -> chicken as an opposite, from a ConceptNet antonym). */
+    @Test fun oppositeOnlyFromHandMadeLinks() {
+        for (level in 1..6) for (seed in 1..300) {
+            val q = pack.networkLink(level, Random(seed * 13 + level)) ?: continue
+            if (q.prompt.en != "Which is the opposite?") continue
+            val cue = net.indexOf((q.stim as Stim.Big).cell.key)!!; val right = net.indexOf(q.options[q.answer[0]].key)!!
+            assertTrue(net.links(cue).first { it.other(cue) == right }.humanMade, "opposite asked from a machine link: ${(q.stim as Stim.Big).cell.en}")
+        }
+        val duck = net.indexOf("duck")!!; val chicken = net.indexOf("chicken")!!
+        val l = net.links(duck).first { it.other(duck) == chicken }
+        if (l.type == "opposite") assertFalse(l.typedOk)
+        assertFalse(net.explainSlip("chicken", "duck")?.en.orEmpty().contains("opposite"))
+        assertTrue(net.links.filter { it.type == "opposite" && it.typedOk }.all { it.humanMade })
+    }
+
     @Test fun pictureWordsAreTheOnesWithAnImageInThePack() {
         assertEquals(pack.cells.keys, net.concepts.filter { it.pictured }.map { it.id }.toSet())
     }
