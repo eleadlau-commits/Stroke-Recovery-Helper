@@ -22,7 +22,7 @@ class Store(private val ctx: Context) {
 
     var lang: Lang
         get() = runCatching { Lang.valueOf(prefs.getString("lang", "YUE")!!) }.getOrDefault(Lang.YUE)
-        set(v) { prefs.edit().putString("lang", v.name).apply() }
+        set(v) { prefs.edit().putString("lang", v.name).apply(); touch("s:lang") }
     /** Folder the carer picked (Drive, OneDrive, local) for syncing the backup zip between phones. Empty = not set. */
     var syncUri: String
         get() = prefs.getString("syncuri", "") ?: ""
@@ -90,13 +90,13 @@ class Store(private val ctx: Context) {
         set(v) { prefs.edit().putString("carerlang", v.name).apply() }
     var carerPresent: Boolean
         get() = prefs.getBoolean("carer", false)
-        set(v) { prefs.edit().putBoolean("carer", v).apply() }
+        set(v) { prefs.edit().putBoolean("carer", v).apply(); touch("s:carer") }
     var minutes: Int
         get() = prefs.getInt("minutes", 15)
-        set(v) { prefs.edit().putInt("minutes", v).apply() }
+        set(v) { prefs.edit().putInt("minutes", v).apply(); touch("s:minutes") }
     var favourites: Set<String>
         get() = prefs.getStringSet("fav", emptySet()) ?: emptySet()
-        set(v) { prefs.edit().putStringSet("fav", v).apply() }
+        set(v) { val old = favourites; prefs.edit().putStringSet("fav", v).apply(); touchDiff("f:", old, v) }
     /** Words whose bundled (placeholder) voice the carer flagged as bad: never played. */
     var badVoice: Set<String>
         get() = prefs.getStringSet("badvoice", emptySet()) ?: emptySet()
@@ -104,22 +104,53 @@ class Store(private val ctx: Context) {
     val bundledPreferred: Set<String> get() = emptySet()
     var disabledCats: Set<String>
         get() = prefs.getStringSet("offcats", emptySet()) ?: emptySet()
-        set(v) { prefs.edit().putStringSet("offcats", v).apply() }
+        set(v) { val old = disabledCats; prefs.edit().putStringSet("offcats", v).apply(); touchDiff("c:", old, v) }
     fun upsertCustom(item: BankItem) { custom = custom.filter { it.id != item.id } + item }
     fun deleteCustom(id: String) { custom = custom.filter { it.id != id }; photoFile(id).delete(); Lang.values().forEach { audioFile(id, it).delete() }; forgetPhoto(id); favourites = favourites - id; disabled = disabled - id }
+
+    // ---- per-item edit times, so syncing two phones can keep the newer version of each item instead of overwriting one phone with the other ----
+    private fun stamps(): MutableMap<String, Long> = runCatching { org.json.JSONObject(prefs.getString("stamps", "{}")!!).let { j -> j.keys().asSequence().associateWith { j.getLong(it) }.toMutableMap() } }.getOrDefault(mutableMapOf())
+    private fun touch(vararg keys: String) { if (keys.isEmpty()) return; val m = stamps(); val t = System.currentTimeMillis(); keys.forEach { m[it] = t }; prefs.edit().putString("stamps", org.json.JSONObject(m as Map<*, *>).toString()).apply() }
+    private fun touchDiff(prefix: String, old: Set<String>, new: Set<String>) = touch(*((old - new) + (new - old)).map { prefix + it }.toTypedArray())
+
+    /** Current settings and custom words as sync entries, including removals, each with the time it was last edited. */
+    fun syncSnapshot(): Map<String, SyncEntry> {
+        val st = stamps(); val out = HashMap<String, SyncEntry>()
+        fun put(k: String, v: String?) { out[k] = SyncEntry(st[k] ?: 0L, v) }
+        put("s:lang", lang.name); put("s:carer", carerPresent.toString()); put("s:minutes", minutes.toString())
+        disabled.forEach { put("d:$it", "1") }; favourites.forEach { put("f:$it", "1") }; disabledCats.forEach { put("c:$it", "1") }
+        customLines().forEach { (id, line) -> put("w:$id", line) }
+        st.forEach { (k, t) -> if (k !in out) out[k] = SyncEntry(t, null) }
+        return out
+    }
+
+    private fun applySync(m: Map<String, SyncEntry>) {
+        fun set(p: String) = m.filter { it.key.startsWith(p) && it.value.value != null }.keys.map { it.removePrefix(p) }.toSet()
+        prefs.edit().putString("lang", m["s:lang"]?.value ?: "YUE").putBoolean("carer", m["s:carer"]?.value == "true").putInt("minutes", m["s:minutes"]?.value?.toIntOrNull() ?: 15)
+            .putStringSet("disabled", set("d:")).putStringSet("fav", set("f:")).putStringSet("offcats", set("c:"))
+            .putString("custom", m.filter { it.key.startsWith("w:") }.values.mapNotNull { it.value }.joinToString("\n"))
+            .putString("stamps", org.json.JSONObject(m.mapValues { it.value.stamp } as Map<*, *>).toString()).apply()
+    }
 
     /** Whole library (own words, photos, voices, settings, practice log) as one zip, so a new phone or a reinstall loses nothing. */
     fun exportZip(out: java.io.OutputStream) {
         java.util.zip.ZipOutputStream(out).use { z ->
-            fun put(name: String, bytes: ByteArray) { z.putNextEntry(java.util.zip.ZipEntry(name)); z.write(bytes); z.closeEntry() }
+            fun put(name: String, bytes: ByteArray, time: Long = -1L) { z.putNextEntry(java.util.zip.ZipEntry(name).also { if (time > 0) it.time = time }); z.write(bytes); z.closeEntry() }
+            val entries = org.json.JSONObject().also { j -> syncSnapshot().forEach { (k, e) -> j.put(k, org.json.JSONArray().put(e.stamp).put(e.value ?: org.json.JSONObject.NULL)) } }
             put("settings.json", org.json.JSONObject().put("lang", lang.name).put("carer", carerPresent).put("minutes", minutes)
                 .put("disabled", org.json.JSONArray(disabled.toList())).put("fav", org.json.JSONArray(favourites.toList())).put("offcats", org.json.JSONArray(disabledCats.toList()))
-                .put("custom", prefs.getString("custom", "") ?: "").toString().toByteArray())
-            photoDir.listFiles()?.forEach { put("photos/${it.name}", it.readBytes()) }
-            audioDir.listFiles()?.forEach { put("audio/${it.name}", it.readBytes()) }
+                .put("custom", prefs.getString("custom", "") ?: "").put("entries", entries).toString().toByteArray())
+            photoDir.listFiles()?.forEach { put("photos/${it.name}", it.readBytes(), it.lastModified()) }
+            audioDir.listFiles()?.forEach { put("audio/${it.name}", it.readBytes(), it.lastModified()) }
             if (logFile.exists()) put("attempts.jsonl", logFile.readBytes())
         }
     }
+
+    /**
+     * Merges a backup or sync file into this phone; it never wipes anything. Settings and custom words: the most recently edited version of each item wins ([SyncMerge]).
+     * Photos and voices: a file is replaced only if the incoming one is newer. Practice log: lines this phone lacks are added.
+     * A file from an older version (no edit times) can only add items this phone lacks.
+     */
     fun importZip(inp: InputStream): Int {
         var n = 0
         java.util.zip.ZipInputStream(inp).use { z ->
@@ -128,13 +159,18 @@ class Store(private val ctx: Context) {
                 val name = e.name
                 if (name.contains("..")) continue
                 val bytes = z.readBytes()
+                fun newer(f: File) = !f.exists() || (e.time > 0 && e.time > f.lastModified())
                 when {
                     name == "settings.json" -> { val j = org.json.JSONObject(String(bytes))
-                        fun set(k: String) = j.optJSONArray(k)?.let { a -> (0 until a.length()).map { a.getString(it) }.toSet() } ?: emptySet()
-                        prefs.edit().putString("lang", j.optString("lang", "YUE")).putBoolean("carer", j.optBoolean("carer")).putInt("minutes", j.optInt("minutes", 15))
-                            .putStringSet("disabled", set("disabled")).putStringSet("fav", set("fav")).putStringSet("offcats", set("offcats")).putString("custom", j.optString("custom")).apply() }
-                    name.startsWith("photos/") -> { File(photoDir, File(name).name).writeBytes(bytes); n++ }
-                    name.startsWith("audio/") -> { File(audioDir, File(name).name).writeBytes(bytes); n++ }
+                        val remote: Map<String, SyncEntry> = j.optJSONObject("entries")?.let { en -> en.keys().asSequence().associate { k -> val a = en.getJSONArray(k); k to SyncEntry(a.getLong(0), if (a.isNull(1)) null else a.getString(1)) } }
+                            ?: HashMap<String, SyncEntry>().also { r ->   // older file: no edit times, so it can only add what this phone lacks
+                                r["s:lang"] = SyncEntry(0, j.optString("lang", "YUE")); r["s:carer"] = SyncEntry(0, j.optBoolean("carer").toString()); r["s:minutes"] = SyncEntry(0, j.optInt("minutes", 15).toString())
+                                fun arr(k: String) = j.optJSONArray(k)?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList()
+                                arr("disabled").forEach { r["d:$it"] = SyncEntry(0, "1") }; arr("fav").forEach { r["f:$it"] = SyncEntry(0, "1") }; arr("offcats").forEach { r["c:$it"] = SyncEntry(0, "1") }
+                                j.optString("custom").lines().filter { it.isNotBlank() }.forEach { r["w:" + it.substringBefore('|')] = SyncEntry(0, it) } }
+                        applySync(SyncMerge.merge(syncSnapshot(), remote)) }
+                    name.startsWith("photos/") -> { val f = File(photoDir, File(name).name); if (newer(f)) { f.writeBytes(bytes); if (e.time > 0) f.setLastModified(e.time); n++ } }
+                    name.startsWith("audio/") -> { val f = File(audioDir, File(name).name); if (newer(f)) { f.writeBytes(bytes); if (e.time > 0) f.setLastModified(e.time); n++ } }
                     name == "attempts.jsonl" -> { val have = readLog().toHashSet(); val add = String(bytes).lines().filter { it.isNotBlank() && it !in have }; if (add.isNotEmpty()) append(add) }
                 }
             }
@@ -147,14 +183,17 @@ class Store(private val ctx: Context) {
     fun setMatchSize(l: Lang, n: Int) { prefs.edit().putInt("match_${l.name}", n).apply() }
     var disabled: Set<String>
         get() = prefs.getStringSet("disabled", emptySet()) ?: emptySet()
-        set(v) { prefs.edit().putStringSet("disabled", v).apply() }
+        set(v) { val old = disabled; prefs.edit().putStringSet("disabled", v).apply(); touchDiff("d:", old, v) }
 
     /** Carer-added words, one per line: id|category|english|cantonese|jyutping|emoji */
     var custom: List<BankItem>
         get() = (prefs.getString("custom", "") ?: "").lines().filter { it.isNotBlank() }.mapNotNull { l ->
             val r = l.split("|"); if (r.size < 6) null else BankItem(r[0], r[1], r[2], r[3], r[4], emoji = r[5])
         }
-        set(v) { prefs.edit().putString("custom", v.joinToString("\n") { listOf(it.id, it.category, it.english, it.yue, it.jyutping, it.emoji).joinToString("|") { s -> s.replace("|", " ").replace("\n", " ") } }).apply() }
+        set(v) { val old = customLines(); prefs.edit().putString("custom", v.joinToString("\n") { customLine(it) }).apply()
+            val now = customLines(); (old.keys + now.keys).filter { old[it] != now[it] }.let { touch(*it.map { id -> "w:$id" }.toTypedArray()) } }
+    private fun customLine(it: BankItem) = listOf(it.id, it.category, it.english, it.yue, it.jyutping, it.emoji).joinToString("|") { s -> s.replace("|", " ").replace("\n", " ") }
+    private fun customLines(): Map<String, String> = (prefs.getString("custom", "") ?: "").lines().filter { it.isNotBlank() }.associateBy { it.substringBefore('|') }
 
     fun audioFile(id: String, lang: Lang) = File(audioDir, "${id}_${lang.name}.m4a")
     fun photoFile(id: String) = File(photoDir, "$id.jpg")

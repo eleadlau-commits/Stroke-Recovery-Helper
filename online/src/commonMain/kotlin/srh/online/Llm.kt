@@ -25,15 +25,29 @@ interface HttpTransport { fun post(url: String, headers: Map<String, String>, bo
 
 /** Anthropic Messages API over a plain HTTPS POST (no SDK, so the Android app stays small and the transport can be faked). */
 class ClaudeClient(private val http: HttpTransport, private val apiKey: String, private val baseUrl: String = "https://api.anthropic.com", private val timeoutMs: Int = 30_000) : LlmClient {
+    /** Models that reject the effort setting are remembered, so only the first call to each pays for the retry. */
+    private val noEffort = HashSet<String>()
+
     override fun complete(req: LlmRequest): Online<String> {
-        val body = Json.write(linkedMapOf(
-            "model" to req.model, "max_tokens" to req.maxTokens, "system" to req.system,
+        val first = send(req, req.model !in noEffort)
+        // Not every model accepts output_config.effort. Retry once without it, so a model choice never makes a call (or the Test button) fail for that reason alone.
+        if (first.status == 400 && req.model !in noEffort && Regex("effort|output_config", RegexOption.IGNORE_CASE).containsMatchIn(first.body)) { noEffort += req.model; return read(send(req, false)) }
+        return read(first)
+    }
+
+    private fun send(req: LlmRequest, effort: Boolean): HttpReply {
+        val body = Json.write(linkedMapOf<String, Any?>(
+            "model" to req.model, "max_tokens" to req.maxTokens, "system" to req.system).also {
             // Low effort: these are short, latency-sensitive exchanges with a person who is waiting.
-            "output_config" to mapOf("effort" to "low"),
-            "messages" to req.messages.map { mapOf("role" to it.role, "content" to it.text) }))
-        val reply = try {
+            if (effort) it["output_config"] = mapOf("effort" to "low")
+            it["messages"] = req.messages.map { m -> mapOf("role" to m.role, "content" to m.text) } })
+        return try {
             http.post("$baseUrl/v1/messages", mapOf("x-api-key" to apiKey, "anthropic-version" to "2023-06-01", "content-type" to "application/json"), body, timeoutMs)
-        } catch (e: NoConnection) { return Online.Offline }
+        } catch (e: NoConnection) { HttpReply(-1, "") }
+    }
+
+    private fun read(reply: HttpReply): Online<String> {
+        if (reply.status == -1) return Online.Offline
         val json = Json.parse(reply.body) as? Map<*, *>
         @Suppress("UNCHECKED_CAST") val m = json as? Map<String, Any?>
         if (reply.status !in 200..299 || m == null) {

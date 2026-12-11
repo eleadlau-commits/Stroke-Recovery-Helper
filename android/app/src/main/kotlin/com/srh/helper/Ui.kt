@@ -206,7 +206,16 @@ object TapGuard {
 /** True when the phone's "remove animations" setting is on: all motion here is one-shot and skipped then. */
 @Composable fun reduceMotion(): Boolean {
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    return remember { android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
+    fun read() = android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    var off by remember { mutableStateOf(read()) }
+    // Re-read when the setting changes while the app is open (not only at start).
+    DisposableEffect(ctx) {
+        val obs = object : android.database.ContentObserver(android.os.Handler(android.os.Looper.getMainLooper())) { override fun onChange(selfChange: Boolean) { off = read() } }
+        ctx.contentResolver.registerContentObserver(android.provider.Settings.Global.getUriFor(android.provider.Settings.Global.ANIMATOR_DURATION_SCALE), false, obs)
+        off = read()
+        onDispose { ctx.contentResolver.unregisterContentObserver(obs) }
+    }
+    return off
 }
 
 /** Back and Next together, centred (not at the screen edges, so field loss or neglect cannot hide one), with the page dots between. 72 dp wide targets. */

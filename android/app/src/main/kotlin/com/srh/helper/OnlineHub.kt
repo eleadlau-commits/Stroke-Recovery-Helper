@@ -78,7 +78,7 @@ class OnlineHub(private val app: Context, private val store: Store) {
     fun gateway(): Gateway {
         val k = key()
         val llm = if (k != null) ClaudeClient(UrlTransport, k) else null
-        return Gateway(llm, { config }, sink, Redactor(listOf(store.patientName, store.carerName)), { System.currentTimeMillis() })
+        return Gateway(llm, { config }, sink, Redactor(listOf(store.patientName, store.carerName), store.custom.flatMap { listOf(it.english, it.yue) }), { System.currentTimeMillis() })
     }
 
     fun connected(): Boolean {
@@ -89,13 +89,29 @@ class OnlineHub(private val app: Context, private val store: Store) {
     /** True when the patient should be offered this feature right now: switched on, key present, phone online. Never required for anything else. */
     fun ready(f: Feature): Boolean = hasKey && config.allows(f) && connected()
 
-    /** Carer's "Test" button: one tiny call, listed in the audit like any other. */
+    /** Calls counted against the monthly limit (the same rolling 30 days the gateway uses), and the limit. Test calls count too. */
+    fun callsThisMonth(): Int = sink.thisMonthCount(System.currentTimeMillis())
+
+    /**
+     * Carer's "Test" button: one tiny call with the model the carer chose for the first switched-on feature (Haiku if none), so it tests what will really be used.
+     * Listed in the audit and counted like any other call. The client retries without the effort setting if a model rejects it, and a reply with no text
+     * (a model that spent the few tokens thinking) still proves the key and connection work.
+     */
     fun test(): Online<String> {
         val k = key() ?: return Online.Disabled("Add a key first.")
-        val r = ClaudeClient(UrlTransport, k).complete(LlmRequest("Reply with the single word OK.", listOf(LlmMessage("user", "Connection test")), Model.HAIKU.id, 20))
-        sink.record(AuditEntry(System.currentTimeMillis(), Feature.JUDGE, Model.HAIKU.id, 40, "Connection test (no practice data)", if (r is Online.Ok) "ok" else "failed"))
-        return r
+        val cfg = config
+        val model = (Feature.values().firstOrNull { it in cfg.features }?.let { cfg.model(it) } ?: Model.HAIKU)
+        val r = ClaudeClient(UrlTransport, k).complete(LlmRequest("Reply with the single word OK.", listOf(LlmMessage("user", "Connection test")), model.id, 256))
+        val ok = r is Online.Ok || (r is Online.Failed && r.message == "Empty reply.")
+        sink.record(AuditEntry(System.currentTimeMillis(), cfg.features.firstOrNull() ?: Feature.JUDGE, model.id, 40, "Connection test (no practice data)", if (ok) "ok" else "failed"))
+        return if (ok) Online.Ok("OK") else r
     }
+
+    // ---- sync passphrase: kept Keystore-encrypted on this phone (same protection as the API key), never in backups ----
+    val hasSyncPass: Boolean get() = prefs.contains("syncpass")
+    fun syncPass(): String? = prefs.getString("syncpass", null)?.let { runCatching { decrypt(it) }.getOrNull() }
+    fun saveSyncPass(p: String) { if (p.isNotEmpty()) prefs.edit().putString("syncpass", encrypt(p)).apply() }
+    fun clearSyncPass() { prefs.edit().remove("syncpass").apply() }
 
     private companion object { const val ALIAS = "srh_online_key" }
 }

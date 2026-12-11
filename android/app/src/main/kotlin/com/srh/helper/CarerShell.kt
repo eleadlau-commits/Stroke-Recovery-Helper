@@ -23,6 +23,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import srh.core.*
 
+/**
+ * Online settings hold the API key and the switch that sends text to the internet. The carer area is behind the PIN when one is set, but with
+ * "Lock to Patient" on and no PIN, one tap on the lock would open it. In that case these screens stay closed until a PIN is set.
+ */
+internal fun onlineBlocked(c: Ctx) = c.store.lockPatient && c.store.pin.length != 4
+@Composable private fun PinNeeded() = Text("Lock to Patient mode is on and there is no carer PIN, so the online settings and API key are closed. Set a 4-digit carer PIN in Settings > Device first.", fontSize = 16.sp, modifier = Modifier.padding(16.dp))
+
 /** Pushed (detail) screens inside the carer area. */
 enum class CarerRoute { ADD, CHECKIN, GAMES, BACKUP, CREDITS, HELP, PROFILE, PLACEMENT, ONLINE, GENERATE }
 private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠"), LIBRARY("Library", "📚"), PROGRESS("Progress", "📈"), SETTINGS("Settings", "⚙") }
@@ -70,8 +77,8 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
                 CarerRoute.HELP -> HelpPane()
                 CarerRoute.PROFILE -> ProfilePane(c, pickPhoto)
                 CarerRoute.PLACEMENT -> PlacementScreen(c) { sub = null }
-                CarerRoute.ONLINE -> OnlinePane(c) { sub = CarerRoute.GENERATE }
-                CarerRoute.GENERATE -> GeneratePane(c)
+                CarerRoute.ONLINE -> if (onlineBlocked(c)) PinNeeded() else OnlinePane(c) { sub = CarerRoute.GENERATE }
+                CarerRoute.GENERATE -> if (onlineBlocked(c)) PinNeeded() else GeneratePane(c)
                 null -> when (tab) {
                     Tab.HOME -> DashboardPane(c, { sub = CarerRoute.PLACEMENT }, { sub = CarerRoute.CHECKIN }, { editId = null; sub = CarerRoute.ADD }, { tab = Tab.PROGRESS }, onExit)
                     Tab.LIBRARY -> Column(Modifier.fillMaxSize()) {
@@ -210,7 +217,7 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
         OutlinedTextField(pin, { v -> pin = v.filter { it.isDigit() }.take(4); c.store.pin = if (pin.length == 4) pin else "" }, label = { Text("Carer PIN (4 digits, optional)") }, singleLine = true,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), supportingText = { Text(if (c.store.pin.length == 4) "PIN is on" else "No PIN. Clear the box to switch it off.") })
         SectionHeader("Online (optional)")
-        SettingRow("☁️", "Online features", if (c.online.config.enabled) "On: conversation practice, second opinions, summaries" else "Off. The app works fully offline", { open(CarerRoute.ONLINE) })
+        SettingRow("☁️", "Online features", if (onlineBlocked(c)) "Set a carer PIN first (the API key lives here)" else if (c.online.config.enabled) "On: conversation practice, second opinions, summaries" else "Off. The app works fully offline", { open(CarerRoute.ONLINE) })
         SectionHeader("Data")
         SettingRow("💾", "Backup and restore", "Words, photos, voices, settings and log in one file", { open(CarerRoute.BACKUP) })
         SettingRow("📤", "Share practice log", "Send the log file by email or chat", { shareLog(c) })
