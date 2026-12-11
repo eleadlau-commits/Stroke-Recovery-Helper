@@ -41,7 +41,11 @@ android {
         versionName = if (runNumber != null) "0.1.$runNumber" else "0.1.0-local"
         buildConfigField("String", "BUILD_ID", "\"" + buildId + "\"") }
     // One fixed debug key (committed; it is a debug key, not a secret), so each new test APK installs over the old one and keeps the data.
-    signingConfigs { getByName("debug") { storeFile = file("debug.keystore"); storePassword = "android"; keyAlias = "androiddebugkey"; keyPassword = "android" } }
+    // CI signs with a fixed key kept as GitHub secrets (DEBUG_KEYSTORE_B64, DEBUG_KEYSTORE_PASSWORD), so a new test APK installs over the old one and keeps the data.
+    // The key is never in the repository. Without those variables (Android Studio) the normal local debug key is used.
+    System.getenv("SRH_KEYSTORE")?.takeIf { file(it).exists() }?.let { ks ->
+        signingConfigs { getByName("debug") { storeFile = file(ks); storePassword = System.getenv("SRH_KEYSTORE_PASSWORD"); keyAlias = "androiddebugkey"; keyPassword = System.getenv("SRH_KEYSTORE_PASSWORD") } }
+    }
     // Screenshot tests (Roborazzi + Robolectric, src/test): they read the merged assets, so the content pack is on the test asset path.
     testOptions { unitTests { isIncludeAndroidResources = true
         // No Roborazzi Gradle plugin (a plugin the APK build would have to resolve): the tests always record, so testDebugUnitTest writes the images.

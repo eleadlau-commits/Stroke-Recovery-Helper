@@ -30,6 +30,19 @@ jobs:
       - name: Accept Android SDK licenses (SDK is preinstalled on the runner)
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - uses: gradle/actions/setup-gradle@v4
+      - name: Signing key from repository secrets
+        env:
+          KS_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.DEBUG_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ] && [ -n "$KS_PW" ]; then
+            echo "::add-mask::$KS_PW"
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/srh.keystore"
+            echo "SRH_KEYSTORE=$RUNNER_TEMP/srh.keystore" >> "$GITHUB_ENV"
+            echo "SRH_KEYSTORE_PASSWORD=$KS_PW" >> "$GITHUB_ENV"
+          else
+            echo "::warning::DEBUG_KEYSTORE_B64 / DEBUG_KEYSTORE_PASSWORD secrets are not set: this APK is signed with a throwaway key and will not install over an earlier build."
+          fi
       - name: Build debug APK
         working-directory: android
         run: |
