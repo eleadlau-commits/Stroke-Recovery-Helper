@@ -370,7 +370,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
                                 val done = i in e.matched
                                 Surface(
                                     onClick = { if (TapGuard.ok() && !peeking) { e.flip(i); tick++ } }, enabled = !up && !e.roundComplete,
-                                    shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = if (done) BlueSoft else if (up) Color.White else Blue, modifier = Modifier.size(w),
+                                    shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), color = if (done) BlueSoft else if (up) Color.White else Blue, contentColor = if (done || up) Pal.Ink else Color.White, modifier = Modifier.size(w),
                                 ) { Box(contentAlignment = Alignment.Center) { if (up && photos) Pic(c, Content.pictureId(cell.key), w - 8.dp) else Text(if (up) cell.glyph else "?", fontSize = (w.value * 0.5f).sp, color = if (up) Ink else Pal.Card) } }
                             }
                         }
