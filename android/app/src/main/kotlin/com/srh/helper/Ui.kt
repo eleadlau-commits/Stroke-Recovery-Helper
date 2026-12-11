@@ -80,7 +80,15 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
     var clf: Classifier = Classifier(lex); private set
     /** Optional online layer (module `online`). Inert until the carer switches it on and adds a key. */
     val online by lazy { OnlineHub(appContext, store) }
-    init { com.srh.helper.speech.SpeechService.cloudProvider = { online.azureScorer() }; runCatching { loadPersonalFacets(this) } }
+    init {
+        com.srh.helper.speech.SpeechService.cloudProvider = { online.azureScorer() }
+        runCatching { loadPersonalFacets(this) }
+        audio.natural = object : Audio.Natural {
+            override fun cached(text: String, l: Lang) = online.cachedVoice(text, l)
+            override fun canFetch(text: String) = online.canFetchVoice() && online.mayVoiceOnline(text)
+            override fun fetch(text: String, l: Lang, timeoutMs: Int) = online.fetchVoice(text, l, timeoutMs)
+        }
+    }
     fun reload() { bank = store.bank(); lex = bank.lexicon(); clf = Classifier(lex); runCatching { loadPersonalFacets(this) }; version++ }
     /** Words in practice: switched on, category on, and with a real picture or emoji (no blank pictures in picture exercises). */
     /** Items whose picture is misleading or near-identical to another item's: never used as Match targets or options until a better picture is added. */
@@ -100,17 +108,33 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
     fun uiText(key: String, lang: Lang) = TextBank.ui(key, lang)
     fun wordOf(id: String, lang: Lang) = lex.lexemeFor(id, lang)?.canonical ?: id
     fun jyutpingOf(id: String) = lex.lexemeFor(id, Lang.YUE)?.forms?.firstNotNullOfOrNull { it.jyutping }
-    /** Own recording first, then the voice bundled in the app, then the phone's own voice. */
+    /**
+     * Own recording first, then the natural voice (saved on the phone, or fetched now and saved), then the phone's own voice, then the
+     * placeholder voice bundled in the app. The carer can flag a word's natural voice (for the chosen voice only, e.g. a wrong tone on a
+     * single character) and, separately, its placeholder voice.
+     */
     fun say(id: String, lang: Lang) {
         val own = store.audioFile(id, lang)
         if (own.exists() && own.length() > 0) { audio.play(own, null, lang); return }
-        // Phone voice beats the bundled placeholder voice, unless the carer prefers the bundled one for this word.
-        if (audio.ttsHas(lang) && id !in store.bundledPreferred) { audio.play(null, wordOf(id, lang), lang); return }
-        val asset = store.assetAudioPath(id, lang)
-        if (asset != null && id !in store.badVoice && audio.playAsset(asset)) return
-        audio.play(null, wordOf(id, lang), lang)
+        val flagged = id in store.badVoice
+        val text = wordOf(id, lang)
+        audio.play(null, text, lang, useNatural = !naturalFlagged(id, lang)) {
+            if (audio.ttsHas(lang)) audio.speakPhone(text, lang)
+            else { val asset = store.assetAudioPath(id, lang); if (asset == null || flagged || !audio.playAsset(asset)) audio.speakPhone(text, lang) }
+        }
     }
-    fun hasVoice(id: String, lang: Lang) = store.audioFile(id, lang).let { it.exists() && it.length() > 0 } || store.assetAudioPath(id, lang) != null || audio.ttsHas(lang)
+    fun naturalFlagged(id: String, lang: Lang) = "${online.ttsVoice(lang).id}|$id" in store.badNatural
+    fun flagNatural(id: String, lang: Lang, bad: Boolean) { val k = "${online.ttsVoice(lang).id}|$id"; store.badNatural = if (bad) store.badNatural + k else store.badNatural - k }
+    fun hasVoice(id: String, lang: Lang) = store.audioFile(id, lang).let { it.exists() && it.length() > 0 } || online.cachedVoice(wordOf(id, lang), lang) != null || store.assetAudioPath(id, lang) != null || audio.ttsHas(lang)
+    /** Every word and sentence in the library that the patient can hear, per language: what "Download voices" fetches. Others are fetched the first time they are played. */
+    fun voiceTexts(): Map<Lang, List<String>> = Lang.values().associateWith { l ->
+        val custom = store.custom.map { it.id }.toSet()
+        val g = srh.games.Content
+        val games = runCatching { g.words.values.map { it.label(l) } + g.routines.flatMap { r -> listOf(r.title.of(l)) + r.steps.map { it.label(l) } } +
+            g.exchanges.flatMap { listOf(it.they.of(l), it.ok.of(l), it.near.of(l)) } + g.facts.map { it.q.of(l) } }.getOrDefault(emptyList())
+        val approved = online.approved().filter { it.lang == l }.map { it.text }
+        (bank.items.filter { it.id !in custom }.map { wordOf(it.id, l) } + approved + games).filter { it.isNotBlank() }.distinct()
+    }
 }
 
 /** A picture: the carer's photo if there is one, otherwise the pack picture or emoji. Every picture sits on the same tile (warm card, hairline border, same radius), so photos and illustrations never clash. */

@@ -109,6 +109,10 @@ class Store(private val ctx: Context) {
     var badVoice: Set<String>
         get() = prefs.getStringSet("badvoice", emptySet()) ?: emptySet()
         set(v) { prefs.edit().putStringSet("badvoice", v).apply() }
+    /** Natural voices the carer flagged as wrong, as "voiceId|wordId" (per voice: a tone may be wrong in one voice only). Skipped for that word. */
+    var badNatural: Set<String>
+        get() = prefs.getStringSet("badnatural", emptySet()) ?: emptySet()
+        set(v) { prefs.edit().putStringSet("badnatural", v).apply() }
     val bundledPreferred: Set<String> get() = emptySet()
     var disabledCats: Set<String>
         get() = prefs.getStringSet("offcats", emptySet()) ?: emptySet()

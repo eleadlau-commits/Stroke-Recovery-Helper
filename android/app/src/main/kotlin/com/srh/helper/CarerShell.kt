@@ -223,6 +223,7 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
         SectionHeader("Online (optional)")
         SettingRow("☁️", "Online features", if (onlineBlocked(c)) "Set a carer PIN first (the API key lives here)" else if (c.online.config.enabled) "On: conversation practice, second opinions, summaries" else "Off. The app works fully offline", { open(CarerRoute.ONLINE) })
         SettingRow("🎙️", "Azure speech checking", if (onlineBlocked(c)) "Set a carer PIN first (the Azure key lives here)" else if (c.online.hasAzureKey && c.online.azureOn) "On: spoken answers are checked by Azure, offline check as backup" else if (c.online.hasAzureKey) "Key saved, switched off" else "Add your Azure Speech key and region", { open(CarerRoute.ONLINE) })
+        SettingRow("🔊", "Natural voices", if (onlineBlocked(c)) "Set a carer PIN first (the Azure key lives here)" else if (!c.online.hasAzureKey) "Natural Cantonese and English voices: add your Azure key first" else if (c.online.ttsOn) "On: natural voices, saved on the phone" else "Off: built-in or phone voice", { open(CarerRoute.ONLINE) })
         SectionHeader("Data")
         SettingRow("💾", "Backup and restore", "Words, photos, voices, settings and log in one file", { open(CarerRoute.BACKUP) })
         SettingRow("📤", "Share practice log", "Send the log file by email or chat", { shareLog(c) })
@@ -265,7 +266,7 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
 }
 
 @Composable private fun CreditsPane() = Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    Text("Pictures: OpenMoji (CC BY-SA 4.0, openmoji.org). Some pictures may be ARASAAC pictograms (CC BY-NC-SA, non-commercial use only, by Gobierno de Aragón / Sergio Palao). Jyutping: ToJyutping, pycantonese, HKCanCor (CC BY 4.0). English sounds: CMU Pronouncing Dictionary. Placeholder voices: eSpeak NG (GPL). Full list: content/LICENSES.tsv in the project.", fontSize = 15.sp)
+    Text("Pictures: OpenMoji (CC BY-SA 4.0, openmoji.org). Some pictures may be ARASAAC pictograms (CC BY-NC-SA, non-commercial use only, by Gobierno de Aragón / Sergio Palao). Jyutping: ToJyutping, pycantonese, HKCanCor (CC BY 4.0). English sounds: CMU Pronouncing Dictionary. Placeholder voices: eSpeak NG (GPL). Natural voices (optional): Microsoft Azure neural text-to-speech, made with your own Azure resource and saved on this phone. Full list: content/LICENSES.tsv in the project.", fontSize = 15.sp)
     Text("This is a personal, non-commercial prototype. If it is ever sold, the non-commercial pictures must be replaced.", fontSize = 15.sp)
 }
 

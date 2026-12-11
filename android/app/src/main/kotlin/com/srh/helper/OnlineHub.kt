@@ -17,6 +17,10 @@ import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 /**
  * The only place the Android app touches the network or the API key. Everything else goes through [gateway] (module `online`).
@@ -151,6 +155,127 @@ class OnlineHub(private val app: Context, private val store: Store) {
             .recognise(ShortArray(16000), Lang.YUE, emptyList()); "Connected. Azure accepted the key and region." } catch (e: AzureUnavailable) { e.why }
     }
 
+    // ---- Natural voices (Azure neural text-to-speech, same key). Only written text is sent; the sound is saved here and played offline after. ----
+    var ttsOn: Boolean
+        get() = prefs.getBoolean("tts_on", false)
+        set(v) { prefs.edit().putBoolean("tts_on", v).apply() }
+    fun ttsVoice(l: Lang): NeuralVoice = NeuralVoice.byId(prefs.getString("tts_voice_${l.name}", null))?.takeIf { it.lang == l } ?: NeuralVoice.default(l)
+    fun setTtsVoice(v: NeuralVoice) { prefs.edit().putString("tts_voice_${v.lang.name}", v.id).apply() }
+    /** Speaking speed as an Azure percentage (0, -10, -20, -30). Default a little slower than normal. */
+    var ttsRate: Int
+        get() = prefs.getInt("tts_rate", -10).let { r -> if (r in Tts.RATES) r else -10 }
+        set(v) { prefs.edit().putInt("tts_rate", if (v in Tts.RATES) v else -10).apply() }
+    /** Stop at this many billable characters a month (Azure's free tier is 500,000), so nothing is ever billed. */
+    var ttsBudget: Int
+        get() = prefs.getInt("tts_budget", 450_000).coerceIn(10_000, Tts.FREE_CHARS)
+        set(v) { prefs.edit().putInt("tts_budget", v.coerceIn(10_000, Tts.FREE_CHARS)).apply() }
+    /** Azure's allowance resets by calendar month in UTC, so this counter does too. It counts this phone only: two phones on one key use it twice. */
+    private fun utcMonth(): String = java.text.SimpleDateFormat("yyyyMM", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date())
+    fun ttsCharsThisMonth(): Int = if (prefs.getString("tts_month", "") == utcMonth()) prefs.getInt("tts_chars", 0) else 0
+    private fun addTtsChars(n: Int) = synchronized(this) { val cur = ttsCharsThisMonth(); prefs.edit().putString("tts_month", utcMonth()).putInt("tts_chars", (cur + n).coerceAtLeast(0)).commit() }
+    fun ttsCharsLeft(): Int = (ttsBudget - ttsCharsThisMonth()).coerceAtLeast(0)
+
+    val voiceDir: File get() = File(app.filesDir, "voices").apply { mkdirs() }
+    private fun voiceFile(text: String, l: Lang): File = File(voiceDir, Tts.cacheKey(ttsVoice(l), ttsRate, text) + ".mp3")
+    /** The saved natural voice for this text in the carer's chosen voice and speed, or null. Works offline. */
+    fun cachedVoice(text: String, l: Lang): File? = voiceFile(text, l).takeIf { it.exists() && it.length() > 200 }
+    fun voiceStorageBytes(): Long = voiceDir.listFiles()?.sumOf { it.length() } ?: 0L
+    fun deleteVoices() { voiceDir.listFiles()?.forEach { it.delete() } }
+
+    /**
+     * Never sent: anything containing the names in the profile or one of the carer's own words (often family names).
+     * The carer records those in their own voice instead.
+     */
+    fun mayVoiceOnline(text: String): Boolean {
+        val t = text.lowercase().trim()
+        // Profile names: a single Chinese character can be a whole name, so it blocks any text containing it. A single Latin letter cannot.
+        val names = listOf(store.patientName, store.carerName).map { it.trim().lowercase() }.filter { it.length >= 2 || (it.length == 1 && it[0].code >= 0x3400) }
+        // Carer's own words: blocked wherever they appear, except a one-character word (such as 水), which blocks only itself so it does not silence the whole library.
+        val own = store.custom.flatMap { listOf(it.english, it.yue) }.map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+        return names.none { t.contains(it) } && own.none { if (it.length >= 2) t.contains(it) else t == it }
+    }
+    /** Carer switch: fetch a voice that is not downloaded yet when it is first played during practice (shows the online mark). Off by default: "Download voices" covers practice alone. */
+    var ttsLive: Boolean
+        get() = prefs.getBoolean("tts_live", false)
+        set(v) { prefs.edit().putBoolean("tts_live", v).apply() }
+    private val inFlight = java.util.Collections.synchronizedSet(HashSet<String>())
+    /** True when a new natural voice can be fetched right now: switched on, key and region, phone online, allowance left. */
+    fun canFetchVoice(): Boolean = ttsOn && ttsLive && azureCreds() != null && connected() && ttsCharsLeft() > 0
+
+    private fun tts(): AzureTts? = azureCreds()?.let { cr -> AzureTts(UrlBytesTransport, cr, allowed = { n -> n <= ttsCharsLeft() }, charge = { n -> addTtsChars(n) }, refund = { n -> addTtsChars(-n) }) }
+
+    /**
+     * Fetches and saves the natural voice for [text]; returns the file, or null on any failure (the caller falls back to the phone voice).
+     * Only one fetch per text at a time: a repeat tap while one is on its way returns null at once and is never sent (or billed) twice.
+     */
+    fun fetchVoice(text: String, l: Lang, timeoutMs: Int = 15_000): File? {
+        if (!ttsOn || !mayVoiceOnline(text)) return null
+        cachedVoice(text, l)?.let { return it }
+        val t = tts() ?: return null
+        val key = Tts.cacheKey(ttsVoice(l), ttsRate, text)
+        if (!inFlight.add(key)) return null
+        try { return fetchNow(t, text, l, timeoutMs) } finally { inFlight.remove(key) }
+    }
+    private fun fetchNow(t: AzureTts, text: String, l: Lang, timeoutMs: Int): File? {
+        return try {
+            val bytes = t.synth(text, ttsVoice(l), ttsRate, timeoutMs)
+            val f = voiceFile(text, l); val tmp = File(f.path + ".part")
+            tmp.writeBytes(bytes); if (!tmp.renameTo(f)) { tmp.delete(); return null }; f
+        } catch (e: AzureUnavailable) { lastVoiceError = e.why; null } catch (e: Exception) { lastVoiceError = e.message; null }
+    }
+    @Volatile var lastVoiceError: String? = null
+
+    /** Carer's "Test voice": one short sample, not saved. Returns the audio file to play, or the reason it failed. */
+    fun testVoice(l: Lang): Pair<File?, String> {
+        val t = tts() ?: return null to "Add the Azure key and region first (above)."
+        val sample = if (l == Lang.YUE) "你好，我哋一齊練習講嘢。" else "Hello. Let's practise some words together."
+        return try {
+            val f = File(app.cacheDir, "voice_test.mp3"); f.writeBytes(t.synth(sample, ttsVoice(l), ttsRate)); f to "Azure answered. This is how the voice sounds."
+        } catch (e: AzureUnavailable) { null to e.why }
+    }
+
+    /** Batch download: progress shared with the settings screen. Runs in the app's background until done, cancelled, or the allowance is used. */
+    data class VoiceJob(val running: Boolean = false, val done: Int = 0, val total: Int = 0, val failed: Int = 0, val waiting: Int = 0, val message: String? = null)
+    var voiceJob by androidx.compose.runtime.mutableStateOf(VoiceJob())
+        private set
+    private val jobScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+    private var job: kotlinx.coroutines.Job? = null
+
+    /** How many of these texts still need downloading, per language, and whether they fit this month. */
+    fun voicePlan(texts: Map<Lang, List<String>>): Pair<Int, Int> {
+        var left = ttsCharsLeft(); var now = 0; var later = 0
+        for ((l, list) in texts) {
+            val (n, w) = Tts.plan(list.filter { mayVoiceOnline(it) }, ttsVoice(l), ttsRate, { cachedVoice(it, l) != null }, left)
+            now += n.size; later += w; left -= n.sumOf { Tts.billable(it, ttsVoice(l), ttsRate) }
+        }
+        return now to later
+    }
+
+    fun startVoiceDownload(texts: Map<Lang, List<String>>) {
+        if (job?.isActive == true) return
+        job = jobScope.launch {
+            var left = ttsCharsLeft()
+            val work = ArrayList<Pair<Lang, String>>(); var waiting = 0
+            for ((l, list) in texts) {
+                val (n, w) = Tts.plan(list.filter { mayVoiceOnline(it) }, ttsVoice(l), ttsRate, { cachedVoice(it, l) != null }, left)
+                work += n.map { l to it }; waiting += w; left -= n.sumOf { Tts.billable(it, ttsVoice(l), ttsRate) }
+            }
+            voiceJob = VoiceJob(true, 0, work.size, 0, waiting)
+            var done = 0; var failed = 0; var streak = 0
+            for ((l, text) in work) {
+                if (!isActive) break
+                if (!connected()) { voiceJob = voiceJob.copy(running = false, message = "Stopped: the phone went offline. Press Download again later; finished ones are kept."); return@launch }
+                val f = fetchVoice(text, l)
+                if (f == null) { failed++; streak++ } else { done++; streak = 0 }
+                voiceJob = voiceJob.copy(done = done, failed = failed)
+                if (streak >= 5) { voiceJob = voiceJob.copy(running = false, message = "Stopped after repeated errors: ${lastVoiceError ?: "Azure did not answer"}."); return@launch }
+                kotlinx.coroutines.delay(120)   // gentle pace: well under the free tier's request limit
+            }
+            voiceJob = voiceJob.copy(running = false, message = if (waiting > 0) "Done for this month. $waiting more will fit after the free allowance resets on the 1st." else "Done. These voices now play without internet.")
+        }
+    }
+    fun cancelVoiceDownload() { job?.cancel(); voiceJob = voiceJob.copy(running = false, message = "Stopped. Finished voices are kept.") }
+
     // ---- sync passphrase: kept Keystore-encrypted on this phone (same protection as the API key), never in backups ----
     val hasSyncPass: Boolean get() = prefs.contains("syncpass")
     fun syncPass(): String? = prefs.getString("syncpass", null)?.let { runCatching { decrypt(it) }.getOrNull() }
@@ -168,6 +293,18 @@ object UrlBinaryTransport : BinaryTransport {
             val code = c.responseCode
             val text = (if (code in 200..299) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
             return HttpReply(code, text)
+        } catch (e: IOException) { throw NoConnection(e.message ?: "offline") }
+    }
+}
+
+object UrlBytesTransport : BytesTransport {
+    override fun postBytes(url: String, headers: Map<String, String>, body: ByteArray, timeoutMs: Int): BytesReply {
+        try {
+            val c = (URL(url).openConnection() as HttpURLConnection).apply { requestMethod = "POST"; connectTimeout = minOf(10_000, timeoutMs); readTimeout = timeoutMs; doOutput = true; setFixedLengthStreamingMode(body.size); headers.forEach { (k, v) -> setRequestProperty(k, v) } }
+            c.outputStream.use { it.write(body) }
+            val code = c.responseCode
+            val bytes = (if (code in 200..299) c.inputStream else c.errorStream)?.use { it.readBytes() } ?: ByteArray(0)
+            return BytesReply(code, bytes)
         } catch (e: IOException) { throw NoConnection(e.message ?: "offline") }
     }
 }
