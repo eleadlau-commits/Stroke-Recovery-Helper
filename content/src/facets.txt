@@ -240,6 +240,8 @@ term|OB|chair_o|chair|椅|
 term|OB|sky_o|sky|天空|
 term|OB|shoes_o|shoes|鞋|
 term|OB|bed_o|bed|床|
+term|OB|paper_o|paper|紙|
+term|OB|film_o|a film|戲|
 term|IN|wok_i|wok|鑊|
 term|IN|chopsticks_i|chopsticks|筷子|
 term|IN|cup_i|cup|杯|
@@ -675,3 +677,17 @@ item|sleep|sleep|瞓覺|🛌|v:瞓:sleep|0
 fact|sleep|AG|+person,child,baby|-car_a,table_a,book_a|
 fact|sleep|IN|+pillow_i|-wok_i,cup_i,pen_i,steeringwheel,glasses_i,hammer_i,toothbrush_i|
 fact|sleep|PL|+bedroom_v|-pool_v,sky_v,road_v,kitchen_v,restaurant_v|
+item|wash_v|wash the dishes|洗碗|🧽|v:洗:wash|0
+fact|wash_v|AG|+person,child|-car_a,table_a,book_a,fish_a|?baby
+fact|wash_v|OB|+dishes_o|-letter,newspaper,sky_o,film_o|?shoes_o,teeth
+fact|wash_v|IN|+sponge|-pen_i,glasses_i,steeringwheel,pillow_i,hammer_i|
+fact|wash_v|PL|+kitchen_v|-road_v,sky_v,cinema_v,pool_v|?bathroom_v,restaurant_v
+item|cut_v|cut|剪|✂️|v:剪:cut|0
+fact|cut_v|AG|+person|-car_a,table_a,book_a,fish_a,baby|?child,chef
+fact|cut_v|OB|+paper_o|-sky_o,water_o,tea_o,car_o,film_o|?noodles,letter
+fact|cut_v|IN|+scissors_i|-cup_i,pillow_i,glasses_i,steeringwheel,toothbrush_i,sponge|
+fact|cut_v|PL|+desk_v|-pool_v,sky_v,road_v,cinema_v|?kitchen_v
+item|watch_v|watch a film|睇戲|🎬|v:睇:watch|0
+fact|watch_v|AG|+person,child|-car_a,table_a,book_a|?baby
+fact|watch_v|OB|+film_o|-rice_o,tea_o,teeth,shoes_o,water_o|?car_o,sky_o
+fact|watch_v|PL|+cinema_v|-bathroom_v,pool_v,road_v|?bedroom_v,kitchen_v

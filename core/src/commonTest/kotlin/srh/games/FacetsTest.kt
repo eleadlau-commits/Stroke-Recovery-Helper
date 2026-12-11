@@ -152,6 +152,36 @@ class FacetsTest {
         assertTrue(e.hintStep < first || e.hintStep == 0)
     }
 
+    @Test fun personalItemsInheritOnlyVerifiedWrongOptions() {
+        val picks = mapOf(Facet.TYPE to setOf("dishes"), Facet.USE to setOf("drinkfrom"), Facet.PLACE to setOf("kitchen"))
+        val line = Facets.personalLine("c_mug", 5L, picks)
+        val list = Facets.personalFromLog(listOf("{\"type\":\"attempt\"}", line), { id -> if (id == "c_mug") T("我個杯", "my mug") to "" else null })
+        assertEquals(1, list.size); assertEquals(picks, list[0].picks)
+        Facets.setPersonal(list)
+        try {
+            assertTrue(Facets.isPersonal("c_mug"))
+            assertTrue("dishes" in Facets.yes("c_mug", Facet.TYPE) && "kitchenware" in Facets.yes("c_mug", Facet.TYPE))
+            // wrong uses are only those verified false for every built-in crockery item (bowl, plate, cup)
+            val noUse = Facets.no("c_mug", Facet.USE)
+            assertTrue("wear" in noUse && "drinkfrom" !in noUse)
+            for (k in noUse) for (b in listOf("bowl", "plate", "cup")) assertTrue(k in Facets.no(b, Facet.USE), "$k for $b")
+            // the carer's items come up often, and in Cantonese too (the carer approved them)
+            val ids = (1..40).mapNotNull { Facets.sfa(3, Random(it), FacetCtx(Lang.YUE))?.item }
+            assertTrue(ids.count { it == "c_mug" } >= 10, "$ids")
+            assertTrue(Facets.suggestions(Facet.USE, setOf("dishes")).any { it.key == "holdfood" })
+        } finally { Facets.setPersonal(emptyList()) }
+    }
+
+    @Test fun scriptRepliesGetStagedCuesAndASpokenMode() {
+        var spoken = 0; var cued = 0
+        for (seed in 1..60) {
+            val q = Gen.make(Game.SCRIPT, 3, Random(seed), Currency.HKD, Gen.WebState())
+            if (q.spoken != null) spoken++ else { cued++; assertEquals(HintKind.CLUE, q.hints.first().kind) }
+        }
+        assertTrue(spoken > 10 && cued > 10)
+        repeat(30) { assertNull(Gen.make(Game.SCRIPT, 1, Random(it), Currency.HKD, Gen.WebState()).spoken) }
+    }
+
     @Test fun namingSlipsAreExplained() {
         assertEquals("\u201ckitchen\u201d is where you find it. Its name is \u201cwok\u201d.", Facets.explainSlip("wok", "kitchen", null)!!.en)
         assertTrue(Facets.explainSlip("wok", "pot", null)!!.en.contains("same group"))
@@ -174,5 +204,41 @@ class FacetsTest {
         )
         assertEquals(mapOf("kettle" to 3), SessionEngine.startCues(lines, Lang.YUE))
         assertEquals(Cue.CHOICE.name, "CHOICE")
+    }
+
+    @Test fun verbWebsEndWithASentenceFromOneSet() {
+        val cook = Facets.items.first { it.id == "cook_v" }
+        val q = Facets.sentenceStep(cook, 2, Random(1))!!
+        assertTrue(q.options.map { it.en }.contains("A chef cooks rice."), q.options.map { it.en }.toString())
+        assertTrue(q.options.any { it.en == "Rice cooks a chef." })
+        assertEquals("A chef cooks rice.", q.options[q.answer[0]].en)
+        val sleep = Facets.items.first { it.id == "sleep" }
+        assertEquals("A person sleeps in the bedroom.", Facets.sentenceStep(sleep, 3, Random(1))!!.spoken!!.en)
+        // a whole verb web reaches the sentence step, then moves on to a new verb
+        val ctx = FacetCtx(Lang.EN, allowUnchecked = true); val rng = Random(4)
+        val seen = (1..40).mapNotNull { Facets.sfa(2, rng, ctx, verbs = true)?.prompt?.en }
+        assertTrue(seen.count { it.startsWith("Put it in one sentence") } >= 3, seen.toString())
+    }
+
+    @Test fun selfCueCardFadesAfterSelfCuedWins() {
+        fun line(selfCues: Int, cues: Int) = "{\"type\":\"attempt\",\"lang\":\"EN\",\"credit\":\"FULL\",\"cues\":$cues,\"selfCues\":$selfCues,\"x\":1}"
+        val lines = List(5) { line(1, 0) } + List(3) { line(0, 0) } + List(3) { line(2, 1) }
+        assertEquals(5, SessionEngine.selfCuedWins(lines, Lang.EN))
+        assertEquals(0, SessionEngine.selfCueStage(4)); assertEquals(1, SessionEngine.selfCueStage(5)); assertEquals(2, SessionEngine.selfCueStage(15))
+    }
+
+    @Test fun networkSlipLinesAreTypedOnlyForHandMadeLinks() {
+        val net = WordNetwork.parse("""
+@concepts
+wok|wok|鑊|wok6|n|2|40|P|1|artifact|1|1
+kitchen|kitchen|廚房|cyu4 fong4|n|2|40|P|1|artifact|1|1
+pan|pan|煎鍋|zin1 wo1|n|2|40|P|1|artifact|1|1
+@links
+1|0|place|80|91|h|2
+0|2|same_group|80|91|c|2
+""".trimIndent())
+        assertEquals("\u201ckitchen\u201d is where you find it. This is the wok.", net.explainSlip("wok", "kitchen")!!.en)
+        assertEquals("\u201cpan\u201d is a different word in the same area. This is the wok.", net.explainSlip("wok", "pan")!!.en)
+        assertNull(net.explainSlip("wok", "wok")); assertNull(net.explainSlip("wok", "car"))
     }
 }

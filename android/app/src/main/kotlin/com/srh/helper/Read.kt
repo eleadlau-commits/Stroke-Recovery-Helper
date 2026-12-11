@@ -131,7 +131,7 @@ private fun marked(item: ReadItem, score: ReadScore?): AnnotatedString = buildAn
                     Spacer(Modifier.height(8.dp))
                     BigButton(c.uiText("read.go", lang), "🎙️", modifier = Modifier.fillMaxWidth()) { listen() }
                     Spacer(Modifier.height(8.dp))
-                    BigButton(c.uiText("next", lang), soft = true, modifier = Modifier.fillMaxWidth()) { e.skip(); next() }
+                    BigButton(c.uiText("skip", lang), soft = true, modifier = Modifier.fillMaxWidth()) { e.skip(); next() }
                 }
             }
         }

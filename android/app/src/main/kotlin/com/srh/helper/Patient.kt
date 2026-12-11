@@ -36,6 +36,7 @@ import kotlinx.coroutines.delay
 import com.srh.helper.speech.SpeechService
 import com.srh.helper.speech.SpeechStatus
 import srh.games.Facets
+import srh.games.explainSlip
 import srh.core.*
 import srh.speech.Route
 import srh.speech.SpeechOutcome
@@ -215,7 +216,9 @@ import java.util.UUID
     val allowYue = remember { GameSettings(c.appContext).allowUncheckedYue }
     val e = remember { SessionEngine(c.clf, c.lex, items, Settings(lang, lang, lang, Hand.EITHER, c.store.minutes), { c.now() }, UUID.randomUUID().toString(), SessionMode.TRAIN, Progress.secure(c.log, lang).intersect(items.toSet()), together || c.store.carerPresent,
         cueContent = { id -> Facets.item(id)?.takeIf { lang == Lang.EN || it.yueOk || allowYue }?.let { Facets.namingHints(id, lang) } },
-        startCue = SessionEngine.startCues(c.log, lang)) }
+        startCue = SessionEngine.startCues(c.log, lang), crossLanguage = c.store.crossLanguageCue) }
+    val readRoute = remember { c.store.readingRoute }
+    val net = remember { PackStore.get(c.appContext)?.network }
     var tick by remember { mutableIntStateOf(0) }
     var revealed by remember { mutableStateOf(false) }
     var praise by remember { mutableStateOf<String?>(null) }
@@ -228,6 +231,8 @@ import java.util.UUID
     var level by remember { mutableDoubleStateOf(-90.0) }
     var heard by remember { mutableStateOf<SpeechOutcome?>(null) }   // what the phone heard; kept for the carer's line and for the self-rating log
     var retryNote by remember { mutableStateOf(false) }
+    // self-cueing card: fades as the person names words with it and no app hint (full card, icons, then hidden)
+    val cardStage = remember { SessionEngine.selfCueStage(SessionEngine.selfCuedWins(c.log, lang)) }
     LaunchedEffect(Unit) { if (speechReady) speech.warmUp() }
     fun save() = c.store.append(e.drainLog())
     BackHandler { speech.cancel(); e.stop(); save(); onExit() }
@@ -243,27 +248,34 @@ import java.util.UUID
                 override fun onLevel(db: Double) { level = db }
                 override fun onOutcome(o: SpeechOutcome, clip: srh.speech.Audio) {
                     phase = "idle"
-                    when (o.route) {
-                        // Clear results are recorded at once, as ASR-sourced (the log keeps them apart from carer and self verdicts).
-                        Route.ACCEPT, Route.CLOSE, Route.MISS -> { praise = fb(e.record(o.verdict!!, o.classifier, o.transcript, o.jyutping, InputSource.ASR), lang); save(); revealed = false; heard = null; tick++ }
-                        // Not sure: show the word, play it, and let the person say how it went.
+                    val modelling = p.stage == SupportStage.ERRORLESS || p.modelOnly
+                    when {
+                        // After a miss the word is modelled; saying it back moves on (nothing is scored: the miss is already logged).
+                        p.modelOnly && o.route in setOf(Route.ACCEPT, Route.CLOSE, Route.SELF_RATE) -> { praise = fb(if (o.route == Route.ACCEPT) "praise" else "encourage", lang); e.advance(); save(); revealed = false; heard = null; retryNote = false; tick++ }
+                        // Saying along with the model: a miss is not scored, the word is played again and they try again (or skip).
+                        modelling && o.route == Route.MISS -> { retryNote = true; c.say(p.conceptId, lang); tick++ }
+                        else -> when (o.route) {
+                        Route.ACCEPT, Route.CLOSE, Route.MISS -> { praise = fb(e.record(o.verdict!!, o.classifier, o.transcript, o.jyutping, InputSource.ASR), lang); save(); revealed = false; heard = null; retryNote = false; tick++ }
                         Route.SELF_RATE -> { heard = o; revealed = true; c.say(p.conceptId, lang); tick++ }
                         Route.RETRY, Route.NO_SPEECH -> { retryNote = true; tick++ }
+                        }
                     }
                 }
             })
         }
     }
     key(tick) {
-        LaunchedEffect(p.conceptId, p.modelOnly, p.stage) { if (p.stage == SupportStage.ERRORLESS || p.modelOnly) c.say(p.conceptId, lang) }
+        // reading route: the first showing is for the person to read aloud, so no automatic voice there
+        LaunchedEffect(p.conceptId, p.modelOnly, p.stage) { if ((p.stage == SupportStage.ERRORLESS && !readRoute) || p.modelOnly) c.say(p.conceptId, lang) }
         Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             TopBar(c.uiText("stop", lang), { e.stop(); save(); onExit() }, c.uiText("tired", lang)) { e.tired(); save(); onExit() }
             Dots(e.attempts.size, items.size * 2)
-            Text(praise ?: p.title, fontSize = 28.sp, textAlign = TextAlign.Center)
+            Text(praise ?: (if (readRoute && p.stage == SupportStage.ERRORLESS) (if (lang == Lang.YUE) "讀出嚟" else "Read it out loud") else p.title), fontSize = 28.sp, textAlign = TextAlign.Center)
             Spacer(Modifier.height(10.dp))
-            Pic(c, p.conceptId, 280.dp)
-            Spacer(Modifier.height(12.dp))
             val showWord = p.stage == SupportStage.ERRORLESS || p.modelOnly || revealed
+            val showCard = !showWord && p.choices.isEmpty() && phase == "idle"
+            Pic(c, p.conceptId, if (showCard && cardStage == 0) 230.dp else 280.dp)
+            Spacer(Modifier.height(12.dp))
             if (showWord && LocalAccess.current.audioOnly) {
                 Text("🔊", fontSize = 64.sp)
                 BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.say(p.conceptId, lang) }
@@ -277,6 +289,8 @@ import java.util.UUID
                 if (p.choices.isNotEmpty() && phase == "idle") HandRow(8.dp) {
                     p.choices.forEach { w -> BigButton(w, modifier = Modifier.weight(1f), soft = true) { praise = fb(e.choose(w), lang); save(); revealed = false; tick++ } }
                 }
+                if (showCard) { Spacer(Modifier.height(8.dp)); SelfCueCard(c, lang, cardStage) { e.selfCue() } }
+                if (showCard && readRoute && p.cue != Cue.WRITTEN_FORM && p.cue != Cue.MODEL) BigButton(if (lang == Lang.YUE) "睇字" else "Read it", "📖", soft = true, compact = true) { e.readCue(); tick++ }
             }
             Spacer(Modifier.weight(1f))
             if (together && p.stage != SupportStage.ERRORLESS && !p.modelOnly) {
@@ -287,8 +301,28 @@ import java.util.UUID
                 Spacer(Modifier.height(8.dp))
             }
             when {
-                p.stage == SupportStage.ERRORLESS || p.modelOnly ->
-                    BigButton(c.uiText("next", lang), modifier = Modifier.fillMaxWidth()) { e.advance(); save(); revealed = false; tick++ }
+                // "Say it with me": the person always answers. Mic when there is speech checking, else the carer's verdict or their own.
+                (p.stage == SupportStage.ERRORLESS || p.modelOnly) && phase == "idle" -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (retryNote) Text(c.uiText("read.again", lang), fontSize = 22.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                    if (speechReady && !revealed && !carer) BigButton(c.uiText("say.go", lang), "🎙️", modifier = Modifier.fillMaxWidth()) { listen() }
+                    when {
+                        // the phone was unsure what it heard: the person says how it went
+                        revealed && !p.modelOnly -> HandRow(8.dp) {
+                            BigButton(c.uiText("self.got", lang), modifier = Modifier.weight(1f)) { praise = fb(selfRate(SelfRating.GOT_IT), lang); save(); revealed = false; tick++ }
+                            BigButton(c.uiText("self.not", lang), modifier = Modifier.weight(1f), soft = true) { praise = fb(selfRate(SelfRating.NOT_YET), lang); save(); revealed = false; tick++ }
+                        }
+                        p.modelOnly -> BigButton(c.uiText("next", lang), modifier = Modifier.fillMaxWidth(), soft = speechReady) { e.advance(); save(); revealed = false; retryNote = false; tick++ }
+                        carer -> HandRow(10.dp) {
+                            BigButton(c.uiText("carer.right", lang), modifier = Modifier.weight(1f)) { praise = fb(e.record(Verdict.RIGHT), lang); save(); retryNote = false; tick++ }
+                            BigButton(c.uiText("carer.notyet", lang), modifier = Modifier.weight(1f), soft = true) { e.record(Verdict.NOT_YET); praise = fb("together", lang); save(); retryNote = false; tick++ }
+                        }
+                        speechReady -> BigButton(c.uiText("skip", lang), modifier = Modifier.fillMaxWidth(), soft = true, compact = true) { e.record(Verdict.NO_ANSWER, source = InputSource.SELF); save(); retryNote = false; tick++ }
+                        else -> HandRow(10.dp) {
+                            BigButton(c.uiText("self.said", lang), modifier = Modifier.weight(1f)) { praise = fb(e.recordSelf(SelfRating.GOT_IT), lang); save(); tick++ }
+                            BigButton(c.uiText("self.not", lang), modifier = Modifier.weight(1f), soft = true) { e.recordSelf(SelfRating.NOT_YET); praise = fb("together", lang); save(); tick++ }
+                        }
+                    }
+                }
                 carer -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     HandRow(10.dp) {
                         BigButton(c.uiText("carer.right", lang), modifier = Modifier.weight(1f)) { praise = fb(e.record(Verdict.RIGHT), lang); save(); revealed = false; tick++ }
@@ -316,7 +350,7 @@ import java.util.UUID
                 else -> Column {
                     heard?.let { h -> AdvisoryLine(c, p.conceptId, lang, h.transcript, h.classifier) }
                     // a close word gets the exact difference ("kitchen is where you find a wok"), from the feature set only
-                    heard?.let { h -> Facets.explainSlip(p.conceptId, h.transcript, h.classifier?.matchedConceptId) }?.let { Text(it.of(lang), fontSize = 20.sp, textAlign = TextAlign.Center) }
+                    heard?.let { h -> Facets.explainSlip(p.conceptId, h.transcript, h.classifier?.matchedConceptId) ?: net?.explainSlip(p.conceptId, h.transcript) }?.let { Text(it.of(lang), fontSize = 20.sp, textAlign = TextAlign.Center) }
                     HandRow(8.dp) {
                         BigButton(c.uiText("self.got", lang), modifier = Modifier.weight(1f)) { praise = fb(selfRate(SelfRating.GOT_IT), lang); save(); revealed = false; tick++ }
                         BigButton(c.uiText("self.near", lang), modifier = Modifier.weight(1f), soft = true) { praise = fb(selfRate(SelfRating.NEARLY), lang); save(); revealed = false; tick++ }
@@ -328,7 +362,11 @@ import java.util.UUID
     }
 }
 
-/** Listen and repeat (words or phrases). Optional: record your own voice and hear it back. Nothing is scored. */
+/**
+ * Listen and repeat (words or phrases). Every item gets an answer: with speech checking (Azure or the offline model) the phone
+ * listens and says Yes / Nearly / Try again; without it the person (or the carer, when present) taps Got it / Nearly / Not yet.
+ * Results go to the trial log like any other attempt. Recording your own voice to hear it back is still there.
+ */
 @Composable fun RepeatScreen(c: Ctx, lang: Lang, phrases: Boolean, onExit: () -> Unit, requestMic: ((Boolean) -> Unit) -> Unit) {
     val pool = if (phrases) c.bank.phrases.map { it.id } else c.practiceIds()
     val items = remember { pool.shuffled().take(10) }
@@ -337,32 +375,85 @@ import java.util.UUID
     var recording by remember { mutableStateOf(false) }
     var haveMine by remember { mutableStateOf(false) }
     val mine = remember { java.io.File(c.store.audioDir.parentFile, "mine.m4a") }
+    val speech = remember { SpeechService.shared(c.appContext, c.lex) }
+    val speechReady = remember { speech.status() == SpeechStatus.READY }
+    var phase by remember { mutableStateOf("idle") }            // idle, listening, thinking
+    var level by remember { mutableDoubleStateOf(-90.0) }
+    var note by remember { mutableStateOf<String?>(null) }      // feedback line: praise, nearly, try again
+    var unsure by remember { mutableStateOf<SpeechOutcome?>(null) }  // the phone was not sure: the person rates it
+    val carer = c.store.carerPresent
+    LaunchedEffect(Unit) { if (speechReady) speech.warmUp() }
+    LaunchedEffect(note, tick) { if (note != null && note != c.uiText("read.again", lang)) { delay(1200); note = null } }
     fun save() = c.store.append(e.drainLog())
-    BackHandler { e.stop(); save(); onExit() }
+    BackHandler { speech.cancel(); c.audio.stopRecord(); e.stop(); save(); onExit() }
     if (e.finished) { LaunchedEffect(Unit) { save() }; DoneScreen(c, lang, onExit); return }
     val p = e.current()!!
+    val canCheck = speechReady && c.lex.lexemeFor(p.conceptId, lang) != null
+    fun finish(key: String) { if (recording) { c.audio.stopRecord(); recording = false }; haveMine = false; unsure = null; note = fb(key, lang); save(); tick++ }
+    fun rate(r: SelfRating) {
+        val h = unsure
+        val v = when (r) { SelfRating.GOT_IT -> Verdict.RIGHT; SelfRating.NEARLY -> Verdict.CLOSE; SelfRating.NOT_YET -> Verdict.NOT_YET }
+        if (h != null && h.transcript.isNotEmpty()) e.record(v, h.classifier, h.transcript, h.jyutping, InputSource.SELF)
+        else e.record(v, source = if (carer) InputSource.CARER else InputSource.SELF)
+        finish(when (r) { SelfRating.GOT_IT -> "praise"; SelfRating.NEARLY -> "encourage"; SelfRating.NOT_YET -> "together" })
+    }
+    fun listen() = requestMic { ok -> if (ok) {
+        if (recording) { c.audio.stopRecord(); recording = false }
+        phase = "listening"; level = -90.0; note = null; unsure = null
+        speech.listen(Task(p.conceptId, lang), srh.core.Context(), null, object : SpeechService.Callback {
+            override fun onLevel(db: Double) { level = db }
+            override fun onOutcome(o: SpeechOutcome, clip: srh.speech.Audio) {
+                phase = "idle"
+                when (o.route) {
+                    Route.ACCEPT -> { e.record(Verdict.RIGHT, o.classifier, o.transcript, o.jyutping, InputSource.ASR); finish("praise") }
+                    Route.CLOSE -> { e.record(Verdict.CLOSE, o.classifier, o.transcript, o.jyutping, InputSource.ASR); finish("encourage") }
+                    // A miss is not logged straight away: the word plays again and they can try again, or rate it themselves.
+                    Route.MISS -> { note = c.uiText("read.again", lang); unsure = o; c.say(p.conceptId, lang); tick++ }
+                    Route.SELF_RATE -> { unsure = o; note = null; c.say(p.conceptId, lang); tick++ }
+                    Route.RETRY, Route.NO_SPEECH -> { note = c.uiText("read.again", lang); tick++ }
+                }
+            }
+        })
+    } }
     key(tick) {
         LaunchedEffect(p.conceptId) { c.say(p.conceptId, lang) }
         Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            TopBar(c.uiText("stop", lang), { c.audio.stopRecord(); e.stop(); save(); onExit() })
+            TopBar(c.uiText("stop", lang), { speech.cancel(); c.audio.stopRecord(); e.stop(); save(); onExit() })
             Dots(items.indexOf(p.conceptId), items.size)
             Spacer(Modifier.height(10.dp))
-            Pic(c, p.conceptId, if (phrases) 200.dp else 260.dp)
+            Pic(c, p.conceptId, if (phrases) 180.dp else 230.dp)
             Spacer(Modifier.height(10.dp))
             Text(c.wordOf(p.conceptId, lang), fontSize = if (phrases) 38.sp else 52.sp, textAlign = TextAlign.Center)
             if (lang == Lang.YUE) c.jyutpingOf(p.conceptId)?.let { Text(it, fontSize = 20.sp, textAlign = TextAlign.Center) }
             Spacer(Modifier.height(8.dp))
-            BigButton(c.uiText("listen", lang), "🔊", soft = true, modifier = Modifier.fillMaxWidth()) { c.say(p.conceptId, lang) }
-            Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                BigButton(if (recording) c.uiText("stop", lang) else c.uiText("record", lang), if (recording) "⏹" else "🎙️", Modifier.weight(1f), soft = true) {
+                BigButton(c.uiText("listen", lang), "🔊", Modifier.weight(1f), soft = true, compact = true) { c.say(p.conceptId, lang) }
+                if (phase == "idle") BigButton(if (recording) c.uiText("stop", lang) else c.uiText("record", lang), if (recording) "⏹" else "🎙️", Modifier.weight(1f), soft = true, compact = true) {
                     if (recording) { c.audio.stopRecord(); recording = false; haveMine = true }
                     else requestMic { ok -> if (ok) { recording = c.audio.startRecord(mine) } }
                 }
-                if (haveMine && !recording) BigButton(c.uiText("myvoice", lang), "▶️", Modifier.weight(1f), soft = true) { c.audio.play(mine, null, lang) }
+                if (haveMine && !recording && phase == "idle") BigButton(c.uiText("myvoice", lang), "▶️", Modifier.weight(1f), soft = true, compact = true) { c.audio.play(mine, null, lang) }
             }
             Spacer(Modifier.weight(1f))
-            BigButton(c.uiText("next", lang), modifier = Modifier.fillMaxWidth()) { if (recording) { c.audio.stopRecord(); recording = false }; haveMine = false; e.advance(); save(); tick++ }
+            note?.let { Text(it, fontSize = 28.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) }
+            unsure?.let { h -> if (h.transcript.isNotEmpty()) AdvisoryLine(c, p.conceptId, lang, h.transcript, h.classifier) }
+            when {
+                phase == "listening" -> Column {
+                    androidx.compose.material3.LinearProgressIndicator(progress = { ((level + 70) / 60).toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(10.dp))
+                    Spacer(Modifier.height(10.dp))
+                    BigButton(c.uiText("read.done", lang), "⏹", modifier = Modifier.fillMaxWidth()) { speech.stop(); phase = "thinking" }
+                }
+                phase == "thinking" -> Text("…", fontSize = 40.sp)
+                else -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    // The phone checks when it can; the three rating buttons are always there (carer's verdict when present, else their own).
+                    if (canCheck && !carer) BigButton(c.uiText("say.go", lang), "🎙️", modifier = Modifier.fillMaxWidth()) { listen() }
+                    HandRow(8.dp) {
+                        BigButton(c.uiText(if (carer) "carer.right" else "self.got", lang), modifier = Modifier.weight(1f), soft = canCheck && unsure == null && !carer) { rate(SelfRating.GOT_IT) }
+                        BigButton(c.uiText(if (carer) "carer.close" else "self.near", lang), modifier = Modifier.weight(1f), soft = true) { rate(SelfRating.NEARLY) }
+                        BigButton(c.uiText(if (carer) "carer.notyet" else "self.not", lang), modifier = Modifier.weight(1f), soft = true) { rate(SelfRating.NOT_YET) }
+                    }
+                }
+            }
         }
     }
 }
@@ -507,6 +598,7 @@ private fun coach(cue: Cue, word: String) = when (cue) {
     Cue.FEATURE_USE -> "Ask what it is used for (shown on screen), then wait."
     Cue.FEATURE_PLACE -> "Ask where you find it (shown on screen), then wait."
     Cue.CHOICE -> "Read out the three words on screen and let them pick. Picking is recognition, not naming; then ask them to say it."
+    Cue.OTHER_LANGUAGE -> "Say the word in their other language (shown), then wait for the word in this language."
 }
 
 /** Start screen: who is using the app now? Three big choices. The carer can lock the app to Patient in Settings, which skips this screen. */

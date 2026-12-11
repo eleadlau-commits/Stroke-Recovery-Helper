@@ -117,3 +117,35 @@ fun WordNetwork.question(level: Int, rng: Random, cells: Map<String, Cell>, pict
     val opts = (wrong.map { cellOf(it)!! } + ans).shuffled(rng)
     return PickQ(Game.LINK, level, promptFor(l.type, cueI == l.a), Stim.Big(cue), opts, listOf(opts.indexOf(ans)))
 }
+
+/**
+ * One-line explanation after a naming slip, from the network (for words outside the feature set). Only links made by hand or written by
+ * Claude (src h or l) with confidence 0.75 or more get a typed sentence: in a hand check of 160 links with conf >= 0.75 all 93 of those
+ * were right, while 30% of the dictionary and embedding links had the wrong type (content/src/network_checked.tsv). Any other link
+ * gives the neutral "different word, same area" line. Null when the words are not linked or not known.
+ */
+fun WordNetwork.explainSlip(targetId: String, said: String): T? {
+    val t = indexOf(targetId) ?: return null
+    val norm = said.trim().lowercase(); if (norm.isEmpty()) return null
+    val tc = concepts[t]
+    if (norm == tc.en.lowercase() || norm == tc.yue) return null
+    val link = links(t).filter { l -> concepts[l.other(t)].let { it.en.lowercase() == norm || it.yue == norm } }.maxByOrNull { it.conf } ?: return null
+    val sc = concepts[link.other(t)]
+    val S = T("「${sc.yue}」", "\u201c${sc.en}\u201d"); val N = T(tc.yue, tc.en)
+    val end = T("呢個係${N.yue}。", "This is the ${N.en}.")
+    fun j(a: String, b: String) = T(a + end.yue, b + " " + end.en)
+    if (link.conf < 0.75 || !('h' in link.src || 'l' in link.src)) return j("${S.yue}係唔同嘅字，不過意思相近。", "${S.en} is a different word in the same area.")
+    val tFirst = link.a == t   // directed types read "a type b"
+    return when (link.type) {
+        "same_group", "similar" -> j("${S.yue}同${N.yue}係同一類，但係唔同嘅嘢。", "${S.en} is in the same group, but a different thing.")
+        "category" -> if (tFirst) j("${N.yue}係${S.yue}嘅一種。", "${S.en} is the group; this is one kind.") else j("${S.yue}係${N.yue}嘅一種。", "${S.en} is one kind of ${N.en}.")
+        "place" -> if (tFirst) j("${S.yue}可以喺${N.yue}搵到。", "You find ${S.en} there.") else j("${N.yue}可以喺${S.yue}搵到。", "${S.en} is where you find it.")
+        "part_of" -> if (tFirst) j("${N.yue}係${S.yue}嘅一部分。", "${S.en} is the whole thing; this is a part of it.") else j("${S.yue}係${N.yue}嘅一部分。", "${S.en} is a part of it.")
+        "function" -> if (tFirst) j("${S.yue}會用到${N.yue}。", "${S.en} is who or what uses it.") else j("${N.yue}會用到${S.yue}。", "${S.en} is what it uses.")
+        "opposite" -> j("${S.yue}係相反。", "${S.en} is the opposite.")
+        "sequence" -> if (tFirst) j("${S.yue}係之後先嚟。", "${S.en} comes after it.") else j("${S.yue}係之前嚟。", "${S.en} comes before it.")
+        "action_object", "goes_with", "cause_effect" -> j("${S.yue}同${N.yue}有關，常常一齊出現。", "${S.en} goes with it.")
+        else -> j("${S.yue}係唔同嘅字，不過意思相近。", "${S.en} is a different word in the same area.")
+    }
+}
+
