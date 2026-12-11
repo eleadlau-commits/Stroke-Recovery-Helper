@@ -50,7 +50,7 @@ object Insights {
         val e = r.env; val out = ArrayList<Finding>(); val thisW = Stats.week(e.nowMs, e.tzOffsetMs); val v = r.volume
         if (r.attempts.isEmpty() && v.activeDays == 0) return listOf(Finding(Tone.INFO, "No practice yet", "Findings appear once there is practice to read."))
         val d = v.daysByWeek[thisW] ?: 0
-        out += if (d == 0) Finding(Tone.WATCH, "No practice this week", "Last week: ${v.daysByWeek[thisW - 1] ?: 0} days.") else Finding(Tone.INFO, "Practised $d day${if (d == 1) "" else "s"} this week", "Streak ${v.currentStreak}, longest ${v.longestStreak}.")
+        out += if (d == 0) Finding(Tone.WATCH, "No practice this week", "Last week: ${v.daysByWeek[thisW - 1] ?: 0} days.") else Finding(Tone.INFO, "Practised $d day${if (d == 1) "" else "s"} this week", "")
         for (l in Lang.values()) {
             val w = r.weekly[l] ?: continue; val a = w.firstOrNull { it.week == thisW }; val b = w.firstOrNull { it.week == thisW - 1 }
             if (a == null || a.n == 0) continue
