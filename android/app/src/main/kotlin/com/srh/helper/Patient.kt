@@ -394,7 +394,7 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
         })
         }
     }
-    val micBusy = c.audio.playing
+    val micBusy = c.audio.micShut  // playing, or within 300 ms of the end
     key(tick) {
         Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             TopBar(c.uiText("stop", lang), { stop() }, c.uiText("tired", lang)) { quiet(); e.tired(); save(); (exitHome ?: onExit)() }
@@ -561,7 +561,7 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
             }
         })
     } }
-    val micBusy = c.audio.playing
+    val micBusy = c.audio.micShut  // playing, or within 300 ms of the end
     key(tick) {
         Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             TopBar(c.uiText("stop", lang), { stop() })

@@ -108,7 +108,7 @@ private fun marked(item: ReadItem, score: ReadScore?): AnnotatedString = buildAn
         }
     }
     val canListen = ready && !micDenied
-    val micBusy = c.audio.playing
+    val micBusy = c.audio.micShut  // playing, or within 300 ms of the end
     key(tick) {
         Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             TopBar(c.uiText("stop", lang), { stop() })
