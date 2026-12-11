@@ -64,9 +64,25 @@ class Audio(private val ctx: Context) {
         private set
     /** Bumped on every play or stop, so a voice that arrives late from the internet is dropped if something else was asked for meanwhile. */
     @Volatile private var seq = 0L
+    /** Which play request is current: a control that started playback shows its "playing" state only while this is still its request. */
+    val playId: Long get() = seq
+    private var playIdState by androidx.compose.runtime.mutableLongStateOf(0L)
+    /** True while this play request ([playId] read right after starting it) is still the one being heard. Reads Compose state, so a screen redraws when it ends. */
+    fun isPlaying(id: Long): Boolean = playing && playIdState == id
+
+    // ---- answer sounds (SoundPool, so a chime never stops the voice and the voice never stops the chime) ----
+    private val pool: android.media.SoundPool? = runCatching {
+        android.media.SoundPool.Builder().setMaxStreams(2).setAudioAttributes(android.media.AudioAttributes.Builder()
+            .setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build()
+    }.getOrNull()
+    private val dingId: Int = runCatching { ctx.assets.openFd("sfx/ding.ogg").use { pool?.load(it, 1) ?: 0 } }.getOrDefault(0)
+    private val nearId: Int = runCatching { ctx.assets.openFd("sfx/near.ogg").use { pool?.load(it, 1) ?: 0 } }.getOrDefault(0)
+    /** A soft two-tone chime for a right answer ([near]: one quieter, lower tone for "nearly"). One shot, about 300 ms; never looped. */
+    fun chime(near: Boolean = false) { val id = if (near) nearId else dingId; if (id != 0) runCatching { pool?.play(id, 0.7f, 0.7f, 1, 0, 1f) } }
 
     /** Stops whatever is playing, and drops any voice still on its way from the internet (it will not play later, on another screen). */
-    fun stop() { seq++; stopPlayer(); ttsUtterance = null; try { tts?.stop() } catch (_: Exception) {}; playing = false }
+    fun stop() { seq++; playIdState = seq; halt() }
+    private fun halt() { stopPlayer(); ttsUtterance = null; try { tts?.stop() } catch (_: Exception) {}; playing = false }
 
     /** The phone's own text-to-speech, if it has this language. */
     fun speakPhone(text: String?, l: Lang) {
@@ -84,12 +100,15 @@ class Audio(private val ctx: Context) {
      * Plays [file] if it exists (a recording). Otherwise speaks [fallbackText]: the saved natural voice first, then a natural voice fetched now
      * (at most a few seconds' wait, saved for next time), then [otherwise] (by default the phone's own voice).
      */
-    fun play(file: File?, fallbackText: String?, l: Lang, useNatural: Boolean = true, otherwise: (() -> Unit)? = null) {
+    /**
+     * [asIs]: [fallbackText] is already the text to read (Ctx.say decides it per word); otherwise Cantonese follows the written style
+     * ([srh.core.Written.voiceOf]: 書面語 reads the written form on screen, 口語 and Both read the spoken Cantonese).
+     */
+    fun play(file: File?, fallbackText: String?, l: Lang, useNatural: Boolean = true, asIs: Boolean = false, otherwise: (() -> Unit)? = null) {
         stop()
         if (file != null && file.exists() && file.length() > 0 && playFile(file)) return
-        // Text on screen may be Standard Written Chinese; the voice always speaks the Cantonese behind it.
         // English: a bracketed carer gloss ("short (height)") is never spoken, by Azure or the phone.
-        val text = fallbackText?.takeIf { it.isNotBlank() }?.let { if (l == Lang.YUE) srh.core.Written.spokenOf(it) else srh.core.Gloss.strip(it) } ?: return
+        val text = fallbackText?.takeIf { it.isNotBlank() }?.let { if (asIs) it else if (l == Lang.YUE) srh.core.Written.voiceOf(it) else srh.core.Gloss.strip(it) } ?: return
         val last = otherwise ?: { speakPhone(text, l) }
         val n = natural
         if (useNatural && n != null) {
@@ -133,7 +152,7 @@ class Audio(private val ctx: Context) {
     } catch (e: Exception) { stopPlayer(); false }
     /** Play a voice bundled inside the app (assets). Returns false if it could not be played. */
     fun playAsset(path: String): Boolean {
-        stop()
+        halt()   // not stop(): this is the last step of a play request already under way, which keeps its id
         return try {
             val afd = ctx.assets.openFd(path)
             val p = MediaPlayer(); player = p
@@ -156,5 +175,16 @@ class Audio(private val ctx: Context) {
     } catch (e: Exception) { try { rec?.release() } catch (_: Exception) {}; rec = null; false }
 
     fun stopRecord() { try { rec?.stop() } catch (_: Exception) {}; try { rec?.release() } catch (_: Exception) {}; rec = null }
-    fun release() { stopRecord(); stopPlayer(); tts?.shutdown() }
+    fun release() { stopRecord(); stopPlayer(); tts?.shutdown(); runCatching { pool?.release() } }
+
+    /** Saves what the speech checker heard (16 kHz mono floats) as a WAV file, so the person can hear their own attempt. */
+    fun saveClip(clip: srh.speech.Audio, file: File): Boolean = runCatching {
+        if (clip.samples.isEmpty()) return false
+        file.parentFile?.mkdirs()
+        val n = clip.samples.size; val bytes = java.nio.ByteBuffer.allocate(44 + n * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        bytes.put("RIFF".toByteArray()).putInt(36 + n * 2).put("WAVE".toByteArray()).put("fmt ".toByteArray()).putInt(16).putShort(1).putShort(1)
+            .putInt(clip.sampleRate).putInt(clip.sampleRate * 2).putShort(2).putShort(16).put("data".toByteArray()).putInt(n * 2)
+        for (v in clip.samples) bytes.putShort((v.coerceIn(-1f, 1f) * 32767).toInt().toShort())
+        file.writeBytes(bytes.array()); true
+    }.getOrDefault(false)
 }

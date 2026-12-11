@@ -33,6 +33,18 @@ class SessionTest {
             "cat" to SupportStage.ERRORLESS, "dog" to SupportStage.CUED, "cat" to SupportStage.CUED), order)
     }
 
+    @Test fun anAttemptAfterShowMeIsLoggedAsModelled() {
+        // naming straight away (secure word), Show me, then said: cued by the model, never unaided naming
+        val e = SessionEngine(clf, lex, listOf("apple", "dog"), Settings(), { 0L }, skipErrorless = setOf("apple", "dog"), spacing = emptyList())
+        assertEquals(SupportStage.CUED, e.current()!!.stage)
+        e.reveal(); e.record(Verdict.RIGHT, source = InputSource.ASR)
+        val a = e.attempts.last()
+        assertEquals(Cue.MODEL, a.cueLevel); assertEquals(Assist.MODELLED, a.assist); assertEquals(Rating.AGAIN, a.rating)
+        // the next word starts clean
+        e.record(Verdict.RIGHT, source = InputSource.ASR)
+        assertEquals(Cue.NONE, e.attempts.last().cueLevel)
+    }
+
     @Test fun errorlessAttemptsNeverMoveTheScheduler() {
         val e = engine()
         e.record(Verdict.RIGHT)

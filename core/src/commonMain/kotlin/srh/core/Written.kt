@@ -1,11 +1,30 @@
 package srh.core
 
 /**
- * How Cantonese text is written on screen. Speech never changes: audio, naming targets and speech scoring stay spoken Cantonese.
+ * How Cantonese text is written on screen, and what the voice reads. Naming targets stay spoken Cantonese; speech scoring accepts either form.
+ * Audio follows the text on screen (owner's ruling, Dec 2026): under STANDARD the voice reads the written form in Cantonese (站 zaam6, not 企 kei5);
+ * under CANTONESE it reads the spoken form; under BOTH it reads the spoken form, the practice target (see [Written.voiceOf]).
  * CANTONESE = written Cantonese as spoken (我哋唔係睇電視). STANDARD = Standard Written Chinese, 書面語, Traditional characters as in Hong Kong (我們不是看電視).
  * BOTH = Standard Written Chinese, with the spoken Cantonese wording shown underneath on the reading screens where the two differ.
  */
 enum class WrittenStyle { CANTONESE, STANDARD, BOTH }
+
+/** A word as shown: [text] and its [jyutping]; under BOTH also the [spoken] line and its Jyutping; [voice] is what the voice reads. */
+class ShownForm(val text: String, val jyutping: String?, val spoken: String?, val spokenJyutping: String?, val voice: String)
+
+/**
+ * Jyutping of Standard Written Chinese (書面語) forms, read in Cantonese: 站 zaam6, 看書 hon3 syu1, 不是 bat1 si6. Generated into
+ * content/pack/written_jyutping.tsv (text TAB jyutping) by tools/written_forms.py (ToJyutping, then content/src/jp_fixes.tsv and
+ * content/src/written_jp_fixes.tsv). The app loads it with the word bank; tests check it covers every written word and phrase.
+ */
+object WrittenJyutping {
+    @kotlin.concurrent.Volatile private var table: Map<String, String> = emptyMap()
+    val size get() = table.size
+    fun load(tsv: String) { table = parse(tsv) }
+    fun parse(tsv: String): Map<String, String> = tsv.lineSequence().map { it.trimEnd('\r') }.filter { it.isNotBlank() && !it.startsWith("#") }
+        .mapNotNull { l -> l.split('\t').takeIf { it.size >= 2 && it[1].isNotBlank() }?.let { it[0] to it[1].trim() } }.toMap()
+    fun of(text: String): String? = table[text]
+}
 
 /**
  * Turns written Cantonese into Standard Written Chinese (書面語) by rule, then by whole-string corrections.
@@ -23,6 +42,33 @@ object Written {
 
     /** The spoken Cantonese behind a converted string, so audio that only receives the shown text still speaks Cantonese. */
     fun spokenOf(shown: String): String = back[shown] ?: if (' ' in shown) shown.split(' ').joinToString(" ") { back[it] ?: it } else shown
+
+    /**
+     * What the Cantonese voice reads for [text] (spoken Cantonese, or a string already converted for the screen), in the current style:
+     * STANDARD reads the written form (what is on screen), so 站 is heard as zaam6 with its own Jyutping; CANTONESE and BOTH read the spoken
+     * Cantonese (BOTH: the spoken line is the practice target). A piece that is already a converted string is kept, so 他 in a story stays 他.
+     */
+    fun voiceOf(text: String, person: Boolean = false): String =
+        if (style != WrittenStyle.STANDARD) spokenOf(text)
+        else if (text in back) text
+        else text.split(' ').joinToString(" ") { if (it in back) it else swc(it, person) }
+
+    /** The written (書面語) form of a spoken word, or null when it is written the same. Independent of the style setting. */
+    fun writtenFormOf(yue: String): String? = swc(yue).takeIf { it != yue && it.isNotBlank() }
+
+    /**
+     * What a word looks like on screen in the current style: the line shown, its Jyutping (the written form's own reading under 書面語), the
+     * spoken line under BOTH (null otherwise) with its Jyutping, and the text the voice reads. [writtenJp] gives the Jyutping of a written form
+     * ([WrittenJyutping], else a per-character guess). [written]: the item's own written form, when the content sets one (phrases.tsv).
+     */
+    fun form(yue: String, jp: String?, written: String? = null, writtenJp: (String) -> String? = { WrittenJyutping.of(it) }): ShownForm {
+        val w = written?.takeIf { it.isNotBlank() && it != yue } ?: writtenFormOf(yue)
+        return when {
+            style == WrittenStyle.CANTONESE || w == null -> ShownForm(yue, jp, null, null, yue)
+            style == WrittenStyle.STANDARD -> ShownForm(w, writtenJp(w), null, null, w)
+            else -> ShownForm(w, writtenJp(w), yue, jp, yue)
+        }
+    }
 
     private val cache = HashMap<String, String>()
     private val back = HashMap<String, String>()
@@ -152,6 +198,8 @@ BB|嬰兒
 檯面|桌面
 落完雨|下完雨
 唔知|不知道
+# 我知道 is already written: 我知 → 我知道 must not make it 我知道道
+我知道|我知道
 我知|我知道
 唔明|不明白
 估計|估計
@@ -507,4 +555,11 @@ private const val FIX_TABLE = """
 冰凍過啱煲滾嘅茶，係咪？|冰比剛燒開的茶冷，是不是？
 跌親，隻腳好＿＿|跌傷了，腳很＿＿
 好幼好短，木造，兩頭尖|又細又短，木造，兩頭尖
+# talk board phrases (唔該 alone is "thank you" in sentences; the board's "please" sets its own written form in content/phrases.tsv)
+唔該等等|請等一等
+唔該講慢啲|請說慢一點
+對唔住|對不起
+播放緊|播放中
+多謝你照顧我，我知道你好辛苦|多謝你照顧我，我知道你很辛苦
+今朝我準備出街，但係搵唔到鎖匙。我搵咗枱面，又搵咗袋。都冇㗎。我好心急。個仔話唔使驚，一齊慢慢搵。最後我哋喺梳化下面見到鎖匙。原來佢跌咗喺度。我哋都笑咗。以後我會將鎖匙放喺門口個盒入面。|今天早上我準備出門，但是找不到鑰匙。我找了桌面，又找了袋子，都沒有。我很心急。兒子說不用怕，一起慢慢找。最後我們在沙發下面找到鑰匙。原來它掉在那裏。我們都笑了。以後我會把鑰匙放在門口的盒子裏面。
 """

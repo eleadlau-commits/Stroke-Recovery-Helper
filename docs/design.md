@@ -26,11 +26,13 @@ No red and no green for right or wrong, anywhere. Never colour as the only cue (
 
 ## Motion and feedback
 - Press: a 3 dp accent outline appears at once and stays about 300 ms, with a slight dip and a light haptic tick (repeat-tap and tremor friendly).
-- Praise and finish: `CalmCheck` (draws in once). No stars, bursts or sounds by default.
+- Praise and finish: `CalmCheck` (draws in once). No stars or bursts.
+- **Right answer** (every activity that takes an answer: Say it, Repeat, Read aloud, Match, Yes/No, Build, the games; not placement): `RightMark` (Ui.kt), a big `CalmCheck`, the word and the praise, held about 1.2 s, with a soft two-tone chime (`assets/sfx/ding.ogg`, about 300 ms, quiet; made by `tools/gen_chime.py`, played through SoundPool so it never stops the voice). "Nearly": a quieter mark and a softer single tone (`near.ogg`). A miss: no sound, a speaker and "Listen again".
+- Playing: a control that plays a word shows it while the sound lasts (`SpeakButton`: filled, white on ink, "播放緊 / Playing"; talk board cards: a static 3 dp ink outline and a speaker), then returns to normal. No glow, no pulse.
 - **One-shot motion only**, except the home Drift below. No looping glow, pulse or flashing; nothing faster than 3 Hz. All motion respects the phone's remove-animations setting (`reduceMotion()`).
 - **Drift** (home screen only): the background gradient moves very slowly. Rules from the referee: pale stops within 2 to 3 lightness points, text always on solid cards, full cycle at least 120 s (peak under 8 px/s), pauses on any touch and for 60 s after, off with reduce-motion, off when the carer switches "Still background" on. Never on exercise, feedback, Talk, Read or dashboard screens.
 - **Gentle cue**: once per home visit, after 10 s with no touch, one soft ring around Today; cancelled by any touch; under reduce-motion a static 3 dp outline instead. Never the only prompt, never inside an exercise.
-- Sound cues: off by default, soft and short, never during a task.
+- Sound cues: soft and short, one shot, never looped. **The right-answer chime is ON by default: owner's decision (E, Dec 2026, after phone testing: "when he gets it right there should be confirmations ... maybe just a sound of ding").** Carer Settings > Patient screen: "Sounds: ding on right answers" (on) and "Spoken praise" (off; when on, the voice says 好叻 / Well done after the chime). Nothing plays on a miss.
 
 ## Navigation
 Home: greeting and date, Today (with a four-stop route that fills as activities finish, regardless of right or wrong: no streaks, no empty-day marks), four tiles. Lists page, they do not scroll. Placement result may reorder (`homeFocus`).

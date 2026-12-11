@@ -22,7 +22,20 @@ class Bank(val items: List<BankItem>, probeIds: List<String>? = null, baselineId
     fun item(id: String) = items.first { it.id == id }
     fun find(id: String) = items.firstOrNull { it.id == id }
 
+    /**
+     * The written (書面語) form of an item: its own (bank column 6) or the rule-based one ([Written.swc]); null when written the same.
+     * Its Jyutping is the written form read in Cantonese ([WrittenJyutping]). Naming and repeating accept it as well as the spoken word.
+     */
+    fun writtenOf(b: BankItem): String? = b.written.takeIf { it.isNotBlank() && it != b.yue } ?: Written.writtenFormOf(b.yue)
+
     fun lexicon(realWords: Set<String> = emptySet()): Lexicon {
+        // A written form is added only when it is no other item's word (拎 and 揸 are both written 拿: neither gets it), and keeps its Jyutping
+        // only when no other item sounds the same (想 soeng2 and 相 soeng2), so a recogniser is never scored as the other word.
+        val written = items.associate { it.id to writtenOf(it) }
+        val texts = (items.map { it.yue to it.id } + written.mapNotNull { (id, w) -> w?.let { it to id } }).groupBy({ it.first }, { it.second })
+        fun keyOf(jp: String?) = jp?.ifBlank { null }?.let { Jyutping.parse(it) }?.let { Jyutping.key(it) }
+        val keys = (items.mapNotNull { b -> keyOf(b.jyutping)?.let { it to b.id } } + written.mapNotNull { (id, w) -> keyOf(w?.let { WrittenJyutping.of(it) })?.let { it to id } })
+            .groupBy({ it.first }, { it.second })
         val concepts = items.map { b ->
             val feats = buildList {
                 if (b.useYue.isNotEmpty() || b.useEn.isNotEmpty()) add(Feature(FeatureKind.USE, mapOf(Lang.YUE to listOf(b.useYue).filter { it.isNotEmpty() }, Lang.EN to listOf(b.useEn).filter { it.isNotEmpty() })))
@@ -32,7 +45,10 @@ class Bank(val items: List<BankItem>, probeIds: List<String>? = null, baselineId
         val lex = items.flatMap { b ->
             val forms = buildList {
                 add(Form(b.yue, FormKind.SPOKEN, b.jyutping.ifBlank { null }))
-                if (b.written.isNotEmpty()) add(Form(b.written, FormKind.WRITTEN_SWC, null))
+                written[b.id]?.takeIf { w -> texts[w].orEmpty().all { it == b.id } }?.let { w ->
+                    val wjp = WrittenJyutping.of(w)?.takeIf { jp -> keyOf(jp)?.let { k -> keys[k].orEmpty().all { it == b.id } } == true }
+                    add(Form(w, FormKind.WRITTEN_SWC, wjp))
+                }
             }
             listOf(
                 Lexeme("${b.id}.yue", b.id, Lang.YUE, forms, b.loan),
@@ -48,7 +64,8 @@ class Bank(val items: List<BankItem>, probeIds: List<String>? = null, baselineId
         /** ext = pack format: column 10 is difficulty, 11 frequency, 12 distractor ids (no phonemes). Otherwise column 10 holds phonemes (generated BankData). */
         private fun parse(text: String, phrase: Boolean, ext: Boolean = false) = text.lines().filter { it.isNotBlank() && !it.startsWith("#") }.map { l ->
             val r = l.split("|")
-            if (phrase) BankItem(r[0], "phrase", r[3], r[1], r[2], emoji = r[4])
+            // phrases: id|cantonese|jyutping|english|emoji|written form (optional: only where the rule-based 書面語 is wrong for this phrase)
+            if (phrase) BankItem(r[0], "phrase", r[3], r[1], r[2], r.getOrElse(5) { "" }, emoji = r[4])
             else BankItem(r[0], r[1], r[2], r[3], r[4], r[5], r[6].ifEmpty { "❓" }, r[7], r[8], r[9] == "1",
                 phonemes = if (ext) null else r.getOrNull(10)?.split(" ")?.filter { it.isNotEmpty() },
                 difficulty = if (ext) r.getOrNull(10)?.toIntOrNull() ?: 2 else 2,

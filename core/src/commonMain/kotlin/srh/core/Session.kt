@@ -194,6 +194,13 @@ class SessionEngine(
         if (at > idx(e.conceptId)) cues += at - idx(e.conceptId)
     }
 
+    /**
+     * "Show me": the answer is shown and heard. The attempt that follows (said after the model, by the microphone or a self-rating) is logged
+     * as cued by the model (cue MODEL, assist MODELLED), never as unaided naming.
+     */
+    fun reveal() { if (mode != SessionMode.BASELINE && mode != SessionMode.PROBE && queue.isNotEmpty()) revealed = true }
+    private var revealed = false
+
     /** CHOICE cue: the person picked a word. Right counts as recognition (logged with cue CHOICE), wrong goes to the model. */
     fun choose(word: String): String {
         val e = queue.firstOrNull() ?: return "together"
@@ -223,7 +230,7 @@ class SessionEngine(
         }
         val latency = clock() - shownAt
         val ladder = ladderFor(e.conceptId)
-        val cueLevel = if (e.stage == SupportStage.ERRORLESS) Cue.MODEL else ladder[minOf(idx(e.conceptId), ladder.lastIndex)]
+        val cueLevel = if (e.stage == SupportStage.ERRORLESS || revealed) Cue.MODEL else ladder[minOf(idx(e.conceptId), ladder.lastIndex)]
         val assist = when {
             cueLevel == Cue.MODEL -> Assist.MODELLED
             cueLevel != Cue.NONE -> Assist.PROMPTED
@@ -231,7 +238,7 @@ class SessionEngine(
             else -> Assist.NONE
         }
         val res = Result(cls, credit, 1.0, needsConfirmation = false)
-        val rating = if (e.stage == SupportStage.ERRORLESS || mode != SessionMode.TRAIN) null else Policy.rating(res, idx(e.conceptId), latency, e.stage)
+        val rating = if (e.stage == SupportStage.ERRORLESS || mode != SessionMode.TRAIN) null else Policy.rating(res, if (revealed) maxOf(3, idx(e.conceptId)) else idx(e.conceptId), latency, e.stage)   // said after the model: AGAIN
         log += Attempt(nextId++, e.conceptId, settings.targetLang, clock(), e.stage, source, text, jyutping, verdict, cls, credit, idx(e.conceptId), latency, rating,
             suggestion?.primary, carerOverrode = suggestion != null && suggestion.credit != credit, mode = mode,
             cueLevel = cueLevel, assist = assist, carerPresent = carerPresent || source == InputSource.CARER, selfCues = selfCues,
@@ -255,7 +262,7 @@ class SessionEngine(
                 }
             }
         }
-        cues = 0; selfCues = 0; selfCueKinds.clear(); shownAt = clock()
+        cues = 0; selfCues = 0; selfCueKinds.clear(); shownAt = clock(); revealed = false
         return when {
             e.stage == SupportStage.ERRORLESS -> "praise"
             credit == Credit.FULL -> "praise"
@@ -269,7 +276,7 @@ class SessionEngine(
 
     /** "Next": leave the model screen after a miss, or complete an errorless "say it with me" item. No praise is shown. */
     fun advance() {
-        if (modelFor != null) { modelFor = null; cues = 0; shownAt = clock(); return }
+        if (modelFor != null) { modelFor = null; cues = 0; revealed = false; shownAt = clock(); return }
         if (queue.isNotEmpty()) record(Verdict.RIGHT)
     }
 

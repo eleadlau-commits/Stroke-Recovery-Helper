@@ -46,6 +46,14 @@ class Store(private val ctx: Context) {
     var driftOn: Boolean
         get() = prefs.getBoolean("driftOn", true)
         set(v) { prefs.edit().putBoolean("driftOn", v).apply() }
+    /** A short soft chime on every right answer (owner's request, Dec 2026: on by default). "Nearly" gets a softer single tone; a miss is silent. */
+    var dingOn: Boolean
+        get() = prefs.getBoolean("dingOn", true)
+        set(v) { prefs.edit().putBoolean("dingOn", v).apply() }
+    /** After the chime, the voice says 好叻 / Well done. Off by default. */
+    var spokenPraise: Boolean
+        get() = prefs.getBoolean("spokenPraise", false)
+        set(v) { prefs.edit().putBoolean("spokenPraise", v).apply() }
     var patientName: String
         get() = prefs.getString("pname", "") ?: ""
         set(v) { prefs.edit().putString("pname", v).apply() }
@@ -229,6 +237,8 @@ class Store(private val ctx: Context) {
         val a = ctx.assets
         val items = a.open("bank.tsv").bufferedReader().use { it.readText() }
         val phrases = a.open("phrases.tsv").bufferedReader().use { it.readText() }
+        // before the lexicon is built: written (書面語) forms carry their own Jyutping
+        runCatching { srh.core.WrittenJyutping.load(a.open("written_jyutping.tsv").bufferedReader().use { it.readText() }) }
         val sets = runCatching { org.json.JSONObject(a.open("pack.json").bufferedReader().use { it.readText() }).getJSONObject("sets") }.getOrNull()
         fun ids(k: String) = sets?.optJSONArray(k)?.let { arr -> (0 until arr.length()).map { arr.getString(it) } }
         val probes = (ids("probe_a") ?: emptyList()) + (ids("probe_b") ?: emptyList())
@@ -247,6 +257,8 @@ class Store(private val ctx: Context) {
     private val assetAudio: Set<String> by lazy { runCatching { ctx.assets.list("audio")?.toSet() }.getOrNull() ?: emptySet() }
     fun tag(l: Lang) = if (l == Lang.YUE) "yue" else "en"
     fun assetAudioPath(id: String, l: Lang): String? = "audio/$id.${tag(l)}.m4a".takeIf { "$id.${tag(l)}.m4a" in assetAudio }
+    /** The bundled placeholder voice of a word's Standard Written Chinese form (站 for 企), made by tools/written_forms.py. */
+    fun writtenAssetAudioPath(id: String): String? = "audio/$id.yue-swc.m4a".takeIf { "$id.yue-swc.m4a" in assetAudio }
     /** The carer's own photo wins, then the bundled picture. */
     fun photo(id: String): Bitmap? = cached(cache, id) {
         photoFile(id).takeIf { it.exists() }?.let { f -> decodeScaled { f.inputStream() } } ?: id.takeIf { it in assetImgs }?.let { decodeScaled { ctx.assets.open("img/$it.jpg") } }
@@ -285,7 +297,7 @@ fun decodeScaled(max: Int, open: () -> InputStream?): Bitmap? {
 }
 
 /** Settings copied into a backup (and restored from one): profile, accessibility, practice options (the PIN and lock are left out, so a backup file never holds the PIN; restore with the lock off), flagged voices. Never API keys. */
-private val BACKUP_KEYS = listOf("pname", "cname", "hand", "textscale", "tilescale", "hicontrast", "tapguard", "audioonly", "anchorbar", "nospeech", "matchmax", "driftOn",
+private val BACKUP_KEYS = listOf("pname", "cname", "hand", "textscale", "tilescale", "hicontrast", "tapguard", "audioonly", "anchorbar", "nospeech", "matchmax", "driftOn", "dingOn", "spokenPraise",
     "readroute", "crosslang", "badvoice", "badnatural", "homefocus", "writtenstyle", "carerlang", "hintseen", "match_YUE", "match_EN")
 /** From the online settings file: approved generated sentences, interests and conversation level. The keys themselves stay out. */
 private val ONLINE_BACKUP_KEYS = listOf("approved", "interests", "talklevel")
