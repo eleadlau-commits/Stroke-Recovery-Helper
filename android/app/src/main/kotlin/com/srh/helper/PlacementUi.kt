@@ -61,7 +61,7 @@ object PlacementLog {
         Spacer(Modifier.height(8.dp))
         Text("It only decides where practice starts. It is not a diagnosis, and a tired day can lower every score: repeat it on a better day if it looks too low. Re-run it monthly to see change.", fontSize = 14.sp)
         Spacer(Modifier.height(12.dp))
-        Text("Naming is tested in:", fontSize = 15.sp)
+        Text("Naming is tested in (the other parts use the language of the carer's choice, Cantonese first):", fontSize = 15.sp)
         Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(yue, { yue = it }); Text("Cantonese"); Spacer(Modifier.width(16.dp)); Checkbox(eng, { eng = it }); Text("English") }
         Spacer(Modifier.height(12.dp))
         Button(onClick = { start(listOfNotNull(Lang.YUE.takeIf { yue }, Lang.EN.takeIf { eng }).ifEmpty { listOf(Lang.YUE) }) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Start") }
@@ -75,7 +75,7 @@ object PlacementLog {
     var tapped by remember { mutableStateOf(listOf<String>()) }
     val langName = if (s.lang == Lang.YUE) "Cantonese" else "English"
     // Spoken prompt: words in comprehension and repetition are spoken by the app or the carer.
-    LaunchedEffect(s) { if (s.kind == StepKind.PICK) c.say(s.concept, s.lang) }
+    LaunchedEffect(s) { if (s.kind == StepKind.PICK && s.domain != Domain.PATTERN) c.say(s.concept, s.lang) }
     LaunchedEffect(s) {
         if (s.kind == StepKind.SPAN) { for (i in s.sequence.indices) { showSeq = i; delay(900) }; showSeq = -1 }
     }
@@ -97,11 +97,17 @@ object PlacementLog {
                 }
             }
             StepKind.PICK -> {
-                OutlinedButton(onClick = { c.say(s.concept, s.lang) }) { Text("🔊 Say the word again") }
+                if (s.domain == Domain.PATTERN) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                        s.sequence.forEach { Pic(c, it, 52.dp, Modifier.padding(2.dp)) }
+                        Text(" ?", fontSize = 40.sp)
+                    }
+                } else OutlinedButton(onClick = { c.say(s.concept, s.lang) }) { Text("🔊 Say the word again") }
                 Spacer(Modifier.height(8.dp))
-                s.options.chunked(2).forEach { row ->
+                val cols = if (s.options.size > 6) 3 else 2; val box = if (cols == 3) 108.dp else 160.dp
+                s.options.chunked(cols).forEach { row ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                        row.forEach { id -> OutlinedButton(onClick = { e.pick(id); next() }, modifier = Modifier.padding(6.dp).size(width = 160.dp, height = 170.dp)) { Pic(c, id, 130.dp) } }
+                        row.forEach { id -> OutlinedButton(onClick = { e.pick(id); next() }, modifier = Modifier.padding(4.dp).size(width = box, height = box + 10.dp)) { Pic(c, id, box - 30.dp) } }
                     }
                 }
             }
@@ -164,6 +170,7 @@ object PlacementLog {
             c.store.audioOnly = r.audioOnly
             c.store.homeFocus = r.homeFocus
             GameSettings(c.appContext).gentle = r.gentle
+            c.store.append(r.gameLevels.map { (g, lv) -> "{\"type\":\"gamelevel\",\"session\":\"placement\",\"at\":${c.now()},\"concept\":\"${g.name}\",\"lang\":\"${c.store.lang}\",\"game\":\"${g.name}\",\"level\":$lv,\"asked\":0,\"correct\":0}" })
             applied = true
         }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(if (applied) "Applied" else "Apply these starting settings") }
         Text("You can change every one of these in Settings.", fontSize = 13.sp)

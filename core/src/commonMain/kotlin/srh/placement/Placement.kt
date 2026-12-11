@@ -10,6 +10,7 @@ import kotlin.random.Random
 enum class Domain(val label: String) {
     NAMING("Naming"), COMPREHENSION("Understanding words"), REPETITION("Repeating words"), READING("Reading words"),
     WRITING("Writing words"), YESNO("Yes / No answers"), SPAN("Memory for a sequence"),
+    SCANNING("Visual scanning"), PATTERN("Patterns and sequences"),
 }
 enum class StepKind { JUDGED, PICK, YESNO, SPAN }
 
@@ -31,6 +32,8 @@ class DomainScore(val domain: Domain, val lang: Lang?, val n: Int, val full: Int
 class PlacementResult(
     val scores: List<DomainScore>, val homeFocus: String, val matchStart: Int, val matchMax: Int,
     val noSpeech: Boolean, val gentle: Boolean, val audioOnly: Boolean, val startWithCopy: Boolean, val summary: List<String>,
+    /** Starting level per game, only for games whose area was tested. */
+    val gameLevels: Map<srh.games.Game, Int> = emptyMap(),
 ) {
     fun level(d: Domain, lang: Lang? = null) = scores.filter { it.domain == d && !it.skipped && (lang == null || it.lang == lang) }.maxOfOrNull { it.level }
 }
@@ -65,7 +68,7 @@ class PlacementEngine(
     private var spanLen = 2; private var spanTry = 0; private var spanBest = 0; private var spanDone = false
     private var yesCorrect = 0
 
-    private fun caps(d: Domain) = when (d) { Domain.NAMING -> 10; Domain.COMPREHENSION -> 8; Domain.REPETITION -> 6; Domain.READING -> 6; Domain.WRITING -> 4; Domain.YESNO -> 8; Domain.SPAN -> 8 }
+    private fun caps(d: Domain) = when (d) { Domain.NAMING -> 10; Domain.COMPREHENSION -> 8; Domain.REPETITION -> 6; Domain.READING -> 6; Domain.WRITING -> 4; Domain.YESNO -> 8; Domain.SPAN -> 8; Domain.SCANNING -> 5; Domain.PATTERN -> 5 }
     val totalParts get() = parts.size
     val partNumber get() = minOf(partIx + 1, parts.size)
     val finished get() = partIx >= parts.size
@@ -114,6 +117,8 @@ class PlacementEngine(
                 Domain.READING -> { val want = listOf(1, 2, 2, 3, 3, 4)[stepNo.coerceAtMost(5)]; nextWord({ wordLen(it.id, p.lang) == want }) ?: nextWord({ true }) }
                 Domain.WRITING -> { val want = listOf(1, 2, 2, 3)[stepNo.coerceAtMost(3)]; nextWord({ wordLen(it.id, p.lang) == want }) ?: nextWord({ true }) }
                 Domain.YESNO -> nextWord({ true })
+                Domain.SCANNING -> nextWord({ true })
+                Domain.PATTERN -> nextWord({ true })
                 Domain.SPAN -> null
             }?.let { id ->
                 when (p.domain) {
@@ -124,6 +129,14 @@ class PlacementEngine(
                     Domain.WRITING -> Step(p.domain, p.lang, StepKind.JUDGED, id, no, cap, carerNote = "Show the picture. Ask them to write the word (or copy it from the card). Tap what you see; skip if they cannot hold a pen.")
                     Domain.YESNO -> { val yes = listOf(true, false, false, true, true, false, true, false)[stepNo % 8]; val other = pickDistractors(id, 1).first()
                         Step(p.domain, p.lang, StepKind.YESNO, id, no, cap, shownWord = lex.lexemeFor(if (yes) id else other, p.lang)?.canonical, expectedYes = yes, carerNote = "Picture and word are shown. They answer Yes or No.") }
+                    Domain.SCANNING -> { val n = listOf(5, 5, 8, 8, 11)[stepNo.coerceAtMost(4)]
+                        Step(p.domain, p.lang, StepKind.PICK, id, no, cap, options = (pickDistractors(id, n) + id).shuffled(rnd), carerNote = "Say the word. The person finds the picture among all the others and taps it.") }
+                    Domain.PATTERN -> {
+                        val others = pickDistractors(id, 3); val b = others.getOrNull(0) ?: id; val c3 = others.getOrNull(1) ?: b
+                        val seq = when (stepNo) { 0, 1 -> listOf(id, b, id, b); 2, 3 -> listOf(id, id, b, id, id); else -> listOf(id, b, c3, id, b) }
+                        val answer = when (stepNo) { 0, 1 -> id; 2, 3 -> b; else -> c3 }
+                        val wrong = (listOf(id, b, c3) + pickDistractors(id, 3)).filter { TextBank.picture(it) != TextBank.picture(answer) }.distinctBy { TextBank.picture(it) }.take(2)
+                        Step(p.domain, p.lang, StepKind.PICK, answer, no, cap, options = (wrong + answer).shuffled(rnd), sequence = seq, carerNote = "Point along the row and ask: what comes next? The person taps the picture that fits.") }
                     else -> error("unreachable")
                 }
             } ?: if (p.domain == Domain.SPAN) {
@@ -186,6 +199,15 @@ class PlacementEngine(
         val gentle = (span != null && span <= 1) || (naming <= 1 && comp <= 2)
         val audioOnly = read != null && read <= 0 && comp >= 2
         val focus = when { naming <= 1 && comp <= 2 -> "board"; naming >= 3 && (read ?: 0) >= 3 -> "stories"; else -> "words" }
+        val scan = lv(Domain.SCANNING); val pat = lv(Domain.PATTERN); val wr = lv(Domain.WRITING)
+        fun g(game: srh.games.Game, l: Int?): Pair<srh.games.Game, Int>? = l?.let { game to (1 + (it * (game.maxLevel - 1)) / 4) }
+        val gl = listOfNotNull(
+            *listOf(srh.games.Game.ACTION, srh.games.Game.CATEGORY, srh.games.Game.LINK, srh.games.Game.WEB, srh.games.Game.YESNO, srh.games.Game.FOLLOW, srh.games.Game.FAMILY, srh.games.Game.SCRIPT).map { g(it, lv(Domain.COMPREHENSION)) }.toTypedArray(),
+            *listOf(srh.games.Game.ANSWER, srh.games.Game.STORY, srh.games.Game.SENTENCE, srh.games.Game.ORIENT, srh.games.Game.CALC, srh.games.Game.CLOCK, srh.games.Game.MATCHCLOCK, srh.games.Game.MONEY, srh.games.Game.DESCRIBE).map { g(it, read ?: lv(Domain.COMPREHENSION)?.let { x -> minOf(x, 2) }) }.toTypedArray(),
+            *listOf(srh.games.Game.SHOPPING, srh.games.Game.PAIRS, srh.games.Game.SEQUENCE).map { g(it, span) }.toTypedArray(),
+            *listOf(srh.games.Game.PATTERN, srh.games.Game.ODD, srh.games.Game.STEPS).map { g(it, pat) }.toTypedArray(),
+            g(srh.games.Game.SCAN, scan), g(srh.games.Game.WRITE, wr),
+        ).toMap()
         val lines = buildList {
             add("This only sets where to start. It is not a diagnosis, and a tired day can lower every score.")
             scores.filter { !it.skipped }.forEach { add("${it.domain.label}${it.lang?.let { l -> " (${if (l == Lang.YUE) "Cantonese" else "English"})" } ?: ""}: level ${it.level} of 4" + if (!it.reliable) " (answers were not consistent)" else "") }
@@ -197,7 +219,7 @@ class PlacementEngine(
             if (audioOnly) add("Written words are hidden in Match and Say it; words are heard instead.")
             if (gentle) add("Gentle mode is suggested: shorter rounds and fewer choices.")
         }
-        return PlacementResult(scores, focus, matchMax, matchMax, noSpeech, gentle, audioOnly, naming <= 2, lines)
+        return PlacementResult(scores, focus, matchMax, matchMax, noSpeech, gentle, audioOnly, naming <= 2, lines + (if (gl.isNotEmpty()) listOf("Games will start at level ${gl.values.min()} to ${gl.values.max()} depending on the area (you can change each in Settings > Games).") else emptyList()), gl)
     }
 
     /** One log line holding the whole result, for monthly comparison in analytics. */

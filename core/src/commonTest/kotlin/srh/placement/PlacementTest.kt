@@ -66,7 +66,7 @@ class PlacementTest {
         val e = engine(); var g = 0
         while (!e.finished && g++ < 100) {
             val s = e.current()!!
-            if (s.kind == StepKind.PICK) { assertEquals(4, s.options.size); assertTrue(s.concept in s.options); assertEquals(4, s.options.map { TextBank.picture(it) }.toSet().size); e.pick(s.concept) }
+            if (s.kind == StepKind.PICK) { assertTrue(s.options.size >= 3); assertTrue(s.concept in s.options); assertEquals(s.options.size, s.options.map { TextBank.picture(it) }.toSet().size); e.pick(s.concept) }
             else if (s.kind == StepKind.JUDGED) e.judge(Verdict.RIGHT) else if (s.kind == StepKind.YESNO) e.yesNo(s.expectedYes) else e.span(s.sequence)
         }
     }
@@ -91,5 +91,26 @@ class PlacementTest {
         val e = PlacementEngine(bank, lex, listOf(Lang.YUE), { true }, 1, include = listOf(Domain.YESNO))
         repeat(8) { e.current(); e.yesNo(e.current()!!.expectedYes.not()) }
         val yn = e.result().scores.single(); assertFalse(yn.reliable)
+    }
+
+    @Test fun scanningAndPatternStepsAreWellFormed() {
+        val e = PlacementEngine(bank, lex, listOf(Lang.YUE), { true }, 2, include = listOf(Domain.SCANNING, Domain.PATTERN))
+        var scan = 0; var pat = 0; var g = 0
+        while (!e.finished && g++ < 40) {
+            val s = e.current() ?: break
+            assertTrue(s.concept in s.options); assertEquals(s.options.size, s.options.map { TextBank.picture(it) }.distinct().size)
+            if (s.domain == Domain.SCANNING) { scan++; assertTrue(s.options.size >= 6) } else { pat++; assertTrue(s.sequence.size >= 4); assertTrue(s.options.size >= 2) }
+            e.pick(s.concept)
+        }
+        assertEquals(5, scan); assertEquals(5, pat)
+        assertEquals(4, e.result().level(Domain.SCANNING)); assertEquals(4, e.result().level(Domain.PATTERN))
+    }
+
+    @Test fun gameLevelsFollowTheTestedAreas() {
+        val severe = run(engine(), 0.0, 0.2, 0.0, 0.0, 0.0, 0.9, 2).gameLevels
+        val mild = run(engine(), 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 5).gameLevels
+        assertTrue(severe.isNotEmpty()); assertEquals(srh.games.Game.SCAN.maxLevel, mild[srh.games.Game.SCAN])
+        for ((g, lv) in severe) { assertTrue(lv >= 1 && lv <= g.maxLevel); assertTrue(lv <= mild[g]!!) }
+        assertTrue(severe[srh.games.Game.ANSWER]!! < mild[srh.games.Game.ANSWER]!!)
     }
 }
