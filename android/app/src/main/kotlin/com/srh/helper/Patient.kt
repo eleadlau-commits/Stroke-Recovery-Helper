@@ -363,8 +363,8 @@ import java.util.UUID
     BackHandler { e.stop(); save(); onExit() }
     if (e.finished) { LaunchedEffect(Unit) { save() }; DoneScreen(c, lang, onExit); return }
     val id = e.concept!!
+    LaunchedEffect(id) { c.say(id, lang) }
     key(tick) {
-        LaunchedEffect(id) { c.say(id, lang) }
         val tiles = e.tiles()
         Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             TopBar(c.uiText("stop", lang), { e.stop(); save(); onExit() })
