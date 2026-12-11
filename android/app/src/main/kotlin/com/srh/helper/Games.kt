@@ -218,8 +218,8 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
     BackHandler { leave() }
     if (e.finished) { LaunchedEffect(Unit) { e.close(); save() }; DoneScreen(c, lang, onExit); return }
     val q = e.current()!!
+    LaunchedEffect(q) { c.audio.play(null, (q.passage?.of(lang)?.plus(" ") ?: "") + q.say.of(lang), lang); again = false }
     key(tick) {
-        LaunchedEffect(q) { c.audio.play(null, (q.passage?.of(lang)?.plus(" ") ?: "") + q.say.of(lang), lang); again = false }
         if (e.answeredRight) LaunchedEffect(Unit) { delay(1000); e.next(); save(); tick++ }
         val photos = remember(q) { allPhotos(c, q) }
         if ((q.study != null || (q.passage != null && q.hidePassage)) && studied !== q) {
@@ -293,8 +293,8 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
     BackHandler { leave() }
     if (e.finished) { LaunchedEffect(Unit) { e.close(); save() }; DoneScreen(c, lang, onExit); return }
     val q = e.current()!!
+    LaunchedEffect(q) { c.audio.play(null, q.title.of(lang), lang) }
     key(tick) {
-        LaunchedEffect(q) { c.audio.play(null, q.title.of(lang), lang) }
         if (e.complete) LaunchedEffect(Unit) { c.audio.play(null, q.say.of(lang), lang); delay(2000); e.next(); save(); hint = null; tick++ }
         Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             TopBar(c.uiText("stop", lang), leave, c.uiText("tired", lang), leave)
@@ -558,8 +558,8 @@ private fun DrawScope.drawGlyph(g: GlyphData, paths: List<Path>, which: Collecti
         }
         save(); tick++
     }
+    LaunchedEffect(q) { c.say(q.item.concept, lang) }
     key(tick, q) {
-        LaunchedEffect(q) { c.say(q.item.concept, lang) }
         if (flash >= 0) LaunchedEffect(flash, tick) { delay(700); flash = -1 }
         if (showModel) LaunchedEffect(showModel) { delay(2200); showModel = false }
         if (e.wordComplete) LaunchedEffect(Unit) { delay(1600); e.next(); save(); tick++ }
