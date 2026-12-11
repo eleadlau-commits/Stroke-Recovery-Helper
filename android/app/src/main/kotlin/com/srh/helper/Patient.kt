@@ -72,6 +72,8 @@ import java.util.UUID
         }
         Text(greeting, fontSize = 34.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp))
         BigButton(c.uiText("m.today", lang), "▶️", Modifier.fillMaxWidth().heightIn(min = 124.dp)) { onToday(lang) }
+        val doneToday = remember { todayDone(c) }
+        TodayRoute(doneToday, Modules.today.size)
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             CategoryCard(c.uiText("g.words", lang), "🔤", Modifier.weight(1f).fillMaxHeight(), Pal.TealSoft, Pal.TealDeep) { onGroup("words", lang) }
             CategoryCard(c.uiText("g.games", lang), "🧩", Modifier.weight(1f).fillMaxHeight(), Pal.ClaySoft, Pal.Clay) { onStart("games", lang) }
@@ -101,9 +103,9 @@ import java.util.UUID
 /** One group of activities (at most six tiles on a screen). */
 @Composable fun GroupScreen(c: Ctx, group: String, lang: Lang, onStart: (String, Lang) -> Unit, onBack: () -> Unit) {
     BackHandler { onBack() }
-    Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
         TopBar(c.uiText("back", lang), onBack)
-        Modules.group(group).forEach { m -> BigButton(c.uiText(m.titleKey, lang), m.icon, Modifier.fillMaxWidth().heightIn(min = 92.dp)) { onStart(m.id, lang) } }
+        PagedGrid(Modules.group(group), 1, 4, Modifier.weight(1f)) { m -> BigButton(c.uiText(m.titleKey, lang), m.icon, Modifier.fillMaxWidth().heightIn(min = 92.dp)) { onStart(m.id, lang) } }
     }
 }
 
@@ -368,7 +370,7 @@ private fun fb(key: String, lang: Lang) = TextBank.ui(key, lang)
     var shown by remember { mutableStateOf<String?>(null) }
     var group by remember { mutableStateOf("needs") }
     val one = LocalAccess.current.tileScale >= 1.25f
-    val groups = listOf("needs" to "🙋", "feelings" to "🙂", "chat" to "💬", "people" to "👪", "places" to "🏠", "mine" to "⭐")
+    val groups = listOf("needs" to "🙋", "feelings" to "🙂", "chat" to "💬", "people" to "👪", "places" to "🏠", "mine" to "★")
     fun title(g: String) = when (g) {
         "needs" -> if (lang == Lang.YUE) "我要" else "I need"; "feelings" -> if (lang == Lang.YUE) "感覺" else "Feelings"; "chat" -> if (lang == Lang.YUE) "傾偈" else "Chat"
         "people" -> if (lang == Lang.YUE) "人" else "People"; "places" -> if (lang == Lang.YUE) "地方" else "Places"; else -> if (lang == Lang.YUE) "我嘅字" else "My words"
@@ -392,22 +394,15 @@ private fun fb(key: String, lang: Lang) = TextBank.ui(key, lang)
             Box(Modifier.padding(12.dp), contentAlignment = Alignment.Center) { Text(shown?.let { c.wordOf(it, lang) } ?: "", fontSize = 36.sp, textAlign = TextAlign.Center) }
         }
         Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            groups.forEach { (g, icon) -> BigButton(title(g), icon, soft = g != group) { group = g } }
+        // Six categories in a fixed 3x2 grid: always all visible, never a sideways scroll.
+        groups.chunked(3).forEach { row ->
+            Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { (g, icon) -> ChipButton(title(g), icon, g == group, Modifier.weight(1f)) { group = g } }
+            }
         }
         Spacer(Modifier.height(8.dp))
-        androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            val rows = entries.chunked(if (one) 1 else 2)
-            items(rows.size) { i ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    rows[i].forEach { b ->
-                        BigButton(c.wordOf(b.id, lang), TextBank.picture(b.id).takeIf { it != "❓" } ?: b.emoji.takeIf { it != "❓" }, Modifier.weight(1f).heightIn(min = 96.dp), soft = true) { speak(b.id) }
-                    }
-                    if (rows[i].size == 1 && !one) Spacer(Modifier.weight(1f))
-                }
-            }
-            if (entries.isEmpty()) item { Text(if (group == "mine") "Stars and words you add appear here." else "", fontSize = 18.sp) }
-        }
+        if (entries.isEmpty()) Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { Text(if (group == "mine") "Stars and words you add appear here." else "", fontSize = 18.sp, color = Pal.Mute) }
+        else PagedGrid(entries, if (one) 1 else 2, if (one) 3 else 4, Modifier.weight(1f), resetKey = group) { b -> PhraseCard(c, b.id, c.wordOf(b.id, lang)) { speak(b.id) } }
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             ph["p_yes"]?.let { y -> BigButton(c.wordOf(y.id, lang), "👍", Modifier.weight(1f).heightIn(min = 100.dp)) { speak(y.id) } }
@@ -514,5 +509,27 @@ private fun coach(cue: Cue, word: String) = when (cue) {
             BigButton(c.wordOf("p_yes", lang), "👍", Modifier.weight(1f).heightIn(min = 110.dp)) { answer(true) }
             BigButton(c.wordOf("p_no", lang), "👎", Modifier.weight(1f).heightIn(min = 110.dp), soft = true) { answer(false) }
         }
+    }
+}
+
+
+/** How many of today's planned activities have been finished since midnight (from the session end marks in the log). */
+private fun todayDone(c: Ctx): Int {
+    val cal = java.util.Calendar.getInstance(); cal.set(java.util.Calendar.HOUR_OF_DAY, 0); cal.set(java.util.Calendar.MINUTE, 0); cal.set(java.util.Calendar.SECOND, 0); cal.set(java.util.Calendar.MILLISECOND, 0)
+    val midnight = cal.timeInMillis
+    val at = Regex("\"at\":(\\d+)")
+    val ended = c.log.filter { it.contains("\"sessionmark\"") && it.contains("\"event\":\"end\"") && (at.find(it)?.groupValues?.get(1)?.toLongOrNull() ?: 0L) >= midnight }
+    return Modules.today.count { m -> ended.any { it.contains("\"module\":\"$m\"") } }
+}
+
+
+/** One word on the talk board: the picture on its standard tile, the word beside it. */
+@Composable private fun PhraseCard(c: Ctx, id: String, word: String, onClick: () -> Unit) {
+    val haptic = LocalHapticFeedback.current
+    Row(Modifier.fillMaxWidth().heightIn(min = 96.dp).clip(RoundedCornerShape(24.dp)).background(Pal.Card).border(1.5.dp, Pal.Line, RoundedCornerShape(24.dp))
+        .clickable(role = androidx.compose.ui.semantics.Role.Button) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }.padding(10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Pic(c, id, 64.dp)
+        Text(word, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
     }
 }

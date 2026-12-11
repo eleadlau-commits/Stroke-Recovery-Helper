@@ -83,7 +83,12 @@ private val iconPaths: Map<String, String> = mapOf(
     "📅" to "M4 6h16v14H4z M4 10h16 M8 3v4 M16 3v4",
     "🔢" to "M4 8h16 M4 16h16 M9 4L7 20 M17 4l-2 16",
     "✓" to "M5 12.5l4.5 4.5L19 7.5",
+    "🙋" to "M8 12V7a1.5 1.5 0 0 1 3 0v4 M11 11V5a1.5 1.5 0 0 1 3 0v6 M14 11V7a1.5 1.5 0 0 1 3 0v6c0 4-2 7-6 7-3 0-4.5-2-6-5l-1-2a1.5 1.5 0 0 1 2.5-1.5l1.5 2",
+    "🏠" to "M4 11l8-7 8 7 M6 10v10h12V10 M10 20v-5h4v5",
+    "★" to "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
+    "👎" to "M17 11V4h3v7z M17 11l-4 7c-2 0-2.5-1.5-2-4H5l1.5-7A2 2 0 0 1 8.5 5H17",
     "‹" to "M15 5l-7 7 7 7",
+    "›" to "M9 5l7 7-7 7",
 )
 private fun key(glyph: String) = glyph.replace("️", "").trim()
 fun hasLineIcon(glyph: String) = key(glyph) in iconPaths
