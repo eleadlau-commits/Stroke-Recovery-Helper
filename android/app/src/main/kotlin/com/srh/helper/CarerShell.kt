@@ -218,6 +218,7 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), supportingText = { Text(if (c.store.pin.length == 4) "PIN is on" else "No PIN. Clear the box to switch it off.") })
         SectionHeader("Online (optional)")
         SettingRow("☁️", "Online features", if (onlineBlocked(c)) "Set a carer PIN first (the API key lives here)" else if (c.online.config.enabled) "On: conversation practice, second opinions, summaries" else "Off. The app works fully offline", { open(CarerRoute.ONLINE) })
+        SettingRow("🎙️", "Azure speech checking", if (onlineBlocked(c)) "Set a carer PIN first (the Azure key lives here)" else if (c.online.hasAzureKey && c.online.azureOn) "On: spoken answers are checked by Azure, offline check as backup" else if (c.online.hasAzureKey) "Key saved, switched off" else "Add your Azure Speech key and region", { open(CarerRoute.ONLINE) })
         SectionHeader("Data")
         SettingRow("💾", "Backup and restore", "Words, photos, voices, settings and log in one file", { open(CarerRoute.BACKUP) })
         SettingRow("📤", "Share practice log", "Send the log file by email or chat", { shareLog(c) })
