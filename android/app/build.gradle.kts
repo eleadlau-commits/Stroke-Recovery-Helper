@@ -21,6 +21,8 @@ val copyPack = tasks.register<Copy>("copyPack") {
     from("../../content/phrases.tsv")
     from("../../content/pack/pack.json")
     from("../../content/pack/network.tsv")
+    // Jyutping of the Standard Written Chinese (書面語) forms (tools/written_forms.py)
+    from("../../content/pack/written_jyutping.tsv")
     from("../../content/img") { into("img") }
     // audio/t/ holds sentence clips that no screen plays (about 11 MB), so they stay out of the APK
     from("../../content/audio") { into("audio"); exclude("t/**") }

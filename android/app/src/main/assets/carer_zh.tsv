@@ -1081,3 +1081,7 @@ Cantonese: {} of last {} right	廣東話：{} 次正確／最近 {} 次
 English: {} of last {} right	英文：{} 次正確／最近 {} 次
 On the {} words both used: {} then {}	以兩次都有的 {} 個字詞計算：之前說出 {} 個，今次說出 {} 個
 The words on this list changed between app versions: each check-in is compared with the one before on the words both used.	此字表的字詞在不同版本之間有改動：每次測試只以與上一次相同的字詞作比較。
+Sounds: ding on right answers	聲音：答對時發出「叮」一聲
+A soft, short chime when an answer is right; a quieter tone for nearly; nothing on a miss	答對時發出輕柔短促的鈴聲；接近時聲音較輕；答錯時沒有聲音
+Spoken praise	說出讚賞
+After a right answer the voice says “Well done” (好叻)	答對後，語音會說「很棒」（好叻）

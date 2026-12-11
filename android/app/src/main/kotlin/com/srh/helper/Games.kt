@@ -44,6 +44,7 @@ import kotlinx.coroutines.withContext
 import srh.core.Lang
 import srh.core.Written
 import srh.core.WrittenStyle
+import srh.core.WrittenJyutping
 import srh.games.*
 import java.util.UUID
 import kotlin.math.cos
@@ -289,9 +290,11 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
     else Surface(shape = shape, color = bg, border = border, modifier = Modifier.size(size).then(said)) { body() }
 }
 
-@Composable private fun Praise(c: Ctx, lang: Lang) {
+/** A right answer in a game: the tick and the praise, with the soft chime once per answer ([key]: one per question or round). */
+@Composable private fun Praise(c: Ctx, lang: Lang, key: Any, chime: Boolean = true) {
+    LaunchedEffect(key) { if (chime) c.cheerOnce(key, lang) }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        CalmCheck(44.dp); Spacer(Modifier.width(12.dp)); Text(c.uiText("praise", lang), fontSize = 30.sp, fontWeight = FontWeight.Bold)
+        CalmCheck(64.dp); Spacer(Modifier.width(12.dp)); Text(c.uiText("praise", lang), fontSize = 32.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -426,11 +429,11 @@ private fun sayAnswer(c: Ctx, q: PickQ, lang: Lang) {
                             rows.forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { row.forEach { CellTile(it, lang, sz, !audioOnly, BlueSoft, c = c, photos = photos, game = g) } } }
                         }
                     }
-                    BigButton(c.uiText("listen", lang), "🔊", soft = true, modifier = Modifier.fillMaxWidth()) { c.audio.play(null, (q.studySay ?: q.say).of(lang) + " " + q.study.joinToString(if (lang == Lang.YUE) "，" else ", ") { it.label(lang) }, lang) }
+                    SpeakButton(c, lang, c.uiText("listen", lang), Modifier.fillMaxWidth()) { c.audio.play(null, (q.studySay ?: q.say).of(lang) + " " + q.study.joinToString(if (lang == Lang.YUE) "，" else ", ") { it.label(lang) }, lang) }
                 } else {
                     if (!audioOnly) Surface(shape = RoundedCornerShape(20.dp), color = Color.White, modifier = Modifier.weight(1f).fillMaxWidth()) { FitText(withSpoken(q.passage!!, lang), 28f, 18f, Modifier.padding(16.dp), align = TextAlign.Start) }
                     else Spacer(Modifier.weight(1f))
-                    BigButton(c.uiText("listen", lang), "🔊", soft = true, modifier = Modifier.fillMaxWidth()) { c.audio.play(null, q.passage!!.of(lang), lang) }
+                    SpeakButton(c, lang, c.uiText("listen", lang), Modifier.fillMaxWidth()) { c.audio.play(null, q.passage!!.of(lang), lang) }
                 }
                 BigButton(if (lang == Lang.YUE) "記住喇" else "I'm ready", modifier = Modifier.fillMaxWidth()) { studied = q; tick++ }
             }
@@ -445,7 +448,7 @@ private fun sayAnswer(c: Ctx, q: PickQ, lang: Lang) {
             // the question with its Listen button beside it (one row, so the pictures get the room)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (q.stim !is Stim.Bubble && !audioOnly) FitText(withSpoken(q.prompt, lang), 28f, 18f, Modifier.weight(1f).heightIn(max = 120.dp))
-                BigButton(if (audioOnly || q.stim is Stim.Bubble) c.uiText("listen", lang) else "", "🔊", soft = true, compact = true, modifier = if (audioOnly || q.stim is Stim.Bubble) Modifier.weight(1f) else Modifier) {
+                SpeakButton(c, lang, if (audioOnly || q.stim is Stim.Bubble) c.uiText("listen", lang) else "", if (audioOnly || q.stim is Stim.Bubble) Modifier.weight(1f) else Modifier, compact = true) {
                     c.audio.play(null, (if (again) (q.passage?.of(lang)?.plus(" ") ?: "") else "") + q.say.of(lang), lang) }
             }
             // pictures and choices share what is left; tiles shrink to fit, nothing scrolls
@@ -471,7 +474,7 @@ private fun sayAnswer(c: Ctx, q: PickQ, lang: Lang) {
                     RateRow(c, lang) { r -> e.rate(r, rater); save(); tick++ }
                 } else when {
                     e.answeredRight -> {
-                        Praise(c, lang)
+                        Praise(c, lang, q)
                         q.more?.let { m ->
                             // generative naming: say more members; a tap counts each one (self or carer)
                             Text(m.ask.of(lang), fontSize = 22.sp, textAlign = TextAlign.Center)
@@ -538,7 +541,8 @@ private fun coachFor(h: Hint, lang: Lang): String = if (lang == Lang.YUE) "照�
 
 /** Self or carer rating of something said out loud. Logged as a rating; "not yet" also eases the level. */
 @Composable private fun RateRow(c: Ctx, lang: Lang, onRate: (String) -> Unit) {
-    RatingButtons(listOf(RateOption(c.uiText("self.got", lang), primary = true) { onRate("GOT") }, RateOption(c.uiText("self.near", lang)) { onRate("NEAR") }, RateOption(c.uiText("self.not", lang)) { onRate("NOT") }))
+    // "I got it" chimes like any right answer; "Nearly" the softer tone; "Not yet" is silent
+    RatingButtons(listOf(RateOption(c.uiText("self.got", lang), primary = true) { c.cheer(lang); onRate("GOT") }, RateOption(c.uiText("self.near", lang)) { c.cheer(lang, near = true); onRate("NEAR") }, RateOption(c.uiText("self.not", lang)) { onRate("NOT") }))
 }
 
 /** A short calm acknowledgement after a rating (a check and "Thank you"), in place of the buttons, so a tap never seems to do nothing. */
@@ -609,7 +613,7 @@ private fun coachFor(h: Hint, lang: Lang): String = if (lang == Lang.YUE) "照�
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (q.pictures) Text(q.hero, fontSize = with(LocalDensity.current) { 44.dp.toSp() })
                 FitText(q.title.of(lang), 26f, 18f, Modifier.weight(1f).heightIn(max = 90.dp))
-                BigButton("", "🔊", soft = true, compact = true) { c.audio.play(null, q.title.of(lang), lang) }
+                SpeakButton(c, lang, "", Modifier, compact = true) { c.audio.play(null, q.title.of(lang), lang) }
             }
             Surface(color = Sand, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().height(80.dp)) {
                 val shown = e.placed.map { q.tokens[it] }
@@ -617,7 +621,7 @@ private fun coachFor(h: Hint, lang: Lang): String = if (lang == Lang.YUE) "照�
                 else shown.joinToString(if (g == Game.STEPS) "  ›  " else if (lang == Lang.YUE) "" else " ") { if (q.pictures) Content.safeGlyph(it.glyph).ifEmpty { it.label(lang) } else it.label(lang) }
                 FitText(text, 34f, 16f, Modifier.padding(10.dp))
             }
-            if (e.complete) Praise(c, lang)
+            if (e.complete) Praise(c, lang, q)
             else {
                 // columns so that no more than three rows are needed (nothing scrolls, tiles stay big)
                 val n = e.tiles.size
@@ -692,7 +696,7 @@ private fun coachFor(h: Hint, lang: Lang): String = if (lang == Lang.YUE) "照�
                                 val up = peeking || i in e.faceUp || i in e.matched
                                 val done = i in e.matched
                                 Surface(
-                                    onClick = { if (TapGuard.ok() && !peeking) { if (e.flip(i) != PairsEngine.Flip.IGNORED) c.audio.play(null, cell.label(lang), lang); tick++ } }, enabled = !up && !e.roundComplete,
+                                    onClick = { if (TapGuard.ok() && !peeking) { val f = e.flip(i); if (f != PairsEngine.Flip.IGNORED) c.audio.play(null, cell.label(lang), lang); if (f == PairsEngine.Flip.MATCH) c.cheer(lang); tick++ } }, enabled = !up && !e.roundComplete,
                                     shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(if (done) 3.dp else 1.5.dp, if (done) Pal.Ink else Pal.Line),
                                     color = if (done) BlueSoft else if (up) Color.White else Blue, contentColor = if (done || up) Pal.Ink else Color.White, modifier = Modifier.size(w),
                                 ) { Box(contentAlignment = Alignment.Center) {
@@ -705,7 +709,7 @@ private fun coachFor(h: Hint, lang: Lang): String = if (lang == Lang.YUE) "照�
                     }
                 }
             }
-            if (e.roundComplete) Praise(c, lang)
+            if (e.roundComplete) Praise(c, lang, e to e.asked, chime = false)   // each pair found already chimed
         }
     }
 }
@@ -752,7 +756,7 @@ private fun coachFor(h: Hint, lang: Lang): String = if (lang == Lang.YUE) "照�
                     } }
                 }
             }
-            if (e.roundComplete) Praise(c, lang)
+            if (e.roundComplete) Praise(c, lang, e to e.asked)
         }
     }
 }
@@ -803,7 +807,7 @@ private fun coachFor(h: Hint, lang: Lang): String = if (lang == Lang.YUE) "照�
                     }
                 }
             }
-            if (e.complete) Praise(c, lang) else if (e.retry && !showing) Text(c.uiText("together", lang), fontSize = 24.sp)
+            if (e.complete) Praise(c, lang, e to e.asked) else if (e.retry && !showing) Text(c.uiText("together", lang), fontSize = 24.sp)
         }
     }
 }
@@ -831,7 +835,7 @@ private fun coachFor(h: Hint, lang: Lang): String = if (lang == Lang.YUE) "照�
             Dots(e.asked, e.total)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 FitText(e.instruction.of(lang), 28f, 18f, Modifier.weight(1f).heightIn(max = 80.dp))
-                BigButton("", "🔊", soft = true, compact = true) { c.audio.play(null, e.instruction.of(lang), lang) }
+                SpeakButton(c, lang, "", Modifier, compact = true) { c.audio.play(null, e.instruction.of(lang), lang) }
             }
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 val tile = minOf(96.dp, (maxWidth - 16.dp) / 3, (maxHeight - 8.dp * (sc.size - 1)) / sc.size.coerceAtLeast(1))
@@ -848,7 +852,7 @@ private fun coachFor(h: Hint, lang: Lang): String = if (lang == Lang.YUE) "照�
             }
             if (e.reveals >= 2) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 FitText(e.sentence.of(lang), 26f, 16f, Modifier.weight(1f).heightIn(max = 110.dp))
-                BigButton("", "🔊", soft = true, compact = true) { c.audio.play(null, e.sentence.of(lang), lang) }
+                SpeakButton(c, lang, "", Modifier, compact = true) { c.audio.play(null, e.sentence.of(lang), lang) }
             }
             if (c.store.carerPresent && h < e.maxHints) Text(if (lang == Lang.YUE) "照顧者：先等10至15秒，再㩒提示睇下一條問題。先問問題，之後先畀字。" else "Carer: wait 10 to 15 seconds, then tap Hint for the next question. Questions first, words only after.",
                 fontSize = 16.sp, color = CarerInk, textAlign = TextAlign.Center)
@@ -890,6 +894,10 @@ object PackStore {
         }
     }
 }
+
+/** Jyutping for a word being written: the bank's own when it is the spoken word, otherwise the written form's (WrittenJyutping, then a per-character guess). */
+private fun writeJyutping(c: Ctx, id: String, text: String): String? =
+    if (text == c.wordOf(id, Lang.YUE)) c.jyutpingOf(id) else WrittenJyutping.of(text) ?: c.suggestJyutping(text).ifBlank { null }
 
 /** Stroke outlines for Traditional Chinese, read once from assets/strokes.txt (Make Me a Hanzi, Arphic Public License; see docs/writing.md). */
 object GlyphStore {
@@ -945,7 +953,7 @@ private fun DrawScope.drawGlyph(g: GlyphData, paths: List<Path>, which: Collecti
             Text(if (lang == Lang.YUE) "而家講出嚟" else "Now say it", fontSize = 30.sp, textAlign = TextAlign.Center)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(q.item.text, fontSize = 40.sp)
-                BigButton("", "🔊", soft = true, compact = true) { sayWord() }
+                SpeakButton(c, lang, "", Modifier, compact = true) { sayWord() }
             }
             val rater = if (c.store.carerPresent) "carer" else "self"
             RatingButtons(listOf(
@@ -984,9 +992,10 @@ private fun DrawScope.drawGlyph(g: GlyphData, paths: List<Path>, which: Collecti
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Pic(c, q.item.concept, 96.dp)
                 Column {
-                    val hint = if (script == Lang.YUE && q.mode != WriteMode.RECALL) c.jyutpingOf(q.item.concept) else if (q.mode != WriteMode.RECALL) q.item.text else null
+                    // the Jyutping of what is being written: the written form's own reading under 書面語 (睡覺 seoi6 gaau3, not 瞓覺 fan3 gaau3)
+                    val hint = if (script == Lang.YUE && q.mode != WriteMode.RECALL) writeJyutping(c, q.item.concept, q.item.text) else if (q.mode != WriteMode.RECALL) q.item.text else null
                     if (hint != null) Text(hint, fontSize = 26.sp) else Text("○".repeat(q.glyphs.size - e.charIndex), fontSize = 26.sp)
-                    BigButton(c.uiText("listen", lang), "🔊", soft = true, compact = true) { sayWord() }
+                    SpeakButton(c, lang, c.uiText("listen", lang), Modifier, compact = true) { sayWord() }
                 }
             }
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
@@ -1018,7 +1027,7 @@ private fun DrawScope.drawGlyph(g: GlyphData, paths: List<Path>, which: Collecti
                     }
                 }
             }
-            if (e.wordComplete) Praise(c, lang)
+            if (e.wordComplete) Praise(c, lang, q)
             else if (q.mode == WriteMode.RECALL) BigButton(c.uiText("showme", lang), "👁️", soft = true, compact = true) { e.hint(); showModel = true; tick++ }
             else Text(if (q.glyphs.size > 1) "${e.charIndex + 1}/${q.glyphs.size}" else " ", fontSize = 20.sp)
         }

@@ -101,6 +101,27 @@ class PatientShots(v: V) : ShotTest(v, carerArea = false) {
     }
     private fun hintEnabled(): Boolean = rule.onAllNodes(hasText(ui("hint")) and androidx.compose.ui.test.isEnabled()).fetchSemanticsNodes().isNotEmpty()
 
+    /**
+     * 站 (stand) under 書面語 (the default style): the written form with its own Jyutping (zaam6, never the spoken 企 kei5). Show me plays
+     * the word and offers the try-again path (no speech checker here: Listen again and the self-ratings); a miss goes to the model step.
+     */
+    @Test fun sayWrittenForm() = sayStand("p11-say-stand")
+    /** The same under Both: the written line and its Jyutping, then the spoken line with its own. */
+    @Test fun sayWrittenFormBoth() { c.store.writtenStyle = srh.core.WrittenStyle.BOTH; srh.core.Written.style = srh.core.WrittenStyle.BOTH; sayStand("p11-say-stand-both") }
+    private fun sayStand(name: String) {
+        show { SayScreen(c, lang, {}, only = listOf("stand")) }
+        shot("$name-naming")
+        if (click(ui("showme"))) shot("$name-showme")
+        clickNow(ui("self.not")); settle(2500); shot("$name-model")
+    }
+
+    /** Talk board: Yes and No sit under their own "Answer" caption, with a tick and a cross, apart from the phrases. */
+    @Test fun boardAnswer() {
+        module("board")
+        org.junit.Assert.assertTrue("Answer caption", has(ui("answer")))
+        shot("p19-talk-board-answer")
+    }
+
     @Test fun sayTogether() { module("together"); shot("p12-together-say") }
     @Test fun yesNo() { c.store.noSpeech = true; module("say"); shot("p13-yesno") }
     @Test fun sayCarerPresent() { c.store.carerPresent = true; module("say"); shot("p14-say-carer-present") }

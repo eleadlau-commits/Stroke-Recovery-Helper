@@ -271,6 +271,7 @@ internal fun localDay(at: Long): Long = (at + java.util.TimeZone.getDefault().ge
     var tg by remember { mutableIntStateOf(c.store.tapGuardMs) }; var ao by remember { mutableStateOf(c.store.audioOnly) }
     var ab by remember { mutableIntStateOf(c.store.anchorBar) }; var ns by remember { mutableStateOf(c.store.noSpeech) }
     var still by remember { mutableStateOf(!c.store.driftOn) }
+    var ding by remember { mutableStateOf(c.store.dingOn) }; var praiseVoice by remember { mutableStateOf(c.store.spokenPraise) }
     val sizes = listOf(1f to "Normal", 1.25f to "Large", 1.5f to "Extra large")
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         SettingRow("🔠", "Text size", null, below = { ChoiceChips(sizes, ts) { ts = it; c.store.textScale = it } })
@@ -282,6 +283,8 @@ internal fun localDay(at: Long): Long = (at + java.util.TimeZone.getDefault().ge
         SettingRow("🔊", "Audio only", "Hides written words in Match and Say it; the word is heard instead (reading difficulty or low vision)", trailing = { Switch(ao, { ao = it; c.store.audioOnly = it }) })
         SettingRow("🖼", "Most pictures at once in Match", "Use 2 for very limited attention or vision", below = { ChoiceChips(listOf(2, 3, 4).map { it to "$it" }, mm) { mm = it; c.store.matchMax = it } })
         SettingRow("🌫", "Still background", "Stops the slow background movement on the patient home", trailing = { Switch(still, { still = it; c.store.driftOn = !it }) })
+        SettingRow("🔊", "Sounds: ding on right answers", "A soft, short chime when an answer is right; a quieter tone for nearly; nothing on a miss", trailing = { Switch(ding, { ding = it; c.store.dingOn = it; if (it) c.audio.chime() }) })
+        SettingRow("💬", "Spoken praise", "After a right answer the voice says “Well done” (好叻)", trailing = { Switch(praiseVoice, { praiseVoice = it; c.store.spokenPraise = it }) })
         Spacer(Modifier.height(24.dp))
     }
 }

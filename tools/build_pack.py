@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild the content pack. Usage: python3 -I tools/build_pack.py [--no-media]
 Inputs : content/bank.tsv (existing 127, unchanged), content/phrases.tsv, content/src/*.tsv, content/src/visual_pairs.tsv
-Outputs: content/pack/{bank_ext.tsv,pack.json,pack.sqlite,manifest.json}, content/img/<id>.jpg, content/audio/<id>.{yue,en}.m4a, content/LICENSES.tsv
+Outputs: content/pack/{bank_ext.tsv,pack.json,pack.sqlite,manifest.json,written_jyutping.tsv}, content/img/<id>.jpg, content/audio/<id>.{yue,en,yue-swc}.m4a, content/LICENSES.tsv
 Needs  : pip install wordfreq cmudict pycantonese ToJyutping cairosvg pillow; espeak-ng, ffmpeg, npm (for OpenMoji).
 Deterministic: same inputs give same item order, distractors, baselines.
 """
@@ -396,3 +396,6 @@ manifest = dict(pack_version=PACK_VERSION, schema_version=SCHEMA_VERSION, items=
                 jp_manual_check=sum(1 for i in items if i["jp_check"] == "manual"))
 (PACK / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
 print(manifest)
+
+# ---------- written (書面語) forms: their Jyutping table and, with media, their placeholder voices (audio/<id>.yue-swc.m4a) ----------
+subprocess.run([sys.executable, "-I", str(root / "tools" / "written_forms.py")] + (["--media"] if MEDIA else []), check=True)

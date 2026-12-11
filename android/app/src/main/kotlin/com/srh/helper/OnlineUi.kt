@@ -404,7 +404,7 @@ internal fun disabledLine(lang: Lang): String =
         Spacer(Modifier.height(10.dp))
         LineIcon(s.icon, 44.dp, Pal.Ink)
         Text(line, fontSize = 34.sp, textAlign = TextAlign.Center)
-        BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.audio.play(null, line, lang) }
+        SpeakButton(c, lang, c.uiText("listen", lang), Modifier) { c.audio.play(null, line, lang) }
         if (c.store.carerPresent && gist.isNotBlank()) Text("Carer: understood as “$gist”", fontSize = 16.sp, color = CarerInk, modifier = Modifier.padding(top = 6.dp))
         Spacer(Modifier.weight(1f))
         if (problem != null) {

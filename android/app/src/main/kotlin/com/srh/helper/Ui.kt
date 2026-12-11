@@ -122,21 +122,35 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
         Progress.order(ids.shuffled(), lang, log, now(), store.favourites).take(n).shuffled()
     fun uiText(key: String, lang: Lang) = TextBank.ui(key, lang).let { if (lang == Lang.YUE) Written.show(it) else it }
     fun wordOf(id: String, lang: Lang) = lex.lexemeFor(id, lang)?.canonical ?: id
-    /** The word as shown on screen: Cantonese follows the carer's written style (Written.style); [wordOf] stays the spoken word for audio. */
-    fun shownWordOf(id: String, lang: Lang) = wordOf(id, lang).let { if (lang == Lang.YUE) Written.show(it) else it }
+    /**
+     * A word as it appears in the current written style (Written.style): the line shown and its Jyutping (under 書面語 the written form's
+     * own reading, 站 zaam6), the spoken line under Both, and the text the voice reads (Written.form). English: the word, no Jyutping.
+     */
+    fun shownFormOf(id: String, lang: Lang): ShownForm {
+        val w = wordOf(id, lang)
+        if (lang != Lang.YUE) return ShownForm(w, null, null, null, w)
+        val item = bank.find(id)
+        return Written.form(w, jyutpingOf(id), item?.written) { t -> WrittenJyutping.of(t) ?: suggestJyutping(t).ifBlank { null } }
+    }
+    /** The word as shown on screen: Cantonese follows the carer's written style (Written.style); [wordOf] stays the spoken word. */
+    fun shownWordOf(id: String, lang: Lang) = shownFormOf(id, lang).text
+    /** The spoken word's Jyutping (cues, the tone hint). For what sits under the word on screen use [shownFormOf]. */
     fun jyutpingOf(id: String) = lex.lexemeFor(id, Lang.YUE)?.forms?.firstNotNullOfOrNull { it.jyutping }
+    /** True when the voice should read a written form that differs from the spoken word (書面語 on, 站 for 企): the spoken word's own clips do not fit. */
+    private fun readsWritten(id: String, lang: Lang) = lang == Lang.YUE && shownFormOf(id, lang).let { it.voice != wordOf(id, lang) }
     /**
      * Own recording first, then the natural voice (saved on the phone, or fetched now and saved), then the phone's own voice, then the
-     * placeholder voice bundled in the app. The carer can flag a word's natural voice (for the chosen voice only, e.g. a wrong tone on a
-     * single character) and, separately, its placeholder voice.
+     * placeholder voice bundled in the app. Under 書面語 the voices read the written form (站 zaam6), and the bundled voice is the written
+     * form's clip (audio/<id>.yue-swc.m4a); under 口語 and Both they read the spoken word. The carer can flag a word's natural voice (for the
+     * chosen voice only, e.g. a wrong tone on a single character) and, separately, its placeholder voice.
      */
     fun say(id: String, lang: Lang): Boolean {
         val own = store.audioFile(id, lang)
         if (own.exists() && own.length() > 0) { audio.play(own, null, lang); return true }
-        val text = wordOf(id, lang)
-        val asset = store.assetAudioPath(id, lang)
+        val text = shownFormOf(id, lang).voice
+        val asset = if (readsWritten(id, lang)) store.writtenAssetAudioPath(id) ?: store.assetAudioPath(id, lang) else store.assetAudioPath(id, lang)
         val src = voiceSource(id, lang)
-        audio.play(null, text, lang, useNatural = !naturalFlagged(id, lang)) {
+        audio.play(null, text, lang, useNatural = !naturalFlagged(id, lang), asIs = true) {
             // The phone's voice when it has this language; otherwise the placeholder voice bundled in the app, even one the carer
             // flagged (flagged only means "prefer another voice": with no other voice, a flagged word is better than silence).
             if (audio.ttsHas(lang)) { audio.speakPhone(text, lang) }
@@ -147,23 +161,37 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
     }
     /** Speaks free text with no word id (approved sentences, self-cue questions): natural voice, then the phone's voice. Returns false when nothing can be heard. */
     fun sayText(text: String, lang: Lang): Boolean {
-        val can = audio.ttsHas(lang) || audio.natural?.let { n -> n.cached(text, lang) != null || n.canFetch(text) } == true
-        audio.play(null, text, lang)
+        val t = if (lang == Lang.YUE) Written.voiceOf(text) else text
+        val can = audio.ttsHas(lang) || audio.natural?.let { n -> n.cached(t, lang) != null || n.canFetch(t) } == true
+        audio.play(null, t, lang, asIs = true)
         return can
     }
     /** Which voice will be heard for this word, for the carer's badges and the patient's quiet "no voice" state. */
     fun voiceSource(id: String, lang: Lang): VoiceSource {
         if (store.audioFile(id, lang).let { it.exists() && it.length() > 0 }) return VoiceSource.OWN
-        val text = wordOf(id, lang)
-        val spoken = if (lang == Lang.YUE) Written.spokenOf(text) else text
+        val spoken = shownFormOf(id, lang).voice
         if (!naturalFlagged(id, lang) && audio.natural?.let { n -> n.cached(spoken, lang) != null || n.canFetch(spoken) } == true) return VoiceSource.NATURAL
         if (audio.ttsHas(lang)) return VoiceSource.PHONE
-        if (store.assetAudioPath(id, lang) != null) return VoiceSource.PLACEHOLDER
+        if (store.assetAudioPath(id, lang) != null || (readsWritten(id, lang) && store.writtenAssetAudioPath(id) != null)) return VoiceSource.PLACEHOLDER
         return VoiceSource.NONE
+    }
+
+    /**
+     * A right answer: the soft chime (carer switch "Sounds: ding on right answers", on by default) and, if the carer switched on
+     * "Spoken praise", 好叻 / Well done after it. [near]: "nearly", a softer single tone and no words. Never called for a miss.
+     */
+    /** [cheer] once for one answer: a screen that redraws (or recomposes the same success state) never chimes twice for it. */
+    fun cheerOnce(key: Any, lang: Lang, near: Boolean = false) { if (key != lastCheer) { lastCheer = key; cheer(lang, near) } }
+    private var lastCheer: Any? = null
+    /** How long a right answer's tick stays (about 1.2 s; longer when the voice also says 好叻 / Well done). */
+    val praiseHoldMs: Long get() = if (store.spokenPraise) 2000L else 1200L
+    fun cheer(lang: Lang, near: Boolean = false) {
+        if (store.dingOn) audio.chime(near)
+        if (!near && store.spokenPraise) android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ sayText(TextBank.ui("praise", lang).trimEnd('！', '!'), lang) }, if (store.dingOn) 380L else 0L)
     }
     fun naturalFlagged(id: String, lang: Lang) = "${online.ttsVoice(lang).id}|$id" in store.badNatural
     fun flagNatural(id: String, lang: Lang, bad: Boolean) { val k = "${online.ttsVoice(lang).id}|$id"; store.badNatural = if (bad) store.badNatural + k else store.badNatural - k }
-    fun hasVoice(id: String, lang: Lang) = store.audioFile(id, lang).let { it.exists() && it.length() > 0 } || online.cachedVoice(wordOf(id, lang), lang) != null || store.assetAudioPath(id, lang) != null || audio.ttsHas(lang)
+    fun hasVoice(id: String, lang: Lang) = store.audioFile(id, lang).let { it.exists() && it.length() > 0 } || online.cachedVoice(shownFormOf(id, lang).voice, lang) != null || store.assetAudioPath(id, lang) != null || audio.ttsHas(lang)
     /** Every word and sentence in the library that the patient can hear, per language: what "Download voices" fetches. Others are fetched the first time they are played. */
     fun voiceTexts(): Map<Lang, List<String>> = Lang.values().associateWith { l ->
         val custom = store.custom.map { it.id }.toSet()
@@ -171,7 +199,18 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
         val games = runCatching { g.words.values.map { it.label(l) } + g.routines.flatMap { r -> listOf(r.title.of(l)) + r.steps.map { it.label(l) } } +
             g.exchanges.flatMap { listOf(it.they.of(l), it.ok.of(l), it.near.of(l)) } + g.facts.map { it.q.of(l) } }.getOrDefault(emptyList())
         val approved = online.approved().filter { it.lang == l }.map { it.text }
-        (bank.items.filter { it.id !in custom }.map { wordOf(it.id, l) } + approved + games).filter { it.isNotBlank() }.distinct()
+        // the pack's sentences, questions, role-play turns and stories (read by the games and Read aloud)
+        val pack = runCatching { PackStore.get(appContext)?.let { p ->
+            p.sentences.map { it.text } + p.questions.flatMap { listOf(it.q, it.ans) } + p.scripts.flatMap { sc -> sc.turns.map { it.text } } + p.passages.flatMap { pa -> listOf(pa.text) + pa.questions.map { it.q } }
+        }?.map { it.said(l) } }.getOrNull().orEmpty()
+        val base = (bank.items.filter { it.id !in custom }.map { wordOf(it.id, l) } + approved + games.map { if (l == Lang.YUE) Written.spokenOf(it) else it } + pack).filter { it.isNotBlank() }
+        // Cantonese: the spoken form and the Standard Written Chinese (書面語) form of each, so the natural voice can read whichever the
+        // written style shows (站 as zaam6 under 書面語, 企 as kei5 under 口語), whichever style is on when the voices are downloaded.
+        val both = if (l != Lang.YUE) base else base.flatMap { t ->
+            val w = bank.items.firstOrNull { it.yue == t }?.let { bank.writtenOf(it) } ?: Written.swc(t)
+            listOf(t, w, Written.swc(t, person = true))
+        }
+        both.filter { it.isNotBlank() }.distinct()
     }
 }
 
@@ -305,8 +344,10 @@ private fun breaksBetweenWords(r: androidx.compose.ui.text.TextLayoutResult, s: 
  * Nothing is cut off and nothing scrolls. Carer and patient text conversions apply as for the package-level Text.
  */
 @Composable fun FitText(text: String, maxSp: Float, minSp: Float, modifier: Modifier = Modifier, align: TextAlign = TextAlign.Center, weight: FontWeight? = null,
-                        color: Color = Color.Unspecified, maxLines: Int = Int.MAX_VALUE, lastResortSp: Float = minSp, oneLineFirst: Boolean = false, contentAlignment: Alignment = Alignment.Center) {
-    val shown = displayText(text)
+                        color: Color = Color.Unspecified, maxLines: Int = Int.MAX_VALUE, lastResortSp: Float = minSp, oneLineFirst: Boolean = false, contentAlignment: Alignment = Alignment.Center,
+                        convert: Boolean = true) {
+    // [convert] false: the text is shown exactly as given (the spoken Cantonese line under the written one, in the Both style)
+    val shown = displayText(text, convert)
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val base = LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontWeight = weight, textAlign = align))
     BoxWithConstraints(modifier, contentAlignment = contentAlignment) {
@@ -332,10 +373,20 @@ private fun breaksBetweenWords(r: androidx.compose.ui.text.TextLayoutResult, s: 
  * The Listen button for a word. When nothing on this phone can say the word (no recording, no natural voice, no phone voice for this
  * language, no bundled voice) it shows a quiet "no voice" state instead of a button that silently does nothing.
  */
-@Composable fun ListenButton(c: Ctx, id: String, lang: Lang, modifier: Modifier = Modifier, compact: Boolean = false, play: (() -> Unit)? = null) {
+@Composable fun ListenButton(c: Ctx, id: String, lang: Lang, modifier: Modifier = Modifier, compact: Boolean = false, label: String? = null, play: (() -> Unit)? = null) {
     val src = c.voiceSource(id, lang)
     if (src == VoiceSource.NONE && play == null) NoVoice(c, lang, modifier)
-    else BigButton(c.uiText("listen", lang), "🔊", modifier, soft = true, compact = compact) { if (play != null) play() else c.say(id, lang) }
+    else SpeakButton(c, lang, label ?: c.uiText("listen", lang), modifier, compact) { if (play != null) play() else c.say(id, lang) }
+}
+
+/**
+ * A button that plays something. While its sound is heard it turns filled (white on ink) and says 播放緊 / Playing, then returns to
+ * normal when the sound ends. Static: no glow, no pulse.
+ */
+@Composable fun SpeakButton(c: Ctx, lang: Lang, label: String, modifier: Modifier = Modifier, compact: Boolean = false, minHeight: Dp = 76.dp, play: () -> Unit) {
+    val pb = rememberPlayback(c)
+    val on = pb.on
+    BigButton(if (on && label.isNotEmpty()) c.uiText("playing", lang) else label, "🔊", modifier, soft = !on, compact = compact, minHeight = minHeight) { pb.start(play) }
 }
 /** Quiet, disabled-looking state shown where a Listen button would be, when the phone has no voice for this item. */
 @Composable fun NoVoice(c: Ctx, lang: Lang, modifier: Modifier = Modifier) {
@@ -343,6 +394,31 @@ private fun breaksBetweenWords(r: androidx.compose.ui.text.TextLayoutResult, s: 
         LineIcon("🔇", 26.dp, Pal.Mute); Spacer(Modifier.width(8.dp)); Text(c.uiText("novoice", lang), fontSize = 20.sp, color = Pal.Mute)
     }
 }
+
+/**
+ * A right answer, shown clearly: a big calm tick, the word that was right (when there is one) and the praise line; the soft chime plays once
+ * as it appears ([Ctx.cheerOnce] with [key]). [near]: "nearly": the softer single tone, no tick (a speaker-free neutral mark instead).
+ * One-shot motion only (CalmCheck), no loop. Every activity that takes an answer uses it (placement excluded).
+ */
+@Composable fun RightMark(c: Ctx, lang: Lang, key: Any, word: String?, text: String, near: Boolean = false, size: Dp = 84.dp) {
+    LaunchedEffect(key) { c.cheerOnce(key, lang, near) }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (near) LineIcon("✓", size * 0.6f, Pal.Mute) else CalmCheck(size)
+        if (!word.isNullOrBlank()) FitText(word, 40f, 24f, Modifier.fillMaxWidth(), weight = FontWeight.Bold, maxLines = 2)
+        FitText(text, 30f, 22f, Modifier.fillMaxWidth(), weight = FontWeight.Bold, maxLines = 2)
+    }
+}
+
+/**
+ * A control that plays something and shows that it is playing: remember one per control, start playback through [start], and read [on]
+ * while drawing. [on] is true only while this control's own request is being heard (Audio.isPlaying), so it ends with the sound.
+ */
+class Playback(private val c: Ctx) {
+    private var id by mutableLongStateOf(-1L)
+    fun start(play: () -> Unit) { play(); id = c.audio.playId }
+    val on: Boolean get() = id >= 0 && c.audio.isPlaying(id)
+}
+@Composable fun rememberPlayback(c: Ctx) = remember { Playback(c) }
 
 /** Calm confirmation: a soft neutral ring with an ink check that eases in (no green: right and wrong never have a colour). Replaces star bursts. */
 @Composable fun CalmCheck(size: Dp = 96.dp) {

@@ -28,13 +28,17 @@ private fun readPool(c: Ctx, lang: Lang): List<ReadItem> {
     val phrases = c.bank.phrases
     val own = c.online.approved().filter { it.lang == lang }.map { ReadItem("g_" + it.text.hashCode().toUInt().toString(16), lang, it.text, if (lang == Lang.YUE) c.suggestJyutping(it.text).ifBlank { null } else null) }
     return (words + phrases).filter { if (lang == Lang.YUE) it.yue.isNotBlank() else it.english.isNotBlank() }
-        .map { if (lang == Lang.YUE) writtenItem(ReadItem(it.id, Lang.YUE, it.yue, it.jyutping.ifBlank { null })) else ReadItem(it.id, Lang.EN, Gloss.strip(it.english)) } + own
+        .map { if (lang == Lang.YUE) writtenItem(c, it) else ReadItem(it.id, Lang.EN, Gloss.strip(it.english)) } + own
 }
 
-/** In Standard Written Chinese the person reads the written form (看電視); the spoken Cantonese (睇電視) rides along, and reading either counts. */
-private fun writtenItem(spoken: ReadItem): ReadItem {
-    val shown = Written.show(spoken.text)
-    return if (shown == spoken.text) spoken else ReadItem(spoken.id, Lang.YUE, shown, null, spoken)
+/**
+ * In Standard Written Chinese the person reads the written form (看電視) with its own Jyutping (hon3 din6 si6); the spoken Cantonese (睇電視)
+ * rides along, and reading either counts.
+ */
+private fun writtenItem(c: Ctx, b: BankItem): ReadItem {
+    val spoken = ReadItem(b.id, Lang.YUE, b.yue, b.jyutping.ifBlank { null })
+    val f = c.shownFormOf(b.id, Lang.YUE)
+    return if (f.text == b.yue) spoken else ReadItem(b.id, Lang.YUE, f.text, f.jyutping, spoken)
 }
 
 /** The text with the words that were read well shaded. Nothing is ever marked as wrong. */
@@ -90,7 +94,12 @@ private fun marked(item: ReadItem, score: ReadScore?): AnnotatedString = buildAn
     // A rating is acknowledged on the item just read (a calm check and "Thank you", about a second) before the next item comes up.
     var noted by remember { mutableStateOf(false) }
     LaunchedEffect(noted) { if (noted) { kotlinx.coroutines.delay(900); noted = false; next() } }
-    fun rated(o: ReadOutcome?, r: ReadRating) { if (noted) return; e.recordRated(o, r, if (together) InputSource.CARER else InputSource.SELF); noted = true }
+    fun rated(o: ReadOutcome?, r: ReadRating) {
+        if (noted) return
+        e.recordRated(o, r, if (together) InputSource.CARER else InputSource.SELF); noted = true
+        // "I got it" is a right answer (the chime); "Nearly" the softer tone; "Not yet" is silent
+        if (r == ReadRating.EASY) c.cheer(lang) else if (r == ReadRating.OK) c.cheer(lang, near = true)
+    }
     val rater = if (together) InputSource.CARER else InputSource.SELF
     fun listen() = requestMic { ok ->
         if (!ok) { micDenied = true }
@@ -130,7 +139,7 @@ private fun marked(item: ReadItem, score: ReadScore?): AnnotatedString = buildAn
                 }
             }
             Spacer(Modifier.height(10.dp))
-            if (item.id.startsWith("g_")) BigButton(c.uiText("listen", lang), "🔊", soft = true, modifier = Modifier.fillMaxWidth(), compact = true) { play() }
+            if (item.id.startsWith("g_")) SpeakButton(c, lang, c.uiText("listen", lang), Modifier.fillMaxWidth(), compact = true) { play() }
             else ListenButton(c, item.id, lang, Modifier.fillMaxWidth(), compact = true)
             Spacer(Modifier.height(10.dp))
             if (micDenied && phase == "idle") Text(c.uiText("mic.off", lang), fontSize = 16.sp, color = Pal.Mute, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp))
@@ -155,7 +164,12 @@ private fun marked(item: ReadItem, score: ReadScore?): AnnotatedString = buildAn
                 "thinking" -> ReadThinking(c, lang) { speech.cancel(); outcome = null; phase = "rate" }
                 "scored" -> {
                     val s = outcome!!.score!!
-                    Text(c.uiText(if (s.accuracy >= 0.9) "praise" else "encourage", lang), fontSize = 30.sp, textAlign = TextAlign.Center)
+                    // read well: a clear tick and the chime; nearly: the softer tone; below that, no sound
+                    if (s.accuracy >= 0.9) RightMark(c, lang, outcome!!, null, c.uiText("praise", lang), size = 64.dp)
+                    else {
+                        if (s.accuracy >= 0.6) LaunchedEffect(outcome) { c.cheerOnce(outcome!!, lang, near = true) }
+                        Text(c.uiText("encourage", lang), fontSize = 30.sp, textAlign = TextAlign.Center)
+                    }
                     if (together) CarerDetail(outcome!!, lang)
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
