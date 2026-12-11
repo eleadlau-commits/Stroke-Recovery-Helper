@@ -88,7 +88,7 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
     ListItem(
         headlineContent = { Text(CarerText.tr(title), fontSize = 17.sp) },
         supportingContent = subtitle?.let { { Text(CarerText.tr(it), fontSize = 13.sp) } },
-        leadingContent = { Text(icon, fontSize = 22.sp) },
+        leadingContent = { if (hasLineIcon(icon)) LineIcon(icon, 24.dp, CarerInk) else Text(icon, fontSize = 22.sp) },
         trailingContent = trailing ?: if (onClick != null) ({ Text("›", fontSize = 22.sp) }) else null,
         modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
     )
@@ -195,6 +195,8 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
         androidx.compose.foundation.layout.FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(2, 3, 4).forEach { n -> FilterChip(mm == n, { mm = n; c.store.matchMax = n }, { Text("$n") }) }
         }
+        var still by remember { mutableStateOf(!c.store.driftOn) }
+        SettingRow("🌫", "Still background", "Stops the slow background movement on the patient home", trailing = { Switch(still, { still = it; c.store.driftOn = !it }) })
         SectionHeader("Device")
         SettingRow("🔒", "Lock to Patient mode", "Opens straight to the patient's home. Hold the lock to get back here", trailing = { Switch(locked, { locked = it; c.store.lockPatient = it }) })
         OutlinedTextField(pin, { v -> pin = v.filter { it.isDigit() }.take(4); c.store.pin = if (pin.length == 4) pin else "" }, label = { Text("Carer PIN (4 digits, optional)") }, singleLine = true,

@@ -107,7 +107,7 @@ object PlacementLog {
                 val cols = if (s.options.size > 6) 3 else 2; val box = if (cols == 3) 108.dp else 160.dp
                 s.options.chunked(cols).forEach { row ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                        row.forEach { id -> OutlinedButton(onClick = { e.pick(id); next() }, modifier = Modifier.padding(4.dp).size(width = box, height = box + 10.dp)) { Pic(c, id, box - 30.dp) } }
+                        row.forEach { id -> PicTap(c, id, box - 8.dp) { e.pick(id); next() } }
                     }
                 }
             }
@@ -127,10 +127,10 @@ object PlacementLog {
                     Text("Tap them in the same order (${tapped.size} of ${s.sequence.size})", fontSize = 15.sp)
                     s.options.chunked(3).forEach { row ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                            row.forEach { id -> OutlinedButton(onClick = {
+                            row.forEach { id -> PicTap(c, id, 100.dp, enabled = id !in tapped) {
                                 val t = tapped + id; tapped = t
                                 if (t.size == s.sequence.size) { e.span(t); next() }
-                            }, enabled = id !in tapped, modifier = Modifier.padding(4.dp).size(width = 104.dp, height = 112.dp)) { Pic(c, id, 80.dp) } }
+                            } }
                         }
                     }
                     TextButton(onClick = { e.span(emptyList()); next() }) { Text("They cannot do this one") }

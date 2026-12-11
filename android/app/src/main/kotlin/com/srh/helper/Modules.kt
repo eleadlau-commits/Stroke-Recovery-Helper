@@ -47,7 +47,14 @@ object Modules {
     private val groups = mapOf("words" to listOf("match", "say", "repeat", "phrases", "read", "build"), "people" to listOf("together", "chat", "talk", "describe"), "together" to listOf("together", "chat", "talk", "describe", "say", "match", "readtogether", "board"))
     /** Online activities and the online feature each needs; they only appear when switched on, keyed and connected, so an offline phone never sees a dead tile. */
     private val onlineNeeds = mapOf("talk" to srh.online.Feature.CONVERSATION, "describe" to srh.online.Feature.DESCRIBE)
-    fun group(name: String, c: Ctx? = null): List<ActivityModule> = (groups[name] ?: emptyList()).filter { id -> onlineNeeds[id]?.let { f -> c != null && c.online.ready(f) } ?: true }.map { byId(it) }
+    fun group(name: String, focus: String = "words", c: Ctx? = null): List<ActivityModule> {
+        // Placement focus reorders the Words page: "stories" leads with reading, phrases and building; "board" with the simplest picture and naming tasks.
+        val ids = (groups[name] ?: emptyList()).let { g -> if (name != "words") g else when (focus) {
+            "stories" -> listOf("read", "phrases", "build", "say", "repeat", "match").filter { it in g }
+            "board" -> listOf("match", "say", "repeat", "phrases", "build", "read").filter { it in g }
+            else -> g } }
+        return ids.filter { id -> onlineNeeds[id]?.let { f -> c != null && c.online.ready(f) } ?: true }.map { byId(it) }
+    }
     /** Today: a short mixed plan, run one after another. */
     val today = listOf("match", "say", "gamestoday", "repeat")
     fun byId(id: String) = all.first { it.id == id }

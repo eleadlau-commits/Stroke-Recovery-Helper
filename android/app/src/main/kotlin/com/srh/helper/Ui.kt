@@ -36,7 +36,7 @@ import srh.core.*
 
 /** Calm palette: soft cream and blue, no red or green anywhere, so nothing reads as right or wrong. */
 val Cream = Pal.Paper; val Ink = Pal.Ink; val Blue = Pal.Teal; val BlueSoft = Pal.TealSoft
-val Sand = Color(0xFFE8E0D0); val Gold = Color(0xFFEBCB8B); val CarerBg = Color(0xFFE9ECEF); val CarerInk = Color(0xFF3B4650)
+val Sand = Color(0xFFE8E9EE); val Gold = Color(0xFFEBCB8B); val CarerBg = Color(0xFFE9ECEF); val CarerInk = Color(0xFF3B4650)
 
 private val PatientType = Typography().let { t ->
     fun st(x: androidx.compose.ui.text.TextStyle) = x.copy(fontFamily = AtkinsonFamily)
@@ -107,11 +107,11 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
 }
 
 /** A picture: the carer's photo if there is one, otherwise the pack picture or emoji. Every picture sits on the same tile (warm card, hairline border, same radius), so photos and illustrations never clash. */
-@Composable fun Pic(c: Ctx, id: String, size: Dp, modifier: Modifier = Modifier) {
+@Composable fun Pic(c: Ctx, id: String, size: Dp, modifier: Modifier = Modifier, fallback: String? = null) {
     val bmp = remember(id, c.version) { c.store.photo(id) }
     Box(modifier.size(size).clip(RoundedCornerShape(26.dp)).background(Color.White).border(1.5.dp, Pal.Line, RoundedCornerShape(26.dp)), contentAlignment = Alignment.Center) {
         if (bmp != null) Image(bmp.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(size * 0.05f))
-        else Text(TextBank.picture(id), fontSize = (size.value * 0.5f).sp, modifier = Modifier.semantics { contentDescription = id })
+        else Text(TextBank.picture(id).takeIf { it != "❓" } ?: fallback ?: "❓", fontSize = (size.value * 0.5f).sp, modifier = Modifier.semantics { contentDescription = id })
     }
 }
 
@@ -206,8 +206,8 @@ object TapGuard {
 /** Back and Next together, centred (not at the screen edges, so field loss or neglect cannot hide one), with the page dots between. 72 dp wide targets. */
 @Composable fun PagedNav(page: Int, pages: Int, onPage: (Int) -> Unit) {
     @Composable fun arrow(glyph: String, enabled: Boolean, to: Int) {
-        Box(Modifier.width(72.dp).height(60.dp).clip(RoundedCornerShape(20.dp)).background(Pal.TealSoft).graphicsLayer { alpha = if (enabled) 1f else 0.3f }
-            .clickable(enabled = enabled, role = Role.Button) { onPage(to) }, contentAlignment = Alignment.Center) { LineIcon(glyph, 30.dp, Pal.TealDeep, 2.2f) }
+        Box(Modifier.width(88.dp).height(72.dp).clip(RoundedCornerShape(22.dp)).background(Pal.TealSoft).graphicsLayer { alpha = if (enabled) 1f else 0.3f }
+            .clickable(enabled = enabled, role = Role.Button) { onPage(to) }, contentAlignment = Alignment.Center) { LineIcon(glyph, 36.dp, Pal.TealDeep, 2.2f) }
     }
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         arrow("‹", page > 0, page - 1)
@@ -255,4 +255,19 @@ object TapGuard {
         if (hasLineIcon(icon)) LineIcon(icon, 24.dp, fg)
         Spacer(Modifier.width(6.dp)); Text(label, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1)
     }
+}
+
+/** A tappable picture on the standard tile (no button outline around it); dimmed when already used. */
+@Composable fun PicTap(c: Ctx, id: String, size: Dp, enabled: Boolean = true, onClick: () -> Unit) {
+    val haptic = LocalHapticFeedback.current
+    Box(Modifier.padding(4.dp).graphicsLayer { alpha = if (enabled) 1f else 0.35f }.clip(RoundedCornerShape(26.dp)).clickable(enabled = enabled, role = Role.Button) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }) { Pic(c, id, size) }
+}
+
+
+/** A 3 dp accent outline that appears the moment a control is touched and stays about 300 ms (visible even for a brief tap). */
+@Composable fun Modifier.pressOutline(src: MutableInteractionSource, shape: androidx.compose.ui.graphics.Shape): Modifier {
+    val pressed by src.collectIsPressedAsState()
+    var show by remember { mutableStateOf(false) }
+    LaunchedEffect(pressed) { if (pressed) show = true else if (show) { kotlinx.coroutines.delay(300); show = false } }
+    return if (show) this.border(3.dp, Pal.Teal, shape) else this
 }
