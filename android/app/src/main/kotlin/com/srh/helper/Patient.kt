@@ -159,7 +159,7 @@ import java.util.UUID
 @Composable fun MatchScreen(c: Ctx, lang: Lang, onExit: () -> Unit) {
     val total = 12
     val pool = remember { c.matchPool() }
-    val e = remember { ChoiceEngine(c.bank, c.lex, c.pick(total, lang, pool), lang, seed = (System.nanoTime() % 100000).toInt(), startSize = c.store.matchSize(lang).coerceAtMost(c.store.matchMax), maxSize = c.store.matchMax, distractorPool = pool, clock = { c.now() }, sessionId = UUID.randomUUID().toString()) }
+    val e = remember { ChoiceEngine(c.bank, c.lex, c.pick(total, lang, pool), lang, seed = (System.nanoTime() % 100000).toInt(), startSize = c.store.matchSize(lang).coerceAtMost(c.store.matchMax), maxSize = c.store.matchMax, distractorPool = pool, clock = { c.now() }, sessionId = UUID.randomUUID().toString(), carerPresent = c.store.carerPresent) }
     var flash by remember { mutableStateOf<String?>(null) }
     var tick by remember { mutableIntStateOf(0) }
     fun save() { c.store.append(e.drainLog()); c.store.setMatchSize(lang, e.choices) }
@@ -209,7 +209,7 @@ import java.util.UUID
 /** Say it: picture first with the word shown (errorless), then naming. On their own they tap Show me and rate themselves; with a carer the carer taps. */
 @Composable fun SayScreen(c: Ctx, lang: Lang, onExit: () -> Unit, together: Boolean = false, requestMic: (((Boolean) -> Unit) -> Unit)? = null) {
     val items = remember { c.pick(10, lang) }
-    val e = remember { SessionEngine(c.clf, c.lex, items, Settings(lang, lang, lang, Hand.EITHER, c.store.minutes), { c.now() }, UUID.randomUUID().toString(), SessionMode.TRAIN, Progress.secure(c.log, lang).intersect(items.toSet())) }
+    val e = remember { SessionEngine(c.clf, c.lex, items, Settings(lang, lang, lang, Hand.EITHER, c.store.minutes), { c.now() }, UUID.randomUUID().toString(), SessionMode.TRAIN, Progress.secure(c.log, lang).intersect(items.toSet()), together || c.store.carerPresent) }
     var tick by remember { mutableIntStateOf(0) }
     var revealed by remember { mutableStateOf(false) }
     var praise by remember { mutableStateOf<String?>(null) }
@@ -353,7 +353,7 @@ import java.util.UUID
 /** Build the word from tiles. Wrong tiles just spring back. Hint lights the next tile. */
 @Composable fun BuildScreen(c: Ctx, lang: Lang, onExit: () -> Unit) {
     val items = remember { c.pick(8, lang) }
-    val e = remember { TileEngine(c.lex, items, lang, seed = (System.nanoTime() % 100000).toInt(), clock = { c.now() }, sessionId = UUID.randomUUID().toString()) }
+    val e = remember { TileEngine(c.lex, items, lang, seed = (System.nanoTime() % 100000).toInt(), clock = { c.now() }, sessionId = UUID.randomUUID().toString(), carerPresent = c.store.carerPresent) }
     var tick by remember { mutableIntStateOf(0) }
     var hint by remember { mutableStateOf<Int?>(null) }
     fun save() = c.store.append(e.drainLog())

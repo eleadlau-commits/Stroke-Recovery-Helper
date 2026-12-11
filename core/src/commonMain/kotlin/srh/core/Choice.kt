@@ -28,6 +28,8 @@ class ChoiceEngine(
     private val bank: Bank, private val lex: Lexicon, items: List<String>, val lang: Lang,
     seed: Int = 1, startSize: Int = 2, private val maxSize: Int = 4, private val distractorPool: Collection<String>? = null, private val clock: () -> Long = { 0L }, val sessionId: String = "choice", private val maxMs: Long = 15 * 60_000L,
     private val startedAt: Long = clock(),
+    /** A carer is at the screen (logged on every trial). */
+    private val carerPresent: Boolean = false,
 ) {
     private val rng = Random(seed)
     private val queue = ArrayDeque(items.map { it to false })
@@ -87,7 +89,10 @@ class ChoiceEngine(
         val ok = id == q.target
         total++; if (ok) right++
         val cls = if (ok) ErrorClass.CORRECT else lex.relation(id, q.target)?.let { ErrorClass.SEMANTIC } ?: if (lex.concept(id).category == lex.concept(q.target).category) ErrorClass.SEMANTIC else ErrorClass.UNRELATED
-        events += "{\"type\":\"choice\",\"session\":\"$sessionId\",\"at\":${clock()},\"concept\":\"${q.target}\",\"lang\":\"$lang\",\"picked\":\"$id\",\"options\":${q.options.size},\"correct\":$ok,\"class\":\"$cls\",\"latencyMs\":${clock() - shownAt},\"again\":${q.repeatOfMiss}}"
+        events += "{\"type\":\"choice\",\"session\":\"$sessionId\",\"at\":${clock()},\"concept\":\"${q.target}\",\"lang\":\"$lang\",\"picked\":\"$id\",\"options\":${q.options.size},\"correct\":$ok,\"class\":\"$cls\",\"latencyMs\":${clock() - shownAt},\"again\":${q.repeatOfMiss}," +
+            // A repeat comes straight after the answer was shown, with fewer options: logged as modelled.
+            TrialLog.common(if (q.repeatOfMiss) "FEWER_OPTIONS" else "NONE", if (q.repeatOfMiss) Assist.MODELLED else if (carerPresent) Assist.CARER_PRESENT else Assist.NONE, carerPresent) +
+            ",\"foils\":${TrialLog.foilsJson(lex, q.target, q.options, lang)}}"
         queue.removeFirst()
         if (ok) { streakRight++; streakMiss = 0; if (streakRight >= 3 && size < maxSize.coerceIn(2, 4)) { size++; streakRight = 0 } }
         else {
@@ -106,7 +111,7 @@ class ChoiceEngine(
 }
 
 /** Build a word from tiles: Chinese characters or English letters, plus a couple of extra tiles. Auto-scored. */
-class TileEngine(private val lex: Lexicon, items: List<String>, val lang: Lang, seed: Int = 1, private val clock: () -> Long = { 0L }, val sessionId: String = "tiles") {
+class TileEngine(private val lex: Lexicon, items: List<String>, val lang: Lang, seed: Int = 1, private val clock: () -> Long = { 0L }, val sessionId: String = "tiles", private val carerPresent: Boolean = false) {
     private val rng = Random(seed)
     private val queue = ArrayDeque(items)
     private val events = mutableListOf<String>()
@@ -115,6 +120,7 @@ class TileEngine(private val lex: Lexicon, items: List<String>, val lang: Lang, 
     private var tiles: List<String> = emptyList()
     private var shownAt = clock()
     private var mistakes = 0
+    private var hints = 0
     var stopped = false; private set
     var done = 0; private set
     val finished get() = stopped || queue.isEmpty()
@@ -152,14 +158,15 @@ class TileEngine(private val lex: Lexicon, items: List<String>, val lang: Lang, 
         return false
     }
     /** Index of the tile that goes next, for the "show me" hint. */
-    fun hint(): Int? { val w = parts(target ?: return null); if (placed.size >= w.size) return null; return tiles().indices.firstOrNull { it !in placed && tiles[it] == w[placed.size] } }
+    fun hint(): Int? { val w = parts(target ?: return null); if (placed.size >= w.size) return null; return tiles().indices.firstOrNull { it !in placed && tiles[it] == w[placed.size] }?.also { hints++ } }
     fun undo() { if (placed.isNotEmpty()) placed.removeLast() }
     private fun complete() {
-        events += "{\"type\":\"tiles\",\"session\":\"$sessionId\",\"at\":${clock()},\"concept\":\"${queue.first()}\",\"lang\":\"$lang\",\"slips\":$mistakes,\"latencyMs\":${clock() - shownAt}}"
+        events += "{\"type\":\"tiles\",\"session\":\"$sessionId\",\"at\":${clock()},\"concept\":\"${queue.first()}\",\"lang\":\"$lang\",\"slips\":$mistakes,\"hints\":$hints,\"latencyMs\":${clock() - shownAt}," +
+            TrialLog.common(if (hints > 0) "TILE_HINT" else "NONE", if (hints > 0) Assist.PROMPTED else if (carerPresent) Assist.CARER_PRESENT else Assist.NONE, carerPresent) + "}"
         done++
     }
     val complete get() = target != null && placed.size == parts(target!!).size
-    fun next() { queue.removeFirstOrNull(); placed.clear(); tiles = emptyList(); mistakes = 0; shownAt = clock() }
+    fun next() { queue.removeFirstOrNull(); placed.clear(); tiles = emptyList(); mistakes = 0; hints = 0; shownAt = clock() }
     fun stop() { stopped = true }
     fun drainLog(): List<String> = events.drop(drained).also { drained = events.size }
 }
