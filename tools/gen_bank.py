@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Generate core/.../BankData.kt from content/*.tsv (adds English phonemes from CMUdict). Run: python3 tools/gen_bank.py"""
-import cmudict, pathlib
+import cmudict, pathlib, re
 root = pathlib.Path(__file__).resolve().parent.parent
 d = cmudict.dict()
-MANUAL = {"ice cream": "AY S K R IY M", "tv": "T IY V IY", "sweet": "S W IY T", "light": "L AY T", "present": "P R EH Z AH N T", "underground": "AH N D ER G R AW N D", "mum": "M AH M", "dad": "D AE D", "grandma": "G R AE N M AA", "grandpa": "G R AE N P AA"}
+MANUAL = {"ice cream": "AY S K R IY M", "tv": "T IY V IY", "sweet": "S W IY T", "light": "L AY T", "present": "P R EH Z AH N T", "underground": "AH N D ER G R AW N D", "mum": "M AH M", "dad": "D AE D", "grandma": "G R AE N M AA", "grandpa": "G R AE N P AA", "mtr": "EH M T IY AA R"}
 def ph(w):
-    k = w.lower()
+    k = re.sub(r"\(.*\)", "", w).strip().lower()   # a gloss in brackets is not spoken
     if k in MANUAL: return MANUAL[k]
     if k in d: return " ".join("".join(c for c in p if not c.isdigit()) for p in d[k][0])
     raise SystemExit("no phonemes for " + w)

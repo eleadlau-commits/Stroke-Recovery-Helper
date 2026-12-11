@@ -44,18 +44,18 @@ plate|kitchen|plate|碟|dip6||🍽️||||P L EY T
 cup|kitchen|cup|杯|bui1||🥤|用嚟飲嘢|used for drinking||K AH P
 kettle|kitchen|kettle|水煲|seoi2 bou1||🫖|用嚟煲水|used for boiling water||K EH T AH L
 pot|kitchen|pot|煲|bou1||🍲||||P AA T
-fridge|kitchen|fridge|雪櫃|syut3 gwai6|冰箱|🧊|用嚟雪嘢食|keeps food cold||F R IH JH
+fridge|kitchen|fridge|雪櫃|syut3 gwai6||🧊|用嚟雪嘢食|keeps food cold||F R IH JH
 scissors|household|scissors|剪刀|zin2 dou1||✂️|用嚟剪嘢|used for cutting paper||S IH Z ER Z
 bed|household|bed|床|cong4||🛏️|用嚟瞓覺|used for sleeping||B EH D
 chair|household|chair|椅|ji2||🪑|用嚟坐|used for sitting||CH EH R
 door|household|door|門|mun4||🚪||||D AO R
 window|household|window|窗|coeng1||🪟||||W IH N D OW
 key|household|key|鎖匙|so2 si4||🔑|用嚟開門|used for opening a door||K IY
-phone|household|phone|電話|din6 waa2||📱|用嚟打電話|used for calling||F OW N
-tv|household|TV|電視|din6 si6||📺|用嚟睇電視|used for watching shows||T IY V IY
+phone|household|phone|電話|din6 waa2||📱|用嚟搵人傾偈|used for calling||F OW N
+tv|household|TV|電視|din6 si6||📺|用嚟睇新聞同劇集|used for watching shows||T IY V IY
 clock|household|clock|鐘|zung1||🕐|用嚟睇時間|tells the time||K L AA K
 lamp|household|lamp|燈|dang1||💡||||L AE M P
-toothbrush|household|toothbrush|牙刷|ngaa4 caat3||🪥|用嚟刷牙|used for cleaning teeth||T UW TH B R AH SH
+toothbrush|household|toothbrush|牙刷|ngaa4 caat2||🪥|用嚟刷牙|used for cleaning teeth||T UW TH B R AH SH
 soap|household|soap|番梘|faan1 gaan2||🧼|用嚟洗手|used for washing hands||S OW P
 toilet|household|toilet|廁所|ci3 so2||🚽||||T OY L AH T
 umbrella|household|umbrella|遮|ze1||☂️|用嚟擋雨|used for rain||AH M B R EH L AH
@@ -96,13 +96,13 @@ tooth|body|tooth|牙|ngaa4||🦷||||T UW TH
 heart|body|heart|心|sam1||❤️||||HH AA R T
 mother|people|mum|媽媽|maa1 maa1||👩||||M AH M
 father|people|dad|爸爸|baa1 baa1||👨||||D AE D
-baby|people|baby|BB|bi1 bi1||👶||||B EY B IY
+baby|people|baby|BB|bi4 bi1||👶||||B EY B IY
 doctor|people|doctor|醫生|ji1 sang1||🧑‍⚕️||||D AA K T ER
 grandmother|people|grandma|婆婆|po4 po2||👵||||G R AE N M AA
 grandfather|people|grandpa|公公|gung1 gung1||👴||||G R AE N P AA
 dog|animal|dog|狗|gau2||🐕||||D AO G
 cat|animal|cat|貓|maau1||🐈||||K AE T
-bird|animal|bird|鳥|niu5||🐦||||B ER D
+bird|animal|bird|雀仔|zoek3 zai2||🐦||||B ER D
 fish|animal|fish|魚|jyu4||🐟||||F IH SH
 horse|animal|horse|馬|maa5||🐎||||HH AO R S
 cow|animal|cow|牛|ngau4||🐄||||K AW
@@ -120,7 +120,7 @@ bicycle|transport|bicycle|單車|daan1 ce1||🚲||||B AY S IH K AH L
 taxi|transport|taxi|的士|dik1 si2||🚕|||1|T AE K S IY
 plane|transport|plane|飛機|fei1 gei1||✈️||||P L EY N
 boat|transport|boat|船|syun4||🚢||||B OW T
-mtr|transport|underground|地鐵|dei6 tit3||🚇||||AH N D ER G R AW N D
+mtr|transport|MTR|地鐵|dei6 tit3||🚇||||EH M T IY AA R
 house|place|house|屋|uk1||🏠||||HH AW S
 hospital|place|hospital|醫院|ji1 jyun2||🏥||||HH AA S P IH T AH L
 shop|place|shop|舖頭|pou3 tau2||🏪||||SH AA P
@@ -152,8 +152,8 @@ p_eaten|你食咗飯未呀|nei5 sik6 zo2 faan6 mei6 aa3|Have you eaten?|🍽️
 p_sleep|我想瞓覺|ngo5 soeng2 fan3 gaau3|I want to sleep|🛌
 p_tv|我想睇電視|ngo5 soeng2 tai2 din6 si6|I want to watch TV|📺
 p_walk|我想出去行吓|ngo5 soeng2 ceot1 heoi3 haang4 haa5|I want to go for a walk|🚶
-p_wait|請等一等|cing2 dang2 jat1 dang2|Please wait a moment|✋
+p_wait|唔該等等|m4 goi1 dang2 dang2|Please wait a moment|✋
 p_notunderstand|我聽唔明|ngo5 teng1 m4 ming4|I do not understand|🤷
-p_slower|請講慢啲|cing2 gong2 maan6 di1|Please speak more slowly|🐢
+p_slower|唔該講慢啲|m4 goi1 gong2 maan6 di1|Please speak more slowly|🐢
 """
 }

@@ -7,7 +7,7 @@ springroll|food|spring roll|春卷|ceon1 gyun2||eat as a snack|restaurant|fried,
 eggtart|food|egg tart|蛋撻|daan2 taat1||eat as a snack|bakery, tea restaurant|sweet, yellow, flaky|snack
 pineapplebun|food|pineapple bun|菠蘿包|bo1 lo4 baau1||eat as a snack|bakery, tea restaurant|sweet, crusty top, soft|snack
 wonton|food|wonton|雲吞|wan4 tan1||eat in soup|noodle shop|small, in soup, filled with prawn|dish
-roastgoose|food|roast goose|燒鵝|siu1 ngo4||eat as a main dish|roast meat shop|roasted, brown skin, savoury|dish
+roastgoose|food|roast goose|燒鵝|siu1 ngo2||eat as a main dish|roast meat shop|roasted, brown skin, savoury|dish
 charsiu|food|barbecue pork|叉燒|caa1 siu1||eat with rice|roast meat shop|sweet, red-brown, sliced|dish
 riceroll|food|rice noodle roll|腸粉|coeng2 fan2||eat as dim sum|dim sum restaurant|soft, white, with sweet soy sauce|dimsum
 turnipcake|food|turnip cake|蘿蔔糕|lo4 baak6 gou1||eat as dim sum|dim sum restaurant|pan-fried, square, savoury|dimsum
@@ -15,7 +15,7 @@ mooncake|food|mooncake|月餅|jyut6 beng2|🥮|eat at Mid-Autumn Festival|festiv
 ricedumpling|food|sticky rice dumpling|糭|zung2||eat at Dragon Boat Festival|festival, home|wrapped in leaves, sticky|festival
 tangyuan|food|glutinous rice ball|湯圓|tong1 jyun2||eat at festivals|home, restaurant|round, chewy, sweet filling|festival
 redbeansoup|food|red bean soup|紅豆沙|hung4 dau6 saa1||eat as dessert|home, dessert shop|sweet, warm, thick|dessert
-eggwaffle|food|egg waffle|雞蛋仔|gai1 daan2 zai2||eat as a street snack|street stall|round bubbles, sweet, golden|snack
+eggwaffle|food|egg waffle|雞蛋仔|gai1 daan6 zai2||eat as a street snack|street stall|round bubbles, sweet, golden|snack
 fishball|food|fish ball|魚蛋|jyu4 daan2||eat as a street snack|street stall, noodle shop|round, chewy, curry sauce|snack
 saltedegg|food|salted egg|鹹蛋|haam4 daan2||eat with congee|kitchen|salty, yolk is orange|preserved
 centuryegg|food|century egg|皮蛋|pei4 daan2||eat with congee|kitchen|dark, jelly-like, strong smell|preserved
@@ -52,21 +52,21 @@ mop|household|mop|地拖|dei6 to1||clean the floor|home|long handle, wet, cloth 
 dustpan|household|dustpan|畚箕|ban2 gei1||collect dust|home|flat, plastic, with broom|cleaning
 washingpowder|household|washing powder|洗衣粉|sai2 ji1 fan2||wash clothes|laundry, washing machine|white, powder, smells fresh|cleaning
 hanger|household|coat hanger|衣架|ji1 gaa2||hang clothes|wardrobe, balcony|thin, curved, plastic or wire|furniture
-curtain|household|curtain|窗簾|coeng1 lim4||cover the window|living room, bedroom|cloth, hangs, opens and closes|furniture
+curtain|household|curtain|窗簾|coeng1 lim2||cover the window|living room, bedroom|cloth, hangs, opens and closes|furniture
 carpet|household|carpet|地氈|dei6 zin1||cover the floor|living room|soft, thick, on the floor|furniture
 stool|household|stool|凳|dang3||sit on|kitchen, bathroom|small, low, no back|furniture
 bookshelf|household|bookshelf|書架|syu1 gaa2||keep books|living room, study|wooden, tall, has shelves|furniture
 drawer|household|drawer|櫃桶|gwai6 tung2||keep small things|bedroom, kitchen|slides out, has a handle|furniture
-lightbulb|household|light bulb|燈泡|dang1 paau1|💡|give light|ceiling, lamp|glass, round, bright|electrical
-plug|household|plug|插頭|caap3 tau4|🔌|connect to electricity|wall, cable|metal pins, plastic|electrical
+lightbulb|household|light bulb|燈膽|dang1 daam2|💡|give light|ceiling, lamp|glass, round, bright|electrical
+plug|household|plug|插蘇|caap3 sou1|🔌|connect to electricity|wall, cable|metal pins, plastic|electrical
 matches|household|matches|火柴|fo2 caai4||light a fire|kitchen, temple|small sticks, red tip|tool
 lighter|household|lighter|火機|fo2 gei1||light a fire|pocket, kitchen|small, flame, metal or plastic|tool
 hammer|household|hammer|鎚仔|ceoi4 zai2|🔨|hit nails|toolbox|heavy, metal head, wooden handle|tool
 screwdriver|household|screwdriver|螺絲批|lo4 si1 pai1|🪛|turn screws|toolbox|long, metal tip, handle|tool
 nail|household|nail|釘|deng1||hold wood together|toolbox, wall|sharp, thin, metal|tool
-rope|household|rope|繩|sing4||tie things|toolbox, balcony|long, thick, flexible|tool
+rope|household|rope|繩|sing2||tie things|toolbox, balcony|long, thick, flexible|tool
 thread|household|thread|線|sin3||sew|sewing box|thin, long, coloured|sewing
-teapot|kitchen|teapot|茶壺|caa4 wu2||make tea|kitchen, table|round, spout, lid|kitchenware
+teapot|kitchen|teapot|茶壺|caa4 wu2|🫖|make tea|kitchen, table|round, spout, lid|kitchenware
 spatula|kitchen|spatula|鑊鏟|wok6 caan2||stir food in a wok|kitchen|flat, metal, long handle|kitchenware
 toothpick|kitchen|toothpick|牙籤|ngaa4 cim1||clean between teeth|restaurant table|thin, wooden, small|kitchenware
 hairdryer|household|hairdryer|風筒|fung1 tung2||dry hair|bathroom, bedroom|hot air, noisy, electric|bathroom
@@ -75,8 +75,8 @@ toiletpaper|household|toilet paper|廁紙|ci3 zi2||wipe after using the toilet|b
 nappy|household|nappy|尿片|niu6 pin2||keep a baby or patient dry|bedroom, bathroom|white, absorbent, soft|bathroom
 bedpan|household|bedpan|便盆|bin6 pun4||toilet use in bed|bedroom, hospital|plastic, shallow|bathroom
 mask|health|face mask|口罩|hau2 zaau3|😷|cover nose and mouth|face, pocket|blue or white, thin, cloth|protection
-ruler|household|ruler|尺|ce3|📏|measure length|desk, school|straight, plastic, numbers|stationery
-eraser|household|eraser|擦膠|caat3 gaau1||rub out pencil|desk, pencil case|small, white, rubber|stationery
+ruler|household|ruler|間尺|gaan3 cek3|📏|measure length|desk, school|straight, plastic, numbers|stationery
+eraser|household|eraser|膠擦|gaau1 caat2||rub out pencil|desk, pencil case|small, white, rubber|stationery
 stapler|household|stapler|釘書機|deng1 syu1 gei1||join papers|office, desk|metal, presses down|stationery
 sellotape|household|sticky tape|透明膠紙|tau3 ming4 gaau1 zi2||stick paper|desk, office|clear, sticky, roll|stationery
 glue|household|glue|膠水|gaau1 seoi2||stick things together|desk, school|sticky, liquid|stationery
@@ -91,18 +91,18 @@ suit|clothes|suit|西裝|sai1 zong1||wear for formal events|wardrobe, office|sma
 tie|clothes|tie|領呔|leng5 taai1||wear with a shirt|neck, wardrobe|long, silk, knotted|clothing
 vest|clothes|vest|背心|bui3 sam1||wear under a shirt|wardrobe|sleeveless, thin, cotton|clothing
 underwear|clothes|underpants|內褲|noi6 fu3||wear under trousers|wardrobe|small, cotton, soft|clothing
-jumper|clothes|jumper|冷衫|laang5 saam1||keep warm|wardrobe|wool, warm, long sleeves|clothing
+jumper|clothes|jumper|冷衫|laang1 saam1||keep warm|wardrobe|wool, warm, long sleeves|clothing
 raincoat|clothes|raincoat|雨褸|jyu5 lau1||keep dry in rain|hall, rainy street|waterproof, with hood|clothing
 sandals|clothes|sandals|涼鞋|loeng4 haai4|🩴|wear in summer|feet, doorway|open, light, straps|footwear
 boots|clothes|boots|靴|hoe1|🥾|keep feet dry and warm|feet, doorway|tall, leather or rubber|footwear
-qipao|clothes|cheongsam|旗袍|kei4 pou4||wear for special days|wardrobe, wedding|tight, silk, high collar|clothing
-apron|clothes|apron|圍裙|wai4 kwan4||keep clothes clean|kitchen|cloth, tied at the back|clothing
+qipao|clothes|cheongsam|旗袍|kei4 pou2||wear for special days|wardrobe, wedding|tight, silk, high collar|clothing
+apron|clothes|apron|圍裙|wai4 kwan2||keep clothes clean|kitchen|cloth, tied at the back|clothing
 handkerchief|clothes|handkerchief|手巾仔|sau2 gan1 zai2||wipe face or hands|pocket|small, cloth, square|accessory
 sunglasses|clothes|sunglasses|太陽眼鏡|taai3 joeng4 ngaan5 geng2|🕶️|protect eyes from sun|face, outdoors|dark lenses, frame|accessory
 jadebracelet|clothes|jade bracelet|玉鐲|juk6 zuk6||wear as jewellery|wrist|green, smooth, round, cool|accessory
 dentures|health|dentures|假牙|gaa2 ngaa4||help chew food|mouth, cup at night|false teeth, pink and white|aid
 hearingaid|health|hearing aid|助聽器|zo6 ting1 hei3||help hearing|ear|small, beige, battery|aid
-elbow|body|elbow|手踭|sau2 zang1||bend the arm|middle of the arm|joint, bony|limb
+elbow|body|elbow|手踭|sau2 zaang1||bend the arm|middle of the arm|joint, bony|limb
 wrist|body|wrist|手腕|sau2 wun2||turn the hand|between hand and arm|joint, wears a watch|limb
 ankle|body|ankle|腳眼|goek3 ngaan5||turn the foot|between foot and leg|joint, bony|limb
 fingernail|body|fingernail|指甲|zi2 gaap3||protect finger tips|end of finger|hard, grows, can be cut|body part
@@ -126,38 +126,38 @@ chinesemedicine|health|Chinese herbal medicine|中藥|zung1 joek6||treat illness
 ambulance|transport|ambulance|救護車|gau3 wu6 ce1|🚑|take people to hospital|street, hospital|white, loud siren, flashing light|vehicle
 uncle|people|father's younger brother|叔叔|suk1 suk1||be a relative|family|male, a relative|relative
 maternalaunt|people|mother's sister|姨媽|ji4 maa1||be a relative|family|female, a relative|relative
-maternaluncle|people|mother's brother|舅父|gau5 fu6||be a relative|family|male, a relative|relative
+maternaluncle|people|mother's brother|舅父|kau5 fu2||be a relative|family|male, a relative|relative
 cousin|people|cousin|表親|biu2 can1||be a relative|family gathering|same generation, a relative|relative
 grandson|people|grandson|孫仔|syun1 zai2||be a grandchild|family|young, male|relative
 granddaughter|people|granddaughter|孫女|syun1 neoi2||be a grandchild|family|young, female|relative
 daughterinlaw|people|daughter-in-law|新抱|san1 pou5||be married to a son|family|female, in-law|relative
 soninlaw|people|son-in-law|女婿|neoi5 sai3||be married to a daughter|family|male, in-law|relative
-motherinlaw|people|mother-in-law|家婆|gaa1 po4||be a spouse's mother|family|female, in-law|relative
-fatherinlaw|people|father-in-law|外父|ngoi6 fu2||be a wife's father|family|male, in-law|relative
+motherinlaw|people|mother-in-law (husband's mother)|家婆|gaa1 po4||be a husband's mother|family|female, in-law|relative
+fatherinlaw|people|father-in-law (husband's father)|家公|gaa1 gung1||be a husband's father|family|male, in-law|relative
 nephew|people|nephew|姪仔|zat6 zai2||be a sibling's son|family|young, male|relative
 niece|people|niece|姪女|zat6 neoi2||be a sibling's daughter|family|young, female|relative
 neighbour|people|neighbour|鄰居|leon4 geoi1||live next door|next door, lift|friendly, nearby|community
 waiter|people|waiter|侍應|si6 jing3||serve food|restaurant|wears uniform, carries plates|worker
 hairdresser|people|hairdresser|髮型師|faat3 jing4 si1||cut hair|hair salon|has scissors, styles hair|worker
 securityguard|people|security guard|保安|bou2 on1||guard a building|building entrance|uniform, watches|worker
-cleaner|people|cleaner|清潔工人|cing1 gip3 gung1 jan4||clean buildings|streets, buildings|uniform, broom|worker
-carer|people|carer|看護|hon3 wu6||look after patients|home, hospital|kind, helps with daily tasks|worker
+cleaner|people|cleaner|清潔工人|cing1 git3 gung1 jan4||clean buildings|streets, buildings|uniform, broom|worker
+carer|people|carer|看護|hon1 wu6||look after patients|home, hospital|kind, helps with daily tasks|worker
 physio|people|physiotherapist|物理治療師|mat6 lei5 zi6 liu4 si1||help body movement|hospital, clinic|exercises, hands-on help|worker
 farmer|people|farmer|農夫|nung4 fu1||grow food|farm, field|outdoors, strong|worker
-fireman|people|fireman|消防員|siu1 fong4 jyun4||put out fires|fire station|helmet, hose, brave|worker
+fireman|people|firefighter|消防員|siu1 fong4 jyun4||put out fires|fire station|helmet, hose, brave|worker
 postman|people|postman|郵差|jau4 caai1||deliver letters|street, post office|uniform, bag|worker
-tailor|people|tailor|裁縫|coi4 fung4||make and mend clothes|tailor shop|needle, tape measure|worker
+tailor|people|tailor|裁縫|coi4 fung2||make and mend clothes|tailor shop|needle, tape measure|worker
 monk|people|monk|和尚|wo4 soeng2||pray and teach|temple|bald, robe|worker
 boss|people|boss|老闆|lou5 baan2||run a business|office, shop|in charge|worker
 student|people|student|學生|hok6 saang1||learn|school|young, wears a uniform|school
 clinic|place|clinic|診所|can2 so2||see the doctor|street, estate|small, waiting room, doctor|health
 pharmacy|place|pharmacy|藥房|joek6 fong2||buy medicine|street, mall|shelves of medicine, white|health
 postoffice|place|post office|郵局|jau4 guk2||send letters and parcels|street|red sign, queue, stamps|service
-temple|place|temple|廟|miu6||pray|hillside, street|incense, red, quiet|religion
+temple|place|temple|廟|miu2||pray|hillside, street|incense, red, quiet|religion
 pier|place|ferry pier|碼頭|maa5 tau4||catch the ferry|harbour|by the sea, boats, gangway|transport
 library|place|library|圖書館|tou4 syu1 gun2||borrow books|district centre|quiet, shelves of books|public
 cinema|place|cinema|戲院|hei3 jyun2||watch films|mall|dark, big screen, seats|leisure
-teahouse|place|tea restaurant|茶餐廳|caa4 caan1 teng1||eat and drink cheaply|street|busy, milk tea, fast|food
+teahouse|place|cha chaan teng (HK café)|茶餐廳|caa4 caan1 teng1||eat and drink cheaply|street|busy, milk tea, fast|food
 bakery|place|bakery|麵包舖|min6 baau1 pou2||buy bread and cakes|street, mall|smells good, warm|food
 busstop|place|bus stop|巴士站|baa1 si2 zaam6||wait for the bus|roadside|sign, shelter, queue|transport
 station|place|station|車站|ce1 zaam6||catch trains|city|platform, busy|transport
@@ -170,7 +170,7 @@ seniorcentre|place|elderly centre|長者中心|zoeng2 ze2 zung1 sam1||meet frien
 mall|place|shopping mall|商場|soeng1 coeng4||shop|city|big, many shops, air-conditioned|shopping
 playground|place|playground|遊樂場|jau4 lok6 coeng4||play|park, estate|slides, swings, children|leisure
 ward|place|hospital ward|病房|beng6 fong2||stay in hospital|hospital|beds, curtains, nurses|health
-minibus|transport|minibus|小巴|siu2 baa1|🚐|carry up to 16 people|street|small, green or red roof|vehicle
+minibus|transport|minibus|小巴|siu2 baa1||carry up to 16 people|street|small, green or red roof|vehicle
 tram|transport|tram|電車|din6 ce1|🚋|ride along the island|Hong Kong Island streets|slow, double-decker, ding-ding|vehicle
 ferry|transport|ferry|渡輪|dou6 leon4|⛴️|cross the harbour|harbour|big boat, slow, sea|vehicle
 motorbike|transport|motorbike|電單車|din6 daan1 ce1|🏍️|ride fast|road|two wheels, loud|vehicle
@@ -193,15 +193,15 @@ lotus|nature|lotus|蓮花|lin4 faa1|🪷|grow on ponds|pond, temple|pink, floati
 crow|animal|crow|烏鴉|wu1 aa1||fly and call|street, tree|black, loud|bird
 parrot|animal|parrot|鸚鵡|jing1 mou5|🦜|copy sounds|cage, tropics|colourful, talks|bird
 goldfish|animal|goldfish|金魚|gam1 jyu2||swim in a bowl|fish tank|orange, small|fish
-cockroach|animal|cockroach|曱甴|gaat3 zaat6|🪳|run in the dark|kitchen, drain|brown, fast, pest|insect
+cockroach|animal|cockroach|曱甴|gaat6 zaat2|🪳|run in the dark|kitchen, drain|brown, fast, pest|insect
 mosquito|animal|mosquito|蚊|man1|🦟|bite people|summer, outdoors|small, buzzing, itchy bite|insect
 bear|animal|bear|熊|hung4|🐻|live in forests|forest, zoo|big, furry, strong|mammal
 deer|animal|deer|鹿|luk6|🦌|run in forests|forest|antlers, brown, fast|mammal
-giraffe|animal|giraffe|長頸鹿|coeng4 geng2 luk6|🦒|eat leaves from tall trees|zoo, Africa|very tall neck, spotted|mammal
+giraffe|animal|giraffe|長頸鹿|coeng4 geng2 luk2|🦒|eat leaves from tall trees|zoo, Africa|very tall neck, spotted|mammal
 dolphin|animal|dolphin|海豚|hoi2 tyun4|🐬|swim and jump|sea|grey, clever, smooth|mammal
-mahjong|hobby|mahjong|麻雀|maa4 zoek3|🀄|play with friends|table, mahjong parlour|tiles, noisy, four players|game
-playingcards|hobby|playing cards|紙牌|zi2 paai2|🃏|play games|table|52 cards, shuffled|game
-chess|hobby|Chinese chess|象棋|zoeng6 kei4|♟️|play a game for two|park, table|round pieces, board|game
+mahjong|hobby|mahjong|麻雀|maa4 zoek2|🀄|play with friends|table, mahjong parlour|tiles, noisy, four players|game
+playingcards|hobby|playing cards|啤牌|pe1 paai2|🃏|play games|table|52 cards, shuffled|game
+chess|hobby|Chinese chess|象棋|zoeng6 kei2|♟️|play a game for two|park, table|round pieces, board|game
 dice|hobby|dice|骰仔|sik1 zai2|🎲|roll in games|table|small, cube, dots|game
 jigsaw|hobby|jigsaw|拼圖|ping3 tou4|🧩|put together a picture|table|many pieces, picture|game
 kite|hobby|kite|風箏|fung1 zang1|🪁|fly in the wind|park, hillside|paper, string, windy|toy
@@ -211,7 +211,7 @@ drum|hobby|drum|鼓|gu2|🥁|beat a rhythm|music room, festival|round, loud|musi
 headphones|hobby|headphones|耳筒|ji5 tung2|🎧|listen to music privately|ears|two cups, a band, wire|music
 fishingrod|hobby|fishing rod|魚竿|jyu4 gon1|🎣|catch fish|pier, river|long, thin, line|sport
 badminton|hobby|badminton racket|羽毛球拍|jyu5 mou4 kau4 paak3|🏸|play badminton|sports hall|light, strings, feathers|sport
-brush|hobby|calligraphy brush|毛筆|mou4 bat1|🖌️|write calligraphy|study, desk|soft hairs, ink|art
+brush|hobby|calligraphy brush|毛筆|mou4 bat1||write calligraphy|study, desk|soft hairs, ink|art
 football|hobby|football|足球|zuk1 kau4|⚽|play football|pitch|round, black and white|sport
 pingpong|hobby|table tennis|乒乓球|bing1 bam1 kau4|🏓|play table tennis|sports hall|small, white, bats|sport
 film|hobby|film|電影|din6 jing2|🎬|watch for fun|cinema, TV|moving pictures, story|entertainment
@@ -225,9 +225,9 @@ trolley|money|shopping trolley|手推車|sau2 teoi1 ce1|🛒|carry shopping|supe
 atm|money|cash machine|櫃員機|gwai6 jyun4 gei1|🏧|take out money|bank, street|screen, buttons, card slot|money
 scales|money|scales|秤|cing3|⚖️|weigh goods|market, kitchen|numbers, balance|shopping
 morning|time|morning|朝早|ziu1 zou2|🌅|||part of the day|time
-noon|time|noon|中午|zung1 ng5||||part of the day|time
+noon|time|noon|晏晝|aan3 zau3||||part of the day|time
 afternoon|time|afternoon|下晝|haa6 zau3||||part of the day|time
-evening|time|evening|晚黑|maan5 hak1|🌆|||part of the day|time
+evening|time|evening|黃昏|wong4 fan1|🌆|||part of the day|time
 night|time|night|夜晚|je6 maan5|🌙|||part of the day|time
 today|time|today|今日|gam1 jat6||||this day|time
 tomorrow|time|tomorrow|聽日|ting1 jat6||||next day|time

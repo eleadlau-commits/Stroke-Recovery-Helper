@@ -40,18 +40,18 @@ plate|kitchen|plate|碟|dip6||🍽️|||
 cup|kitchen|cup|杯|bui1||🥤|用嚟飲嘢|used for drinking|
 kettle|kitchen|kettle|水煲|seoi2 bou1||🫖|用嚟煲水|used for boiling water|
 pot|kitchen|pot|煲|bou1||🍲|||
-fridge|kitchen|fridge|雪櫃|syut3 gwai6|冰箱|🧊|用嚟雪嘢食|keeps food cold|
+fridge|kitchen|fridge|雪櫃|syut3 gwai6||🧊|用嚟雪嘢食|keeps food cold|
 scissors|household|scissors|剪刀|zin2 dou1||✂️|用嚟剪嘢|used for cutting paper|
 bed|household|bed|床|cong4||🛏️|用嚟瞓覺|used for sleeping|
 chair|household|chair|椅|ji2||🪑|用嚟坐|used for sitting|
 door|household|door|門|mun4||🚪|||
 window|household|window|窗|coeng1||🪟|||
 key|household|key|鎖匙|so2 si4||🔑|用嚟開門|used for opening a door|
-phone|household|phone|電話|din6 waa2||📱|用嚟打電話|used for calling|
-tv|household|TV|電視|din6 si6||📺|用嚟睇電視|used for watching shows|
+phone|household|phone|電話|din6 waa2||📱|用嚟搵人傾偈|used for calling|
+tv|household|TV|電視|din6 si6||📺|用嚟睇新聞同劇集|used for watching shows|
 clock|household|clock|鐘|zung1||🕐|用嚟睇時間|tells the time|
 lamp|household|lamp|燈|dang1||💡|||
-toothbrush|household|toothbrush|牙刷|ngaa4 caat3||🪥|用嚟刷牙|used for cleaning teeth|
+toothbrush|household|toothbrush|牙刷|ngaa4 caat2||🪥|用嚟刷牙|used for cleaning teeth|
 soap|household|soap|番梘|faan1 gaan2||🧼|用嚟洗手|used for washing hands|
 toilet|household|toilet|廁所|ci3 so2||🚽|||
 umbrella|household|umbrella|遮|ze1||☂️|用嚟擋雨|used for rain|
@@ -92,13 +92,13 @@ tooth|body|tooth|牙|ngaa4||🦷|||
 heart|body|heart|心|sam1||❤️|||
 mother|people|mum|媽媽|maa1 maa1||👩|||
 father|people|dad|爸爸|baa1 baa1||👨|||
-baby|people|baby|BB|bi1 bi1||👶|||
+baby|people|baby|BB|bi4 bi1||👶|||
 doctor|people|doctor|醫生|ji1 sang1||🧑‍⚕️|||
 grandmother|people|grandma|婆婆|po4 po2||👵|||
 grandfather|people|grandpa|公公|gung1 gung1||👴|||
 dog|animal|dog|狗|gau2||🐕|||
 cat|animal|cat|貓|maau1||🐈|||
-bird|animal|bird|鳥|niu5||🐦|||
+bird|animal|bird|雀仔|zoek3 zai2||🐦|||
 fish|animal|fish|魚|jyu4||🐟|||
 horse|animal|horse|馬|maa5||🐎|||
 cow|animal|cow|牛|ngau4||🐄|||
@@ -116,7 +116,7 @@ bicycle|transport|bicycle|單車|daan1 ce1||🚲|||
 taxi|transport|taxi|的士|dik1 si2||🚕|||1
 plane|transport|plane|飛機|fei1 gei1||✈️|||
 boat|transport|boat|船|syun4||🚢|||
-mtr|transport|underground|地鐵|dei6 tit3||🚇|||
+mtr|transport|MTR|地鐵|dei6 tit3||🚇|||
 house|place|house|屋|uk1||🏠|||
 hospital|place|hospital|醫院|ji1 jyun2||🏥|||
 shop|place|shop|舖頭|pou3 tau2||🏪|||
