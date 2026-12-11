@@ -52,7 +52,7 @@ key|key|鎖匙|so2 si4|n|1|51|P|1|artifact|72|1
 phone|phone|電話|din6 waa2|n|1|53|P|1|artifact|57|1
 tv|tv|電視|din6 si6|n|1|52|P|1|communication|1|1
 clock|clock|鐘|zung1|n|3|44|P|1|artifact|45|1
-lamp|light|燈|dang1|n|1|53|P|1|phenomenon|84|1
+lamp|lamp|燈|dang1|n|1|53|P|1|phenomenon|84|1
 toothbrush|toothbrush|牙刷|ngaa4 caat3|n|5|34|P|1|artifact|5|1
 soap|soap|番梘|faan1 gaan2|n|3|42|P|1|artifact|60|1
 toilet|toilet|廁所|ci3 so2|n|3|43|P|1|artifact|5|1
@@ -596,7 +596,7 @@ text|text|發短訊|faat3 dyun2 seon3|v|1|50|P|1|communication|23|0
 plug_in|plug in|插電|caap3 din6|v|3|41|P|1|verb|43|0
 turn_on|turn on|開燈|hoi1 dang1|v|1|53|P|1|verb|77|0
 turn_off|turn off|熄燈|sik1 dang1|v|1|52|P|1|verb|77|0
-lock|lock|鎖門|so2 mun4|v|2|45|P|1|verb|77|0
+lock|lock|鎖|so2|v|2|45|P|1|verb|77|0
 unlock|unlock|開鎖|hoi1 so2|v|4|39|P|1|verb|88|0
 wait|wait|等|dang2|v|1|54|P|1|verb|46|0
 bend|bend|彎腰|waan1 jiu1|v|3|41|P|1|verb|77|0
@@ -2190,7 +2190,7 @@ w_hook|hook|鈎子|ngau1 zi2|n|3|44|W|0|artifact|52|0
 w_hunter|hunter|獵人|lip6 jan4|n|3|44|W|0|person|69|0
 w_introduce|introduce|介紹|gaai3 siu6|v|3|44|S|0|verb|89|0
 w_legacy|legacy|遺產|wai4 caan2|n|3|44|W|0|possession|26|0
-w_log|log|圓木|jyun4 muk6|n|3|44|W|0|substance|76|0
+w_log|log|木頭|muk6 tau4|n|3|44|W|0|substance|76|0
 w_merely|merely|只不過|zi2 bat1 gwo3|r|3|44|S|0|verb|43|0
 w_monitor|monitor|顯示器|hin2 si6 hei3|n|3|44|W|0|artifact|1|0
 w_regret|regret|遺憾|wai4 ham6|n|3|44|s|0|feeling|50|0

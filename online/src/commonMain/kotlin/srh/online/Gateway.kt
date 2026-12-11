@@ -2,7 +2,7 @@ package srh.online
 
 /** Everything that can leave the phone, with the plain-language statement the carer sees before switching it on. */
 enum class Feature(val id: String, val title: String, val leaves: String, val defaultModel: Model) {
-    CONVERSATION("conversation", "Conversation and role-play", "Everything the person says or types in the conversation, and the partner's replies, is sent to Anthropic's Claude. Names in the profile, phone numbers, e-mails and addresses are filtered out first, but a relative's name typed in a sentence can get through. Photos and voice recordings are never sent.", Model.SONNET),
+    CONVERSATION("conversation", "Conversation and role-play", "Everything the person says or types in the conversation, and the partner's replies, is sent to Anthropic's Claude. Names in the profile, phone numbers, e-mails and addresses are filtered out first, but a relative's name typed in a sentence can get through. Photos and voice recordings are never sent to Claude.", Model.SONNET),
     DESCRIBE("describe", "Picture description scored on meaning", "The name of the picture (for example \"apple\") and what the person said about it. The picture itself is not sent.", Model.HAIKU),
     JUDGE("judge", "Second opinion on unclear answers", "The target word and the answer the phone heard or the carer typed, only when the offline check cannot decide. It only adds a note; the offline result stays.", Model.HAIKU),
     GENERATE("generate", "Fresh sentences and questions", "The person's level, interests the carer typed, and a few practised words. Nothing the person said. Every item waits for carer approval.", Model.SONNET),

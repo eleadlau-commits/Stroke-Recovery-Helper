@@ -54,7 +54,7 @@ key|household|key|鎖匙|so2 si4||🔑|用嚟開門|used for opening a door||K I
 phone|household|phone|電話|din6 waa2||📱|用嚟打電話|used for calling||F OW N
 tv|household|TV|電視|din6 si6||📺|用嚟睇電視|used for watching shows||T IY V IY
 clock|household|clock|鐘|zung1||🕐|用嚟睇時間|tells the time||K L AA K
-lamp|household|light|燈|dang1||💡||||L AY T
+lamp|household|lamp|燈|dang1||💡||||L AE M P
 toothbrush|household|toothbrush|牙刷|ngaa4 caat3||🪥|用嚟刷牙|used for cleaning teeth||T UW TH B R AH SH
 soap|household|soap|番梘|faan1 gaan2||🧼|用嚟洗手|used for washing hands||S OW P
 toilet|household|toilet|廁所|ci3 so2||🚽||||T OY L AH T

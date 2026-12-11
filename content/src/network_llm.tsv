@@ -5318,7 +5318,7 @@ unlock|密碼|password|goes_with|5
 unlock|手機|mobile phone|action_object|4
 unlock|指紋|fingerprint|goes_with|3
 unlock|鎖匙|key|goes_with|9
-unlock|鎖門|lock|opposite|8
+unlock|鎖|lock|opposite|8
 unlock|門|door|action_object|7
 unlock|開門|open door|sequence|5
 vacuum|吸塵|vacuum|function|8

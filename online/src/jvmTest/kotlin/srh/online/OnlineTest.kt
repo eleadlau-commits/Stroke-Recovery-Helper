@@ -1,6 +1,7 @@
 package srh.online
 
 import srh.core.*
+import srh.speech.FakeSpeechScorer
 import kotlin.test.*
 
 class OnlineTest {
@@ -127,5 +128,43 @@ class OnlineTest {
         val tampered = file.copyOf().also { it[it.size - 3] = (it[it.size - 3].toInt() xor 1).toByte() }
         assertFailsWith<WrongPassphrase> { SyncCrypto.decrypt("correct horse", tampered.inputStream()) }
         assertFailsWith<IllegalArgumentException> { SyncCrypto.encrypt("1234", plain, java.io.ByteArrayOutputStream()) }
+    }
+}
+
+class AzureTest {
+    private class Fake(val reply: HttpReply?) : BinaryTransport {
+        var url = ""; var headers = emptyMap<String, String>(); var size = 0
+        override fun post(url: String, headers: Map<String, String>, body: ByteArray, timeoutMs: Int): HttpReply { this.url = url; this.headers = headers; size = body.size; return reply ?: throw NoConnection("x") }
+    }
+    private val ok = """{"RecognitionStatus":"Success","DisplayText":"蘋果。","NBest":[{"Confidence":0.91,"Lexical":"蘋果","Display":"蘋果。"},{"Confidence":0.4,"Display":"頻果"}]}"""
+    private val pcm = ShortArray(24_000)
+
+    @Test fun parses_cantonese_and_builds_request() {
+        val f = Fake(HttpReply(200, ok)); var secs = 0
+        val h = AzureScorer(f, AzureCreds("K", " EastAsia "), used = { s, _ -> secs = s }).recognise(pcm, Lang.YUE, emptyList())
+        assertEquals("蘋果。", h.text); assertEquals(0.91, h.confidence); assertEquals(listOf("蘋果。"), h.nBest)
+        assertTrue(f.url.startsWith("https://eastasia.stt.speech.microsoft.com/")); assertTrue("language=zh-HK" in f.url)
+        assertEquals("K", f.headers["Ocp-Apim-Subscription-Key"]); assertEquals(44 + 48_000, f.size); assertEquals(2, secs)
+        assertTrue("language=en-GB" in AzureScorer.url(AzureCreds("K", "eastasia"), Lang.EN))
+    }
+
+    @Test fun no_match_is_empty_text_and_bad_region_refused() {
+        val h = AzureScorer(Fake(HttpReply(200, """{"RecognitionStatus":"NoMatch"}""")), AzureCreds("K", "eastasia")).recognise(pcm, Lang.EN, emptyList())
+        assertEquals("", h.text)
+        val f = Fake(HttpReply(200, ok))
+        assertFailsWith<AzureUnavailable> { AzureScorer(f, AzureCreds("K", "evil.com/x#")).recognise(pcm, Lang.EN, emptyList()) }
+        assertEquals("", f.url)
+    }
+
+    @Test fun errors_and_budget_become_fallback() {
+        for (code in listOf(401, 429, 500)) assertFailsWith<AzureUnavailable> { AzureScorer(Fake(HttpReply(code, "")), AzureCreds("K", "eastasia")).recognise(pcm, Lang.YUE, emptyList()) }
+        assertFailsWith<AzureUnavailable> { AzureScorer(Fake(null), AzureCreds("K", "eastasia")).recognise(pcm, Lang.YUE, emptyList()) }
+        val f = Fake(HttpReply(200, ok))
+        assertFailsWith<AzureUnavailable> { AzureScorer(f, AzureCreds("K", "eastasia"), allowed = { false }).recognise(pcm, Lang.YUE, emptyList()) }
+        assertEquals("", f.url)
+        val off = FakeSpeechScorer("offline word"); var why = ""
+        val fb = FallbackScorer({ AzureScorer(Fake(null), AzureCreds("K", "eastasia")) }, { off }, { why = it })
+        assertEquals("offline word", fb.recognise(pcm, Lang.EN, emptyList()).text); assertEquals("No connection.", why)
+        assertFailsWith<AzureUnavailable> { FallbackScorer({ null }, { null }).recognise(pcm, Lang.EN, emptyList()) }
     }
 }

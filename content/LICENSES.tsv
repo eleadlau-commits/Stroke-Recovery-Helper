@@ -1826,7 +1826,7 @@ turn_on|audio/turn_on.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3
 turn_on|audio/turn_on.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
 turn_off|audio/turn_off.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
 turn_off|audio/turn_off.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
-lock|audio/lock.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+lock|audio/lock.yue.m4a|espeak-ng 1.51 offline synthesis (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
 lock|audio/lock.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
 unlock|audio/unlock.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
 unlock|audio/unlock.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated

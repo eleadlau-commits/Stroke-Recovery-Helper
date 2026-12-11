@@ -50,7 +50,7 @@ key|household|key|鎖匙|so2 si4||🔑|用嚟開門|used for opening a door||1|1
 phone|household|phone|電話|din6 waa2||📱|用嚟打電話|used for calling||1|77|camera,clock,computer,fan|img/phone.jpg|see LICENSES.tsv
 tv|household|TV|電視|din6 si6||📺|用嚟睇電視|used for watching shows||1|94|camera,clock,computer,fan|img/tv.jpg|see LICENSES.tsv
 clock|household|clock|鐘|zung1||🕐|用嚟睇時間|tells the time||1|349|camera,computer,fan,lamp|img/clock.jpg|see LICENSES.tsv
-lamp|household|light|燈|dang1||💡||||1|72|camera,clock,computer,fan|img/lamp.jpg|CC BY-SA 4.0 (OpenMoji)
+lamp|household|lamp|燈|dang1||💡||||1|72|camera,clock,computer,fan|img/lamp.jpg|CC BY-SA 4.0 (OpenMoji)
 toothbrush|household|toothbrush|牙刷|ngaa4 caat3||🪥|用嚟刷牙|used for cleaning teeth||2|648|bathtub,bedpan,comb,hairdryer|img/toothbrush.jpg|see LICENSES.tsv
 soap|household|soap|番梘|faan1 gaan2||🧼|用嚟洗手|used for washing hands||2|426|bathtub,bedpan,comb,hairdryer|img/soap.jpg|see LICENSES.tsv
 toilet|household|toilet|廁所|ci3 so2||🚽||||1|388|bathtub,bedpan,comb,hairdryer|img/toilet.jpg|see LICENSES.tsv
@@ -594,7 +594,7 @@ text|action|text|發短訊|faat3 dyun2 seon3||💬||||3|154|answer,ask,call,coun
 plug_in|action|plug in|插電|caap3 din6||🔌||||2|440|bake,boil,chop,cut|img/plug_in.jpg|CC BY-SA 4.0 (OpenMoji)
 turn_on|action|turn on|開燈|hoi1 dang1||💡||||2|76|bake,boil,chop,cut|img/turn_on.jpg|CC BY-SA 4.0 (OpenMoji)
 turn_off|action|turn off|熄燈|sik1 dang1||||||2|91|bake,boil,chop,cut|img/turn_off.jpg|see LICENSES.tsv
-lock|action|lock|鎖門|so2 mun4||🔒||||2|317|bake,boil,chop,cut|img/lock.jpg|CC BY-SA 4.0 (OpenMoji)
+lock|action|lock|鎖|so2||🔒||||2|317|bake,boil,chop,cut|img/lock.jpg|CC BY-SA 4.0 (OpenMoji)
 unlock|action|unlock|開鎖|hoi1 so2||🔓||||2|521|bake,boil,chop,cut|img/unlock.jpg|CC BY-SA 4.0 (OpenMoji)
 wait|action|wait|等|dang2||⏳||||2|66|buy,help,hug,kiss|img/wait.jpg|CC BY-SA 4.0 (OpenMoji)
 bend|action|bend|彎腰|waan1 jiu1||||||2|442|breathe,comb_hair,cough,get_dressed|img/bend.jpg|see LICENSES.tsv
