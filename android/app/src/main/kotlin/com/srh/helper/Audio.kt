@@ -9,7 +9,7 @@ import srh.core.Lang
 import java.io.File
 import java.util.Locale
 
-/** Plays a recorded voice if there is one, otherwise the phone's own text-to-speech if it has that language. Records short clips. */
+/** Plays a recorded voice if there is one, otherwise a natural voice (saved or fetched), otherwise the phone's own text-to-speech. Records short clips. */
 class Audio(private val ctx: Context) {
     private var player: MediaPlayer? = null
     private var tts: TextToSpeech? = null
@@ -21,24 +21,58 @@ class Audio(private val ctx: Context) {
     private fun locale(l: Lang) = if (l == Lang.YUE) Locale("zh", "HK") else Locale.UK
     fun ttsHas(l: Lang): Boolean = ttsReady && (tts?.isLanguageAvailable(locale(l)) ?: TextToSpeech.LANG_NOT_SUPPORTED) >= TextToSpeech.LANG_AVAILABLE
 
-    fun stop() { stopPlayer(); try { tts?.stop() } catch (_: Exception) {} }
+    /** Natural voices (Azure, cached on the phone). Set by Ctx; null means none. */
+    interface Natural {
+        fun cached(text: String, l: Lang): File?
+        fun canFetch(text: String): Boolean
+        fun fetch(text: String, l: Lang, timeoutMs: Int): File?
+    }
+    @Volatile var natural: Natural? = null
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    /** Bumped on every play or stop, so a voice that arrives late from the internet is dropped if something else was asked for meanwhile. */
+    @Volatile private var seq = 0L
 
-    fun play(file: File?, fallbackText: String?, l: Lang) {
-        stop()
-        if (file != null && file.exists() && file.length() > 0) {
-            try {
-                val p = MediaPlayer()
-                player = p
-                p.setDataSource(file.path); p.prepare()
-                p.setOnCompletionListener { try { it.release() } catch (_: Exception) {}; if (player === it) player = null }
-                p.start(); return
-            } catch (e: Exception) { stopPlayer() }
-        }
-        if (fallbackText != null && fallbackText.isNotBlank() && ttsHas(l)) {
+    fun stop() { seq++; stopPlayer(); try { tts?.stop() } catch (_: Exception) {} }
+
+    /** The phone's own text-to-speech, if it has this language. */
+    fun speakPhone(text: String?, l: Lang) {
+        if (text != null && text.isNotBlank() && ttsHas(l)) {
             val r = tts?.setLanguage(locale(l))
-            if (r != null && r >= TextToSpeech.LANG_AVAILABLE) tts?.speak(fallbackText, TextToSpeech.QUEUE_FLUSH, null, "u" + System.nanoTime())
+            if (r != null && r >= TextToSpeech.LANG_AVAILABLE) tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "u" + System.nanoTime())
         }
     }
+
+    /**
+     * Plays [file] if it exists (a recording). Otherwise speaks [fallbackText]: the saved natural voice first, then a natural voice fetched now
+     * (at most a few seconds' wait, saved for next time), then [otherwise] (by default the phone's own voice).
+     */
+    fun play(file: File?, fallbackText: String?, l: Lang, useNatural: Boolean = true, otherwise: (() -> Unit)? = null) {
+        stop()
+        if (file != null && file.exists() && file.length() > 0 && playFile(file)) return
+        val text = fallbackText?.takeIf { it.isNotBlank() } ?: return
+        val last = otherwise ?: { speakPhone(text, l) }
+        val n = natural
+        if (useNatural && n != null) {
+            n.cached(text, l)?.let { if (playFile(it)) return }
+            if (n.canFetch(text)) {
+                val token = seq
+                Thread {
+                    val f = runCatching { n.fetch(text, l, 5_000) }.getOrNull()
+                    main.post { if (token == seq) { if (f == null || !playFile(f)) last() } }
+                }.start()
+                return
+            }
+        }
+        last()
+    }
+
+    private fun playFile(file: File): Boolean = try {
+        val p = MediaPlayer()
+        player = p
+        p.setDataSource(file.path); p.prepare()
+        p.setOnCompletionListener { try { it.release() } catch (_: Exception) {}; if (player === it) player = null }
+        p.start(); true
+    } catch (e: Exception) { stopPlayer(); false }
     /** Play a voice bundled inside the app (assets). Returns false if it could not be played. */
     fun playAsset(path: String): Boolean {
         stop()

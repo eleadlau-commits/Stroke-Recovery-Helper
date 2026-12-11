@@ -52,6 +52,7 @@ import java.util.UUID
             }
         }
         AzureSection(c)
+        NaturalVoiceSection(c)
         SettingRow("☁️", "Use online features", if (cfg.enabled) "On" else "Off (nothing is sent)", trailing = { Switch(cfg.enabled, { update(cfg.copy(enabled = it)) }) })
         SectionHeader("Claude features: Anthropic API key")
         Column(Modifier.padding(horizontal = 16.dp)) {
@@ -342,5 +343,67 @@ private fun JhApproved(d: Draft) = OnlineHub.Approved(d.lang, d.kind.name, d.tex
             calls.take(8).forEach { (at, s, ok) -> Text("${java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale.getDefault()).format(java.util.Date(at))}  ${s} s  ${if (ok) "ok" else "not answered"}", fontSize = 12.sp) }
             TextButton(onClick = { hub.clearAzureCalls(); calls = emptyList() }) { Text("Clear this list") }
         }
+    }
+}
+
+/**
+ * Carer: natural voices from Azure neural text-to-speech, using the same Azure key as speech checking.
+ * Only written words and sentences are sent. Each sound is saved on the phone once and played offline from then on.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable private fun NaturalVoiceSection(c: Ctx) {
+    val hub = c.online
+    var on by remember { mutableStateOf(hub.ttsOn) }
+    var rate by remember { mutableIntStateOf(hub.ttsRate) }
+    var voices by remember { mutableStateOf(Lang.values().associateWith { hub.ttsVoice(it) }) }
+    var status by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var refresh by remember { mutableIntStateOf(0) }
+    val job = hub.voiceJob
+    val texts = remember(c.version) { c.voiceTexts() }
+    val plan = remember(refresh, voices, rate, job.running) { hub.voicePlan(texts) }
+    val used = remember(refresh, job.running) { hub.ttsCharsThisMonth() }
+    val mb = remember(refresh, job.running) { hub.voiceStorageBytes() / 1_000_000.0 }
+    val scope = rememberCoroutineScope()
+    SectionHeader("Natural voices: Microsoft Azure (text is sent, never voice)")
+    Column(Modifier.padding(horizontal = 16.dp)) {
+        Text("Replaces the robotic built-in voice with natural Hong Kong Cantonese and British English voices from your own Azure Speech resource (the same key as above). " +
+            "Only the written word or sentence is sent to Microsoft, never any recording or voice, and never the names in the profile or your own added words (record those in your own voice in My words). " +
+            "Each sound is saved on this phone and plays without internet from then on. Your own recordings always come first. " +
+            "When this is on, a word or sentence that has not been downloaded yet is fetched the first time it is played (if the phone is online), otherwise the phone's own voice is used.", fontSize = 13.sp)
+        if (!hub.hasAzureKey) { Text("Add the Azure key and region above first.", fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp)); return@Column }
+        SettingRow("🔊", "Use natural voices", if (on) "On: words are sent as text to Azure to make the voice" else "Off (nothing is sent)", trailing = { Switch(on, { on = it; hub.ttsOn = it; refresh++ }) })
+        for (l in Lang.values()) {
+            Text(if (l == Lang.YUE) "Cantonese voice" else "English voice", fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NeuralVoice.forLang(l).forEach { v -> FilterChip(voices[l] == v, { hub.setTtsVoice(v); voices = voices + (l to v); refresh++ }, { Text(v.label) }) }
+            }
+        }
+        Text("Speaking speed", fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Tts.RATES.forEach { r -> FilterChip(rate == r, { rate = r; hub.ttsRate = r; refresh++ }, { Text(when (r) { 0 -> "Normal"; -10 -> "A little slower"; -20 -> "Slower"; else -> "Slow" }) }) }
+        }
+        Text("Changing the voice or speed needs a new download (the old sounds stay until you delete them).", fontSize = 12.sp)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+            for (l in Lang.values()) OutlinedButton(enabled = !busy, onClick = { busy = true; status = "Asking Azure…"
+                scope.launch { val (f, msg) = withContext(Dispatchers.IO) { hub.testVoice(l) }; busy = false; status = msg; refresh++; if (f != null) c.audio.play(f, null, l) } }) { Text(if (l == Lang.YUE) "Test Cantonese" else "Test English") }
+        }
+        Spacer(Modifier.height(8.dp))
+        val (now, later) = plan
+        Text(if (now + later == 0) "All ${texts.values.sumOf { it.size }} library words and sentences are downloaded in these voices." else
+            "$now words and sentences to download now" + (if (later > 0) ", $later more next month (free allowance)" else "") + ".", fontSize = 14.sp)
+        if (job.running) {
+            LinearProgressIndicator(progress = { if (job.total == 0) 0f else (job.done + job.failed).toFloat() / job.total }, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp))
+            Text("${job.done + job.failed} of ${job.total}" + if (job.failed > 0) " (${job.failed} not answered)" else "", fontSize = 13.sp)
+            OutlinedButton(onClick = { hub.cancelVoiceDownload() }) { Text("Stop download") }
+        } else {
+            Button(enabled = on && now > 0, onClick = { hub.startVoiceDownload(texts); status = null }, modifier = Modifier.padding(top = 4.dp)) { Text("Download voices") }
+            if (!on && now > 0) Text("Switch on natural voices to download.", fontSize = 12.sp)
+            job.message?.let { Text(it, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp)) }
+        }
+        Text("Free allowance used this month: ${"%,d".format(used)} of ${"%,d".format(hub.ttsBudget)} characters allowed here (Azure's free tier is 500,000; a Chinese character counts as two). " +
+            "At the limit no more voices are fetched until the 1st of next month; nothing is billed by this app. Saved voices: ${"%.1f".format(mb)} MB.", fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+        if (mb > 0 && !job.running) TextButton(onClick = { hub.deleteVoices(); refresh++; c.version++ }) { Text("Delete saved voices") }
+        status?.let { Text(it, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp)) }
     }
 }
