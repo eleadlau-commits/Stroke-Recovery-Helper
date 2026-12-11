@@ -284,7 +284,7 @@ import java.util.UUID
                     }
                     HandRow(10.dp) {
                         BigButton(c.uiText("carer.notyet", lang), modifier = Modifier.weight(1f), soft = true) { praise = fb(e.record(Verdict.NOT_YET), lang); save(); revealed = false; tick++ }
-                        BigButton(c.uiText("hint", lang), "💡", modifier = Modifier.weight(1f), soft = true) { e.giveCue(); tick++ }
+                        BigButton(c.uiText("hint", lang), "💡", modifier = Modifier.weight(1f), soft = true, compact = true) { e.giveCue(); tick++ }
                     }
                 }
                 phase == "listening" -> Column {
@@ -297,8 +297,8 @@ import java.util.UUID
                     if (retryNote) Text(c.uiText("read.again", lang), fontSize = 22.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                     if (speechReady) BigButton(c.uiText("say.go", lang), "🎙️", modifier = Modifier.fillMaxWidth()) { listen() }
                     HandRow(10.dp) {
-                        BigButton(c.uiText("hint", lang), "💡", modifier = Modifier.weight(1f), soft = true) { e.giveCue(); tick++ }
-                        BigButton(c.uiText("showme", lang), "👁️", modifier = Modifier.weight(1f), soft = true) { revealed = true; c.say(p.conceptId, lang); tick++ }
+                        BigButton(c.uiText("hint", lang), "💡", modifier = Modifier.weight(1f), soft = true, compact = true) { e.giveCue(); tick++ }
+                        BigButton(c.uiText("showme", lang), "👁️", modifier = Modifier.weight(1f), soft = true, compact = true) { revealed = true; c.say(p.conceptId, lang); tick++ }
                     }
                 }
                 else -> HandRow(8.dp) {
@@ -338,7 +338,7 @@ import java.util.UUID
             BigButton(c.uiText("listen", lang), "🔊", soft = true, modifier = Modifier.fillMaxWidth()) { c.say(p.conceptId, lang) }
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                BigButton(if (recording) "⏹" else c.uiText("record", lang), if (recording) null else "🎙️", Modifier.weight(1f), soft = true) {
+                BigButton(if (recording) c.uiText("stop", lang) else c.uiText("record", lang), if (recording) "⏹" else "🎙️", Modifier.weight(1f), soft = true) {
                     if (recording) { c.audio.stopRecord(); recording = false; haveMine = true }
                     else requestMic { ok -> if (ok) { recording = c.audio.startRecord(mine) } }
                 }
