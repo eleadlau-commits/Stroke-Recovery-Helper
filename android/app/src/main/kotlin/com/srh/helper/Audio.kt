@@ -101,14 +101,15 @@ class Audio(private val ctx: Context) {
      * (at most a few seconds' wait, saved for next time), then [otherwise] (by default the phone's own voice).
      */
     /**
-     * [asIs]: [fallbackText] is already the text to read (Ctx.say decides it per word); otherwise Cantonese follows the written style
-     * ([srh.core.Written.voiceOf]: 書面語 reads the written form on screen, 口語 and Both read the spoken Cantonese).
+     * [asIs]: [fallbackText] is already the text to read (Ctx.say decides it per word); otherwise Cantonese is said as spoken Cantonese
+     * ([srh.core.Written.voiceOf]), in every written style, except in a reading task ([reading]: stories, Read aloud) under 書面語, which
+     * reads the written text on screen.
      */
-    fun play(file: File?, fallbackText: String?, l: Lang, useNatural: Boolean = true, asIs: Boolean = false, otherwise: (() -> Unit)? = null) {
+    fun play(file: File?, fallbackText: String?, l: Lang, useNatural: Boolean = true, asIs: Boolean = false, reading: Boolean = false, otherwise: (() -> Unit)? = null) {
         stop()
         if (file != null && file.exists() && file.length() > 0 && playFile(file)) return
         // English: a bracketed carer gloss ("short (height)") is never spoken, by Azure or the phone.
-        val text = fallbackText?.takeIf { it.isNotBlank() }?.let { if (asIs) it else if (l == Lang.YUE) srh.core.Written.voiceOf(it) else srh.core.Gloss.strip(it) } ?: return
+        val text = fallbackText?.takeIf { it.isNotBlank() }?.let { if (asIs) it else if (l == Lang.YUE) srh.core.Written.voiceOf(it, reading = reading) else srh.core.Gloss.strip(it) } ?: return
         val last = otherwise ?: { speakPhone(text, l) }
         val n = natural
         if (useNatural && n != null) {

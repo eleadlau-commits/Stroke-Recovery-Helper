@@ -106,7 +106,7 @@ internal fun disabledLine(lang: Lang): String =
     var refresh by remember { mutableIntStateOf(0) }
     val job = hub.voiceJob
     val regionOk = Regex("[a-z0-9]{3,30}").matches(region)
-    val texts by produceState<Map<Lang, List<String>>?>(null, c.version) { value = withContext(Dispatchers.Default) { c.voiceTexts() } }
+    val texts by produceState<Map<Lang, List<String>>?>(null, c.version, srh.core.Written.speechTarget, srh.core.Written.style) { value = withContext(Dispatchers.Default) { c.voiceTexts() } }
     val plan by produceState<Pair<Int, Int>?>(null, texts, refresh, job.running, hasKey, voicesOn) { value = texts?.let { t -> withContext(Dispatchers.Default) { hub.voicePlan(t) } } }
 
     SectionHeader("Azure: speech checking and natural voices")

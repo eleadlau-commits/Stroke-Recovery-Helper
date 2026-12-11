@@ -102,10 +102,26 @@ class PatientShots(v: V) : ShotTest(v, carerArea = false) {
     private fun hintEnabled(): Boolean = rule.onAllNodes(hasText(ui("hint")) and androidx.compose.ui.test.isEnabled()).fetchSemanticsNodes().isNotEmpty()
 
     /**
-     * 站 (stand) under 書面語 (the default style): the written form with its own Jyutping (zaam6, never the spoken 企 kei5). Show me plays
-     * the word and offers the try-again path (no speech checker here: Listen again and the self-ratings); a miss goes to the model step.
+     * 站 (stand) under 書面語 (the default style) with the default voice ("Written form"): the written form with its own Jyutping (zaam6),
+     * said as written. Show me plays the word and offers the try-again path (no speech checker here: Listen again and the self-ratings);
+     * a miss goes to the model step.
      */
     @Test fun sayWrittenForm() = sayStand("p11-say-stand")
+    /** "Split by task": 站 zaam6 as the label, and under it the spoken word that is said and practised (企 kei5). */
+    @Test fun sayWrittenFormSplit() { c.setSpeechTarget(srh.core.SpeechTarget.SPLIT); sayStand("p11-say-stand-split") }
+    /** "eat" under 書面語, default voice ("Written form"): 吃 hek3, said as written. */
+    @Test fun sayEatWritten() {
+        show { SayScreen(c, lang, {}, only = listOf("eat")) }
+        shot("p11-say-eat-naming")
+        if (click(ui("showme"))) shot("p11-say-eat-showme")
+    }
+    /** "eat" with "Split by task" (the referee's example): 吃 hek3 as the label, 食 sik6 (what is said) under it. */
+    @Test fun sayEatSplit() {
+        c.setSpeechTarget(srh.core.SpeechTarget.SPLIT)
+        show { SayScreen(c, lang, {}, only = listOf("eat")) }
+        shot("p11-say-eat-split-naming")
+        if (click(ui("showme"))) shot("p11-say-eat-split-showme")
+    }
     /** The same under Both: the written line and its Jyutping, then the spoken line with its own. */
     @Test fun sayWrittenFormBoth() { c.store.writtenStyle = srh.core.WrittenStyle.BOTH; srh.core.Written.style = srh.core.WrittenStyle.BOTH; sayStand("p11-say-stand-both") }
     private fun sayStand(name: String) {

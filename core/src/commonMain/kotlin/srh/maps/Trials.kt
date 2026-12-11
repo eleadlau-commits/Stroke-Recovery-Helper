@@ -15,9 +15,14 @@ class WordTrial(
     val assist: Assist, val errorClass: String?, val response: String?, val realWord: Boolean?,
     /** The answer's Jyutping when the log has it (naming), to re-check tone mergers. */
     val responseJp: String? = null,
+    /** A sound-alike first-sound cue (杯: 好似「背」, the same syllable in another tone) was heard on this try ("hint":"SOUND_ALIKE"). */
+    val soundAlike: Boolean = false,
 ) {
-    /** A clean try: no cue, no model, no fewer-options repeat. Carer present is fine. */
-    val unaided get() = assist == Assist.NONE || assist == Assist.CARER_PRESENT
+    /**
+     * A clean try: no cue, no model, no fewer-options repeat. Carer present is fine. A try after a sound-alike cue is never clean, so a tone
+     * slip that copies the cue's tone never reaches the lesion profile's sound errors or the maps.
+     */
+    val unaided get() = (assist == Assist.NONE || assist == Assist.CARER_PRESENT) && !soundAlike
 }
 
 object Trials {
@@ -36,7 +41,8 @@ object Trials {
                     if (field(l, "stage") == "ERRORLESS") return@runCatching null
                     val credit = field(l, "credit")
                     val a = if (field(l, "v") == null && (field(l, "cues")?.toIntOrNull() ?: 0) > 0) Assist.PROMPTED else assist(l)
-                    WordTrial(concept, lang, MapTask.SAY, credit == "FULL", 0, day, a, field(l, "class"), field(l, "matched"), field(l, "realWord")?.toBooleanStrictOrNull(), field(l, "jyutping"))
+                    WordTrial(concept, lang, MapTask.SAY, credit == "FULL", 0, day, a, field(l, "class"), field(l, "matched"), field(l, "realWord")?.toBooleanStrictOrNull(), field(l, "jyutping"),
+                        soundAlike = field(l, "hint") == "SOUND_ALIKE")
                 }
                 "choice" -> {
                     val ok = field(l, "correct") == "true"

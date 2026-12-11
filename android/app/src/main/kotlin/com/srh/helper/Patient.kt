@@ -181,10 +181,11 @@ internal fun wordSize(text: String, big: Int = 52): TextUnit {
 
 /**
  * The word (and its Jyutping) with its Listen button beside it, in one row. The word follows the written style (Ctx.shownFormOf): under
- * 書面語 the written form with its own Jyutping (站 zaam6); under Both the written line, then the spoken line with its Jyutping.
+ * 書面語 and Both the written form with its own Jyutping (吃 hek3), then the spoken word, the one said and practised, with its Jyutping
+ * (食 sik6). [reading]: a reading task (the reading route): under 書面語 only the written form, read aloud as written.
  */
-@Composable internal fun WordRow(c: Ctx, id: String, lang: Lang, jyutping: Boolean = true, listen: Boolean = true, play: (() -> Unit)? = null) {
-    val f = c.shownFormOf(id, lang)
+@Composable internal fun WordRow(c: Ctx, id: String, lang: Lang, jyutping: Boolean = true, listen: Boolean = true, play: (() -> Unit)? = null, reading: Boolean = false) {
+    val f = c.shownFormOf(id, lang, reading)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             // shrinks to fit beside Listen; a word is never broken in the middle ("cabbag/e")
@@ -195,7 +196,7 @@ internal fun wordSize(text: String, big: Int = 52): TextUnit {
                 if (jyutping) f.spokenJyutping?.let { FitText(it, 18f, 16f, Modifier.fillMaxWidth(), color = Pal.Mute, maxLines = 1, convert = false) }
             }
         }
-        if (listen) ListenButton(c, id, lang, compact = true, play = play)
+        if (listen) ListenButton(c, id, lang, compact = true, play = play, reading = reading)
     }
 }
 
@@ -367,9 +368,11 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
     if (e.finished && praise == null) { LaunchedEffect(Unit) { save() }; DoneScreen(c, lang, onExit); return }
     val p0 = e.current()
     // The word plays once for each new item (keyed on the item, not on every redraw), and never while the praise for the last one shows.
-    LaunchedEffect(p0?.conceptId, p0?.stage, p0?.modelOnly, e.attempts.size, praise == null) {
+    LaunchedEffect(p0?.conceptId, p0?.stage, p0?.modelOnly, p0?.cue, e.attempts.size, praise == null) {
         val q = p0 ?: return@LaunchedEffect
         if (praise == null && ((q.stage == SupportStage.ERRORLESS && !readRoute) || q.modelOnly)) c.say(q.conceptId, lang)
+        // a sound-alike cue for a one-character word (杯: 好似「背」) is said as well as shown: it is a cue to hear, not to read
+        else if (praise == null && lang == Lang.YUE) q.lines.firstOrNull { ItemCues.isSoundAlikeCue(it) }?.let { c.sayText(it, lang) }
     }
     val pid = praiseId; val pr = praise
     if (pr != null && pid != null) { AnsweredView(c, pid, lang, pr, praiseOk, { stop() }, near = praiseNear, key = "say$praiseN"); return }
@@ -445,22 +448,31 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
             if (showWord && LocalAccess.current.audioOnly) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { LineIcon("🔊", 48.dp, Pal.Teal); if (!bigListen) ListenButton(c, p.conceptId, lang, compact = true) }
             } else if (showWord) {
-                WordRow(c, p.conceptId, lang, listen = !bigListen)
+                // the reading route's first step is reading the word: under 書面語 the written form, read as written (a reading task)
+                WordRow(c, p.conceptId, lang, listen = !bigListen, reading = readRoute && p.stage == SupportStage.ERRORLESS && !revealed)
             } else {
-                // the hint lines are the item's own cues (srh.core.ItemCues); Cantonese is shown in the carer's chosen written style
-                // A line that holds the word or its Jyutping (written-form, tone and first-sound cues) follows the written style as a whole:
-                // under 書面語 the written form with its own Jyutping (站 zaam6, first sound z…), never the written word with the spoken reading.
-                val f = c.shownFormOf(p.conceptId, lang)
+                // the hint lines are the item's own cues (srh.core.ItemCues); descriptions are shown in the carer's chosen written style.
+                // What is said follows the carer's "Voice under written Chinese" (Written.speechTarget). When it is the spoken word, the word
+                // cue shows the written form with the spoken word under it (吃 / 食 sik6), the tone cue the spoken word's Jyutping, the sentence
+                // to finish (我想食＿＿) as spoken. With "Written form" the written form is said (吃 hek3) and the cues follow it. The
+                // sound-alike cue (好似「背」) stays as it is. A reading-route cue (睇字) is reading (Written.readsWritten(reading = true)).
+                val readingCue = readRoute && p.cue == Cue.WRITTEN_FORM
+                val f = c.shownFormOf(p.conceptId, lang, reading = readingCue)
                 val spokenWord = c.wordOf(p.conceptId, lang); val spokenJp = if (lang == Lang.YUE) c.jyutpingOf(p.conceptId) else null
+                val spokenTarget = !Written.readsWritten()
                 p.lines.forEach { line ->
                     val shownLine = when {
                         lang != Lang.YUE -> line
                         line == spokenWord -> f.text
-                        spokenJp != null && line == spokenJp -> f.jyutping ?: line
-                        (p.cue == Cue.FIRST_SOUND || p.cue == Cue.FIRST_SYLLABLE) && f.voice != spokenWord -> ItemCues.firstSound(f.text, lang, f.jyutping).ifEmpty { line }
+                        spokenJp != null && line == spokenJp -> f.voiceJyutping ?: line
+                        ItemCues.isSoundAlikeCue(line) -> line
+                        spokenTarget && p.cue == Cue.CARRIER_PHRASE -> line
+                        (p.cue == Cue.FIRST_SOUND || p.cue == Cue.FIRST_SYLLABLE) && f.voice != spokenWord -> ItemCues.firstSound(f.text, lang, f.jyutping, carer).ifEmpty { line }
                         else -> Written.show(line, person = true)
                     }
                     FitText(shownLine, 28f, 20f, Modifier.fillMaxWidth(), maxLines = 2, convert = false)
+                    // the word cue: the spoken word, the one to say, under the written form
+                    if (lang == Lang.YUE && line == spokenWord) f.spoken?.let { sp -> FitText(sp + (f.spokenJyutping?.let { "  $it" } ?: ""), 22f, 16f, Modifier.fillMaxWidth(), color = Pal.Mute, maxLines = 1, convert = false) }
                 }
                 // word choice cue: picking the right word counts as recognition, not naming (logged with cue CHOICE). Stacked, so long words never overflow.
                 if (p.choices.isNotEmpty() && phase == "idle") Column(Modifier.fillMaxWidth().padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

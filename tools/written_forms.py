@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Standard Written Chinese (書面語) forms of the word bank and phrases: their Jyutping, their placeholder voice, and an audit.
 
-usage: python3 -I tools/written_forms.py [--media] [--audit PATH]
+usage: python3 -I tools/written_forms.py [--media] [--audit PATH] [--target SHOWN|SPLIT|ALWAYS_SPOKEN]
   writes content/pack/written_jyutping.tsv   written form TAB Jyutping (the written form read in Cantonese: 站 zaam6, not 企 kei5),
                                              for every word and phrase whose written form differs from the spoken one.
   --media   also writes content/audio/<id>.yue-swc.m4a, an espeak-ng placeholder voice of the written form (the app plays it under
             書面語 when there is no natural or phone voice), and adds their rows to content/LICENSES.tsv. Needs espeak-ng and ffmpeg.
   --audit   writes a TSV: every word, phrase, sentence, question, script turn, passage and passage question, under each written style,
-            with the text shown, its Jyutping, what the voice reads and which voice, and any mismatch found.
+            with the text shown, its Jyutping, what is said in naming (Say it, Repeat, talk board, games, cues) and in reading tasks
+            (Read aloud, reading route, stories, writing) and from which voice, and any mismatch found.
 Jyutping: ToJyutping (pip install ToJyutping), then word-level entries of content/src/jp_fixes.tsv, then content/src/written_jp_fixes.tsv
 (written-style readings: 了 liu5, 的 dik1, 著 zoek6 ...). The written form is the app's own conversion (tools/swc_review.py mirrors
 core/.../Written.kt; core test WrittenJyutpingTest checks the two agree and that every Jyutping fits its characters).
@@ -133,63 +134,81 @@ def check_jp(text, jp, chars):
     odd = [f"{c} {s}" for c, s in zip(hs, syl) if han(c) and s != chars.get(c) and s != lib.get(c) and (c, s) not in kn]
     return ("reading differs from dictionary: " + ", ".join(odd)) if odd else ""
 
+# Mirrors core Written.speechTarget, the carer setting "Voice under written Chinese" (default SHOWN, E's decision 2026-12-11):
+# SHOWN "Written form" says the written form everywhere under 書面語 and Both; SPLIT "Split by task" says the spoken word except in reading
+# tasks; ALWAYS_SPOKEN "Spoken form" always says the spoken word. Pick another with --target SPLIT (or ALWAYS_SPOKEN).
+SPEECH_TARGET = "SHOWN"
+
+def reads_written(style, reading):
+    """Written.readsWritten: the voice reads the written form."""
+    return style != "CANTONESE" and (SPEECH_TARGET == "SHOWN" or (SPEECH_TARGET == "SPLIT" and reading))
+# texts read in a reading task (a story on screen, its questions); every other pack text is said as spoken Cantonese
+READING_KINDS = {"passage", "passage_question"}
+
 def audit(path, its, table):
+    """Every word, phrase and pack text under each written style: what is shown, what is said in naming (Say it, Repeat, the talk board,
+    games, cues) and what is said in reading (Read aloud, the reading route, stories, writing), with the voice source of each."""
     chars = char_table()
-    out = [["kind", "id", "style", "shown", "shown_jyutping", "spoken_line", "spoken_jyutping", "voice_reads", "voice_source", "status", "note", "before_this_fix"]]
+    out = [["kind", "id", "style", "shown", "shown_jyutping", "spoken_line", "spoken_jyutping", "said_in_naming", "naming_voice_source",
+            "said_in_reading", "reading_voice_source", "status", "note", "before_this_fix"]]
     counts = {}
     bundled = {p.name for p in (C / "audio").glob("*.m4a")}
-    def add(kind, id_, style, shown, sjp, spoken, spjp, voice, src, note, before=""):
+    def add(kind, id_, style, shown, sjp, spoken, spjp, naming, nsrc, reading, rsrc, note, before=""):
         status = "ok" if not note else "CHECK"
         counts[(kind, style, status)] = counts.get((kind, style, status), 0) + 1
-        if before: counts[(kind, style, "mismatch before this fix")] = counts.get((kind, style, "mismatch before this fix"), 0) + 1
-        out.append([kind, id_, style, shown, sjp or "", spoken or "", spjp or "", voice, src, status, note, before])
+        if before: counts[(kind, style, "changed by this fix")] = counts.get((kind, style, "changed by this fix"), 0) + 1
+        out.append([kind, id_, style, shown, sjp or "", spoken or "", spjp or "", naming, nsrc, reading, rsrc, status, note, before])
     for id_, kind, yue, jp, w in its:
         swc_clip = f"{id_}.yue-swc.m4a" in bundled
+        spoken_src = f"bundled audio/{id_}.yue.m4a (spoken)" if f"{id_}.yue.m4a" in bundled else "phone/natural voice only"
+        written_src = ("bundled audio/%s.yue-swc.m4a (written)" % id_) if swc_clip else "MISSING written clip"
         for style in ("CANTONESE", "STANDARD", "BOTH"):
             notes = []
             if style == "CANTONESE" or not w:
-                shown, sjp, spoken, spjp, voice = yue, jp, None, None, yue
-                src = f"bundled audio/{id_}.yue.m4a (spoken)" if f"{id_}.yue.m4a" in bundled else "phone/natural voice only"
-            elif style == "STANDARD":
-                shown, sjp, spoken, spjp, voice = w, table.get(w), None, None, w
-                src = ("bundled audio/%s.yue-swc.m4a (written)" % id_) if swc_clip else "MISSING written clip"
-                if not swc_clip: notes.append("no written-form placeholder clip")
+                shown, sjp, spoken, spjp = yue, jp, None, None
+                naming, nsrc, reading, rsrc = f"{yue} {jp}", spoken_src, f"{yue} {jp}", spoken_src
             else:
-                shown, sjp, spoken, spjp, voice = w, table.get(w), yue, jp, yue
-                src = f"bundled audio/{id_}.yue.m4a (spoken, the practice target)"
+                # the written label; the spoken word under it under Both, and under 書面語 where the voice says the spoken word (naming screen)
+                shown, sjp = w, table.get(w)
+                rn, rr = reads_written(style, False), reads_written(style, True)
+                spoken, spjp = (yue, jp) if style == "BOTH" or not rn else (None, None)
+                naming, nsrc = (f"{w} {table.get(w)}", written_src) if rn else (f"{yue} {jp}", spoken_src)
+                reading, rsrc = (f"{w} {table.get(w)}", written_src) if rr else (f"{yue} {jp}", spoken_src)
+                if (rn or rr) and not swc_clip: notes.append("no written-form placeholder clip")
             e = check_jp(shown, sjp, chars)
             if e: notes.append("shown: " + e)
             if spoken:
                 e2 = check_jp(spoken, spjp, chars)
                 if e2: notes.append("spoken line: " + e2)
-            # the voice must read the line it belongs to: the shown line, or under BOTH the spoken line
-            if style != "BOTH" and voice != shown: notes.append("voice reads another text")
-            # before: under 書面語 the written word was shown with the spoken word's Jyutping, and the voice read the spoken word
-            before = f"showed {w} with {jp} (the spoken {yue}) and the voice read {yue}" if style == "STANDARD" and w else \
-                (f"no spoken line under the written {w}" if style == "BOTH" and w and kind == "word" else "")
-            add(kind, id_, style, shown, sjp, spoken, spjp, voice, src, "; ".join(notes), before)
+            # what is said in naming must be on screen: the shown line, or the spoken line under it
+            said = naming.split(" ")[0]
+            if said not in (shown, spoken): notes.append("naming says a text that is not on screen")
+            before = ""
+            add(kind, id_, style, shown, sjp, spoken, spjp, naming, nsrc, reading, rsrc, "; ".join(notes), before)
     pack = json.loads((C / "pack" / "pack.json").read_text(encoding="utf-8"))
     texts = [("sentence", x["id"], x["yue"], True) for x in pack["sentences"]] + [("question", x["id"], x["yue"], False) for x in pack["questions"]] + \
             [("script_turn", f"{x['script']}_{x['n']}", x["yue"], True) for x in pack["script_turns"]] + [("passage", x["id"], x["yue"], True) for x in pack["passages"]] + \
             [("passage_question", f"{x['passage']}_{x['n']}", x["yue"], True) for x in pack["passage_questions"]]
     for kind, id_, yue, person in texts:
         w = swc(yue, person)
+        is_reading = kind in READING_KINDS
         for style in ("CANTONESE", "STANDARD", "BOTH"):
             notes = []
             if style == "CANTONESE" or w == yue:
-                shown, voice, spoken = yue, yue, None
-            elif style == "STANDARD":
-                shown, voice, spoken = w, w, None
+                shown, spoken, said = yue, None, yue
             else:
-                shown, voice, spoken = w, yue, yue
+                said = w if reads_written(style, is_reading) else yue
+                shown, spoken = w, (yue if style == "BOTH" or said == yue else None)
             sjp = jp_text(shown)
             e = check_jp(shown, sjp, chars)
             if e: notes.append("shown: " + e)
             # sentences have no bundled clip in the app: the natural voice (Azure) or the phone's voice reads the text itself
             src = "natural (Azure) or phone voice of this text"
-            if style != "BOTH" and voice != shown: notes.append("voice reads another text")
-            before = f"the voice read the spoken {yue}" if style == "STANDARD" and w != yue else ""
-            add(kind, id_, style, shown, sjp, spoken, jp_text(spoken) if spoken else None, voice, src, "; ".join(notes), before)
+            if said not in (shown, spoken): notes.append("voice reads a text that is not on screen")
+            naming = "" if is_reading else said
+            reading = said if is_reading else "(not a reading task)"
+            before = ""
+            add(kind, id_, style, shown, sjp, spoken, jp_text(spoken) if spoken else None, naming, src if naming else "", reading, src if is_reading else "", "; ".join(notes), before)
     pathlib.Path(path).parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         for r in out: f.write("\t".join(str(x).replace("\t", " ").replace("\n", " ") for x in r) + "\n")
@@ -201,5 +220,6 @@ def audit(path, its, table):
 if __name__ == "__main__":
     its = items()
     table = write_table(its)
+    if "--target" in sys.argv: SPEECH_TARGET = sys.argv[sys.argv.index("--target") + 1]
     if "--media" in sys.argv: media(its, table)
     if "--audit" in sys.argv: audit(sys.argv[sys.argv.index("--audit") + 1], its, table)

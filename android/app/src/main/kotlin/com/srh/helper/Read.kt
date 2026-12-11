@@ -33,11 +33,12 @@ private fun readPool(c: Ctx, lang: Lang): List<ReadItem> {
 
 /**
  * In Standard Written Chinese the person reads the written form (看電視) with its own Jyutping (hon3 din6 si6); the spoken Cantonese (睇電視)
- * rides along, and reading either counts.
+ * rides along, and reading either counts. Read aloud is a reading task: the model voice reads the written text unless the carer chose
+ * "Spoken form" (Written.readsWritten, Written.speechTarget).
  */
 private fun writtenItem(c: Ctx, b: BankItem): ReadItem {
     val spoken = ReadItem(b.id, Lang.YUE, b.yue, b.jyutping.ifBlank { null })
-    val f = c.shownFormOf(b.id, Lang.YUE)
+    val f = c.shownFormOf(b.id, Lang.YUE, reading = true)
     return if (f.text == b.yue) spoken else ReadItem(b.id, Lang.YUE, f.text, f.jyutping, spoken)
 }
 
@@ -89,7 +90,8 @@ private fun marked(item: ReadItem, score: ReadScore?): AnnotatedString = buildAn
     LaunchedEffect(Unit) { if (ready) speech.warmUp() }
     if (e.finished) { LaunchedEffect(Unit) { save() }; DoneScreen(c, lang, onExit); return }
     val item = remember(tick) { e.current()!! }
-    fun play() { if (item.id.startsWith("g_")) c.sayText(item.text, lang) else c.say(item.id, lang) }
+    // a reading task: under 書面語 the model reads the written text on screen (看電視 hon3 din6 si6)
+    fun play() { if (item.id.startsWith("g_")) c.sayText(item.text, lang, reading = true) else c.say(item.id, lang, reading = true) }
     fun next() { save(); outcome = null; phase = "idle"; tick++ }
     // A rating is acknowledged on the item just read (a calm check and "Thank you", about a second) before the next item comes up.
     var noted by remember { mutableStateOf(false) }
@@ -131,8 +133,8 @@ private fun marked(item: ReadItem, score: ReadScore?): AnnotatedString = buildAn
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(marked(item, outcome?.score.takeIf { phase == "scored" }), fontSize = big.sp, textAlign = TextAlign.Center, lineHeight = 1.3.em, maxLines = 5)
                     if (lang == Lang.YUE) item.jyutping?.let { Text(it, fontSize = 20.sp, textAlign = TextAlign.Center, color = Pal.Mute, maxLines = 2) }
-                    // Both: the spoken Cantonese under the written line, with its Jyutping
-                    if (lang == Lang.YUE && Written.style == WrittenStyle.BOTH) item.spoken?.let { sp ->
+                    // Both, and 書面語 when the voice says the spoken word ("Spoken form"): the spoken Cantonese under the written line, with its Jyutping
+                    if (lang == Lang.YUE && Written.showsSpokenLine(reading = true)) item.spoken?.let { sp ->
                         Text(sp.text, fontSize = 22.sp, textAlign = TextAlign.Center, color = Pal.Mute, maxLines = 2)
                         sp.jyutping?.let { Text(it, fontSize = 18.sp, textAlign = TextAlign.Center, color = Pal.Mute, maxLines = 2) }
                     }
@@ -140,7 +142,7 @@ private fun marked(item: ReadItem, score: ReadScore?): AnnotatedString = buildAn
             }
             Spacer(Modifier.height(10.dp))
             if (item.id.startsWith("g_")) SpeakButton(c, lang, c.uiText("listen", lang), Modifier.fillMaxWidth(), compact = true) { play() }
-            else ListenButton(c, item.id, lang, Modifier.fillMaxWidth(), compact = true)
+            else ListenButton(c, item.id, lang, Modifier.fillMaxWidth(), compact = true, reading = true)
             Spacer(Modifier.height(10.dp))
             if (micDenied && phase == "idle") Text(c.uiText("mic.off", lang), fontSize = 16.sp, color = Pal.Mute, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp))
             if (noted) Row(Modifier.fillMaxWidth().heightIn(min = 72.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {

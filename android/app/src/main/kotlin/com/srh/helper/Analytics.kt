@@ -496,6 +496,8 @@ private enum class WSort(val label: String) { WORST("Needs most work"), TRIES("M
                 if (row.earlyShare != null && row.lateShare != null) Note("      earlier ${(row.earlyShare!! * 100).toInt()}% → later ${(row.lateShare!! * 100).toInt()}% of errors")
             }
             if (p.errors in 1 until 2 * Stats.MIN_N) Note("Under ${2 * Stats.MIN_N} errors: shifts between earlier and later are not meaningful yet.")
+            // a tone slip right after a sound-alike cue (好似「背」, the same syllable in another tone) may be the cue's tone copied: counted apart
+            if (p.toneAfterSoundAlike > 0) Note("${p.toneAfterSoundAlike} tone slips right after a sound-alike cue are left out above: the cue's tone may have been copied.")
             if (p.rows.any { it.bucket == ErrorBucket.UNCONFIRMED }) Note("“Not yet confirmed” answers need a carer to confirm or correct them.")
         }
     }

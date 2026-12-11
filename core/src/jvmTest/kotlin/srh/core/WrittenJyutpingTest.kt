@@ -4,7 +4,9 @@ import java.io.File
 import kotlin.test.*
 
 /**
- * Under 書面語 a word is shown, given Jyutping and read aloud in its written form (站 zaam6), never with the spoken word's reading (企 kei5).
+ * Under 書面語 a written form is shown with its own Jyutping (站 zaam6), never with the spoken word's reading (企 kei5). What the voice
+ * says follows the carer setting "Voice under written Chinese" (Written.speechTarget): the written form (default), split by task, or the
+ * spoken word.
  * The Jyutping of written forms comes from content/pack/written_jyutping.tsv (tools/written_forms.py).
  */
 class WrittenJyutpingTest {
@@ -43,21 +45,115 @@ class WrittenJyutpingTest {
         assertTrue(problems.isEmpty(), problems.joinToString("\n"))
     }
 
-    @Test fun standDisplaysAndSpeaksTheWrittenForm() {
-        WrittenJyutping.load(File(dir, "pack/written_jyutping.tsv").readText())
+    @AfterTest fun resetTarget() { Written.speechTarget = SpeechTarget.SHOWN }
+
+    /** Owner's decision (E, 2026-12-11): the carer setting "Voice under written Chinese" defaults to "Written form". */
+    @Test fun theDefaultIsWrittenForm() {
+        assertEquals(SpeechTarget.SHOWN, Setting(SpeechTarget.SHOWN).value)
+        assertEquals(SpeechTarget.SHOWN, Written.speechTarget)
+    }
+
+    /** "Written form" (the default, PR 55): under 書面語 the written form is said as written everywhere, shown alone with its own Jyutping. */
+    @Test fun writtenFormSaysTheWrittenFormEverywhere() {
+        bank
         Written.style = WrittenStyle.STANDARD
-        Written.form("企", "kei5").let { assertEquals("站", it.text); assertEquals("zaam6", it.jyutping); assertEquals("站", it.voice); assertNull(it.spoken) }
-        assertEquals("站", Written.voiceOf("企"))
-        assertEquals("我想看電視", Written.voiceOf("我想睇電視"))
-        assertEquals("我想看電視", Written.voiceOf(Written.show("我想睇電視")))
-        Written.style = WrittenStyle.BOTH
+        Written.speechTarget = SpeechTarget.SHOWN
+        val eat = bank.item("eat")
+        for (reading in listOf(false, true)) {
+            val f = Written.form(eat.yue, eat.jyutping, eat.written, reading = reading)
+            assertEquals("吃", f.text); assertEquals("hek3", f.jyutping); assertNull(f.spoken)
+            assertEquals("吃", f.voice); assertEquals("hek3", f.voiceJyutping)
+            assertEquals("yue-swc", Written.clipTag(f.voice != eat.yue, reading))
+            Written.form("企", "kei5", reading = reading).let { assertEquals("站", it.text); assertEquals("zaam6", it.jyutping); assertEquals("站", it.voice); assertNull(it.spoken) }
+            assertEquals("站", Written.voiceOf("企", reading = reading)); assertEquals("我想看電視", Written.voiceOf("我想睇電視", reading = reading))
+            assertTrue(Written.readsWritten(reading)); assertFalse(Written.showsSpokenLine(reading))
+        }
+        assertTrue(File(dir, "audio/eat.yue-swc.m4a").exists())
+    }
+
+    /**
+     * "Split by task" (the referee's recommendation): naming and repeating say the spoken word. Under 書面語 "eat" is shown 吃 with its own
+     * Jyutping, the spoken 食 sik6 under it, and the voice and its bundled clip (eat.yue.m4a) say 食 sik6.
+     */
+    @Test fun splitByTaskNamingSaysTheSpokenWordUnderTheWrittenLabel() {
+        bank
+        Written.style = WrittenStyle.STANDARD
+        Written.speechTarget = SpeechTarget.SPLIT
+        val eat = bank.item("eat")
+        val f = Written.form(eat.yue, eat.jyutping, eat.written)
+        assertEquals("吃", f.text); assertEquals("hek3", f.jyutping)
+        assertEquals("食", f.spoken); assertEquals("sik6", f.spokenJyutping)
+        assertEquals("食", f.voice); assertEquals("sik6", f.voiceJyutping)
+        assertEquals("yue", Written.clipTag(f.voice != eat.yue))
+        assertTrue(File(dir, "audio/eat.yue.m4a").exists())
+        // free text (cues, games, the talk board) is said as spoken too
+        assertEquals("我想食嘢", Written.voiceOf("我想食嘢")); assertEquals("我想食嘢", Written.voiceOf(Written.show("我想食嘢")))
+        assertEquals("企", Written.voiceOf("企"))
         Written.form("企", "kei5").let { assertEquals("站", it.text); assertEquals("zaam6", it.jyutping); assertEquals("企", it.spoken); assertEquals("kei5", it.spokenJyutping); assertEquals("企", it.voice) }
-        assertEquals("企", Written.voiceOf("站".let { Written.show("企") }))
-        Written.style = WrittenStyle.CANTONESE
-        Written.form("企", "kei5").let { assertEquals("企", it.text); assertEquals("kei5", it.jyutping); assertEquals("企", it.voice) }
-        // a word written the same in both styles keeps its own Jyutping
+        assertTrue(Written.showsSpokenLine()); assertFalse(Written.readsWritten())
+    }
+
+    /** "Split by task": a reading task (Read aloud, a story, the reading route, writing) under 書面語 reads the written text as written. */
+    @Test fun splitByTaskReadingReadsTheWrittenForm() {
+        bank
         Written.style = WrittenStyle.STANDARD
-        Written.form("蘋果", "ping4 gwo2").let { assertEquals("蘋果", it.text); assertEquals("ping4 gwo2", it.jyutping) }
+        Written.speechTarget = SpeechTarget.SPLIT
+        val eat = bank.item("eat")
+        val f = Written.form(eat.yue, eat.jyutping, eat.written, reading = true)
+        assertEquals("吃", f.text); assertEquals("hek3", f.jyutping); assertNull(f.spoken)
+        assertEquals("吃", f.voice); assertEquals("hek3", f.voiceJyutping)
+        assertEquals("yue-swc", Written.clipTag(f.voice != eat.yue, reading = true))
+        // a sentence in Read aloud or a story
+        assertEquals("我想看電視", Written.voiceOf("我想睇電視", reading = true))
+        assertEquals("我想看電視", Written.voiceOf(Written.show("我想睇電視"), reading = true))
+        assertEquals("站", Written.voiceOf("企", reading = true))
+        Written.form("企", "kei5", reading = true).let { assertEquals("站", it.voice); assertEquals("zaam6", it.voiceJyutping); assertNull(it.spoken) }
+        // scoring still accepts either reading: the lexicon holds 食 sik6 and 吃 hek3
+        val forms = bank.lexicon().lexemeFor("eat", Lang.YUE)!!.forms
+        assertTrue(forms.any { it.text == "食" && it.jyutping == "sik6" } && forms.any { it.text == "吃" && it.jyutping == "hek3" }, forms.joinToString { it.text + " " + it.jyutping })
+    }
+
+    /** "Spoken form": the voice always says the spoken word, reading tasks included; the written form is a label with the spoken line under it. */
+    @Test fun spokenFormAlwaysSaysTheSpokenWord() {
+        bank
+        Written.style = WrittenStyle.STANDARD
+        Written.speechTarget = SpeechTarget.ALWAYS_SPOKEN
+        val eat = bank.item("eat")
+        for (reading in listOf(false, true)) {
+            val f = Written.form(eat.yue, eat.jyutping, eat.written, reading = reading)
+            assertEquals("吃", f.text); assertEquals("hek3", f.jyutping)
+            assertEquals("食", f.spoken); assertEquals("sik6", f.spokenJyutping)
+            assertEquals("食", f.voice); assertEquals("sik6", f.voiceJyutping)
+            assertEquals("yue", Written.clipTag(f.voice != eat.yue, reading))
+            Written.form("企", "kei5", reading = reading).let { assertEquals("站", it.text); assertEquals("企", it.spoken); assertEquals("企", it.voice); assertEquals("kei5", it.voiceJyutping) }
+            assertEquals("企", Written.voiceOf("企", reading = reading)); assertEquals("我想睇電視", Written.voiceOf(Written.show("我想睇電視"), reading = reading))
+            assertFalse(Written.readsWritten(reading)); assertTrue(Written.showsSpokenLine(reading))
+        }
+    }
+
+    /** Both follows the setting too, and keeps the spoken line under the written one in every case; 口語 always says the spoken word. */
+    @Test fun bothFollowsTheSettingAndCantoneseIgnoresIt() {
+        bank
+        Written.style = WrittenStyle.BOTH
+        Written.speechTarget = SpeechTarget.SHOWN
+        Written.form("企", "kei5").let { assertEquals("站", it.text); assertEquals("zaam6", it.jyutping); assertEquals("企", it.spoken); assertEquals("kei5", it.spokenJyutping); assertEquals("站", it.voice); assertEquals("zaam6", it.voiceJyutping) }
+        assertEquals("站", Written.voiceOf(Written.show("企")))
+        Written.speechTarget = SpeechTarget.SPLIT
+        Written.form("企", "kei5").let { assertEquals("企", it.voice); assertEquals("企", it.spoken) }
+        Written.form("企", "kei5", reading = true).let { assertEquals("站", it.voice); assertEquals("企", it.spoken) }
+        Written.speechTarget = SpeechTarget.ALWAYS_SPOKEN
+        Written.form("企", "kei5", reading = true).let { assertEquals("企", it.voice); assertEquals("企", it.spoken) }
+        assertEquals("企", Written.voiceOf(Written.show("企"), reading = true))
+        Written.style = WrittenStyle.CANTONESE
+        for (t in SpeechTarget.values()) {
+            Written.speechTarget = t
+            Written.form("企", "kei5").let { assertEquals("企", it.text); assertEquals("kei5", it.jyutping); assertEquals("企", it.voice); assertNull(it.spoken) }
+            Written.form("企", "kei5", reading = true).let { assertEquals("企", it.text); assertEquals("企", it.voice) }
+            assertEquals("yue", Written.clipTag(true, reading = true))
+        }
+        // a word written the same in both styles keeps its own Jyutping and has no second line
+        Written.style = WrittenStyle.STANDARD
+        Written.form("蘋果", "ping4 gwo2").let { assertEquals("蘋果", it.text); assertEquals("ping4 gwo2", it.jyutping); assertNull(it.spoken) }
     }
 
     @Test fun aPhraseCanSetItsOwnWrittenForm() {

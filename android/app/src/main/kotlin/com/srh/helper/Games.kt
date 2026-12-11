@@ -399,11 +399,14 @@ private fun sayAnswer(c: Ctx, q: PickQ, lang: Lang) {
         return
     }
     val q: PickQ = q0
+    // A story on screen is a reading task (Written.readsWritten(reading = true)): read as written unless the carer chose "Spoken form".
+    // Questions, answers and every other game follow "Voice under written Chinese" (Written.speechTarget) as non-reading text.
+    val readStory = q.passage != null && !audioOnly
     val studying = (q.study != null || (q.passage != null && q.hidePassage)) && studied !== q
     // The question is read when it is asked: on the study screen only the list or the story is read; the question comes after Ready.
     LaunchedEffect(q, studying) {
-        if (studying) c.audio.play(null, if (q.study != null) (q.studySay ?: q.say).of(lang) else q.passage!!.of(lang), lang)
-        else c.audio.play(null, (if (q.passage != null && !q.hidePassage) q.passage.of(lang) + " " else "") + q.say.of(lang), lang)
+        if (studying) c.audio.play(null, if (q.study != null) (q.studySay ?: q.say).of(lang) else q.passage!!.of(lang), lang, reading = q.study == null && readStory)
+        else c.audio.play(null, (if (q.passage != null && !q.hidePassage) q.passage.of(lang) + " " else "") + q.say.of(lang), lang, reading = readStory)
         again = false
     }
     // After the carer-set wait, the Hint button is shown more strongly, once. Nothing moves on by itself.
@@ -431,9 +434,9 @@ private fun sayAnswer(c: Ctx, q: PickQ, lang: Lang) {
                     }
                     SpeakButton(c, lang, c.uiText("listen", lang), Modifier.fillMaxWidth()) { c.audio.play(null, (q.studySay ?: q.say).of(lang) + " " + q.study.joinToString(if (lang == Lang.YUE) "，" else ", ") { it.label(lang) }, lang) }
                 } else {
-                    if (!audioOnly) Surface(shape = RoundedCornerShape(20.dp), color = Color.White, modifier = Modifier.weight(1f).fillMaxWidth()) { FitText(withSpoken(q.passage!!, lang), 28f, 18f, Modifier.padding(16.dp), align = TextAlign.Start) }
+                    if (!audioOnly) Surface(shape = RoundedCornerShape(20.dp), color = Color.White, modifier = Modifier.weight(1f).fillMaxWidth()) { FitText(withSpoken(q.passage!!, lang, readStory), 28f, 18f, Modifier.padding(16.dp), align = TextAlign.Start) }
                     else Spacer(Modifier.weight(1f))
-                    SpeakButton(c, lang, c.uiText("listen", lang), Modifier.fillMaxWidth()) { c.audio.play(null, q.passage!!.of(lang), lang) }
+                    SpeakButton(c, lang, c.uiText("listen", lang), Modifier.fillMaxWidth()) { c.audio.play(null, q.passage!!.of(lang), lang, reading = readStory) }
                 }
                 BigButton(if (lang == Lang.YUE) "記住喇" else "I'm ready", modifier = Modifier.fillMaxWidth()) { studied = q; tick++ }
             }
@@ -443,13 +446,13 @@ private fun sayAnswer(c: Ctx, q: PickQ, lang: Lang) {
             Dots(e.asked, e.total)
             val locked = e.reveal != null || e.answeredRight
             if (q.passage != null && (!q.hidePassage || again) && !audioOnly) Surface(shape = RoundedCornerShape(20.dp), color = Color.White, modifier = Modifier.fillMaxWidth().heightIn(max = 150.dp)) {
-                FitText(withSpoken(q.passage, lang), 24f, 16f, Modifier.padding(12.dp), align = TextAlign.Start) }
-            if (q.passage != null && q.hidePassage && !again) BigButton(if (lang == Lang.YUE) Written.show("再睇一次") else "Read again", "📖", soft = true, compact = true) { again = true; c.audio.play(null, q.passage.of(lang), lang); tick++ }
+                FitText(withSpoken(q.passage, lang, readStory), 24f, 16f, Modifier.padding(12.dp), align = TextAlign.Start) }
+            if (q.passage != null && q.hidePassage && !again) BigButton(if (lang == Lang.YUE) Written.show("再睇一次") else "Read again", "📖", soft = true, compact = true) { again = true; c.audio.play(null, q.passage.of(lang), lang, reading = readStory); tick++ }
             // the question with its Listen button beside it (one row, so the pictures get the room)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (q.stim !is Stim.Bubble && !audioOnly) FitText(withSpoken(q.prompt, lang), 28f, 18f, Modifier.weight(1f).heightIn(max = 120.dp))
+                if (q.stim !is Stim.Bubble && !audioOnly) FitText(withSpoken(q.prompt, lang, readStory), 28f, 18f, Modifier.weight(1f).heightIn(max = 120.dp))
                 SpeakButton(c, lang, if (audioOnly || q.stim is Stim.Bubble) c.uiText("listen", lang) else "", if (audioOnly || q.stim is Stim.Bubble) Modifier.weight(1f) else Modifier, compact = true) {
-                    c.audio.play(null, (if (again) (q.passage?.of(lang)?.plus(" ") ?: "") else "") + q.say.of(lang), lang) }
+                    c.audio.play(null, (if (again) (q.passage?.of(lang)?.plus(" ") ?: "") else "") + q.say.of(lang), lang, reading = readStory) }
             }
             // pictures and choices share what is left; tiles shrink to fit, nothing scrolls
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -942,8 +945,9 @@ private fun DrawScope.drawGlyph(g: GlyphData, paths: List<Path>, which: Collecti
     if (e.noWords) { NothingYet(c, lang, "未有字可以寫。照顧者可以喺字庫揀啲字。", "There are no words to write yet. The carer can choose words in the word library.", onExit); return }
     if (e.finished) { LaunchedEffect(Unit) { e.close(); save() }; DoneScreen(c, lang, onExit); return }
     val q = e.current()!!
-    // the word is said in the language being written (Chinese characters are read in Cantonese, letters in English)
-    fun sayWord() = c.say(q.item.concept, script)
+    // the word is said in the language being written (Chinese characters are read in Cantonese, letters in English). Writing a written
+    // word is a reading task: under 書面語 the word written (睡覺) is read as written, not as the spoken 瞓覺.
+    fun sayWord() = c.say(q.item.concept, script, reading = true)
     // copy and recall: after writing from memory, say the word (rated, never scored as accuracy)
     if (e.sayPending) {
         Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -1186,7 +1190,10 @@ private fun levelEvent(c: Ctx, g: Game, level: Int) = "{\"type\":\"gamelevel\",\
     }
 }
 
-/** Text to show; with the written style Both, the spoken Cantonese follows on its own line where it differs. */
-private fun withSpoken(t: T, lang: Lang): String = t.of(lang).let { shown ->
-    if (lang == Lang.YUE && Written.style == WrittenStyle.BOTH && shown != t.yue) "$shown\n${t.yue}" else shown
+/**
+ * Text to show; the spoken Cantonese follows on its own line where it differs (Written.showsSpokenLine: Both always, 書面語
+ * whenever the voice says the spoken word). [reading]: a story being read (a reading task).
+ */
+private fun withSpoken(t: T, lang: Lang, reading: Boolean = false): String = t.of(lang).let { shown ->
+    if (lang == Lang.YUE && Written.showsSpokenLine(reading) && shown != t.yue) "$shown\n${t.yue}" else shown
 }

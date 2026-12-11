@@ -34,7 +34,16 @@ class Attempt(
     val selfCues: Int = 0,
     /** Which questions of the self-cueing card they used (CueKind names, a CLUE with its key: "CLUE:order"), in order. */
     val selfCueKinds: List<String> = emptyList(),
+    /**
+     * A marker for help that the cue level alone does not show. [HINT_SOUND_ALIKE]: the person heard a sound-alike first-sound cue on this
+     * try (杯: 好似「背」, the same syllable in another tone). A tone slip after it may be the cue's tone copied, not a tone deficit, so the
+     * error profiles and maps count those apart.
+     */
+    val hint: String? = null,
 )
+
+/** [Attempt.hint] value (logged as "hint":"SOUND_ALIKE"). */
+const val HINT_SOUND_ALIKE = "SOUND_ALIKE"
 
 /** What the patient sees. Lines only; the UI decides the layout. Never contains a "wrong" message. */
 /** [choices]: words to pick from when the cue is CHOICE (the target among close words). */
@@ -143,7 +152,7 @@ class SessionEngine(
             Cue.CHOICE -> emptyList()
             Cue.OTHER_LANGUAGE -> listOfNotNull(content?.otherLanguage)
             Cue.CARRIER_PHRASE -> listOf(content?.carrier ?: TextBank.ui(if (cat == "food") "cue.carrier.food" else "cue.carrier.other", cl))
-            Cue.FIRST_SYLLABLE, Cue.FIRST_SOUND -> listOf(ItemCues.firstSound(word, settings.targetLang, jp))
+            Cue.FIRST_SYLLABLE, Cue.FIRST_SOUND -> listOf(ItemCues.firstSound(word, settings.targetLang, jp, carerPresent))
             Cue.WRITTEN_FORM -> listOf(word)
             Cue.TONE -> listOfNotNull(jp)
             Cue.MODEL -> listOfNotNull(word, jp)
@@ -178,6 +187,19 @@ class SessionEngine(
     private fun ladderFor(id: String) = Policy.ladderFor(settings.targetLang, contentFor(id))
     /** No cues at all in measurement modes; otherwise the item's own start step plus the hints asked for now. */
     private fun idx(id: String) = if (mode == SessionMode.BASELINE || mode == SessionMode.PROBE) 0 else (startCue[id] ?: 0) + cues
+
+    /**
+     * True when this try showed the first-sound step as a sound-alike (杯: 好似「背」): the steps shown run from the word's start step to the
+     * current one, and the first-sound step among them was a sound-alike (a one-character Cantonese word, no carer at the screen).
+     */
+    private fun heardSoundAlike(id: String): Boolean {
+        if (mode == SessionMode.BASELINE || mode == SessionMode.PROBE || settings.targetLang != Lang.YUE) return false
+        val ladder = ladderFor(id)
+        val at = ladder.indexOfFirst { it == Cue.FIRST_SYLLABLE || it == Cue.FIRST_SOUND }
+        if (at < 0 || at < (startCue[id] ?: 0) || at > idx(id)) return false
+        val t = lex.lexemeFor(id, settings.targetLang) ?: return false
+        return ItemCues.isSoundAlikeCue(ItemCues.firstSound(t.canonical, settings.targetLang, t.forms.firstNotNullOfOrNull { it.jyutping }, carerPresent))
+    }
 
     /** Patient or carer asks for a hint: next step of the cue ladder. */
     fun giveCue() {
@@ -237,12 +259,13 @@ class SessionEngine(
             carerPresent || source == InputSource.CARER -> Assist.CARER_PRESENT
             else -> Assist.NONE
         }
+        val hint = if (e.stage != SupportStage.ERRORLESS && heardSoundAlike(e.conceptId)) HINT_SOUND_ALIKE else null
         val res = Result(cls, credit, 1.0, needsConfirmation = false)
         val rating = if (e.stage == SupportStage.ERRORLESS || mode != SessionMode.TRAIN) null else Policy.rating(res, if (revealed) maxOf(3, idx(e.conceptId)) else idx(e.conceptId), latency, e.stage)   // said after the model: AGAIN
         log += Attempt(nextId++, e.conceptId, settings.targetLang, clock(), e.stage, source, text, jyutping, verdict, cls, credit, idx(e.conceptId), latency, rating,
             suggestion?.primary, carerOverrode = suggestion != null && suggestion.credit != credit, mode = mode,
             cueLevel = cueLevel, assist = assist, carerPresent = carerPresent || source == InputSource.CARER, selfCues = selfCues,
-            matched = suggestion?.matchedConceptId?.takeIf { it != e.conceptId }, realWord = suggestion?.flags?.realWord, selfCueKinds = selfCueKinds.toList())
+            matched = suggestion?.matchedConceptId?.takeIf { it != e.conceptId }, realWord = suggestion?.flags?.realWord, selfCueKinds = selfCueKinds.toList(), hint = hint)
         events += attemptLine(log.last())
         if (e.stage != SupportStage.ERRORLESS && mode == SessionMode.TRAIN) {
             if (credit == Credit.NONE) {
@@ -331,7 +354,7 @@ class SessionEngine(
         fun q(s: String?) = if (s == null) "null" else "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
         return "{\"type\":\"attempt\",\"session\":${q(sessionId)},\"id\":${a.id},\"concept\":${q(a.conceptId)},\"lang\":\"${a.lang}\",\"at\":${a.at},\"stage\":\"${a.stage}\",\"mode\":\"${a.mode}\",\"source\":\"${a.source}\"," +
             "\"text\":${q(a.text)},\"jyutping\":${q(a.jyutping)},\"verdict\":${q(a.verdict?.name)},\"class\":\"${a.errorClass}\",\"credit\":\"${a.credit}\"," +
-            "\"cues\":${a.cuesUsed},\"selfCues\":${a.selfCues},${if (a.selfCueKinds.isEmpty()) "" else "\"selfCueKinds\":[" + a.selfCueKinds.joinToString(",") { q(it) } + "],"}\"intrusion\":${a.errorClass == ErrorClass.TRANSLATION_EQUIVALENT || a.classifierSuggested == ErrorClass.TRANSLATION_EQUIVALENT},\"latencyMs\":${a.latencyMs},\"rating\":${q(a.rating?.name)},\"classifierSuggested\":${q(a.classifierSuggested?.name)},\"carerOverrode\":${a.carerOverrode}," + TrialLog.common(a.cueLevel.name, a.assist, a.carerPresent) +
+            "\"cues\":${a.cuesUsed},\"selfCues\":${a.selfCues},${a.hint?.let { "\"hint\":${q(it)}," } ?: ""}${if (a.selfCueKinds.isEmpty()) "" else "\"selfCueKinds\":[" + a.selfCueKinds.joinToString(",") { q(it) } + "],"}\"intrusion\":${a.errorClass == ErrorClass.TRANSLATION_EQUIVALENT || a.classifierSuggested == ErrorClass.TRANSLATION_EQUIVALENT},\"latencyMs\":${a.latencyMs},\"rating\":${q(a.rating?.name)},\"classifierSuggested\":${q(a.classifierSuggested?.name)},\"carerOverrode\":${a.carerOverrode}," + TrialLog.common(a.cueLevel.name, a.assist, a.carerPresent) +
             (a.matched?.let { ",\"matched\":${q(it)}" } ?: "") + (a.realWord?.let { ",\"realWord\":$it" } ?: "") + (checkSet?.let { ",\"set\":${q(it)}" } ?: "") + "}"
     }
 

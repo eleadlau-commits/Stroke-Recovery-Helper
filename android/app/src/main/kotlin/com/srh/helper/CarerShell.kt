@@ -7,12 +7,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -252,8 +254,9 @@ internal fun localDay(at: Long): Long = (at + java.util.TimeZone.getDefault().ge
     var ws by remember { mutableStateOf(c.store.writtenStyle) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         SettingRow("🗣", "Main language", "The patient's first language for practice", below = { ChoiceChips(listOf(Lang.YUE to "廣東話", Lang.EN to "English"), lang) { lang = it; c.store.lang = it } })
-        SettingRow("✍", "Written Chinese style", "How Cantonese is written on the patient's screens. Speech, sound and naming stay spoken Cantonese",
+        SettingRow("✍", "Written Chinese style", "How Cantonese is written on the patient's screens",
             below = { ChoiceChips(listOf(WrittenStyle.STANDARD to "Written Chinese (書面語)", WrittenStyle.CANTONESE to "Written Cantonese (口語)", WrittenStyle.BOTH to "Both"), ws) { ws = it; c.store.writtenStyle = it; srh.core.Written.style = it } })
+        SpeechTargetSetting(c, active = ws != WrittenStyle.CANTONESE)
         SettingRow("👥", "Carer present in Say it", "On: you tap Right / Close / Not yet. Off: the patient rates themselves", trailing = { Switch(present, { present = it; c.store.carerPresent = it }) })
         SettingRow("🔁", "Other-language hint in Say it", "Offers the word in the other language as one hint (for a stronger language). Logged as its own hint, so scores stay separate", trailing = { Switch(crossLang, { crossLang = it; c.store.crossLanguageCue = it }) })
         SettingRow("📖", "Reading route in Say it", "For someone who reads better than they name: they read the word aloud first (no voice), and can choose Read it when stuck", trailing = { Switch(readRoute, { readRoute = it; c.store.readingRoute = it }) })
@@ -262,6 +265,36 @@ internal fun localDay(at: Long): Long = (at + java.util.TimeZone.getDefault().ge
         SettingRow("🎮", "Games", "Switch games on or off, see game levels", { open(CarerRoute.GAMES) })
         Spacer(Modifier.height(24.dp))
     }
+}
+
+/**
+ * "Voice under written Chinese" (srh.core.Written.speechTarget): what the voice says where the written form and the spoken word differ.
+ * Owner's decision (E, 2026-12-11): default "Written form". Only used under 書面語 and Both; greyed out, with a note, under 口語.
+ * Options are full-width rows (a radio mark, the name, one line of explanation), so nothing is squeezed at large text.
+ */
+@Composable private fun SpeechTargetSetting(c: Ctx, active: Boolean) {
+    val target = srh.core.Written.speechTarget   // Compose state (Ctx.setSpeechTarget): the patient screens follow at once
+    val options = listOf(
+        srh.core.SpeechTarget.SHOWN to ("Written form" to "Written words are said as written everywhere: 站 zaam6, 吃 hek3"),
+        srh.core.SpeechTarget.SPLIT to ("Split by task" to "Naming and repeating say the spoken word (食); reading tasks read the written form"),
+        srh.core.SpeechTarget.ALWAYS_SPOKEN to ("Spoken form" to "The voice always says the spoken word, in reading tasks too; written text is only a label"),
+    )
+    SettingRow("🔊", "Voice under written Chinese", if (active) "What the voice says when the written word differs from the spoken one" else "Only used with Written Chinese (書面語) or Both",
+        below = {
+            Column(Modifier.fillMaxWidth().alpha(if (active) 1f else 0.45f)) {
+                options.forEach { (v, t) ->
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = target == v, enabled = active, role = androidx.compose.ui.semantics.Role.RadioButton) { c.setSpeechTarget(v) }
+                        .padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = target == v, onClick = null, enabled = active)
+                        Spacer(Modifier.width(8.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(t.first, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                            Text(t.second, fontSize = 16.sp)
+                        }
+                    }
+                }
+            }
+        })
 }
 
 /** Settings > Patient screen (accessibility). */
