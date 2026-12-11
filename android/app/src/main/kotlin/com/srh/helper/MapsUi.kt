@@ -33,7 +33,7 @@ import kotlin.math.min
 
 private val Navy = Color(0xFF1B2B5B)
 private val YueC = Color(0xFF257DE0)
-private val EnC = Color(0xFFF47230)
+private val EnC = Color(0xFFB4530F)   // darkened so the range band keeps 3:1 contrast
 private enum class MapKind(val label: String) { PROFILE("Error profile"), MEANING("Meaning map"), SWAPS("Word swaps"), LANGS("Two languages") }
 
 @Composable private fun Big(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) =
@@ -58,12 +58,13 @@ private fun regionName(r: String) = r.replaceFirstChar { it.uppercase() }
         value = withContext(Dispatchers.Default) {
             val net = PackStore.get(c.appContext)?.network
             Maps.build(lines, net, { id, l -> net?.indexOf(id)?.let { i -> net.concepts[i].let { if (l == Lang.YUE) it.yue else it.en } }?.takeIf { it.isNotBlank() } ?: c.wordOf(id, l) },
-                { id -> c.bank.find(id)?.category ?: "other" })
+                { id -> c.bank.find(id)?.category ?: "other" }, { id -> c.lex.lexemeFor(id, Lang.YUE)?.forms?.firstNotNullOfOrNull { it.jyutping } })
         }
     }
     var kind by remember { mutableStateOf(MapKind.PROFILE) }
     var lang by remember { mutableStateOf(Lang.YUE) }
     var task by remember { mutableStateOf(MapTask.SAY) }
+    var experimental by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Panel { Body("Estimates from practice so far, not a diagnosis.", bold = true)
             Small("They describe patterns in the answers. Single words get raw results only; ranges are given for groups of words, and only with enough data.") }
@@ -80,7 +81,10 @@ private fun regionName(r: String) = r.replaceFirstChar { it.uppercase() }
             Big("Understanding", task == MapTask.UNDERSTAND, Modifier.weight(1f)) { task = MapTask.UNDERSTAND }
         }
         when (kind) {
-            MapKind.PROFILE -> Lang.values().forEach { ProfileCard(r.lesion.getValue(it)) }
+            MapKind.PROFILE -> {
+                Big(if (experimental) "Hide the experimental model strengths" else "Show the experimental model strengths", experimental, Modifier.fillMaxWidth()) { experimental = !experimental }
+                Lang.values().forEach { ProfileCard(r.lesion.getValue(it), experimental) }
+            }
             MapKind.MEANING -> MeaningCard(r.meaning.getValue(lang to task), r.background)
             MapKind.SWAPS -> SwapsCard(r.confusion, lang, c)
             MapKind.LANGS -> LangsCard(r.overlay.getValue(task), c)
@@ -89,22 +93,35 @@ private fun regionName(r: String) = r.replaceFirstChar { it.uppercase() }
 }
 
 // ---------------------------------------------------------------- 1. error profile (SP model)
-@Composable private fun ProfileCard(p: LesionProfile) = Panel {
-    Body("${langName(p.lang)}: naming error profile", bold = true)
-    val names = listOf("Right", "Meaning error", "Sound error, real word", "Meaning and sound", "Unrelated word", "Not a word")
+@Composable private fun ProfileCard(p: LesionProfile, experimental: Boolean) = Panel {
+    Body("${langName(p.lang)}: mix of naming answers", bold = true)
+    val names = if (p.soundMerged) listOf("Right", "Meaning error", "", "Meaning and sound", "Unrelated word", "Sound error (real word or not)")
+        else listOf("Right", "Meaning error", "Sound error, real word", "Meaning and sound", "Unrelated word", "Sound error, not a word")
+    Body("Answers used: ${p.used}. Not used (no answer, description, unscored, other language): ${p.notUsed}.")
+    if (p.minority) Body("Most clean naming answers are not in this mix (omissions and unscored answers are not modelled), so it describes a minority of answers.")
+    if (p.mergersDropped > 0) Small("${p.mergersDropped} tone differences that are a normal merger (2/5, 4/6) were left out.")
+    names.forEachIndexed { k, nm -> if (nm.isNotEmpty()) Row(Modifier.fillMaxWidth()) {
+        Text(nm, fontSize = 16.sp, modifier = Modifier.weight(1.6f))
+        Text("${p.counts[k]} (${(100.0 * p.counts[k] / max(1, p.used)).toInt()}%)", fontSize = 16.sp, modifier = Modifier.weight(1f))
+        if (p.fitted) Text("model ${(100 * p.predicted!![k]).toInt()}%", fontSize = 16.sp, modifier = Modifier.weight(1f))
+    } }
     if (!p.fitted) {
-        Body("Needs at least ${LesionProfile.MIN_TRIES} naming tries with an answer type (has ${p.used}). Tries without one: ${p.notUsed}.")
+        Body("A model fit needs at least ${LesionProfile.MIN_TRIES} answers with a type (has ${p.used}).")
         Small("Answer types come from the word checker when the answer is typed, picked or heard; a carer tap alone has no type.")
         return@Panel
     }
+    Small("\"model\" is the closest mix an approximate naming model (after Foygel and Dell 2000) can produce.")
+    if (p.poorFit) Body("The model does not describe this mix well.")
+    if (!experimental) return@Panel
     val s = p.s!!; val q = p.p!!
+    Body("Experimental, not yet checked against published fits", bold = true)
     Body("Meaning to word: ${f2(s.first)} of typical (95% range ${f2(s.second)} to ${f2(s.third)})")
     Body("Word to sounds: ${f2(q.first)} of typical (95% range ${f2(q.second)} to ${f2(q.third)})")
     Body(when {
-        s.third < q.second -> "Reading: finding the word from its meaning looks weaker than turning the word into sounds."
-        q.third < s.second -> "Reading: turning the word into sounds looks weaker than finding the word from its meaning."
-        s.third < 0.8 && q.third < 0.8 -> "Reading: both steps look weaker than typical, with no clear difference between them."
-        else -> "Reading: no clear difference between the two steps yet."
+        s.third < q.second -> "Finding the word from its meaning looks weaker than turning the word into sounds."
+        q.third < s.second -> "Turning the word into sounds looks weaker than finding the word from its meaning."
+        s.third < 0.8 && q.third < 0.8 -> "Both steps look weaker than typical, with no clear difference between them."
+        else -> "No clear difference between the two steps yet."
     })
     val grid = p.grid!!; val lv = Lesion.LEVELS; val mx = grid.maxOf { it.max() }
     Canvas(Modifier.fillMaxWidth().aspectRatio(1.4f)) {
@@ -118,20 +135,12 @@ private fun regionName(r: String) = r.replaceFirstChar { it.uppercase() }
         val ti = lv.indexOfFirst { it >= 0.99 }
         drawCircle(Color.Black, radius = min(cw, ch) * 0.7f, center = Offset(padL + (ti + 0.5f) * cw, h - (ti + 0.5f) * ch), style = Stroke(3f))
     }
-    Small("Dark area: where the two strengths probably are. Ring: a typical speaker. Left to right: word to sounds, weak to typical. Bottom to top: meaning to word, weak to typical.")
-    Body("Answers used: ${p.used} (not used: ${p.notUsed})")
-    names.forEachIndexed { k, nm -> Row(Modifier.fillMaxWidth()) {
-        Text(nm, fontSize = 16.sp, modifier = Modifier.weight(1.6f))
-        Text("${p.counts[k]} (${(100.0 * p.counts[k] / max(1, p.used)).toInt()}%)", fontSize = 16.sp, modifier = Modifier.weight(1f))
-        Text("model ${(100 * p.predicted!![k]).toInt()}%", fontSize = 16.sp, modifier = Modifier.weight(1f))
-    } }
-    if (p.poorFit) Body("The model does not describe this mix of answers well, so treat the two numbers with extra caution.")
-    Small("Model: an approximate re-implementation of the semantic-phonological naming model (Foygel and Dell 2000), not yet checked against published fits. It describes the mix of errors; it is not a brain location.")
+    Small("Dark area: where the two strengths probably are. Ring: a typical speaker. Left to right: word to sounds, weak to typical. Bottom to top: meaning to word, weak to typical. It describes the mix of errors; it is not a brain location.")
 }
 
 // ---------------------------------------------------------------- 2. meaning map
 @Composable private fun Legend() = Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-    Small("● right lately"); Small("◐ mixed"); Small("○ not right lately"); Small("· tried once")
+    Small("● right lately"); Small("◐ mixed"); Small("○ not right lately"); Small("□ tried once")
 }
 
 @Composable private fun MeaningCard(m: MeaningMap, bg: FloatArray) = Panel {
@@ -148,10 +157,10 @@ private fun regionName(r: String) = r.replaceFirstChar { it.uppercase() }
                 DotKind.RIGHT_LATELY -> drawCircle(Navy, r, o)
                 DotKind.MIXED -> { drawArc(Navy, 90f, 180f, true, Offset(o.x - r, o.y - r), Size(2 * r, 2 * r)); drawCircle(Navy, r, o, style = Stroke(2.5f)) }
                 DotKind.NOT_RIGHT_LATELY -> drawCircle(Navy, r, o, style = Stroke(3f))
-                DotKind.ONCE -> drawCircle(ink.copy(alpha = 0.6f), r * 0.45f, o)
+                DotKind.ONCE -> drawRect(Navy, Offset(o.x - r * 0.75f, o.y - r * 0.75f), Size(r * 1.5f, r * 1.5f), style = Stroke(2.5f))
             }
         }
-        val paint = android.graphics.Paint().apply { textSize = 40f; color = ink.toArgb(); isAntiAlias = true; typeface = android.graphics.Typeface.DEFAULT_BOLD; textAlign = android.graphics.Paint.Align.CENTER }
+        val paint = android.graphics.Paint().apply { textSize = 16.sp.toPx(); color = ink.toArgb(); isAntiAlias = true; typeface = android.graphics.Typeface.DEFAULT_BOLD; textAlign = android.graphics.Paint.Align.CENTER }
         for (rg in m.regions) if (rg.x >= 0) drawContext.canvas.nativeCanvas.drawText(regionName(rg.region), (rg.x * s).toFloat(), (rg.y * s).toFloat() - s * 0.03f, paint)
     }
     Legend()
@@ -170,7 +179,7 @@ private fun regionName(r: String) = r.replaceFirstChar { it.uppercase() }
 @Composable private fun SwapsCard(g: ConfusionGraph, lang: Lang, c: Ctx) = Panel {
     val sw = g.swaps.filter { it.lang == lang }
     val total = sw.sumOf { it.count }
-    Body("${langName(lang)}: ${total} swaps (one word given or picked instead of another)", bold = true)
+    Body("${langName(lang)}: ${total} swaps on clean tries (one word given or picked instead of another)", bold = true)
     if (sw.isEmpty()) { Body("No swaps recorded yet. Swaps come from wrong pictures picked and from typed or heard answers the word checker recognised."); return@Panel }
     Body("${sw.filter { it.linkType != null }.sumOf { it.count }} between words linked in the word network; ${sw.filter { it.sameRegion }.sumOf { it.count }} within the same region.")
     val shown = sw.take(20); val ids = shown.flatMap { listOf(it.target, it.response) }.distinct().filter { it in g.pos }
@@ -187,12 +196,12 @@ private fun regionName(r: String) = r.replaceFirstChar { it.uppercase() }
                 drawLine(Navy.copy(alpha = 0.75f), a, b, strokeWidth = 2f + 2f * min(s.count, 5), pathEffect = if (s.linkType == null) PathEffect.dashPathEffect(floatArrayOf(14f, 10f)) else null)
                 drawCircle(Navy, 9f, b, style = Stroke(3f))
             }
-            val paint = android.graphics.Paint().apply { textSize = 40f; color = ink.toArgb(); isAntiAlias = true; textAlign = android.graphics.Paint.Align.CENTER }
-            for (id in ids) { val o = at(id); drawCircle(Navy, 7f, o); drawContext.canvas.nativeCanvas.drawText(c.wordOf(id, lang), o.x, o.y - 16f, paint) }
+            val paint = android.graphics.Paint().apply { textSize = 16.sp.toPx(); color = ink.toArgb(); isAntiAlias = true; textAlign = android.graphics.Paint.Align.CENTER }
+            for (id in ids) { val o = at(id); drawCircle(Navy, 7f, o); drawContext.canvas.nativeCanvas.drawText(c.wordOf(id, lang), o.x, o.y - 8.dp.toPx(), paint) }
         }
-        Small("Lines join a word to what was given instead (ring = the answer given). Solid: linked in the word network. Dashed: not linked, an unexpected swap. Thicker: more often.")
+        Small("Lines join a word to what was given instead (ring = the answer given). Solid: linked in the word network. Dashed: not linked in the word network (which is incomplete). Thicker: more often. A picture picked once out of 3 or 4 may be a guess.")
     }
-    for (s in shown) Body("${c.wordOf(s.target, lang)} → ${c.wordOf(s.response, lang)} ×${s.count} · ${if (s.task == MapTask.SAY) "saying" else "picture"} · ${s.linkType?.replace('_', ' ')?.let { "linked ($it)" } ?: "not linked"}")
+    for (s in shown) Body("${c.wordOf(s.target, lang)} → ${c.wordOf(s.response, lang)} ${if (s.count == 1) "once" else "×${s.count}"} · ${if (s.task == MapTask.SAY) "saying" else "picture"} · ${s.linkType?.replace('_', ' ')?.let { "linked ($it)" } ?: "not linked in the word network"}")
 }
 
 // ---------------------------------------------------------------- 4. two languages
@@ -205,16 +214,17 @@ private fun regionName(r: String) = r.replaceFirstChar { it.uppercase() }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         QuadBox("English only", q.getValue(Quadrant.EN_ONLY), Modifier.weight(1f)); QuadBox("Neither", q.getValue(Quadrant.NEITHER), Modifier.weight(1f))
     }
-    Small("\"Mostly right\" = more than half of the last 5 clean tries. A word right in one language but not the other suggests the meaning is there and the word is hard to find in that language (unless that language was weaker before the stroke).")
+    Small("\"Mostly right\" = more than half of the last 5 clean tries. A word right in one language but not the other may mean the word is hard to find in that language, or that the language was weaker before the stroke.")
     val one = o.pairs.filter { it.quadrant == Quadrant.YUE_ONLY || it.quadrant == Quadrant.EN_ONLY }
     if (one.isNotEmpty()) Body("One language only: " + one.take(15).joinToString(", ") { "${c.wordOf(it.concept, Lang.YUE)} / ${c.wordOf(it.concept, Lang.EN)} (${if (it.quadrant == Quadrant.YUE_ONLY) "粵" else "EN"})" })
     Body(o.overlap?.let { ov ->
         "Same words hard in both languages: log odds ${f2(ov.first)} (95% range ${f2(ov.second)} to ${f2(ov.third)}). " + when {
-            ov.second > 0 -> "Above zero: the same words tend to be hard in both, which points to meaning rather than word-finding."
-            ov.third < 0 -> "Below zero: the languages fail on different words, which points to word-finding in each language."
+            ov.second > 0 -> "Above zero: the same words tend to be hard in both languages. Some of this is expected anyway, because common, easy words are easy in both."
+            ov.third < 0 -> "Below zero: the two languages tend to be hard on different words."
             else -> "The range includes zero: no clear pattern yet." }
     } ?: "Overlap needs at least ${Maps.MIN_PAIRS} words tried in both languages (has ${o.pairs.size}).")
     Body("Regions side by side", bold = true)
+    Row(Modifier.fillMaxWidth()) { Spacer(Modifier.weight(1.1f)); Text("廣東話", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f)); Spacer(Modifier.width(6.dp)); Text("English", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f)) }
     for ((y, e) in o.regions) {
         val name = regionName((y ?: e)!!.region)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -222,7 +232,7 @@ private fun regionName(r: String) = r.replaceFirstChar { it.uppercase() }
             RangeBar(y?.estimate, YueC, Modifier.weight(1f)); Spacer(Modifier.width(6.dp)); RangeBar(e?.estimate, EnC, Modifier.weight(1f))
         }
     }
-    Small("Blue: 廣東話. Orange: English. Bar: region estimate with its 95% range; a dash where there is not enough data.")
+    Small("Bar: region estimate (dot) with its 95% range (band); a dash where there is not enough data.")
 }
 
 @Composable private fun QuadBox(label: String, n: Int, modifier: Modifier) = Surface(modifier.heightIn(min = 72.dp), shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
@@ -234,7 +244,7 @@ private fun regionName(r: String) = r.replaceFirstChar { it.uppercase() }
     val track = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
     Canvas(modifier.height(16.dp)) {
         drawRect(track, size = size)
-        drawRect(color.copy(alpha = 0.45f), Offset(size.width * e.second.toFloat(), 0f), Size(size.width * (e.third - e.second).toFloat(), size.height))
+        drawRect(color.copy(alpha = 0.6f), Offset(size.width * e.second.toFloat(), 0f), Size(size.width * (e.third - e.second).toFloat(), size.height))
         drawCircle(color, size.height / 2.2f, Offset(size.width * e.first.toFloat(), size.height / 2))
     }
 }

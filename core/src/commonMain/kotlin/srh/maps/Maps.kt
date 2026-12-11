@@ -47,13 +47,13 @@ object Maps {
     const val MIN_PAIRS = 20
     private const val LAST = 5
 
-    fun build(lines: List<String>, net: WordNetwork?, word: (String, Lang) -> String?, fallbackRegion: (String) -> String): MapsReport {
+    fun build(lines: List<String>, net: WordNetwork?, word: (String, Lang) -> String?, fallbackRegion: (String) -> String, targetJp: (String) -> String? = { null }): MapsReport {
         val trials = Trials.read(lines)
         val layout = net?.let { SemanticLayout.of(it) }
         fun idx(c: String) = net?.indexOf(c)
         fun region(c: String) = idx(c)?.let { net!!.concepts[it].domain }?.takeIf { it != "?" } ?: fallbackRegion(c)
         fun pos(c: String) = idx(c)?.takeIf { layout!!.placed[it] }?.let { layout!!.x[it] to layout.y[it] }
-        val lesion = Lang.values().associateWith { Lesion.fit(trials, it) }
+        val lesion = Lang.values().associateWith { Lesion.fit(trials, it, targetJp) }
         val meaning = HashMap<Pair<Lang, MapTask>, MeaningMap>()
         for (l in Lang.values()) for (t in MapTask.values()) meaning[l to t] = meaningMap(trials, l, t, ::region, ::pos, word)
         val conf = confusion(trials, net, ::region, ::pos)
@@ -89,7 +89,7 @@ object Maps {
     }
 
     private fun confusion(all: List<WordTrial>, net: WordNetwork?, region: (String) -> String, pos: (String) -> Pair<Double, Double>?): ConfusionGraph {
-        val sw = all.filter { !it.correct && it.response != null && it.response != it.concept }
+        val sw = all.filter { it.unaided && !it.correct && it.response != null && it.response != it.concept }
             .groupBy { listOf(it.concept, it.response!!, it.lang.name, it.task.name) }
             .map { (k, v) ->
                 val a = net?.indexOf(k[0]); val b = net?.indexOf(k[1])

@@ -13,6 +13,8 @@ enum class MapTask { SAY, UNDERSTAND }
 class WordTrial(
     val concept: String, val lang: Lang, val task: MapTask, val correct: Boolean, val options: Int, val day: Double,
     val assist: Assist, val errorClass: String?, val response: String?, val realWord: Boolean?,
+    /** The answer's Jyutping when the log has it (naming), to re-check tone mergers. */
+    val responseJp: String? = null,
 ) {
     /** A clean try: no cue, no model, no fewer-options repeat. Carer present is fine. */
     val unaided get() = assist == Assist.NONE || assist == Assist.CARER_PRESENT
@@ -34,7 +36,7 @@ object Trials {
                     if (field(l, "stage") == "ERRORLESS") return@runCatching null
                     val credit = field(l, "credit")
                     val a = if (field(l, "v") == null && (field(l, "cues")?.toIntOrNull() ?: 0) > 0) Assist.PROMPTED else assist(l)
-                    WordTrial(concept, lang, MapTask.SAY, credit == "FULL", 0, day, a, field(l, "class"), field(l, "matched"), field(l, "realWord")?.toBooleanStrictOrNull())
+                    WordTrial(concept, lang, MapTask.SAY, credit == "FULL", 0, day, a, field(l, "class"), field(l, "matched"), field(l, "realWord")?.toBooleanStrictOrNull(), field(l, "jyutping"))
                 }
                 "choice" -> {
                     val ok = field(l, "correct") == "true"

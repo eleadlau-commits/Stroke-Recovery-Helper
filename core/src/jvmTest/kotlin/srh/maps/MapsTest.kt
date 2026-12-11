@@ -46,8 +46,23 @@ class MapsTest {
         assertFalse(p.fitted); assertNull(p.s); assertEquals(10, p.used)
     }
 
-    @Test fun soundErrorWithoutRealWordFlagIsNotUsed() {
-        assertNull(Lesion.category("PHONOLOGICAL", null)); assertEquals(2, Lesion.category("TONE_ERROR", true)); assertEquals(5, Lesion.category("TONE_ERROR", false))
+    @Test fun soundErrorsMergeForCantoneseAndWhenTheFlagIsMissing() {
+        assertEquals(-1, Lesion.category("PHONOLOGICAL", null)); assertEquals(2, Lesion.category("TONE_ERROR", true)); assertEquals(5, Lesion.category("TONE_ERROR", false))
+        fun mk(lang: String, rw: Boolean?) = List(25) { attempt("apple", lang, "FULL", "CORRECT", it) } + List(10) { attempt("apple", lang, "NONE", "PHONOLOGICAL", it, realWord = rw) }
+        val yue = Lesion.fit(Trials.read(mk("YUE", true)), Lang.YUE); assertTrue(yue.soundMerged); assertEquals(0, yue.counts[2]); assertEquals(10, yue.counts[5])
+        val enSplit = Lesion.fit(Trials.read(mk("EN", true)), Lang.EN); assertFalse(enSplit.soundMerged); assertEquals(10, enSplit.counts[2])
+        val enUnknown = Lesion.fit(Trials.read(mk("EN", null)), Lang.EN); assertTrue(enUnknown.soundMerged); assertEquals(35, enUnknown.used)
+    }
+
+    @Test fun normalToneMergerIsDropped() {
+        assertTrue(Lesion.onlyMerger("ping4 gwo2", "ping4 gwo5")); assertFalse(Lesion.onlyMerger("ping4 gwo2", "ping4 gwo3"))
+        val line = attempt("apple", "YUE", "NONE", "TONE_ERROR", 1).replace("\"v\":2", "\"jyutping\":\"ping4 gwo5\",\"v\":2")
+        val p = Lesion.fit(Trials.read(listOf(line)), Lang.YUE) { "ping4 gwo2" }; assertEquals(1, p.mergersDropped); assertEquals(0, p.used)
+    }
+
+    @Test fun omissionsHeavyProfileIsFlaggedAsMinority() {
+        val lines = List(30) { attempt("apple", "YUE", "FULL", "CORRECT", it) } + List(40) { attempt("apple", "YUE", "NONE", "NO_RESPONSE", it) }
+        assertTrue(Lesion.fit(Trials.read(lines), Lang.YUE).minority)
     }
 
     @Test fun layoutPlacesMostPictureWordsInsideTheSquare() {

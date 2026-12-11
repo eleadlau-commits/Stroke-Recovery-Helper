@@ -1,6 +1,8 @@
 package srh.maps
 
+import srh.core.Jyutping
 import srh.core.Lang
+import srh.core.Rulings
 import kotlin.math.exp
 import kotlin.math.ln
 
@@ -24,7 +26,13 @@ class LesionProfile(
     val predicted: DoubleArray?,
     /** True when the best-fitting model still describes the counts poorly (the pattern may be outside what this model can produce). */
     val poorFit: Boolean,
+    /** Sound errors fitted as one category (formal + nonword): always for Cantonese, and for English when any sound error lacks the real-word flag. */
+    val soundMerged: Boolean = true,
+    /** Tone errors dropped because they are only a normal tone merger (Rulings.mergedTones). */
+    val mergersDropped: Int = 0,
 ) {
+    /** The profile describes fewer than half of the clean naming answers (omissions and unscored answers are not modelled). */
+    val minority get() = notUsed > used
     val used get() = counts.sum()
     companion object { const val MIN_TRIES = 30 }
 }
@@ -33,35 +41,54 @@ object Lesion {
     val LEVELS get() = SpTable.LEVELS
     val CATS get() = SpTable.CATS
 
-    /** Category index for a classifier label, or null when the model has no place for it. Sound errors need the real-word flag. */
+    /** Category index for a classifier label, or null when the model has no place for it. Sound errors are 2 (real word), 5 (not a word) or -1 (unknown). */
     fun category(cls: String?, realWord: Boolean?): Int? = when (cls) {
         "CORRECT", "ACCEPTED_VARIANT" -> 0
         "SEMANTIC" -> 1
-        "PHONOLOGICAL", "TONE_ERROR" -> when (realWord) { true -> 2; false -> 5; null -> null }
+        "PHONOLOGICAL", "TONE_ERROR" -> when (realWord) { true -> 2; false -> 5; null -> -1 }
         "MIXED" -> 3
         "UNRELATED" -> 4
         "NEOLOGISM" -> 5
         else -> null
     }
 
-    fun fit(trials: List<WordTrial>, lang: Lang): LesionProfile {
+    /** True when a Cantonese answer differs from the target only by a normal tone merger (already an accepted variant in the classifier; re-checked for older log lines). */
+    fun onlyMerger(target: String?, response: String?, rulings: Rulings = Rulings.PROVISIONAL): Boolean {
+        val t = target?.let { Jyutping.parse(it) } ?: return false; val r = response?.let { Jyutping.parse(it) } ?: return false
+        return t != r && Jyutping.variantOf(r, t, rulings.mergedTones, rulings)
+    }
+
+    /**
+     * Fit one language. Sound errors are merged into one category (formal + nonword) for Cantonese always (dense syllables make real-word
+     * slips far likelier than the model's English-like toy lexicon allows) and for English whenever any sound error lacks the real-word flag.
+     * [targetJp] gives a word's Jyutping so tone errors that are only a normal merger can be dropped.
+     */
+    fun fit(trials: List<WordTrial>, lang: Lang, targetJp: (String) -> String? = { null }): LesionProfile {
         val say = trials.filter { it.lang == lang && it.task == MapTask.SAY && it.unaided }
-        val counts = IntArray(6); var notUsed = 0
-        for (t in say) { val c = if (t.correct && t.errorClass == null) 0 else category(t.errorClass, t.realWord); if (c == null) notUsed++ else counts[c]++ }
-        if (counts.sum() < LesionProfile.MIN_TRIES) return LesionProfile(lang, counts, notUsed, false, null, null, null, null, false)
+        val counts = IntArray(6); var unknownSound = 0; var notUsed = 0; var mergers = 0
+        for (t in say) {
+            if (t.errorClass == "TONE_ERROR" && lang == Lang.YUE && onlyMerger(targetJp(t.concept), t.responseJp)) { mergers++; notUsed++; continue }
+            val c = if (t.correct && t.errorClass == null) 0 else category(t.errorClass, t.realWord)
+            when (c) { null -> notUsed++; -1 -> unknownSound++; else -> counts[c]++ }
+        }
+        val merged = lang == Lang.YUE || unknownSound > 0
+        if (merged) { counts[5] += counts[2] + unknownSound; counts[2] = 0 }   // index 5 now holds every sound error
+        val used = counts.sum()
+        if (used < LesionProfile.MIN_TRIES) return LesionProfile(lang, counts, notUsed, false, null, null, null, null, false, merged, mergers)
+        fun probs(i: Int, j: Int): DoubleArray { val p = SpTable.P[i][j]; return if (merged) doubleArrayOf(p[0], p[1], 0.0, p[3], p[4], p[2] + p[5]) else p }
         val n = LEVELS.size; val ll = Array(n) { DoubleArray(n) }; var best = Double.NEGATIVE_INFINITY; var bi = 0; var bj = 0
         for (i in 0 until n) for (j in 0 until n) {
-            val pr = SpTable.P[i][j]; var s = 0.0
+            val pr = probs(i, j); var s = 0.0
             for (c in 0 until 6) if (counts[c] > 0) s += counts[c] * ln(maxOf(pr[c], 0.0005))
             ll[i][j] = s; if (s > best) { best = s; bi = i; bj = j }
         }
         val post = Array(n) { i -> DoubleArray(n) { j -> exp(ll[i][j] - best) } }
         val tot = post.sumOf { it.sum() }; for (r in post) for (j in r.indices) r[j] /= tot
         val ms = DoubleArray(n) { i -> post[i].sum() }; val mp = DoubleArray(n) { j -> post.sumOf { it[j] } }
-        // Goodness of fit: G^2 of the best cell against the observed counts; 6 categories give 5 free shares, minus 2 fitted = 3 df, and 7.81 is the 5% point.
-        val pr = SpTable.P[bi][bj]; val total = counts.sum().toDouble(); var g2 = 0.0
+        // Goodness of fit: G^2 of the best cell. Free shares: 5 split or 4 merged, minus 2 fitted = 3 or 2 df; 5% points 7.81 and 5.99.
+        val pr = probs(bi, bj); val total = used.toDouble(); var g2 = 0.0
         for (c in 0 until 6) if (counts[c] > 0) g2 += 2 * counts[c] * ln(counts[c] / (total * maxOf(pr[c], 0.0005)))
-        return LesionProfile(lang, counts, notUsed, true, quantiles(ms), quantiles(mp), post, pr, g2 > 7.81)
+        return LesionProfile(lang, counts, notUsed, true, quantiles(ms), quantiles(mp), post, pr, g2 > (if (merged) 5.99 else 7.81), merged, mergers)
     }
 
     /** Median and central 95% range on the (log-spaced) grid, read off the cumulative sum. */
