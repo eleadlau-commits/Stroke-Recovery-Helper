@@ -232,7 +232,13 @@ object Layout {
 
         n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.let { a ->
             val l = mutableListOf<TextLayoutResult>()
-            if (a(l)) l.firstOrNull()?.let { r -> if (r.hasVisualOverflow && !(inScroll && hidden)) out += "TEXT CUT\t\"$name\" ${dp(full)} (needs ${(r.multiParagraph.height / dens).toInt()} dp tall, has ${(r.size.height / dens).toInt()})" }
+            // Not hasVisualOverflow: it is also true for a fraction of a pixel of glyph overhang. Real cuts: lines dropped, an ellipsis,
+            // or the text taller than its box by more than 1.5 dp.
+            if (a(l)) l.firstOrNull()?.let { r ->
+                val mp = r.multiParagraph
+                val cut = mp.didExceedMaxLines || (r.lineCount > 0 && r.isLineEllipsized(r.lineCount - 1)) || mp.height > r.size.height + slack
+                if (cut && !(inScroll && hidden)) out += "TEXT CUT\t\"$name\" ${dp(full)} (${mp.lineCount} lines, needs ${(mp.height / dens).toInt()} dp tall, has ${(r.size.height / dens).toInt()})"
+            }
         }
         if (!inScroll && outside) out += "OFF SCREEN\t\"$name\" ${dp(full)} window ${(root.width / dens).toInt()}x${(root.height / dens).toInt()} dp"
         else if (!inScroll && hidden && vis.width > 0f) out += "CLIPPED\t\"$name\" ${dp(full)} visible ${dp(vis)}"

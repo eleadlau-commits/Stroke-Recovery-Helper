@@ -85,6 +85,17 @@ class CarerShots(v: V) : ShotTest(v, carerArea = true) {
         shot("c14-speech-dialog", screen = true)
     }
 
+    /** The carer PIN dialog as MainActivity.App builds it (App is private, so this mirrors its AlertDialog). */
+    @Test fun pinDialog() {
+        show {
+            androidx.compose.material3.AlertDialog(onDismissRequest = {}, title = { Text("Carer PIN") },
+                text = { androidx.compose.material3.OutlinedTextField("", {}, singleLine = true, label = { Text("4 digits") }) },
+                confirmButton = { androidx.compose.material3.TextButton(onClick = {}) { Text("Open") } },
+                dismissButton = { androidx.compose.material3.TextButton(onClick = {}) { Text("Cancel") } })
+        }
+        shot("c00-pin-dialog", screen = true)
+    }
+
     @Test fun placement() {
         area()
         if (!setting("Placement assessment")) { missing("c15-placement", "row not found"); return }
