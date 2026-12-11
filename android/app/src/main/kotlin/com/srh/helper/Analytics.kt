@@ -47,6 +47,7 @@ private fun langColor(l: Lang) = if (l == Lang.YUE) YueColor else EnColor
 private enum class ATab(val label: String) { OVERVIEW("Overview"), CHARTS("Charts"), CHECKINS("Check-ins"), TABLES("Tables"), WORDS("Words"), GAMES("Games"), EXPORT("Export") }
 private enum class Range(val label: String, val weeks: Int?) { W4("4 weeks", 4), W12("12 weeks", 12), ALL("All", null) }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable fun AnalyticsHome(c: Ctx) {
     val tz = remember { java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis()).toLong() }
     var range by remember { mutableStateOf(Range.W12) }
@@ -69,9 +70,9 @@ private enum class Range(val label: String, val weeks: Int?) { W4("4 weeks", 4),
             FilterChip(selected = langSel == Lang.EN, onClick = { langSel = Lang.EN }, label = { Text("English", fontSize = 13.sp) })
           }
         }
-        FadeRow {
-          Row(Modifier.horizontalScroll(rememberScrollState())) {
-            ATab.values().forEach { t -> TextButton(onClick = { tab = t }) { Text(t.label, fontSize = 14.sp, fontWeight = if (tab == t) FontWeight.Bold else FontWeight.Normal, color = if (tab == t) MaterialTheme.colorScheme.primary else muted) } }
+        run {
+          androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth()) {
+            ATab.values().forEach { t -> TextButton(onClick = { tab = t }) { Text(t.label, fontSize = 16.sp, fontWeight = if (tab == t) FontWeight.Bold else FontWeight.Normal, color = if (tab == t) MaterialTheme.colorScheme.primary else muted) } }
           }
         }
         HorizontalDivider()
