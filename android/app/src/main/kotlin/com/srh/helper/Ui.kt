@@ -162,7 +162,8 @@ object TapGuard {
 /** Calm confirmation: a soft sage ring with a check that eases in. Replaces star bursts. */
 @Composable fun CalmCheck(size: Dp = 96.dp) {
     val s = remember { Animatable(0.85f) }
-    LaunchedEffect(Unit) { s.animateTo(1f, tween(320)) }
+    val calm = reduceMotion()
+    LaunchedEffect(Unit) { if (calm) s.snapTo(1f) else s.animateTo(1f, tween(320)) }
     Box(Modifier.size(size).graphicsLayer { scaleX = s.value; scaleY = s.value }.clip(CircleShape).background(Pal.Sage), contentAlignment = Alignment.Center) {
         LineIcon("✓", size * 0.5f, Pal.SageDeep, 2.2f)
     }
@@ -190,5 +191,66 @@ object TapGuard {
         Text(c.uiText("rest", lang), fontSize = 34.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Spacer(Modifier.height(32.dp))
         BigButton(c.uiText("done", lang), modifier = Modifier.fillMaxWidth(), onClick = onExit)
+    }
+}
+
+
+/** True when the phone's "remove animations" setting is on: all motion here is one-shot and skipped then. */
+@Composable fun reduceMotion(): Boolean {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    return remember { android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
+}
+
+/** Back and Next together, centred (not at the screen edges, so field loss or neglect cannot hide one), with the page dots between. 72 dp wide targets. */
+@Composable fun PagedNav(page: Int, pages: Int, onPage: (Int) -> Unit) {
+    @Composable fun arrow(glyph: String, enabled: Boolean, to: Int) {
+        Box(Modifier.width(72.dp).height(60.dp).clip(RoundedCornerShape(20.dp)).background(Pal.TealSoft).graphicsLayer { alpha = if (enabled) 1f else 0.3f }
+            .clickable(enabled = enabled, role = Role.Button) { onPage(to) }, contentAlignment = Alignment.Center) { LineIcon(glyph, 30.dp, Pal.TealDeep, 2.2f) }
+    }
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        arrow("‹", page > 0, page - 1)
+        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            for (i in 0 until pages) Box(Modifier.height(11.dp).width(if (i == page) 28.dp else 11.dp).clip(CircleShape).background(if (i == page) Pal.Teal else Pal.Track))
+        }
+        arrow("›", page < pages - 1, page + 1)
+    }
+}
+
+/** A fixed-size page of items in `cols` columns, with PagedNav below when there is more than one page. No scrolling anywhere: everything is one tap away. */
+@Composable fun <T> PagedGrid(items: List<T>, cols: Int, perPage: Int, modifier: Modifier = Modifier, resetKey: Any? = null, cell: @Composable (T) -> Unit) {
+    var page by remember(resetKey) { mutableIntStateOf(0) }
+    val pages = maxOf(1, (items.size + perPage - 1) / perPage)
+    val p = page.coerceIn(0, pages - 1)
+    Column(modifier) {
+        Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            items.drop(p * perPage).take(perPage).chunked(cols).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    row.forEach { Box(Modifier.weight(1f)) { cell(it) } }
+                    repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+        if (pages > 1) PagedNav(p, pages) { page = it }
+    }
+}
+
+/** Today's plan as a small centred route: one stop per activity, filled when it has been finished (right or wrong does not matter). No streaks, no empty-day state. */
+@Composable fun TodayRoute(done: Int, stops: Int = 4) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        for (i in 0 until stops) {
+            val on = i < done
+            val col by androidx.compose.animation.animateColorAsState(if (on) Pal.Teal else Pal.Track, tween(500), label = "stop")
+            if (i > 0) Box(Modifier.width(28.dp).height(3.dp).background(if (i <= done - 0 && on) Pal.Teal else Pal.Track))
+            Box(Modifier.size(16.dp).clip(CircleShape).background(col).border(2.dp, if (on) Pal.Teal else Pal.Line, CircleShape))
+        }
+    }
+}
+
+/** A compact category chip: line icon and short label, filled when selected. */
+@Composable fun ChipButton(label: String, icon: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val bg = if (selected) Pal.Teal else Pal.TealSoft; val fg = if (selected) Color.White else Pal.TealDeep
+    Row(modifier.heightIn(min = 60.dp).clip(RoundedCornerShape(20.dp)).background(bg).clickable(role = Role.Tab) { onClick() }.padding(horizontal = 8.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        if (hasLineIcon(icon)) LineIcon(icon, 24.dp, fg)
+        Spacer(Modifier.width(6.dp)); Text(label, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1)
     }
 }

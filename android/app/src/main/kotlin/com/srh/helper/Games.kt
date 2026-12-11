@@ -89,29 +89,13 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
     val order = remember(round, audioOnly) { GameLog.suggestOrder(c.log, gs.enabled()).filter { (it != Game.FAMILY || peopleCells(c).size >= 2) && !(audioOnly && it in readingGames) } }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         TopBar(c.uiText("back", lang), onExit)
-        Box(Modifier.weight(1f)) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Section.values().forEach { sec ->
-                val inSec = order.filter { it.section == sec }
-                if (inSec.isNotEmpty()) {
-                    Text(sec.title.of(lang), fontSize = 22.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = Pal.Mute, modifier = Modifier.padding(top = 8.dp))
-                    inSec.chunked(2).forEach { row ->
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            row.forEach { game ->
-                                Surface(onClick = { if (TapGuard.ok()) playing = game }, shape = RoundedCornerShape(22.dp), color = Pal.Card, border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), modifier = Modifier.weight(1f).heightIn(min = 84.dp)) {
-                                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                        if (hasLineIcon(game.emoji)) LineIcon(game.emoji, 32.dp, Pal.TealDeep) else Text(game.emoji, fontSize = 32.sp)
-                                        Text(game.title.of(lang), fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                                    }
-                                }
-                            }
-                            if (row.size == 1) Spacer(Modifier.weight(1f))
-                        }
-                    }
+        PagedGrid(order, 2, 6, Modifier.weight(1f)) { game ->
+            Surface(onClick = { playing = game }, shape = RoundedCornerShape(22.dp), color = Pal.Card, border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp)) {
+                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (hasLineIcon(game.emoji)) LineIcon(game.emoji, 32.dp, Pal.TealDeep) else Text(game.emoji, fontSize = 32.sp)
+                    Text(game.title.of(lang), fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 }
             }
-        }
-        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(36.dp).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Pal.Paper))))
         }
     }
 }

@@ -8,3 +8,10 @@ Code: `android/.../Design.kt` (palette `Pal`, fonts, line-icon set `LineIcon`) a
 - **Pictures**: every picture goes through `Pic`: same white tile, hairline border, same radius, for photos, pack illustrations and the emoji fallback. Remaining mismatch: items with no pack picture still show an emoji; fix by filling them in the content pack (not by styling).
 - **Feedback**: press scale 0.97 plus a light haptic tick; the praise/finish mark is `CalmCheck` (sage ring, check eases in). No stars, no flashing, no timers.
 - **Known gaps**: carer theme unchanged; Cantonese line height untested on device; items with no pack picture still use emoji.
+
+## Round 2 (referee-reviewed): navigation without hidden scrolling
+Referee ranked the theme mock-ups: Quiet paper kept (best contrast); glow, pulsing, 45-55% resting icons, edge-placed controls and default lamp gamification rejected.
+- `PagedGrid` / `PagedNav` (Ui.kt): fixed pages (4 per page; 6 on the Games hub), Back and Next arrows **together, centred** with the dots between (field loss and neglect cannot hide one). Used by the group lists, the Games hub and the Talk board. Talk board categories are a fixed 3x2 grid, no sideways scroll.
+- `TodayRoute`: four stops, filled when the planned activity is finished (right or wrong does not matter). No streaks, no empty-day state, no lamps.
+- Motion is one-shot only; `reduceMotion()` follows the phone's "remove animations" setting.
+- Still scrolling: the practice screens inside PickScreen, OrderScreen, Read aloud and Describe use a vertical scroll fallback; to remove on a fit-to-screen pass after emulator screenshots.
