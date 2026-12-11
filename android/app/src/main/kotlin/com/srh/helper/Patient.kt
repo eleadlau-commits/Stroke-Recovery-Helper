@@ -74,13 +74,17 @@ import java.util.UUID
         BigButton(c.uiText("m.today", lang), "▶️", Modifier.fillMaxWidth().heightIn(min = 124.dp)) { onToday(lang) }
         val doneToday = remember { todayDone(c) }
         TodayRoute(doneToday, Modules.today.size)
-        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            CategoryCard(c.uiText("g.words", lang), "🔤", Modifier.weight(1f).fillMaxHeight(), Pal.TealSoft, Pal.TealDeep) { onGroup("words", lang) }
-            CategoryCard(c.uiText("g.games", lang), "🧩", Modifier.weight(1f).fillMaxHeight(), Pal.ClaySoft, Pal.Clay) { onStart("games", lang) }
-        }
-        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            CategoryCard(c.uiText("g.people", lang), "👪", Modifier.weight(1f).fillMaxHeight(), Pal.Sage, Pal.SageDeep) { onGroup("people", lang) }
-            CategoryCard(c.uiText("m.board", lang), "📣", Modifier.weight(1f).fillMaxHeight(), Pal.Plum, Pal.PlumDeep) { onStart("board", lang) }
+        // The placement assessment suggests the order: Talk board first for people who mainly need to communicate, otherwise Words first.
+        val tiles = listOf<Triple<String, @Composable (Modifier) -> Unit, Int>>(
+            Triple("words", { m -> CategoryCard(c.uiText("g.words", lang), "🔤", m, Pal.TealSoft, Pal.TealDeep) { onGroup("words", lang) } }, 0),
+            Triple("games", { m -> CategoryCard(c.uiText("g.games", lang), "🧩", m, Pal.ClaySoft, Pal.Clay) { onStart("games", lang) } }, 1),
+            Triple("people", { m -> CategoryCard(c.uiText("g.people", lang), "👪", m, Pal.Sage, Pal.SageDeep) { onGroup("people", lang) } }, 2),
+            Triple("board", { m -> CategoryCard(c.uiText("m.board", lang), "📣", m, Pal.Plum, Pal.PlumDeep) { onStart("board", lang) } }, 3),
+        )
+        val focus = remember { c.store.homeFocus }
+        val ordered = if (focus == "board") listOf("board", "people", "words", "games") else listOf("words", "games", "people", "board")
+        ordered.map { k -> tiles.first { it.first == k } }.chunked(2).forEach { row ->
+            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) { row.forEach { it.second(Modifier.weight(1f).fillMaxHeight()) } }
         }
     }
 }
