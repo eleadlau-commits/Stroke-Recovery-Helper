@@ -34,10 +34,10 @@ The same files are attached to the run as the workflow artifact `screens`, and t
 Android Studio terminal, from `android/`:
 
 ```
-./gradlew :app:recordRoborazziDebug
+./gradlew :app:testDebugUnitTest
 ```
 
-Images land in `android/app/build/outputs/roborazzi/`. One screen: `./gradlew :app:recordRoborazziDebug --tests '*PatientShots.say*'`.
+Images land in `android/app/build/outputs/roborazzi/`. One screen: `./gradlew :app:testDebugUnitTest --tests '*PatientShots.say*'`. (No Roborazzi Gradle plugin: the tests always record, so the APK build never depends on it.)
 
 ## Rule
 **Every pull request that touches the UI gets its screenshots looked at before it is merged**: open `screens-pr-<number>`, look at the changed screens in all four variants (the font 1.3 ones first), and read `layout-report.txt`. A new screen needs a test in `PatientShots`, `CarerShots` or `AppShots`.

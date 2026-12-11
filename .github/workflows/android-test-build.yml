@@ -63,7 +63,7 @@ jobs:
         continue-on-error: true
         timeout-minutes: 45
         working-directory: android
-        run: ./gradlew --no-daemon :app:recordRoborazziDebug
+        run: ./gradlew --no-daemon :app:testDebugUnitTest
       - name: Summarise screenshots
         if: always()
         run: |

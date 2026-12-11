@@ -7,7 +7,6 @@ plugins {
     id("com.android.application")
     kotlin("android")
     id("org.jetbrains.kotlin.plugin.compose")
-    id("io.github.takahirom.roborazzi")
 }
 // sherpa-onnx is a native library that is not on Maven Central. Drop its AAR in android/app/libs (docs/speech.md) and it is picked up here;
 // without it the app still builds and Speech check says what is missing.
@@ -44,7 +43,8 @@ android {
     signingConfigs { getByName("debug") { storeFile = file("debug.keystore"); storePassword = "android"; keyAlias = "androiddebugkey"; keyPassword = "android" } }
     // Screenshot tests (Roborazzi + Robolectric, src/test): they read the merged assets, so the content pack is on the test asset path.
     testOptions { unitTests { isIncludeAndroidResources = true
-        all { it.maxHeapSize = "3g"; it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+        // No Roborazzi Gradle plugin (a plugin the APK build would have to resolve): the tests always record, so testDebugUnitTest writes the images.
+        all { it.maxHeapSize = "3g"; it.systemProperty("robolectric.pixelCopyRenderMode", "hardware"); it.systemProperty("roborazzi.test.record", "true")
             // Show each test as it starts, so a test that hangs is visible in the CI log; and never let the run hang the build for hours.
             it.testLogging { events("started", "passed", "skipped", "failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.SHORT }
             it.timeout.set(Duration.ofMinutes(40)) } } }
@@ -71,7 +71,7 @@ dependencies {
     implementation("org.apache.commons:commons-compress:1.27.1")   // unpacks the speech model archive on the phone
     if (sherpaAar != null) implementation(files(sherpaAar))
 
-    // Screenshot tests on the JVM: ./gradlew :app:recordRoborazziDebug (docs/screenshots.md)
+    // Screenshot tests on the JVM: ./gradlew :app:testDebugUnitTest (docs/screenshots.md)
     testImplementation(platform("androidx.compose:compose-bom:2024.12.01"))
     testImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
