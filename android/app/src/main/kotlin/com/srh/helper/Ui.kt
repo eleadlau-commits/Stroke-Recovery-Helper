@@ -105,11 +105,11 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
 }
 
 /** A picture: the carer's photo if there is one, otherwise the pack picture or emoji. Every picture sits on the same tile (warm card, hairline border, same radius), so photos and illustrations never clash. */
-@Composable fun Pic(c: Ctx, id: String, size: Dp, modifier: Modifier = Modifier) {
+@Composable fun Pic(c: Ctx, id: String, size: Dp, modifier: Modifier = Modifier, fallback: String? = null) {
     val bmp = remember(id, c.version) { c.store.photo(id) }
     Box(modifier.size(size).clip(RoundedCornerShape(26.dp)).background(Color.White).border(1.5.dp, Pal.Line, RoundedCornerShape(26.dp)), contentAlignment = Alignment.Center) {
         if (bmp != null) Image(bmp.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(size * 0.05f))
-        else Text(TextBank.picture(id), fontSize = (size.value * 0.5f).sp, modifier = Modifier.semantics { contentDescription = id })
+        else Text(TextBank.picture(id).takeIf { it != "❓" } ?: fallback ?: "❓", fontSize = (size.value * 0.5f).sp, modifier = Modifier.semantics { contentDescription = id })
     }
 }
 

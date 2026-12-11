@@ -406,7 +406,7 @@ private fun fb(key: String, lang: Lang) = TextBank.ui(key, lang)
         }
         Spacer(Modifier.height(8.dp))
         if (entries.isEmpty()) Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { Text(if (group == "mine") "Stars and words you add appear here." else "", fontSize = 18.sp, color = Pal.Mute) }
-        else PagedGrid(entries, if (one) 1 else 2, if (one) 3 else 4, Modifier.weight(1f), resetKey = group) { b -> PhraseCard(c, b.id, c.wordOf(b.id, lang)) { speak(b.id) } }
+        else PagedGrid(entries, if (one) 1 else 2, if (one) 3 else 4, Modifier.weight(1f), resetKey = group) { b -> PhraseCard(c, b.id, c.wordOf(b.id, lang), b.emoji) { speak(b.id) } }
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             ph["p_yes"]?.let { y -> BigButton(c.wordOf(y.id, lang), "👍", Modifier.weight(1f).heightIn(min = 100.dp)) { speak(y.id) } }
@@ -528,12 +528,14 @@ private fun todayDone(c: Ctx): Int {
 
 
 /** One word on the talk board: the picture on its standard tile, the word beside it. */
-@Composable private fun PhraseCard(c: Ctx, id: String, word: String, onClick: () -> Unit) {
+@Composable private fun PhraseCard(c: Ctx, id: String, word: String, emoji: String, onClick: () -> Unit) {
+    // Phrases like p_toilet use the pack picture "toilet" when there is a reliable one, otherwise the phrase's own emoji (never a blank question mark).
+    val picId = id.removePrefix("p_").takeIf { id.startsWith("p_") && c.store.hasRealPicture(it) && c.hasGoodPicture(it) } ?: id
     val haptic = LocalHapticFeedback.current
     Row(Modifier.fillMaxWidth().heightIn(min = 96.dp).clip(RoundedCornerShape(24.dp)).background(Pal.Card).border(1.5.dp, Pal.Line, RoundedCornerShape(24.dp))
         .clickable(role = androidx.compose.ui.semantics.Role.Button) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }.padding(10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Pic(c, id, 64.dp)
+        Pic(c, picId, 64.dp, fallback = emoji)
         Text(word, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
     }
 }
