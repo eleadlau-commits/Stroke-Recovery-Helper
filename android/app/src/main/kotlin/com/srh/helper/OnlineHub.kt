@@ -107,6 +107,50 @@ class OnlineHub(private val app: Context, private val store: Store) {
         return if (ok) Online.Ok("OK") else r
     }
 
+    // ---- Azure speech recognition (voice clips are sent to Microsoft when this is on; separate from the Claude features) ----
+    var azureOn: Boolean
+        get() = prefs.getBoolean("az_on", false)
+        set(v) { prefs.edit().putBoolean("az_on", v).apply() }
+    var azureRegion: String
+        get() = prefs.getString("az_region", "") ?: ""
+        set(v) { prefs.edit().putString("az_region", v.trim().lowercase()).apply() }
+    val hasAzureKey: Boolean get() = prefs.contains("az_key")
+    fun azureKeyHint(): String = azureKey()?.takeLast(4)?.let { "…$it" } ?: ""
+    fun saveAzureKey(k: String) { val t = k.trim(); if (t.isNotEmpty()) prefs.edit().putString("az_key", encrypt(t)).apply() }
+    fun clearAzureKey() { prefs.edit().remove("az_key").putBoolean("az_on", false).apply() }
+    private fun azureKey(): String? = prefs.getString("az_key", null)?.let { runCatching { decrypt(it) }.getOrNull() }
+    private fun azureCreds(): AzureCreds? = azureKey()?.let { AzureCreds(it, azureRegion) }?.takeIf { it.valid() }
+
+    /** Free tier is 5 hours a month. Stop at this many minutes (carer-adjustable) so the free tier is never exceeded; the offline check takes over. */
+    var azureBudgetMin: Int
+        get() = prefs.getInt("az_budget", 270).coerceIn(10, 300)
+        set(v) { prefs.edit().putInt("az_budget", v.coerceIn(10, 300)).apply() }
+    private fun monthKey(): String = java.text.SimpleDateFormat("yyyyMM", java.util.Locale.US).format(java.util.Date())
+    /** Seconds of audio sent to Azure this calendar month (Azure's free quota also resets by calendar month). */
+    fun azureSecondsThisMonth(): Int = if (prefs.getString("az_month", "") == monthKey()) prefs.getInt("az_secs", 0) else 0
+    private fun addAzureSeconds(sec: Int) { val m = monthKey(); val cur = azureSecondsThisMonth()
+        prefs.edit().putString("az_month", m).putInt("az_secs", cur + sec).apply() }
+    private val azureAudit = File(app.filesDir, "azure_audit.jsonl")
+    /** Latest first: when, seconds of audio sent, and whether Azure answered. Never any text or audio. */
+    fun azureCalls(limit: Int = 20): List<Triple<Long, Int, Boolean>> = if (azureAudit.exists()) azureAudit.readLines().takeLast(limit).reversed().mapNotNull { l -> (Json.firstObject(l))?.let { Triple((it["at"] as? Number)?.toLong() ?: 0L, it.int("seconds") ?: 0, it["ok"] == true) } } else emptyList()
+    fun clearAzureCalls() { azureAudit.delete() }
+
+    /** The recogniser for this moment, or null: off, no key/region, no connection, or this month's budget used up. */
+    fun azureScorer(): srh.speech.SpeechScorer? {
+        val creds = azureCreds() ?: return null
+        if (!azureOn || !connected() || azureSecondsThisMonth() >= azureBudgetMin * 60) return null
+        return AzureScorer(UrlBinaryTransport, creds, allowed = { azureSecondsThisMonth() < azureBudgetMin * 60 }, used = { sec, ok ->
+            addAzureSeconds(sec)
+            azureAudit.appendText(Json.write(linkedMapOf("type" to "azure_call", "at" to System.currentTimeMillis(), "seconds" to sec, "ok" to ok)) + "\n") })
+    }
+
+    /** Carer's "Test" for Azure: sends one second of silence (counts as 1 s of the free hours). Tells key/region problems apart from connection ones. */
+    fun azureTest(): String {
+        val creds = azureCreds() ?: return "Add the key and region first."
+        return try { AzureScorer(UrlBinaryTransport, creds, used = { sec, ok -> addAzureSeconds(sec); azureAudit.appendText(Json.write(linkedMapOf("type" to "azure_call", "at" to System.currentTimeMillis(), "seconds" to sec, "ok" to ok, "test" to true)) + "\n") })
+            .recognise(ShortArray(16000), Lang.YUE, emptyList()); "Connected. Azure accepted the key and region." } catch (e: AzureUnavailable) { e.why }
+    }
+
     // ---- sync passphrase: kept Keystore-encrypted on this phone (same protection as the API key), never in backups ----
     val hasSyncPass: Boolean get() = prefs.contains("syncpass")
     fun syncPass(): String? = prefs.getString("syncpass", null)?.let { runCatching { decrypt(it) }.getOrNull() }
@@ -114,6 +158,18 @@ class OnlineHub(private val app: Context, private val store: Store) {
     fun clearSyncPass() { prefs.edit().remove("syncpass").apply() }
 
     private companion object { const val ALIAS = "srh_online_key" }
+}
+
+object UrlBinaryTransport : BinaryTransport {
+    override fun post(url: String, headers: Map<String, String>, body: ByteArray, timeoutMs: Int): HttpReply {
+        try {
+            val c = (URL(url).openConnection() as HttpURLConnection).apply { requestMethod = "POST"; connectTimeout = 10_000; readTimeout = timeoutMs; doOutput = true; setFixedLengthStreamingMode(body.size); headers.forEach { (k, v) -> setRequestProperty(k, v) } }
+            c.outputStream.use { it.write(body) }
+            val code = c.responseCode
+            val text = (if (code in 200..299) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
+            return HttpReply(code, text)
+        } catch (e: IOException) { throw NoConnection(e.message ?: "offline") }
+    }
 }
 
 object UrlTransport : HttpTransport {

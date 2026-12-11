@@ -5,7 +5,7 @@ The offline app is the ground truth and works fully without a connection. The on
 ## Rules
 - Opt-in per feature, with an API key the carer pastes. The key is encrypted with a non-exportable Android Keystore key, kept in its own preferences file, and is **not** in the backup zip.
 - One door: `srh.online.Gateway`. No key, feature off, or monthly cap reached means nothing is sent and the caller gets `Online.Disabled`. No connection gives `Online.Offline`. Neither blocks the patient: online tiles are hidden when not ready (`OnlineHub.ready`), and a screen that loses the connection mid-use shows one kind sentence and a way out.
-- Before sending, a filter (`Redactor`) replaces: names entered in the profile ("the person"), the carer's own custom words such as family names ("a personal word"), e-mail addresses, links, phone numbers, UK postcodes and street-style addresses in English and Hong Kong Chinese. **It is a filter, not a guarantee.** Whatever the patient says or types in a conversation (a relative's name, an address in an unusual form) can still be sent, and the Settings text says so. Photos and voice recordings are never sent. Picture description sends only the picture's name.
+- Before sending, a filter (`Redactor`) replaces: names entered in the profile ("the person"), the carer's own custom words such as family names ("a personal word"), e-mail addresses, links, phone numbers, UK postcodes and street-style addresses in English and Hong Kong Chinese. **It is a filter, not a guarantee.** Whatever the patient says or types in a conversation (a relative's name, an address in an unusual form) can still be sent, and the Settings text says so. Photos and voice recordings are never sent to Claude. Picture description sends only the picture's name.
 - The model's 0-3 "got across" score in conversation is the AI partner's own **estimate**. It is labelled that way, logged with `"estimate":true`, and the analytics reader ignores those lines, so it never enters accuracy figures.
 - The Online settings and the API key are inside the carer area (behind the carer PIN when one is set). With Lock to Patient on and no PIN, these screens stay closed until a PIN is set.
 - The Test button uses the model chosen for the first switched-on feature, counts toward the monthly limit, and is shown in "Calls per month: used N of cap". If a model rejects the `effort` setting the client retries once without it, so a model choice never breaks a call.
@@ -26,11 +26,19 @@ Fresh sentences, stories and questions: Settings > Online features > Fresh pract
 
 Input today is typed text (the carer can type for the patient) or one-tap choices the partner offers. Spoken input to the conversation needs a free-form recogniser; see below.
 
+## Azure speech recognition (optional, separate switch)
+Settings > Online features > "Azure speech recognition". The carer's own Azure Speech resource (Free F0 tier, region e.g. `eastasia`) transcribes spoken answers in **Say it** and **Read aloud**: Cantonese `zh-HK`, English `en-GB`. Phrases recording is not scored.
+- **Voice clips leave the phone** when this is on. This is the one place audio is sent, and it cannot be filtered; the Settings text says so, and it is off until a key and region are saved and the switch is turned on. The key is Keystore-encrypted like the Claude key and excluded from backups.
+- Azure only transcribes. The transcript goes through the same offline judge as before (Pronunciation Assessment is not used: zh-HK support is unconfirmed). Only Azure's best reading is passed on, so its alternatives cannot count as disagreeing decoding passes.
+- Any failure (off, no connection, 401/429/5xx, budget used) falls back to the on-phone engine if present, else to the person's own rating. `FallbackScorer` does this in one place.
+- Free tier is 5 h a month. The app counts seconds of audio sent per calendar month and stops at a carer-set budget (default 270 min), so it never runs into the quota. Counter and "clips sent" list (time and length, no text) are separate from the Claude call cap.
+- Test button sends 1 s of silence.
+- Code: `online/.../Azure.kt` (tested: `AzureTest`), `OnlineHub` (key, counter), `SpeechService` (cloud first, then offline).
+
 ## Calls
 Plain HTTPS POST to `/v1/messages` (`anthropic-version: 2023-06-01`), low effort, no sampling parameters, refusals reported as a failure. No SDK so the app stays small and the transport can be faked in tests (`:online:jvmTest`).
 
 ## Not built yet, and why
-- **Cloud Cantonese speech recognition** needs a provider account (decision pending with E).
 - Phone-to-phone sync is not an online feature: Carer > Backup has a sync folder (any Drive/OneDrive/local folder) with Save to / Restore from, no server.
   - The sync file is encrypted (AES-256-GCM, key from a carer passphrase via PBKDF2, `SyncCrypto`); the passphrase is kept Keystore-encrypted on each phone. A 4-digit PIN is not used as the key. A wrong passphrase or a damaged file is rejected before anything changes. Plain "Save backup" files are not encrypted and the screen says so.
   - Restore merges, never wipes: settings, switched-off words/groups, favourites and custom words carry an edit time per item, and the newest edit of each wins (removals too, `SyncMerge`). Photos and voices are replaced only by newer ones. Practice logs merge without duplicates.
