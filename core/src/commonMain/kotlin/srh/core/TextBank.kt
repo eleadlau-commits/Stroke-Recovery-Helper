@@ -23,6 +23,8 @@ object TextBank {
         "self.got" to ("我識" to "I got it"),
         "self.near" to ("差少少" to "Nearly"),
         "self.not" to ("未識" to "Not yet"),
+        "self.said" to ("我講咗" to "I said it"),
+        "skip" to ("跳過" to "Skip"),
         "m.match" to ("配對" to "Match"),
         "m.say" to ("講嘢" to "Say it"),
         "m.repeat" to ("跟我讀" to "Repeat"),

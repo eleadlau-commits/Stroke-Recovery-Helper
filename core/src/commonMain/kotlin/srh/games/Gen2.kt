@@ -184,7 +184,11 @@ object Gen2 {
     }
 }
 
-/** Describe a scene: the person says it, the carer (or the person) rates it. Hints reveal who, what, where, then the sentence. */
+/**
+ * Describe a scene: the person says it, the carer (or the person) rates it. The ladder is feature prompts first (who, doing what,
+ * to what, where: questions only, the person still finds the words), then "say it all in one sentence", then reveals of the words,
+ * then the model sentence. Levels go up only on Got it with no hint; a reveal counts as heavy help.
+ */
 class DescribeEngine(
     lang: srh.core.Lang, startLevel: Int, val total: Int = 5, seed: Int = 1, clock: () -> Long = { 0L }, sessionId: String = "describe",
 ) : GameBase(Game.DESCRIBE, lang, startLevel, clock, sessionId) {
@@ -199,10 +203,19 @@ class DescribeEngine(
     private fun deal() { scenes = Gen2.scenes(minOf(level, 4).let { if (it <= 1) 1 else it - 1 }.coerceAtLeast(1), rng); hints = 0; shownAt = clock() }
     /** Level 1 to 2 show the pictures, 3+ describe two or three events in order. */
     val showPictures get() = level <= 3
-    /** 1 who, 2 what, 3 where, 4 the whole sentence. */
-    fun hint() { if (hints < 4) hints++ }
+
+    /** The feature prompts for the first scene, in ladder order. */
+    val prompts: List<T> get() = scenes.firstOrNull()?.let { s -> listOf(
+        T("邊個？", "Who is it?"), T("佢做緊乜嘢？", "What are they doing?"),
+        T("${s.act.yue.removeSuffix("咗")}乜嘢？", "What do they ${s.act.verbEn}?"), T("喺邊度？", "Where are they?"),
+        T("而家用一句講晒佢。", "Now say it all in one sentence.")) }.orEmpty()
+    /** Steps after the prompts: 1 the words (who, what, where), 2 the whole sentence. */
+    val reveals get() = (hints - prompts.size).coerceAtLeast(0)
+    val maxHints get() = prompts.size + 2
+    fun hint() { if (hints < maxHints) hints++ }
     fun rate(r: Rating) {
-        result(r == DescribeEngine.Rating.GOT_IT && hints <= 1, clock() - shownAt, ",\"rating\":\"$r\",\"hints\":$hints,\"scenes\":${scenes.size}")
+        result(r == Rating.GOT_IT, clock() - shownAt, ",\"rating\":\"$r\",\"prompts\":${minOf(hints, prompts.size)},\"reveals\":$reveals,\"scenes\":${scenes.size}",
+            hints = hints, heavyHelp = reveals > 0)
         scenes = emptyList(); if (!finished) deal()
     }
     enum class Rating { GOT_IT, NEARLY, NOT_YET }

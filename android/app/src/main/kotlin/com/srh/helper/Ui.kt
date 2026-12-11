@@ -82,13 +82,14 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
     val online by lazy { OnlineHub(appContext, store) }
     init {
         com.srh.helper.speech.SpeechService.cloudProvider = { online.azureScorer() }
+        runCatching { loadPersonalFacets(this) }
         audio.natural = object : Audio.Natural {
             override fun cached(text: String, l: Lang) = online.cachedVoice(text, l)
             override fun canFetch(text: String) = online.canFetchVoice() && online.mayVoiceOnline(text)
             override fun fetch(text: String, l: Lang, timeoutMs: Int) = online.fetchVoice(text, l, timeoutMs)
         }
     }
-    fun reload() { bank = store.bank(); lex = bank.lexicon(); clf = Classifier(lex); version++ }
+    fun reload() { bank = store.bank(); lex = bank.lexicon(); clf = Classifier(lex); runCatching { loadPersonalFacets(this) }; version++ }
     /** Words in practice: switched on, category on, and with a real picture or emoji (no blank pictures in picture exercises). */
     /** Items whose picture is misleading or near-identical to another item's: never used as Match targets or options until a better picture is added. */
     val weakPictures = setOf("fridge", "tea", "vegetable", "cola", "drink_v", "wok", "cook_v", "shower", "eat", "restaurant", "open", "close")

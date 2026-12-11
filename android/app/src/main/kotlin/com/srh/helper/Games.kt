@@ -88,7 +88,7 @@ private fun playable(gs: GameSettings, g: Game, lang: Lang) = !g.usesFacets || F
 
 private fun todayNow(): Today { val cal = java.util.Calendar.getInstance(); return Today(cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH) + 1, cal.get(java.util.Calendar.DAY_OF_MONTH)) }
 /** Games whose answers are written words or numbers: hidden from the home when the person works by sound and pictures only. */
-private val readingGames = setOf(Game.ANSWER, Game.SCRIPT, Game.ORIENT, Game.STORY, Game.CALC, Game.SENTENCE, Game.CLOCK, Game.MONEY, Game.MATCHCLOCK, Game.WRITE, Game.DESCRIBE,
+private val readingGames = setOf(Game.ANSWER, Game.SCRIPT, Game.ORIENT, Game.STORY, Game.CALC, Game.SENTENCE, Game.CLOCK, Game.MONEY, Game.MATCHCLOCK, Game.WRITE, Game.CART, Game.DESCRIBE,
     Game.FEATURES, Game.WORDMATCH, Game.MISSING, Game.DESCRIBE_IT, Game.VERBS)
 private fun startLevel(c: Ctx, g: Game) = GameLog.levels(c.log)[g] ?: 1
 private fun seed() = (System.nanoTime() % 1_000_000).toInt()
@@ -133,7 +133,7 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
         Family.PAIRS -> PairsScreen(c, lang, onExit, if (short) 1 else 2)
         Family.SCAN -> ScanScreen(c, lang, gs, onExit, if (short) 1 else 3)
         Family.SEQ -> SequenceScreen(c, lang, onExit, if (short) 2 else 4)
-        Family.WRITE -> WriteScreen(c, lang, onExit, if (short) 3 else 5, when (gs.writeLang) { "YUE" -> Lang.YUE; "EN" -> Lang.EN; else -> lang })
+        Family.WRITE -> WriteScreen(c, lang, onExit, if (short) 3 else 5, when (gs.writeLang) { "YUE" -> Lang.YUE; "EN" -> Lang.EN; else -> lang }, cart = g == Game.CART)
         Family.RATE -> DescribeScreen(c, lang, onExit, if (short) 2 else 5)
     }
 }
@@ -283,6 +283,12 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
             } else {
             e.clue?.let { Text(it.of(lang), fontSize = 24.sp, textAlign = TextAlign.Center) }
             OptionGrid(c, photos, q, lang, e, !locked) { i -> e.answer(i); save(); tick++ }
+            // Together mode: a quiet line telling the carer what the next hint does and to wait first
+            if (!locked && c.store.carerPresent) e.ladder.getOrNull(e.hintStep)?.let { h ->
+                Surface(color = Pal.ClaySoft, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                    Text("Carer: " + coachFor(h), fontSize = 15.sp, color = CarerInk, modifier = Modifier.padding(10.dp))
+                }
+            }
             if (!locked && e.hintStep < e.ladder.size) BigButton(c.uiText("hint", lang), "💡", soft = !nudge, modifier = Modifier.fillMaxWidth()) {
                 if (e.hint()?.kind == HintKind.REPLAY) c.audio.play(null, q.say.of(lang), lang); save(); tick++ }
             when {
@@ -318,6 +324,17 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
             }
         }
     }
+}
+
+/** Coaching for the carer: what the next hint step does. Wait about 10 to 15 seconds before giving any. */
+private fun coachFor(h: Hint): String = "wait 10 to 15 seconds first. Next hint: " + when (h.kind) {
+    HintKind.REPLAY -> "read the question again, slowly."
+    HintKind.CLUE -> "give the clue on screen (\"" + (h.text?.en ?: "") + "\")."
+    HintKind.COUNT -> "say how many to find."
+    HintKind.FEWER -> "take away some wrong choices."
+    HintKind.SHOW_ONE -> "point to one right answer."
+    HintKind.HIGHLIGHT -> "point to the right area; this nearly gives it away."
+    HintKind.ANSWER -> "show the answer and say it together (counts as helped)."
 }
 
 /** Self or carer rating of something said out loud. Logged as a rating, never as accuracy. */
@@ -559,13 +576,22 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
             Dots(e.asked, e.total)
             Text(if (lang == Lang.YUE) "講吓發生咩事" else "Tell me what is happening", fontSize = 28.sp, textAlign = TextAlign.Center)
             sc.forEach { s -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { s.strip.forEach { CellTile(it, lang, 88.dp, false) } } }
+            // feature prompts first (questions only), then the words, then the model sentence
             val h = e.hints
-            if (h >= 1) Text("${sc[0].who.glyph} " + (if (lang == Lang.YUE) sc[0].who.yue else "the ${sc[0].who.en}"), fontSize = 28.sp)
-            if (h >= 2) Text(sc.joinToString("  ") { s -> s.obj.glyph + " " + s.obj.label(lang) }, fontSize = 26.sp)
-            if (h >= 3) Text(sc.joinToString("  ") { s -> s.place.glyph + " " + s.place.label(lang) }, fontSize = 26.sp)
-            if (h >= 4) Text(e.sentence.of(lang), fontSize = 28.sp, textAlign = TextAlign.Center)
-            if (h >= 4) BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.audio.play(null, e.sentence.of(lang), lang) }
-            BigButton(c.uiText("hint", lang), "💡", soft = true, modifier = Modifier.fillMaxWidth()) { e.hint(); tick++ }
+            e.prompts.take(h).lastOrNull()?.let { q ->
+                Text(q.of(lang), fontSize = 30.sp, textAlign = TextAlign.Center, color = Pal.Ink)
+                LaunchedEffect(h) { c.audio.play(null, q.of(lang), lang) }
+            }
+            if (e.reveals >= 1) {
+                Text("${sc[0].who.glyph} " + (if (lang == Lang.YUE) sc[0].who.yue else "the ${sc[0].who.en}"), fontSize = 26.sp)
+                Text(sc.joinToString("  ") { s -> s.obj.glyph + " " + s.obj.label(lang) + "  " + s.place.glyph + " " + s.place.label(lang) }, fontSize = 24.sp, textAlign = TextAlign.Center)
+            }
+            if (e.reveals >= 2) {
+                Text(e.sentence.of(lang), fontSize = 28.sp, textAlign = TextAlign.Center)
+                BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.audio.play(null, e.sentence.of(lang), lang) }
+            }
+            if (c.store.carerPresent && h < e.maxHints) Text("Carer: wait 10 to 15 seconds, then tap Hint for the next question. Questions first, words only after.", fontSize = 15.sp, color = CarerInk, textAlign = TextAlign.Center)
+            if (h < e.maxHints) BigButton(c.uiText("hint", lang), "💡", soft = true, modifier = Modifier.fillMaxWidth()) { e.hint(); tick++ }
             HandRow(8.dp) {
                 BigButton(c.uiText("self.got", lang), modifier = Modifier.weight(1f)) { e.rate(DescribeEngine.Rating.GOT_IT); save(); tick++ }
                 BigButton(c.uiText("self.near", lang), modifier = Modifier.weight(1f), soft = true) { e.rate(DescribeEngine.Rating.NEARLY); save(); tick++ }
@@ -612,9 +638,9 @@ private fun DrawScope.drawGlyph(g: GlyphData, paths: List<Path>, which: Collecti
 }
 
 /** Write by finger: trace with the next stroke lit, copy from a faint model, or write from memory. Nothing is marked wrong: a stroke that does not fit is just not kept. */
-@Composable fun WriteScreen(c: Ctx, lang: Lang, onExit: () -> Unit, total: Int = 5, script: Lang = lang) {
+@Composable fun WriteScreen(c: Ctx, lang: Lang, onExit: () -> Unit, total: Int = 5, script: Lang = lang, cart: Boolean = false) {
     val glyphs = remember { if (script == Lang.YUE) GlyphStore.hanzi(c.appContext) else Strokes.letters }
-    val e = remember { WritingEngine(script, startLevel(c, Game.WRITE), writeItems(c, script), glyphs, total, seed(), { c.now() }, UUID.randomUUID().toString()) }
+    val e = remember { WritingEngine(script, startLevel(c, if (cart) Game.CART else Game.WRITE), writeItems(c, script), glyphs, total, seed(), { c.now() }, UUID.randomUUID().toString(), cart) }
     var tick by remember { mutableIntStateOf(0) }
     var flash by remember { mutableIntStateOf(-1) }       // stroke just filled in for the person
     var showModel by remember { mutableStateOf(false) }
@@ -625,6 +651,24 @@ private fun DrawScope.drawGlyph(g: GlyphData, paths: List<Path>, which: Collecti
     BackHandler { leave() }
     if (e.finished) { LaunchedEffect(Unit) { e.close(); save() }; DoneScreen(c, lang, onExit); return }
     val q = e.current()!!
+    // copy and recall: after writing from memory, say the word (rated, never scored as accuracy)
+    if (e.sayPending) {
+        Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            TopBar(c.uiText("stop", lang), leave, c.uiText("tired", lang), leave)
+            Dots(e.asked, total)
+            Pic(c, q.item.concept, 220.dp)
+            Text(if (lang == Lang.YUE) "而家講出嚟" else "Now say it", fontSize = 30.sp, textAlign = TextAlign.Center)
+            Text(q.item.text, fontSize = 40.sp)
+            BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.say(q.item.concept, lang) }
+            val rater = if (c.store.carerPresent) "carer" else "self"
+            HandRow(8.dp) {
+                BigButton(c.uiText("self.got", lang), modifier = Modifier.weight(1f)) { e.sayRated("GOT_IT", rater); save(); tick++ }
+                BigButton(c.uiText("self.near", lang), modifier = Modifier.weight(1f), soft = true) { e.sayRated("NEARLY", rater); save(); tick++ }
+                BigButton(c.uiText("self.not", lang), modifier = Modifier.weight(1f), soft = true) { e.sayRated("NOT_YET", rater); save(); tick++ }
+            }
+        }
+        return
+    }
     val g = e.glyph!!
     val paths = remember(g.ch, lang) { g.paths.map { d -> PathParser().parsePathString(d).toPath() } }
     fun submit(list: List<Pt>) {
@@ -644,6 +688,7 @@ private fun DrawScope.drawGlyph(g: GlyphData, paths: List<Path>, which: Collecti
         Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             TopBar(c.uiText("stop", lang), leave, c.uiText("tired", lang), leave)
             Dots(e.asked, total)
+            if (cart) Text(if (e.cartStep < 3) (if (lang == Lang.YUE) "抄 ${e.cartStep + 1}/3" else "Copy ${e.cartStep + 1} of 3") else (if (lang == Lang.YUE) "唔睇住寫" else "Now from memory"), fontSize = 22.sp)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Pic(c, q.item.concept, 96.dp)
                 Column {

@@ -12,8 +12,8 @@ class PolicyTest {
     @Test fun cantoneseLadderUsesSyllablesNotLetters() {
         assertEquals(Cue.FIRST_SYLLABLE, Policy.ladder(Lang.YUE)[5])
         assertEquals(Cue.FIRST_SOUND, Policy.ladder(Lang.EN)[5])
-        // least to most: group, use, place, carrier, first sound, choice, written, model
-        assertEquals(listOf(Cue.NONE, Cue.SEMANTIC, Cue.FEATURE_USE, Cue.FEATURE_PLACE, Cue.CARRIER_PHRASE, Cue.FIRST_SOUND, Cue.CHOICE, Cue.WRITTEN_FORM, Cue.MODEL), Policy.ladder(Lang.EN))
+        // least to most: group, use, place, carrier, first sound, other language (when on), choice, written, model
+        assertEquals(listOf(Cue.NONE, Cue.SEMANTIC, Cue.FEATURE_USE, Cue.FEATURE_PLACE, Cue.CARRIER_PHRASE, Cue.FIRST_SOUND, Cue.OTHER_LANGUAGE, Cue.CHOICE, Cue.WRITTEN_FORM, Cue.MODEL), Policy.ladder(Lang.EN))
         // steps with nothing to show are skipped
         assertEquals(listOf(Cue.NONE, Cue.SEMANTIC, Cue.CARRIER_PHRASE, Cue.FIRST_SYLLABLE, Cue.WRITTEN_FORM, Cue.MODEL), Policy.ladderFor(Lang.YUE, null))
     }
