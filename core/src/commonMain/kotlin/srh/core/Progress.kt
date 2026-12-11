@@ -51,6 +51,10 @@ object Progress {
     /** Distinct days (by 24-hour bucket of the timestamp) with any practice, for a streak view. */
     fun practiceDays(lines: List<String>, dayMs: Long = 86_400_000L): List<Long> = rows(lines).map { it.at / dayMs }.distinct().sorted()
 
+    /** Distinct local days with any practice: [offsetAt] gives the time zone offset (ms) in force at each timestamp, so daylight saving is respected. */
+    fun practiceDaysLocal(lines: List<String>, offsetAt: (Long) -> Long): List<Long> =
+        rows(lines).map { (it.at + offsetAt(it.at)).floorDiv(86_400_000L) }.distinct().sorted()
+
     /**
      * One read-aloud session. [accuracy] is the mean over [measured] readings only (judged by the phone from speech); readings the person or
      * carer rated ([rated]) and skipped ones ([skipped]) are counted but never mixed into it. Speed and pauses come from the audio, so rated

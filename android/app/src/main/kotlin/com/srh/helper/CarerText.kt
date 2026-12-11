@@ -17,7 +17,10 @@ import srh.core.Lang
 object CarerText {
     var lang: Lang by mutableStateOf(Lang.EN)
     private var exact: Map<String, String> = emptyMap()
-    private var templates: List<Pair<Regex, String>> = emptyList()
+    /** A template, and whether its fixed text is so short ("{} of {}") that it may only fill in short values: without that limit
+     *  "{} of {}" turned any long sentence containing " of " into "…／…". */
+    private class Tmpl(val re: Regex, val zh: String, val shortOnly: Boolean)
+    private var templates: List<Tmpl> = emptyList()
     private val cache = HashMap<String, String>()
 
     /** Reads the table once. Safe to call again. */
@@ -28,25 +31,34 @@ object CarerText {
             .map { l -> l.substringBefore('\t').replace("\\n", "\n") to l.substringAfter('\t').replace("\\n", "\n") }
         exact = rows.filter { "{}" !in it.first }.toMap()
         templates = rows.filter { "{}" in it.first }.sortedByDescending { it.first.length }.map { (en, zh) ->
-            Regex("^" + en.split("{}").joinToString("(.+?)") { Regex.escape(it) } + "$", RegexOption.DOT_MATCHES_ALL) to zh
+            Tmpl(Regex("^" + en.split("{}").joinToString("(.+?)") { Regex.escape(it) } + "$", RegexOption.DOT_MATCHES_ALL), zh,
+                shortOnly = en.replace("{}", "").count { !it.isWhitespace() } < 5)
         }
     }
 
     /** [s] in the carer language. Reading [lang] here is what makes a composable redraw when the language changes. */
     fun tr(s: String): String = if (lang == Lang.YUE) zh(s) else s
 
+    private val months = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+    private val dateRe = Regex("\\b(\\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\b")
+    /** "3 Dec" (dates from the analytics and the date formats) becomes 12月3日. */
+    private fun dates(s: String): String = if (!dateRe.containsMatchIn(s)) s else dateRe.replace(s) { m -> "${months.indexOf(m.groupValues[2]) + 1}月${m.groupValues[1]}日" }
+
     private fun zh(s: String): String {
         if (s.isBlank()) return s
         exact[s]?.let { return it }
         cache[s]?.let { return it }
         var out = s
-        for ((re, zh) in templates) {
-            val m = re.matchEntire(s) ?: continue
-            val parts = m.groupValues.drop(1).map { exact[it] ?: exact[it.trim()] ?: it }
+        for (t in templates) {
+            val m = t.re.matchEntire(s) ?: continue
+            if (t.shortOnly && m.groupValues.drop(1).any { it.length > 24 }) continue
+            val zh = t.zh
+            val parts = m.groupValues.drop(1).map { exact[it] ?: exact[it.trim()] ?: dates(it) }
             var i = 0
             out = Regex("\\{\\}").replace(zh) { parts.getOrElse(i++) { "" } }
             break
         }
+        out = dates(out)
         if (cache.size > 5000) cache.clear()
         cache[s] = out
         return out

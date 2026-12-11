@@ -66,9 +66,20 @@ val LocalAccess = compositionLocalOf { Access() }
         }
     }
 }
+/** Carer type: Material's 14 sp labels (buttons, chips, tabs) and 12 sp captions raised to 16 sp, so all carer text is at least 16 sp. */
+private val CarerType = Typography().let { t ->
+    fun at16(x: androidx.compose.ui.text.TextStyle) = x.copy(fontSize = 16.sp, lineHeight = 22.sp)
+    t.copy(labelLarge = at16(t.labelLarge), labelMedium = at16(t.labelMedium), labelSmall = at16(t.labelSmall), bodyMedium = at16(t.bodyMedium), bodySmall = at16(t.bodySmall),
+        titleSmall = at16(t.titleSmall), titleMedium = t.titleMedium.copy(fontSize = 17.sp), bodyLarge = t.bodyLarge.copy(fontSize = 17.sp))
+}
 @Composable fun CarerTheme(content: @Composable () -> Unit) = MaterialTheme(
     colorScheme = lightColorScheme(primary = Color(0xFF4A5A68), onPrimary = Color.White, background = CarerBg, surface = CarerBg, onBackground = CarerInk, onSurface = CarerInk, secondaryContainer = Color(0xFFD5DAE0),
-        surfaceContainerLowest = Color(0xFFF2F4F6), surfaceContainerLow = Color(0xFFE9ECEF), surfaceContainer = Color(0xFFDDE1E6), surfaceContainerHigh = Color(0xFFD5DAE0), surfaceContainerHighest = Color(0xFFCDD3DA), surfaceVariant = Color(0xFFDDE1E6), surfaceTint = Color.Transparent),
+        surfaceContainerLowest = Color(0xFFF2F4F6), surfaceContainerLow = Color(0xFFE9ECEF), surfaceContainer = Color(0xFFDDE1E6), surfaceContainerHigh = Color(0xFFD5DAE0), surfaceContainerHighest = Color(0xFFCDD3DA), surfaceVariant = Color(0xFFDDE1E6), surfaceTint = Color.Transparent,
+        // No Material lilac and no red: outlines grey, containers grey-blue, "error" a dark amber (an input problem is not a failure).
+        onSurfaceVariant = Color(0xFF46515C), outline = Color(0xFF6B7680), outlineVariant = Color(0xFFB9C1C9), primaryContainer = Color(0xFFD5DAE0), onPrimaryContainer = CarerInk,
+        secondary = Color(0xFF55616C), onSecondary = Color.White, onSecondaryContainer = CarerInk, tertiary = Color(0xFF55616C), tertiaryContainer = Color(0xFFDDE1E6), onTertiaryContainer = CarerInk,
+        inversePrimary = Color(0xFFB9C1C9), error = Color(0xFF8A5A00), onError = Color.White, errorContainer = Color(0xFFF3E6CC), onErrorContainer = Color(0xFF4A3000)),
+    typography = CarerType,
     content = content,
 )
 
@@ -170,8 +181,10 @@ enum class VoiceSource { OWN, NATURAL, PHONE, PLACEHOLDER, NONE }
 @Composable fun Pic(c: Ctx, id: String, size: Dp, modifier: Modifier = Modifier, fallback: String? = null, source: String? = null) {
     val bmp = remember(id, c.version, source) { when (source) { "symbol" -> null; "pack" -> c.store.packPhoto(id); else -> c.store.photo(id) } }
     Box(modifier.size(size).clip(RoundedCornerShape(26.dp)).background(Color.White).border(1.5.dp, Pal.Line, RoundedCornerShape(26.dp)), contentAlignment = Alignment.Center) {
-        if (bmp != null) Image(bmp.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(size * 0.05f))
-        else Text(TextBank.picture(id).takeIf { it != "❓" } ?: fallback ?: "❓", fontSize = (size.value * 0.5f).sp, modifier = Modifier.semantics { contentDescription = id })
+        // TalkBack reads the word in the patient's language (never an id such as "p_tired").
+        val said = remember(id, c.version, c.store.lang) { c.shownWordOf(id, c.store.lang).takeIf { it != id && it.isNotBlank() } ?: "" }
+        if (bmp != null) Image(bmp.asImageBitmap(), contentDescription = said.ifEmpty { null }, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(size * 0.05f))
+        else Text(TextBank.picture(id).takeIf { it != "❓" } ?: fallback ?: "❓", fontSize = (size.value * 0.5f).sp, modifier = Modifier.semantics { contentDescription = said })
     }
 }
 
@@ -196,7 +209,7 @@ object TapGuard {
     return { val t = System.currentTimeMillis(); if (ms <= 0 || t - last[0] >= ms) { last[0] = t; true } else false }
 }
 
-@Composable fun BigButton(label: String, icon: String? = null, modifier: Modifier = Modifier, soft: Boolean = false, enabled: Boolean = true, compact: Boolean = false, onClick: () -> Unit) {
+@Composable fun BigButton(label: String, icon: String? = null, modifier: Modifier = Modifier, soft: Boolean = false, enabled: Boolean = true, compact: Boolean = false, minHeight: Dp = 76.dp, onClick: () -> Unit) {
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) 0.97f else 1f, tween(90), label = "press")
@@ -206,9 +219,9 @@ object TapGuard {
     val fg = when { !enabled -> Pal.Mute; soft -> Pal.TealDeep; else -> Color.White }
     val shape = RoundedCornerShape(22.dp)
     Box(
-        modifier.heightIn(min = (76f * LocalAccess.current.tileScale).dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(shape).background(bg)
+        modifier.heightIn(min = (minHeight.value * LocalAccess.current.tileScale).dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(shape).background(bg)
             .clickable(interactionSource = src, indication = null, enabled = enabled, role = Role.Button) { if (guard()) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() } }
-            .padding(horizontal = if (compact) 10.dp else 20.dp, vertical = 14.dp),
+            .padding(horizontal = if (compact) 10.dp else 20.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
@@ -216,8 +229,100 @@ object TapGuard {
                 if (hasLineIcon(icon)) LineIcon(icon, if (compact) 26.dp else 30.dp, fg) else Text(icon, fontSize = 28.sp)
                 if (label.isNotEmpty()) Spacer(Modifier.width(if (compact) 8.dp else 12.dp))
             }
-            if (label.isNotEmpty()) Text(label, fontSize = if (compact) 22.sp else 26.sp, fontWeight = FontWeight.SemiBold, color = fg, textAlign = TextAlign.Center)
+            // The label shrinks to fit on one line (never under 22 sp), then wraps between words; a word is never broken in the middle.
+            if (label.isNotEmpty()) FitText(label, if (compact) 22f else 26f, 22f, Modifier.weight(1f, fill = false), weight = FontWeight.SemiBold, color = fg, maxLines = 2, lastResortSp = 16f, oneLineFirst = true)
         }
+    }
+}
+
+/** One answer button of a [RatingButtons] group. [primary]: the filled one (usually the first). */
+class RateOption(val label: String, val primary: Boolean = false, val enabled: Boolean = true, val onClick: () -> Unit)
+
+/**
+ * Two or three answer buttons (I got it / Nearly / Not yet, Right / Not yet ...), all the same size. In one row when every label fits on one
+ * line at 22 sp in a button at least 110 dp wide; otherwise the first goes full width with the others in a row under it; otherwise all stacked.
+ * Mirrors for left-handed users (main answer under the left thumb).
+ */
+/** [twoLines]: a label may take two lines (between words) before the buttons are stacked, where height matters more (Photo chat). */
+@Composable fun RatingButtons(options: List<RateOption>, modifier: Modifier = Modifier, spacing: Dp = 8.dp, minHeight: Dp = 72.dp, twoLines: Boolean = false) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val style = LocalTextStyle.current.copy(fontWeight = FontWeight.SemiBold, fontSize = 22.sp)
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val shown = options.map { displayText(it.label) }
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val total = maxWidth
+        fun fits(label: String, w: Dp): Boolean {
+            if (w < 110.dp) return false
+            val px = with(density) { (w - 20.dp).roundToPx() }.coerceAtLeast(1)
+            val r = measurer.measure(label, style, softWrap = false, maxLines = 1, constraints = androidx.compose.ui.unit.Constraints(maxWidth = px))
+            if (!r.didOverflowWidth) return true
+            if (!twoLines) return false
+            val r2 = measurer.measure(label, style, softWrap = true, maxLines = 2, constraints = androidx.compose.ui.unit.Constraints(maxWidth = px))
+            return !r2.hasVisualOverflow && breaksBetweenWords(r2, label)
+        }
+        val n = options.size
+        fun each(k: Int) = (total - spacing * (k - 1)) / k
+        @Composable fun button(o: RateOption, m: Modifier) = BigButton(o.label, null, m, soft = !o.primary, enabled = o.enabled, compact = true, minHeight = minHeight, onClick = o.onClick)
+        when {
+            shown.all { fits(it, each(n)) } -> HandRow(spacing) { options.forEach { button(it, Modifier.weight(1f)) } }
+            n == 3 && shown.drop(1).all { fits(it, each(2)) } -> Column(verticalArrangement = Arrangement.spacedBy(spacing)) {
+                button(options[0], Modifier.fillMaxWidth())
+                HandRow(spacing) { options.drop(1).forEach { button(it, Modifier.weight(1f)) } }
+            }
+            else -> Column(verticalArrangement = Arrangement.spacedBy(spacing)) { options.forEach { button(it, Modifier.fillMaxWidth()) } }
+        }
+    }
+}
+
+/** What a Text in this package shows for [s]: carer text in the carer language, patient Chinese in the written style. Same rule as the package-level Text. */
+@Composable fun displayText(s: String, convert: Boolean = true): String = when {
+    LocalCarerUi.current -> CarerText.tr(s)
+    !convert || Written.style == WrittenStyle.CANTONESE || s.none { it.code in 0x4E00..0x9FFF } -> s
+    else -> Written.show(s)
+}
+
+private fun cjk(ch: Char) = isHan(ch) || ch in '\u3000'..'\u303F' || ch in '\uFF00'..'\uFFEF'
+/** True when every line break in [r] falls between words: at a space, after a hyphen or slash, or (in Chinese longer than six characters) between characters. */
+private fun breaksBetweenWords(r: androidx.compose.ui.text.TextLayoutResult, s: String): Boolean {
+    val longCjk = s.count { isHan(it) } > 6
+    for (i in 0 until r.lineCount - 1) {
+        val end = r.getLineEnd(i)
+        if (end <= 0 || end >= s.length) continue
+        val a = s[end - 1]; val b = s[end]
+        if (a.isWhitespace() || b.isWhitespace() || a == '-' || a == '/' || a == '\n') continue
+        if (a in "，。、？！：；）」』" ) continue
+        if ((cjk(a) || cjk(b)) && longCjk) continue
+        return false
+    }
+    return true
+}
+
+/**
+ * Text that fits the space it is given: the size goes down from [maxSp] to [minSp] until it fits on one line, then on up to [maxLines] lines with
+ * breaks only between words (never "Near/ly" or "差一/點"). Below [minSp] only down to [lastResortSp], and only when nothing else fits.
+ * Nothing is cut off and nothing scrolls. Carer and patient text conversions apply as for the package-level Text.
+ */
+@Composable fun FitText(text: String, maxSp: Float, minSp: Float, modifier: Modifier = Modifier, align: TextAlign = TextAlign.Center, weight: FontWeight? = null,
+                        color: Color = Color.Unspecified, maxLines: Int = Int.MAX_VALUE, lastResortSp: Float = minSp, oneLineFirst: Boolean = false, contentAlignment: Alignment = Alignment.Center) {
+    val shown = displayText(text)
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val base = LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontWeight = weight, textAlign = align))
+    BoxWithConstraints(modifier, contentAlignment = contentAlignment) {
+        val cs = constraints
+        val pick = remember(shown, cs, maxSp, minSp, maxLines, lastResortSp, base, oneLineFirst) {
+            val w = if (cs.hasBoundedWidth) cs.maxWidth else androidx.compose.ui.unit.Constraints.Infinity
+            fun ok(sp: Float, lines: Int): Boolean {
+                val r = measurer.measure(shown, base.copy(fontSize = sp.sp), softWrap = lines > 1, maxLines = lines, overflow = androidx.compose.ui.text.style.TextOverflow.Clip,
+                    constraints = androidx.compose.ui.unit.Constraints(maxWidth = w))
+                return !r.hasVisualOverflow && (!cs.hasBoundedHeight || r.size.height <= cs.maxHeight) && breaksBetweenWords(r, shown)
+            }
+            val sizes = generateSequence(maxSp) { it - 1f }.takeWhile { it >= minSp }.toList().ifEmpty { listOf(minSp) }
+            val tries = (if (oneLineFirst && maxLines > 1) sizes.map { it to 1 } else emptyList()) + sizes.map { it to maxLines } +
+                generateSequence(minSp - 1f) { it - 1f }.takeWhile { it >= lastResortSp }.map { it to maxLines }
+            tries.firstOrNull { (sp, l) -> ok(sp, l) } ?: (lastResortSp to maxLines)
+        }
+        androidx.compose.material3.Text(shown, fontSize = pick.first.sp, textAlign = align, fontWeight = weight, color = color, maxLines = pick.second, softWrap = pick.second > 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Clip)
     }
 }
 
@@ -308,9 +413,11 @@ val LocalExitHome = compositionLocalOf<(() -> Unit)?> { null }
     }
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         arrow("‹", page > 0, page - 1)
-        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Dots up to five pages; beyond that "3 / 9", so Back and Next always keep their full 88 dp.
+        if (pages <= 5) Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             for (i in 0 until pages) Box(Modifier.height(11.dp).width(if (i == page) 28.dp else 11.dp).clip(CircleShape).background(if (i == page) Pal.Teal else Pal.Track))
         }
+        else Text("${page + 1} / $pages", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Pal.Mute, maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = 14.dp))
         arrow("›", page < pages - 1, page + 1)
     }
 }
@@ -348,9 +455,18 @@ val LocalExitHome = compositionLocalOf<(() -> Unit)?> { null }
 /** A compact category chip: line icon and short label, filled when selected. */
 @Composable fun ChipButton(label: String, icon: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val bg = if (selected) Pal.Teal else Pal.TealSoft; val fg = if (selected) Color.White else Pal.TealDeep
-    Row(modifier.heightIn(min = 60.dp).clip(RoundedCornerShape(20.dp)).background(bg).clickable(role = Role.Tab) { onClick() }.padding(horizontal = 8.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        if (hasLineIcon(icon)) LineIcon(icon, 24.dp, fg)
-        Spacer(Modifier.width(6.dp)); Text(label, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1)
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val style = LocalTextStyle.current.copy(fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val shown = displayText(label)
+    BoxWithConstraints(modifier.heightIn(min = 60.dp).clip(RoundedCornerShape(20.dp)).background(bg).clickable(role = Role.Tab) { onClick() }.padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
+        // The icon goes when the label would not fit beside it at 16 sp: the word matters more than the icon.
+        val room = with(density) { (maxWidth - 30.dp).roundToPx() }.coerceAtLeast(1)
+        val withIcon = hasLineIcon(icon) && !measurer.measure(shown, style, softWrap = false, maxLines = 1, constraints = androidx.compose.ui.unit.Constraints(maxWidth = room)).didOverflowWidth
+        Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            if (withIcon) { LineIcon(icon, 24.dp, fg); Spacer(Modifier.width(6.dp)) }
+            FitText(label, 19f, 16f, Modifier.weight(1f, fill = false), weight = FontWeight.SemiBold, color = fg, maxLines = 2, lastResortSp = 14f, oneLineFirst = true)
+        }
     }
 }
 

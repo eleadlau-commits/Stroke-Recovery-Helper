@@ -12,7 +12,12 @@ class AnalyticsEnv(
     val probeIds: Set<String> = emptySet(),
     /** Words currently practisable, to count how many have never been tried. */
     val practiceIds: List<String> = emptyList(),
-)
+    /** Time zone offset in force at a given moment (daylight saving changes it); null: [tzOffsetMs] everywhere. */
+    val tzAt: ((Long) -> Long)? = null,
+) {
+    /** Offset to use for the timestamp [at]: per timestamp when [tzAt] is given, so a day or week never shifts by an hour across a clock change. */
+    fun tz(at: Long): Long = tzAt?.invoke(at) ?: tzOffsetMs
+}
 
 /** One naming attempt as the carer's corrections leave it (an override line replaces the classifier's label). */
 class Att(
@@ -127,7 +132,7 @@ object Analytics {
     private fun halves(xs: List<Att>) = xs.size.let { n -> xs.take(n / 2) to xs.drop(n / 2) }
     private fun rate(xs: List<Att>) = Rate(xs.count { it.full }, xs.size)
 
-    fun weekly(xs: List<Att>, env: AnalyticsEnv): List<WeekPoint> = xs.groupBy { Stats.week(it.at, env.tzOffsetMs) }.toSortedMap().map { (w, v) ->
+    fun weekly(xs: List<Att>, env: AnalyticsEnv): List<WeekPoint> = xs.groupBy { Stats.week(it.at, env.tz(it.at)) }.toSortedMap().map { (w, v) ->
         WeekPoint(w, v.size, v.count { it.full }, v.count { it.credit == Credit.NEAR }, v.map { it.cues.toDouble() }.average(),
             Stats.median(v.filter { it.full && it.latencyMs in 1..LATENCY_CAP }.map { it.latencyMs }), v.count { it.full && it.cues == 0 })
     }
@@ -207,19 +212,19 @@ object Analytics {
             if (m["event"] == "start") starts += id
             else if (m["event"] == "end") { endIds += id; val d = m["durationMs"]?.toLongOrNull() ?: continue; if (d > MIN_ACTIVITY_MS) ends += Mark(id, m["module"] ?: "", at, minOf(d, MAX_ACTIVITY_MS)) }
         }
-        val perDay = (evs.map { Stats.day(it.at, env.tzOffsetMs) } + ends.map { Stats.day(it.at, env.tzOffsetMs) }).groupingBy { it }.eachCount()
+        val perDay = (evs.map { Stats.day(it.at, env.tz(it.at)) } + ends.map { Stats.day(it.at, env.tz(it.at)) }).groupingBy { it }.eachCount()
         val days = perDay.keys.sorted()
         var longest = 0; var run = 0; var prev = Long.MIN_VALUE
         for (d in days) { run = if (d == prev + 1) run + 1 else 1; longest = maxOf(longest, run); prev = d }
-        val today = Stats.day(env.nowMs, env.tzOffsetMs)
+        val today = Stats.day(env.nowMs, env.tz(env.nowMs))
         var cur = 0; var d = if (today in perDay) today else today - 1
         while (d in perDay) { cur++; d-- }
         return Volume(
-            evs.groupBy { Stats.week(it.at, env.tzOffsetMs) }.mapValues { (_, v) -> v.map { it.session }.distinct().size }.toSortedMap(),
-            evs.groupingBy { Stats.week(it.at, env.tzOffsetMs) }.eachCount().toSortedMap(),
+            evs.groupBy { Stats.week(it.at, env.tz(it.at)) }.mapValues { (_, v) -> v.map { it.session }.distinct().size }.toSortedMap(),
+            evs.groupingBy { Stats.week(it.at, env.tz(it.at)) }.eachCount().toSortedMap(),
             days.groupingBy { Stats.week(it * DAY_MS, 0) }.eachCount().toSortedMap(), perDay, days.size, cur, longest, days.lastOrNull(),
-            ends.groupBy { Stats.day(it.at, env.tzOffsetMs) }.mapValues { (_, v) -> v.sumOf { it.ms } },
-            ends.groupBy { Stats.week(it.at, env.tzOffsetMs) }.mapValues { (_, v) -> v.sumOf { it.ms } }.toSortedMap(),
+            ends.groupBy { Stats.day(it.at, env.tz(it.at)) }.mapValues { (_, v) -> v.sumOf { it.ms } },
+            ends.groupBy { Stats.week(it.at, env.tz(it.at)) }.mapValues { (_, v) -> v.sumOf { it.ms } }.toSortedMap(),
             ends.groupBy { it.module }.mapValues { (_, v) -> v.sumOf { it.ms } }, ends.size, (starts - endIds).size)
     }
 
@@ -227,7 +232,7 @@ object Analytics {
         val ev = GameLog.events(lines); val sums = GameLog.summary(lines).associateBy { it.game }
         return Game.values().map { g ->
             val q = ev.filter { it.game == g && it.type == "game" }.sortedBy { it.at }; val lv = ev.filter { it.game == g && it.type == "gamelevel" }.sortedBy { it.at }
-            val weeks = q.groupBy { Stats.week(it.at, env.tzOffsetMs) }.toSortedMap().map { (w, v) ->
+            val weeks = q.groupBy { Stats.week(it.at, env.tz(it.at)) }.toSortedMap().map { (w, v) ->
                 val sc = v.filter { it.left > 0 && it.right > 0 }
                 GameWeek(w, v.size, v.count { it.correct == true }, v.map { it.level.toDouble() }.average(), Stats.median(sc.map { it.leftMs }), Stats.median(sc.map { it.rightMs }))
             }

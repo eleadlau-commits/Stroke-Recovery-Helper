@@ -447,7 +447,7 @@ object Facets {
             .let { ws -> if (!yue && level >= 3) ws.take(8).shuffled(rng) else ws }.take(n - 1)
         val opts = (wrong + right).shuffled(rng)
         val shown = w.substring(0, gap) + "＿" + w.substring(gap + 1)
-        return PickQ(Game.MISSING, level, T("缺咗邊個字？", "Which letter is missing?"), Stim.Gap(it.cell(), shown), opts.map { c -> Cell("", c, c, "") }, listOf(opts.indexOf(right)), item = it.id,
+        return PickQ(Game.MISSING, level, T("缺咗邊個字？", "Which letter is missing?"), Stim.Gap(it.cell(), shown), opts.map { c -> Cell("", c, c, "", verbatim = true) }, listOf(opts.indexOf(right)), item = it.id,
             say = T("呢個係${it.name.yue}。缺咗邊個字？", "This is ${it.name.en}. Which letter is missing?"),
             hints = listOf(Hint(HintKind.REPLAY), Hint(HintKind.CLUE, T("講出嚟：${it.name.yue}", "Say it: ${it.name.en}")), Hint(HintKind.FEWER), Hint(HintKind.ANSWER)))
     }

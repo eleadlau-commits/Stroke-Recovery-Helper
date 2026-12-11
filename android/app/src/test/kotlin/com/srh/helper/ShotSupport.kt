@@ -203,6 +203,7 @@ abstract class ShotTest(val v: V, private val carerArea: Boolean) {
  *  CLIPPED       a button or text outside a scrolling list is partly hidden by its parent
  *  KEY BUTTON    an action button (Next, Skip, I got it, ...) is not fully visible without scrolling
  *  NEEDS SCROLL  (patient screens) a tappable thing is below the fold of a scrolling screen
+ *  WORD BROKEN   a line ends in the middle of a word
  */
 object Layout {
     private val report = File("$SHOT_DIR/layout-report.txt")
@@ -250,6 +251,10 @@ object Layout {
                 val mp = r.multiParagraph
                 val cut = mp.didExceedMaxLines || (r.lineCount > 0 && r.isLineEllipsized(r.lineCount - 1)) || mp.height > r.size.height + slack
                 if (cut && !(inScroll && hidden)) out += "TEXT CUT\t\"$name\" ${dp(full)} (${mp.lineCount} lines, needs ${(mp.height / dens).toInt()} dp tall, has ${(r.size.height / dens).toInt()})"
+                // a line that ends inside a Latin word ("Near/ly", "cabbag/e")
+                val t = r.layoutInput.text.text
+                val broken = (0 until r.lineCount - 1).any { i -> val e = r.getLineEnd(i); e in 1 until t.length && t[e - 1].isLetter() && t[e].isLetter() && t[e - 1].code < 0x2E80 && t[e].code < 0x2E80 }
+                if (broken) out += "WORD BROKEN\t\"$name\" ${dp(full)} (a line ends inside a word)"
             }
         }
         if (!inScroll && outside) out += "OFF SCREEN\t\"$name\" ${dp(full)} window ${(root.width / dens).toInt()}x${(root.height / dens).toInt()} dp"

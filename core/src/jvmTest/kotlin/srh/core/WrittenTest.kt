@@ -22,6 +22,42 @@ class WrittenTest {
         for (w in listOf("企鵝", "銀行", "食物", "不同", "相同", "電話", "電影", "認識", "蚊帳", "大吃一驚")) assertEquals(w, Written.swc(w), w)
     }
 
+    @Test fun writtenWordsAreNotConvertedAgain() {
+        // 返回 is already written Chinese: converting 返 inside it gave 回回 on every Back button
+        assertEquals("返回", Written.swc("返回"))
+        assertEquals("返回", Written.swc(TextBank.ui("back", Lang.YUE)))
+        assertEquals("往返", Written.swc("往返"))
+        assertEquals("回家", Written.swc("返屋企"))
+        assertEquals("回來", Written.swc("返嚟"))
+    }
+
+    @Test fun cantoneseBabyBecomesWritten() {
+        assertEquals("嬰兒", Written.swc("BB"))
+        assertEquals("嬰兒車", Written.swc("BB車"))
+        assertEquals("ABC", Written.swc("ABC"))
+    }
+
+    @Test fun lettersInSpellingGamesStayAsTheyAre() {
+        Written.style = WrittenStyle.STANDARD
+        assertEquals("兒子", srh.games.Cell("", "son", "仔").label(Lang.YUE))
+        assertEquals("仔", srh.games.Cell("", "仔", "仔", verbatim = true).label(Lang.YUE))
+    }
+
+    @Test fun noUiStringDoublesACharacter() {
+        // a conversion that leaves a doubled character (回回) is almost always a rule firing inside a written word
+        for (key in TextBank.uiKeys()) {
+            val out = Written.swc(TextBank.ui(key, Lang.YUE))
+            // reduplicated verbs (看看, 試試) and 剛剛 are fine
+            val doubled = out.zipWithNext().any { (a, b) -> a == b && isHan(a) && a !in "看試走聊說猜點謝等剛常" }
+            assertFalse(doubled, "$key -> $out")
+        }
+    }
+
+    @Test fun everyCategoryHasACantoneseName() {
+        for (cat in listOf("household", "action", "social", "body", "people", "place", "feeling", "food", "transport", "clothes", "nature", "time"))
+            assertTrue(TextBank.category(cat, Lang.YUE).none { it in 'a'..'z' }, cat)
+    }
+
     @Test fun convertingTwiceChangesNothing() {
         for (s in listOf("我想睇電視", "佢喺邊度？", "你好，想飲啲咩？", "今日好熱，記得飲水", "唔該，幫我埋單。")) {
             val once = Written.swc(s); assertEquals(once, Written.swc(once), s)

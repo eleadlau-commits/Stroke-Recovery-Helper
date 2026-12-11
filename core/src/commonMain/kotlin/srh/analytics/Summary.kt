@@ -8,7 +8,7 @@ object Summary {
 
     fun weekly(r: Report): List<String> {
         val env = r.env; val out = ArrayList<String>()
-        val thisW = Stats.week(env.nowMs, env.tzOffsetMs); val lastW = thisW - 1
+        val thisW = Stats.week(env.nowMs, env.tz(env.nowMs)); val lastW = thisW - 1
         val v = r.volume
         val sess = v.sessionsByWeek[thisW] ?: 0; val days = v.daysByWeek[thisW] ?: 0; val prevDays = v.daysByWeek[lastW] ?: 0
         if (r.attempts.isEmpty() && v.activeDays == 0) return listOf("Nothing has been practised yet. Once there is a week of practice this page will summarise it.")

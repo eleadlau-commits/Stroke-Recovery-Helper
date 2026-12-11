@@ -13,7 +13,7 @@ enum class Game(val emoji: String, val title: T, val domain: String, val family:
     SHOPPING("🛒", T("買餸記憶", "Shopping list"), "Memory", Family.PICK, "Look at a short shopping list, then pick out what was on it."),
     SEQUENCE("✨", T("跟住㩒", "Watch and tap"), "Memory", Family.SEQ, "Watch squares light up, then tap them in the same order."),
     PAIRS("🃏", T("記憶配對", "Memory pairs"), "Memory", Family.PAIRS, "Turn cards over and find the matching pairs."),
-    PATTERN("🔷", T("跟住係乜", "What fits"), "Patterns and reasoning", Family.PICK, "Complete a repeating pattern."),
+    PATTERN("🔷", T("跟住係乜", "What comes next"), "Patterns and reasoning", Family.PICK, "Complete a repeating pattern."),
     ODD("🧩", T("邊個唔同", "Odd one out"), "Patterns and reasoning", Family.PICK, "Find the one that is different."),
     CATEGORY("🗂️", T("揀一類", "Which one is"), "Semantic links", Family.PICK, "Pick the picture that belongs to a named group."),
     ANSWER("❓", T("答問題", "Answer questions"), "Reading and conversation", Family.PICK, "Answer everyday questions: yes or no first, then who, what, where, why, how and when (content pack questions)."),

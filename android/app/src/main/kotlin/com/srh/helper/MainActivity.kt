@@ -15,6 +15,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.core.content.ContextCompat
 import srh.core.*
 
@@ -68,7 +72,6 @@ private sealed interface Screen {
     var screen by remember { mutableStateOf<Screen>(if (c.store.lockPatient) Screen.Home else Screen.Who) }
     var confirm by remember { mutableStateOf(false) }
     var pinAsk by remember { mutableStateOf(false) }
-    var pinTry by remember { mutableStateOf("") }
     val context = androidx.compose.ui.platform.LocalContext.current
 
     // microphone permission, asked only when someone first taps Record
@@ -78,21 +81,30 @@ private sealed interface Screen {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) cb(true)
         else { micCb = cb; micLauncher.launch(Manifest.permission.RECORD_AUDIO) }
     }
-    // photo picker
-    var pickFor by remember { mutableStateOf<String?>(null) }
+    // photo picker. [pickFor] survives the camera app killing this one (rememberSaveable); the photo is saved off the main thread and any failure is said.
+    var pickFor by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
     var pickDone by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val scope = rememberCoroutineScope()
+    fun say(msg: String) = android.widget.Toast.makeText(context, CarerText.tr(msg), android.widget.Toast.LENGTH_LONG).show()
+    fun savePicked(id: String, open: () -> java.io.InputStream?) = scope.launch {
+        val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { c.store.savePhoto(id, open) }.getOrDefault(false) }
+        if (ok) { pickDone?.invoke() ?: c.reload(); say("Photo saved.") } else say("The photo could not be saved. Try another picture.")
+        pickFor = null
+    }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         val id = pickFor
-        if (uri != null && id != null) { c.store.savePhoto(id) { context.contentResolver.openInputStream(uri) }; pickDone?.invoke() }
+        if (uri != null && id != null) savePicked(id) { context.contentResolver.openInputStream(uri) }
     }
     val camFile = remember { java.io.File(context.cacheDir, "camera.jpg") }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val id = pickFor
-        if (ok && id != null) { c.store.savePhoto(id) { camFile.inputStream() }; pickDone?.invoke() }
+        if (ok && id != null) savePicked(id) { camFile.inputStream() }
     }
     val pickPhoto: (String, Boolean, () -> Unit) -> Unit = { id, cam, done ->
         pickFor = id; pickDone = done
-        if (cam) { camFile.delete(); camera.launch(androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", camFile)) } else picker.launch("image/*")
+        try {
+            if (cam) { camFile.delete(); camera.launch(androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", camFile)) } else picker.launch("image/*")
+        } catch (e: android.content.ActivityNotFoundException) { say(if (cam) "No camera app was found on this phone." else "No gallery app was found on this phone.") }
     }
 
     val s = screen
@@ -129,15 +141,13 @@ private sealed interface Screen {
     TapGuard.ms = c.store.tapGuardMs
     val access = Access(c.store.textScale, c.store.tileScale, c.store.highContrast, c.store.tapGuardMs, c.store.audioOnly, c.store.hand)
     CompositionLocalProvider(LocalAccess provides access, LocalCarerUi provides inCarer) { if (inCarer) CarerTheme(body) else PatientTheme(body) }
-    CompositionLocalProvider(LocalCarerUi provides true) {
-    if (pinAsk) AlertDialog(onDismissRequest = { pinAsk = false; pinTry = "" }, title = { Text("Carer PIN") },
-        text = { OutlinedTextField(pinTry, { pinTry = it.filter { ch -> ch.isDigit() }.take(4) }, singleLine = true, label = { Text("4 digits") }) },
-        confirmButton = { TextButton(onClick = { if (pinTry == c.store.pin) { screen = Screen.Carer }; pinAsk = false; pinTry = "" }) { Text("Open") } },
-        dismissButton = { TextButton(onClick = { pinAsk = false; pinTry = "" }) { Text("Cancel") } })
-    if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text("Carer area") }, text = { Text("Open the carer area?") },
-        confirmButton = { TextButton(onClick = { confirm = false; screen = Screen.Carer }) { Text("Open") } },
-        dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } })
-    }
+    // Carer dialogs: carer language and the carer's grey theme (not Material's default lilac).
+    CompositionLocalProvider(LocalCarerUi provides true) { CarerTheme {
+    if (pinAsk) PinAskDialog(c, { pinAsk = false }) { pinAsk = false; screen = Screen.Carer }
+    if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text("Carer area") }, text = { Text("Open the carer area?", fontSize = 16.sp) },
+        confirmButton = { TextButton(onClick = { confirm = false; screen = Screen.Carer }) { Text("Open", fontSize = 16.sp) } },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel", fontSize = 16.sp) } })
+    } }
 }
 
 /**
@@ -155,4 +165,41 @@ private sealed interface Screen {
             c.audio.stop(); c.audio.stopRecord(); com.srh.helper.speech.SpeechService.cancelShared() }
     }
     CompositionLocalProvider(LocalSessionDone provides { done[0] = true }, content = content)
+}
+
+/**
+ * Asks for the carer PIN. A wrong PIN keeps the dialog open and says so. "Forgot PIN?" offers a reset: hold the button for 10 seconds, which removes
+ * the PIN and the lock (nothing else). Only someone who knows this (it is in How to use) and can hold the phone that long gets in.
+ */
+@Composable private fun PinAskDialog(c: Ctx, onClose: () -> Unit, onOpen: () -> Unit) {
+    var pin by remember { mutableStateOf("") }
+    var wrong by remember { mutableStateOf(false) }
+    var forgot by remember { mutableStateOf(false) }
+    var held by remember { mutableFloatStateOf(0f) }
+    var pressing by remember { mutableStateOf(false) }
+    val tryOpen: () -> Unit = { if (pin == c.store.pin) onOpen() else { wrong = true; pin = "" } }
+    AlertDialog(onDismissRequest = onClose, title = { Text(if (forgot) "Reset the PIN" else "Carer PIN") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (!forgot) {
+                    PinField(pin, "4 digits") { pin = it; wrong = false; if (it.length == 4 && it == c.store.pin) onOpen() }
+                    if (wrong) Text("Wrong PIN. Try again.", fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                    TextButton(onClick = { forgot = true }) { Text("Forgot PIN?", fontSize = 16.sp) }
+                } else {
+                    Text("Hold the button below for 10 seconds. This removes the PIN and turns off Lock to Patient mode. Words, photos and the practice log are kept.", fontSize = 16.sp)
+                    LinearProgressIndicator(progress = { held }, modifier = Modifier.fillMaxWidth())
+                    Box(Modifier.fillMaxWidth().heightIn(min = 56.dp).background(MaterialTheme.colorScheme.secondaryContainer, androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                        .pointerInput(Unit) { detectTapGestures(onPress = { pressing = true; tryAwaitRelease(); pressing = false }) }, contentAlignment = Alignment.Center) { Text("Hold to reset", fontSize = 18.sp) }
+                    // Counts only while the finger stays down; letting go early starts again from zero.
+                    LaunchedEffect(pressing) {
+                        if (!pressing) { if (held < 1f) held = 0f; return@LaunchedEffect }
+                        val t0 = System.currentTimeMillis()
+                        while (held < 1f) { held = ((System.currentTimeMillis() - t0) / 10_000f).coerceAtMost(1f); kotlinx.coroutines.delay(50) }
+                    }
+                    if (held >= 1f) LaunchedEffect(Unit) { c.store.pin = ""; c.store.lockPatient = false; onOpen() }
+                }
+            }
+        },
+        confirmButton = { if (!forgot) TextButton(enabled = pin.length == 4, onClick = tryOpen) { Text("Open", fontSize = 16.sp) } },
+        dismissButton = { TextButton(onClick = onClose) { Text("Cancel", fontSize = 16.sp) } })
 }

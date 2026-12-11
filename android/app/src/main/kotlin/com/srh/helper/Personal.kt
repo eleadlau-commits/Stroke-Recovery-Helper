@@ -42,12 +42,12 @@ private fun heading(f: Facet) = when (f) {
         title = { Text("Features of \"${item?.english ?: id} / ${item?.yue ?: ""}\"") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Tap what is TRUE for this thing. It is then used in Tell me about it, Which words fit, Which word and the naming hints. Pick the group first: the other lists follow it.", fontSize = 13.sp)
+                Text("Tap what is TRUE for this thing. It is then used in Tell me about it, Which words fit, Which word and the naming hints. Pick the group first: the other lists follow it.", fontSize = 16.sp)
                 editable.forEach { f ->
-                    Text(heading(f), fontSize = 15.sp)
+                    Text(heading(f), fontSize = 16.sp)
                     val options = if (f == Facet.TYPE) Facets.terms.values.filter { it.facet == Facet.TYPE } else Facets.suggestions(f, groups)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        options.forEach { t -> FilterChip(t.key in picks[f].orEmpty(), { toggle(f, t.key) }, { Text("${t.text.en} / ${t.text.yue}", fontSize = 13.sp) }) }
+                        options.forEach { t -> FilterChip(t.key in picks[f].orEmpty(), { toggle(f, t.key) }, { Text("${t.text.en} / ${t.text.yue}", fontSize = 16.sp) }) }
                     }
                 }
             }

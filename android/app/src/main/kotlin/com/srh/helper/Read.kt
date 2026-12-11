@@ -87,6 +87,10 @@ private fun marked(item: ReadItem, score: ReadScore?): AnnotatedString = buildAn
     val item = remember(tick) { e.current()!! }
     fun play() { if (item.id.startsWith("g_")) c.sayText(item.text, lang) else c.say(item.id, lang) }
     fun next() { save(); outcome = null; phase = "idle"; tick++ }
+    // A rating is acknowledged on the item just read (a calm check and "Thank you", about a second) before the next item comes up.
+    var noted by remember { mutableStateOf(false) }
+    LaunchedEffect(noted) { if (noted) { kotlinx.coroutines.delay(900); noted = false; next() } }
+    fun rated(o: ReadOutcome?, r: ReadRating) { if (noted) return; e.recordRated(o, r, if (together) InputSource.CARER else InputSource.SELF); noted = true }
     val rater = if (together) InputSource.CARER else InputSource.SELF
     fun listen() = requestMic { ok ->
         if (!ok) { micDenied = true }
@@ -130,7 +134,10 @@ private fun marked(item: ReadItem, score: ReadScore?): AnnotatedString = buildAn
             else ListenButton(c, item.id, lang, Modifier.fillMaxWidth(), compact = true)
             Spacer(Modifier.height(10.dp))
             if (micDenied && phase == "idle") Text(c.uiText("mic.off", lang), fontSize = 16.sp, color = Pal.Mute, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp))
-            when (phase) {
+            if (noted) Row(Modifier.fillMaxWidth().heightIn(min = 72.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                CalmCheck(48.dp); Spacer(Modifier.width(12.dp)); Text(c.uiText("noted", lang), fontSize = 28.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            }
+            else when (phase) {
                 "idle" -> if (canListen) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                               BigButton(c.uiText("read.go", lang), "🎙️", modifier = Modifier.fillMaxWidth(), enabled = !micBusy) { listen() }
                               BigButton(c.uiText("skip", lang), soft = true, compact = true, modifier = Modifier.fillMaxWidth()) { e.skip(); next() }
@@ -138,7 +145,7 @@ private fun marked(item: ReadItem, score: ReadScore?): AnnotatedString = buildAn
                           else {
                               // no speech model on this phone, or the microphone is off: read, then say how it went
                               Text(c.uiText("read.how", lang), fontSize = 22.sp)
-                              Spacer(Modifier.height(6.dp)); Rating(c, lang) { r -> e.recordRated(null, r, rater); next() }
+                              Spacer(Modifier.height(6.dp)); Rating(c, lang) { r -> rated(null, r) }
                           }
                 "listening" -> {
                     LinearProgressIndicator(progress = { ((level + 70) / 60).toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(10.dp))
@@ -160,7 +167,7 @@ private fun marked(item: ReadItem, score: ReadScore?): AnnotatedString = buildAn
                     Text(c.uiText("read.how", lang), fontSize = 22.sp)
                     if (together && outcome != null) CarerDetail(outcome!!, lang)
                     Spacer(Modifier.height(6.dp))
-                    Rating(c, lang) { r -> e.recordRated(outcome, r, rater); next() }
+                    Rating(c, lang) { r -> rated(outcome, r) }
                 }
                 "retry" -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(c.uiText("read.again", lang), fontSize = 26.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
@@ -183,12 +190,10 @@ private fun marked(item: ReadItem, score: ReadScore?): AnnotatedString = buildAn
     }
 }
 
+/** The same three answer buttons as every other rating screen (no faces: words only, one row when they fit, else stacked). */
 @Composable private fun Rating(c: Ctx, lang: Lang, pick: (ReadRating) -> Unit) {
-    HandRow(8.dp) {
-        BigButton(c.uiText("self.got", lang), "😀", Modifier.weight(1f), soft = true, compact = true) { pick(ReadRating.EASY) }
-        BigButton(c.uiText("self.near", lang), "🙂", Modifier.weight(1f), soft = true, compact = true) { pick(ReadRating.OK) }
-        BigButton(c.uiText("self.not", lang), "😐", Modifier.weight(1f), soft = true, compact = true) { pick(ReadRating.HARD) }
-    }
+    RatingButtons(listOf(RateOption(c.uiText("self.got", lang), primary = true) { pick(ReadRating.EASY) }, RateOption(c.uiText("self.near", lang)) { pick(ReadRating.OK) },
+        RateOption(c.uiText("self.not", lang)) { pick(ReadRating.HARD) }))
 }
 
 /** Carer's panel: numbers and per-character detail, in the patient's language (it sits on the patient screen). Only shown in the together version. */

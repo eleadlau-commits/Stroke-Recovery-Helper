@@ -29,7 +29,9 @@ object Written {
 
     /** Standard Written Chinese for [yue]. Cached; safe to call often. */
     fun swc(yue: String, person: Boolean = false): String {
-        if (yue.isEmpty() || yue.none { it.code in 0x4E00..0x9FFF }) return yue
+        // Nothing to convert without Chinese characters, except the Cantonese "BB" for a baby. (A character standing alone as a letter in a
+        // word game is not a word: those cells are marked verbatim, srh.games.Cell, so 仔 as a choice for 薯＿ never becomes 兒子.)
+        if (yue.isEmpty() || (yue.none { it.code in 0x4E00..0x9FFF } && "BB" !in yue)) return yue
         val key = if (person) "\u0001$yue" else yue
         cache[key]?.let { return it }
         val out = FIX[yue] ?: convert(yue, person)
@@ -72,6 +74,17 @@ object Written {
 // Phrases: matched longest first in one pass. Colloquial on the left, written on the right. An entry mapping to itself protects a word from shorter rules.
 private const val PHRASE_TABLE = """
 # words and fixed phrases
+# already written words that hold a colloquial character: kept as they are (返回 must not become 回回)
+返回|返回
+往返|往返
+返還|返還
+返航|返航
+返老還童|返老還童
+# the Cantonese BB for a baby
+BB仔|嬰兒
+BB車|嬰兒車
+BB床|嬰兒床
+BB|嬰兒
 我哋|我們
 你哋|你們
 佢哋|他們
