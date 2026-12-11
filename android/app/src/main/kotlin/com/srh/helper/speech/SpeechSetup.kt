@@ -60,6 +60,7 @@ fun recogniserText(s: SpeechService) = when {
                 TextButton(onClick = { app.startActivity(Intent(app, SpeechCheckActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }) { Text("Test it (Speech check)") }
             }
         },
-        confirmButton = { TextButton(enabled = !busy, onClick = onClose) { Text("Close") } },
+        // "Done", not "Close": the carer table reads "Close" as the rating 接近
+        confirmButton = { TextButton(enabled = !busy, onClick = onClose) { Text("Done") } },
     )
 }
