@@ -192,7 +192,7 @@ internal fun wordSize(text: String, big: Int = 52): TextUnit {
 }
 
 /** While praise is showing: the item just answered (not the next one), a calm check and the words. No buttons, so nothing is tapped by accident. */
-@Composable private fun AnsweredView(c: Ctx, id: String, lang: Lang, text: String, onStop: () -> Unit) {
+@Composable private fun AnsweredView(c: Ctx, id: String, lang: Lang, text: String, ok: Boolean, onStop: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         TopBar(c.uiText("stop", lang), onStop)
         FitPic(c, id, Modifier.weight(1f))
@@ -200,7 +200,7 @@ internal fun wordSize(text: String, big: Int = 52): TextUnit {
         val w = c.shownWordOf(id, lang)
         FitText(w, wordSize(w).value, 26f, Modifier.fillMaxWidth(), weight = FontWeight.Bold, maxLines = 2)
         Spacer(Modifier.height(10.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) { CalmCheck(48.dp); Spacer(Modifier.width(12.dp)); FitText(text, 30f, 22f, Modifier.weight(1f, fill = false), weight = FontWeight.Bold, maxLines = 2) }
+        Row(verticalAlignment = Alignment.CenterVertically) { if (ok) CalmCheck(48.dp) else LineIcon("🔊", 48.dp, Pal.Ink); Spacer(Modifier.width(12.dp)); FitText(text, 30f, 22f, Modifier.weight(1f, fill = false), weight = FontWeight.Bold, maxLines = 2) }
         Spacer(Modifier.height(24.dp))
     }
 }
@@ -322,7 +322,9 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
     // Praise is shown over the item just answered (praiseId), never over the next one; the next word plays only after it.
     var praise by remember { mutableStateOf<String?>(null) }
     var praiseId by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(praise) { if (praise != null) { delay(1000); praise = null; praiseId = null } }
+    var praiseOk by remember { mutableStateOf(true) }
+    // a miss stays a little longer, so "Listen again" can be read before the word is played
+    LaunchedEffect(praise) { if (praise != null) { delay(if (praiseOk) 1000 else 1800); praise = null; praiseId = null } }
     // Offline speech scoring: only when the phone has the engine and the speech model (carer Settings > Speech recognition).
     val speech = remember { SpeechService.shared(c.appContext, c.lex) }
     val speechReady = remember { requestMic != null && speech.status() == SpeechStatus.READY }
@@ -350,10 +352,10 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
         if (praise == null && ((q.stage == SupportStage.ERRORLESS && !readRoute) || q.modelOnly)) c.say(q.conceptId, lang)
     }
     val pid = praiseId; val pr = praise
-    if (pr != null && pid != null) { AnsweredView(c, pid, lang, pr) { stop() }; return }
+    if (pr != null && pid != null) { AnsweredView(c, pid, lang, pr, praiseOk) { stop() }; return }
     val p = p0 ?: return
     /** Shows the calm response for the item just answered. On their own, "let's look together" becomes "listen again" (the model plays next). */
-    fun cheer(key: String) { lock.until = c.now() + 700; praise = if (key == "together" && !carer) c.uiText("listen.again", lang) else fb(key, lang); praiseId = p.conceptId }
+    fun cheer(key: String) { lock.until = c.now() + 700; praiseOk = key != "together"; praise = if (key == "together" && !carer) c.uiText("listen.again", lang) else fb(key, lang); praiseId = p.conceptId }
     fun answer(f: () -> Unit) = lock.run(c.now(), f)
     val exemplarSrc = remember(e.attempts.size, p.conceptId) {
         val ex = c.store.exemplars(p.conceptId)
@@ -512,8 +514,9 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
     var unsure by remember { mutableStateOf<SpeechOutcome?>(null) }  // the phone was not sure: the person rates it
     var praise by remember { mutableStateOf<String?>(null) }
     var praiseId by remember { mutableStateOf<String?>(null) }
+    var praiseOk by remember { mutableStateOf(true) }
     val lock = remember { AnswerLock() }
-    LaunchedEffect(praise) { if (praise != null) { delay(1200); praise = null; praiseId = null } }
+    LaunchedEffect(praise) { if (praise != null) { delay(if (praiseOk) 1200 else 1800); praise = null; praiseId = null } }
     LaunchedEffect(Unit) { if (speechReady) speech.warmUp() }
     // Recording your own voice stops by itself after 10 s.
     LaunchedEffect(recording) { if (recording) { delay(10_000); if (recording) { c.audio.stopRecord(); recording = false; haveMine = true } } }
@@ -525,13 +528,14 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
     val p0 = e.current()
     LaunchedEffect(p0?.conceptId, praise == null) { val q = p0; if (q != null && praise == null) c.say(q.conceptId, lang) }
     val pid = praiseId; val pr = praise
-    if (pr != null && pid != null) { AnsweredView(c, pid, lang, pr) { stop() }; return }
+    if (pr != null && pid != null) { AnsweredView(c, pid, lang, pr, praiseOk) { stop() }; return }
     val p = p0 ?: return
     val canCheck = speechReady && !micDenied && !phrases && c.lex.lexemeFor(p.conceptId, lang) != null
     fun finish(key: String) {
         if (recording) { c.audio.stopRecord(); recording = false }
         haveMine = false; unsure = null; note = null
         lock.until = c.now() + 700
+        praiseOk = key != "together"
         praise = if (key == "together" && !carer) c.uiText("listen.again", lang) else fb(key, lang); praiseId = p.conceptId
         save(); tick++
     }
