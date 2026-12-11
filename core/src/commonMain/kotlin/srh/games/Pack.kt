@@ -57,6 +57,11 @@ class PackContent(
     private val partners: Map<String, Set<String>> = links.flatMap { listOf(it.a to it.b, it.b to it.a) }.groupBy({ it.first }, { it.second }).mapValues { it.value.toSet() }
     fun related(a: String, b: String) = b in (partners[a] ?: emptySet())
 
+    /** The big weighted word-link network (network.tsv), when the app has loaded it. */
+    var network: WordNetwork? = null
+    /** A link question from the network: half picture-only, half text (any word with a Cantonese reading we trust). Null if there is no network. */
+    fun networkLink(level: Int, rng: Random): PickQ? = network?.question(level, rng, cells, pictureOnly = rng.nextBoolean())
+
     /** Reply-choice exchanges from the role-play scripts: what the other person says, the reply that fits, and a reply from the same script that does not fit here. */
     fun exchanges(maxLevel: Int): List<Content.Exchange> = scripts.filter { it.level <= maxLevel }.flatMap { s ->
         val replies = s.turns.filter { it.speaker == "patient" }

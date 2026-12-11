@@ -506,7 +506,11 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
 /** The content pack's language tables (sentences, questions, role-plays, passages, links), read once from assets/pack.json; null if it cannot be read, and the games fall back to their own generated content. */
 object PackStore {
     private var cache: PackContent? = null
-    fun get(ctx: Context): PackContent? = cache ?: runCatching { PackContent.parse(ctx.assets.open("pack.json").bufferedReader().use { it.readText() }) }.getOrNull().also { cache = it }
+    fun get(ctx: Context): PackContent? = cache ?: runCatching {
+        PackContent.parse(ctx.assets.open("pack.json").bufferedReader().use { it.readText() }).also { pc ->
+            pc.network = runCatching { WordNetwork.parse(ctx.assets.open("network.tsv").bufferedReader().use { it.readText() }) }.getOrNull()   // optional: without it the games use the 220 hand links
+        }
+    }.getOrNull().also { cache = it }
 }
 
 /** Stroke outlines for Traditional Chinese, read once from assets/strokes.txt (Make Me a Hanzi, Arphic Public License; see docs/writing.md). */

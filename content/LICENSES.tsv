@@ -2116,3 +2116,10 @@ mine|audio/mine.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 too
 mine|audio/mine.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
 yours|audio/yours.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
 yours|audio/yours.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+network:conceptnet|content/pack/network.tsv|ConceptNet 5.7.0 assertions (conceptnet.io), typed relations and edge weights, used only between words already in the network|CC BY-SA 4.0 (share-alike applies to network.tsv)|Speer, Chin, Havasi; contributors incl. Wiktionary, Open Mind Common Sense, DBpedia
+network:numberbatch|content/pack/network.tsv|ConceptNet Numberbatch 19.08 multilingual word vectors, used to score similarity and to choose Chinese words; vectors are not shipped|CC BY-SA 4.0|Speer and Chin, Luminoso
+network:wordnet|content/pack/network.tsv|Princeton WordNet 3.0 (hypernyms, parts, antonyms, word senses)|WordNet 3.0 licence (permissive, keep notice)|Princeton University
+network:cow|content/pack/network.tsv|Chinese Open Wordnet 1.0 via Open Multilingual Wordnet 1.4 (Chinese words per sense, converted to Traditional with OpenCC)|Chinese Open Wordnet licence (permissive, keep notice)|Francis Bond, Shan Wang
+network:hkcancor|content/pack/network.tsv|HKCanCor spoken Cantonese corpus counts, used only to mark which words are attested in speech|CC BY 4.0|Luke and Wong 2015
+network:wordfreq|content/pack/network.tsv|English word frequency (zipf) from wordfreq|CC BY-SA 4.0 (data), Apache 2.0 (code)|Robyn Speer
+network:claude|content/src/network_llm.tsv|Cantonese word associations with strengths 1-9 written by Claude (an AI model) in the build session, not human norms; confidence capped below human-made links|generated for this project, no third-party rights|Claude (Anthropic)
