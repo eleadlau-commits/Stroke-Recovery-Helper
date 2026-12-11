@@ -199,7 +199,13 @@ if MEDIA:
             lic.append((i["id"], f"audio/{i['id']}.{lang}.m4a", "espeak-ng 1.51 offline synthesis (" + i[k] + ")", "GPL-3.0 tool; output is the user's own, no restriction asserted", "generated"))
     shutil.rmtree(tmp)
 else:
-    for i in items: i["yue_audio"] = i["en_audio"] = "tts"
+    # no new audio: keep what the committed pack says about the existing clips, so a --no-media rebuild reproduces it byte for byte
+    _old = {}
+    try: _old = {x["id"]: x for x in json.loads((PACK / "pack.json").read_text(encoding="utf-8"))["items"]}
+    except Exception: pass
+    for i in items:
+        o = _old.get(i["id"], {})
+        i["yue_audio"] = o.get("yue_audio") or "tts"; i["en_audio"] = o.get("en_audio") or "tts"
 if MEDIA:
     missing = [i["id"] for i in items if i["img"] and not any(l[0] == i["id"] and l[1] == i["img"] for l in lic)]
     assert not missing, ("pictures without a licence row", missing)
@@ -239,17 +245,43 @@ for name, v in sets.items():
     for x in v: byid[x].setdefault("sets", []).append(name)
 
 # ---------- text content: sentences, questions, scripts, passages, links ----------
-# hand corrections on top of ToJyutping (content/src/jp_fixes.tsv): single characters first, then longer phrases win
-JPFIX = sorted(((r[0], r[1].split()) for r in rows(SRC / "jp_fixes.tsv")), key=lambda kv: len(kv[0]))
+# hand corrections on top of ToJyutping (content/src/jp_fixes.tsv). Context-aware: a word-level entry (2+ characters) is applied first, and a
+# single-character fix never applies inside a matched word-level entry. A word-level entry that reads a single-fixed character differently
+# (相信 soeng1, 著名 zyu3) is an EXCEPTION word: 相 soeng2 ("photo") and 著 zoek3 ("wear") must not leak into it.
+JPFIX = [(r[0], r[1].split()) for r in rows(SRC / "jp_fixes.tsv")]
 for k, v in JPFIX: assert len(k) == len(v), (k, v)
-def jp_text(zh):
+assert len({k for k, _ in JPFIX}) == len(JPFIX), "jp_fixes.tsv: duplicate entry"
+JP_SINGLE = {k: v[0] for k, v in JPFIX if len(k) == 1}
+JP_WORDS = sorted(((k, v) for k, v in JPFIX if len(k) > 1), key=lambda kv: -len(kv[0]))   # longest first
+JP_EXCEPT = {k: v for k, v in JP_WORDS if any(ch in JP_SINGLE and v[n] != JP_SINGLE[ch] for n, ch in enumerate(k))}
+def jp_list(zh):
     lst = [list(x) for x in ToJyutping.get_jyutping_list(zh)]
     chars = "".join(c for c, _ in lst)
-    for k, v in JPFIX:
+    covered = [False] * len(lst)
+    for k, v in JP_WORDS:   # word-level entries, longest first; a shorter one never overwrites part of a longer match
         for m in re.finditer(re.escape(k), chars):
-            for n, j in enumerate(v):
-                if lst[m.start() + n][1]: lst[m.start() + n][1] = j
-    return " ".join(j for _, j in lst if j)
+            span = range(m.start(), m.start() + len(k))
+            if any(covered[p] for p in span): continue
+            for n, p in enumerate(span):
+                if lst[p][1]: lst[p][1] = v[n]
+                covered[p] = True
+    for p, (c, j) in enumerate(lst):
+        if j and c in JP_SINGLE and not covered[p]: lst[p][1] = JP_SINGLE[c]
+    return lst, chars
+def jp_text(zh): return " ".join(j for _, j in jp_list(zh)[0] if j)
+def jp_check(texts):
+    """Build check: a single-fixed character inside a known exception word must keep the exception's reading. Returns the problems found."""
+    bad = []
+    for w, v in JP_EXCEPT.items():   # the exception word on its own
+        got = [j for _, j in jp_list(w)[0]]
+        if got != v: bad.append(f"exception word {w}: got {' '.join(got)}, want {' '.join(v)}")
+    for tid, zh in texts:
+        lst, chars = jp_list(zh)
+        for w, v in JP_EXCEPT.items():
+            for m in re.finditer(re.escape(w), chars):
+                got = [lst[m.start() + n][1] for n in range(len(w))]
+                if got != v: bad.append(f"{tid}: {w} in {zh!r} read {' '.join(got)}, want {' '.join(v)} (a single-character fix leaked in)")
+    return bad
 wordkeys = sorted({(i["written"] or i["yue"]): i["id"] for i in items if len(i["written"] or i["yue"]) >= 2}.items(), key=lambda kv: -len(kv[0]))
 def concepts_in(zh):   # concept ids whose Cantonese word occurs in the text (words of 2+ characters only)
     found = []
@@ -266,6 +298,11 @@ for l in links: assert l["a"] in byid and l["b"] in byid, l
 assert {t["script"] for t in turns} and all(q["passage"] in {p["id"] for p in passages} for q in pqs)
 texts = {"s": [(x["id"], x["yue"]) for x in sentences], "q": [(x["id"], x["yue"]) for x in questions],
          "t": [(f"{x['script']}_{x['n']}", x["yue"]) for x in turns], "p": [(x["id"], x["yue"]) for x in passages]}
+# polyphone check over every Cantonese text that gets Jyutping (answers and passage questions too)
+_jp_bad = jp_check([(f"{k}_{tid}", zh) for k, lst in texts.items() for tid, zh in lst] + [(f"qa_{x['id']}", x["ans_yue"]) for x in questions] +
+                   [(f"pq_{x['passage']}_{x['n']}", x["yue"]) for x in pqs])
+assert not _jp_bad, "jp_fixes.tsv: fixed character inside an exception word:\n" + "\n".join(_jp_bad)
+print("jyutping fixes:", len(JP_SINGLE), "single characters,", len(JP_WORDS), "word-level entries,", len(JP_EXCEPT), "exception words checked")
 if MEDIA:
     (AUD / "t").mkdir(exist_ok=True); tmp = pathlib.Path(tempfile.mkdtemp())
     for kind, lst in texts.items():
