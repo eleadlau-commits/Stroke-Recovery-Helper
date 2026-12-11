@@ -28,6 +28,8 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -172,7 +174,8 @@ private fun canRun(c: Ctx, gs: GameSettings, g: Game, lang: Lang, pack: PackCont
                         LineIcon(gameIcon(game), 32.dp, Pal.TealDeep)
                         if (sug) { Spacer(Modifier.weight(1f)); LineIcon("★", 22.dp, Pal.Ink); Text(if (lang == Lang.YUE) "今日" else "Today", fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
                     }
-                    Text(game.title.of(lang), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, softWrap = true)
+                    // never broken inside a word ("Shoppin/g"): smaller type first, then a second line between words
+                    FitText(game.title.of(lang), 20f, 16f, Modifier.fillMaxWidth(), align = TextAlign.Start, weight = FontWeight.SemiBold, maxLines = 2, lastResortSp = 14f, oneLineFirst = true, contentAlignment = Alignment.CenterStart)
                 }
             }
         }
@@ -225,21 +228,6 @@ private fun allPhotos(c: Ctx, q: PickQ): Boolean {
 private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category == "people" || it.category == "family") && c.store.photoFile(it.id).exists() }
     .map { Cell(it.emoji, it.english, it.yue, it.id) }
 
-/** Text that shrinks (down to [minSp]) until it fits the space it is given: nothing is cut off and nothing scrolls. */
-@Composable private fun FitText(text: String, maxSp: Float, minSp: Float, modifier: Modifier = Modifier, align: TextAlign = TextAlign.Center, weight: FontWeight? = null, color: Color = Color.Unspecified) {
-    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
-        val measurer = rememberTextMeasurer()
-        val style = LocalTextStyle.current
-        val cs = constraints
-        val sp = remember(text, cs.maxWidth, cs.maxHeight, maxSp, minSp) {
-            var s = maxSp
-            while (s > minSp && cs.hasBoundedHeight && measurer.measure(text, style.copy(fontSize = s.sp, fontWeight = weight), constraints = Constraints(maxWidth = cs.maxWidth)).size.height > cs.maxHeight) s -= 2f
-            s.coerceAtLeast(minSp)
-        }
-        Text(text, fontSize = sp.sp, textAlign = align, fontWeight = weight, color = color)
-    }
-}
-
 /** An emoji drawn at a size in dp (not scaled again by the phone's font size, so it always fits its tile). */
 @Composable private fun Glyph(glyph: String, size: Dp) {
     val sp = with(LocalDensity.current) { size.toSp() }
@@ -288,15 +276,17 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
                     isText -> FitText(cell.glyph, size.value * 0.3f, 16f, Modifier.size(pic))
                     else -> Glyph(cell.glyph, pic * 0.62f)
                 }
-                if (showLabel) FitText(l, 18f, 16f, Modifier.fillMaxWidth().height(labelH))
+                if (showLabel) FitText(l, 18f, 16f, Modifier.fillMaxWidth().height(labelH), maxLines = 1, lastResortSp = 12f)
             }
             // the revealed or chosen answer: a tick in the corner, so colour is never the only cue
             if (check) Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(30.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Pal.Card).border(2.dp, Pal.Ink, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) { LineIcon("✓", 22.dp, Pal.Ink, 2.4f) }
         }
     }
     val border = androidx.compose.foundation.BorderStroke(if (mark || check) 3.dp else 1.5.dp, if (mark || check) Pal.Ink else Pal.Line)
-    if (onClick != null) Surface(onClick = { if (TapGuard.ok()) onClick() }, enabled = enabled, shape = shape, color = bg, border = border, modifier = Modifier.size(size)) { body() }
-    else Surface(shape = shape, color = bg, border = border, modifier = Modifier.size(size)) { body() }
+    // TalkBack says the word in the current language (emoji pictures had no label)
+    val said = if (l.isNotBlank() && !showLabel && l != cell.glyph) Modifier.semantics { contentDescription = l } else Modifier
+    if (onClick != null) Surface(onClick = { if (TapGuard.ok()) onClick() }, enabled = enabled, shape = shape, color = bg, border = border, modifier = Modifier.size(size).then(said)) { body() }
+    else Surface(shape = shape, color = bg, border = border, modifier = Modifier.size(size).then(said)) { body() }
 }
 
 @Composable private fun Praise(c: Ctx, lang: Lang) {
@@ -374,7 +364,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
         }
         is Stim.Gap -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             CellTile(s.cell, lang, minOf(170.dp, maxH - 64.dp, maxW).coerceAtLeast(48.dp), false, c = c, photos = photos, game = game)
-            Text(s.shown.toList().joinToString(" "), fontSize = 44.sp, fontWeight = FontWeight.Bold)
+            FitText(s.shown.toList().joinToString(" "), 44f, 24f, Modifier.fillMaxWidth(), weight = FontWeight.Bold, maxLines = 1)
         }
     }
 }
@@ -429,7 +419,9 @@ private fun sayAnswer(c: Ctx, q: PickQ, lang: Lang) {
                 if (q.study != null) {
                     Text((q.studySay ?: q.say).of(lang), fontSize = 30.sp, textAlign = TextAlign.Center)
                     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        val rows = q.study.chunked(3); val sz = minOf(120.dp, (maxWidth - 24.dp) / 3, (maxHeight - 12.dp * (rows.size - 1)) / rows.size)
+                        // two or three items: bigger tiles (a short list no longer gets tiny tiles sized for three across)
+                        val cols = q.study.size.coerceIn(1, 3); val rows = q.study.chunked(cols)
+                        val sz = minOf(150.dp, (maxWidth - 12.dp * (cols - 1)) / cols, (maxHeight - 12.dp * (rows.size - 1)) / rows.size)
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             rows.forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { row.forEach { CellTile(it, lang, sz, !audioOnly, BlueSoft, c = c, photos = photos, game = g) } } }
                         }
@@ -546,10 +538,13 @@ private fun coachFor(h: Hint, lang: Lang): String = if (lang == Lang.YUE) "照�
 
 /** Self or carer rating of something said out loud. Logged as a rating; "not yet" also eases the level. */
 @Composable private fun RateRow(c: Ctx, lang: Lang, onRate: (String) -> Unit) {
-    HandRow(8.dp) {
-        BigButton(c.uiText("self.got", lang), modifier = Modifier.weight(1f), compact = true) { onRate("GOT") }
-        BigButton(c.uiText("self.near", lang), modifier = Modifier.weight(1f), soft = true, compact = true) { onRate("NEAR") }
-        BigButton(c.uiText("self.not", lang), modifier = Modifier.weight(1f), soft = true, compact = true) { onRate("NOT") }
+    RatingButtons(listOf(RateOption(c.uiText("self.got", lang), primary = true) { onRate("GOT") }, RateOption(c.uiText("self.near", lang)) { onRate("NEAR") }, RateOption(c.uiText("self.not", lang)) { onRate("NOT") }))
+}
+
+/** A short calm acknowledgement after a rating (a check and "Thank you"), in place of the buttons, so a tap never seems to do nothing. */
+@Composable private fun Noted(c: Ctx, lang: Lang) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 72.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        CalmCheck(48.dp); Spacer(Modifier.width(12.dp)); Text(c.uiText("noted", lang), fontSize = 28.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -824,6 +819,9 @@ private fun coachFor(h: Hint, lang: Lang): String = if (lang == Lang.YUE) "照�
     if (e.finished) { LaunchedEffect(Unit) { e.close(); save() }; DoneScreen(c, lang, onExit); return }
     val sc = e.scenes
     val h = e.hints
+    // the rating is acknowledged over the scene just rated for about a second, then the next scene comes
+    var noted by remember { mutableStateOf<DescribeEngine.Rating?>(null) }
+    LaunchedEffect(noted) { noted?.let { r -> delay(900); e.rate(r); save(); noted = null; tick++ } }
     // the instruction is said when a scene appears; each prompt once, when the hint asks for it (not again on every tap)
     LaunchedEffect(sc) { c.audio.play(null, e.instruction.of(lang), lang) }
     LaunchedEffect(sc, h) { e.prompts.take(h).lastOrNull()?.let { c.audio.play(null, it.of(lang), lang) } }
@@ -842,7 +840,7 @@ private fun coachFor(h: Hint, lang: Lang): String = if (lang == Lang.YUE) "照�
                 }
             }
             // feature prompts first (questions only), then the words, then the model sentence
-            e.prompts.take(h).lastOrNull()?.let { q -> Text(q.of(lang), fontSize = 28.sp, textAlign = TextAlign.Center, color = Pal.Ink) }
+            e.prompts.take(h).lastOrNull()?.let { q -> FitText(q.of(lang), 28f, 20f, Modifier.fillMaxWidth(), color = Pal.Ink, maxLines = 2) }
             if (e.reveals >= 1) {
                 // every person and every thing, scene by scene
                 val words = sc.joinToString(if (lang == Lang.YUE) "；" else "; ") { s -> (if (lang == Lang.YUE) s.who.yue else "the ${s.who.en}") + "  " + s.obj.label(lang) + "  " + s.place.label(lang) }
@@ -854,11 +852,13 @@ private fun coachFor(h: Hint, lang: Lang): String = if (lang == Lang.YUE) "照�
             }
             if (c.store.carerPresent && h < e.maxHints) Text(if (lang == Lang.YUE) "照顧者：先等10至15秒，再㩒提示睇下一條問題。先問問題，之後先畀字。" else "Carer: wait 10 to 15 seconds, then tap Hint for the next question. Questions first, words only after.",
                 fontSize = 16.sp, color = CarerInk, textAlign = TextAlign.Center)
-            if (h < e.maxHints) BigButton(c.uiText("hint", lang), "💡", soft = true, compact = true, modifier = Modifier.fillMaxWidth()) { e.hint(); tick++ }
-            HandRow(8.dp) {
-                BigButton(c.uiText("self.got", lang), modifier = Modifier.weight(1f), compact = true) { e.rate(DescribeEngine.Rating.GOT_IT); save(); tick++ }
-                BigButton(c.uiText("self.near", lang), modifier = Modifier.weight(1f), soft = true, compact = true) { e.rate(DescribeEngine.Rating.NEARLY); save(); tick++ }
-                BigButton(c.uiText("self.not", lang), modifier = Modifier.weight(1f), soft = true, compact = true) { e.rate(DescribeEngine.Rating.NOT_YET); save(); tick++ }
+            if (noted != null) Noted(c, lang)
+            else {
+                if (h < e.maxHints) BigButton(c.uiText("hint", lang), "💡", soft = true, compact = true, modifier = Modifier.fillMaxWidth()) { e.hint(); tick++ }
+                RatingButtons(listOf(
+                    RateOption(c.uiText("self.got", lang), primary = true) { noted = DescribeEngine.Rating.GOT_IT },
+                    RateOption(c.uiText("self.near", lang)) { noted = DescribeEngine.Rating.NEARLY },
+                    RateOption(c.uiText("self.not", lang)) { noted = DescribeEngine.Rating.NOT_YET }))
             }
         }
     }
@@ -902,7 +902,7 @@ object GlyphStore {
 private fun writeItems(c: Ctx, lang: Lang): List<WriteItem> = c.practiceIds().mapNotNull { id ->
     val b = c.bank.find(id) ?: return@mapNotNull null
     // Written Cantonese keeps the bank's written form (雪櫃 → 冰箱 where given); Standard Written Chinese converts the rest too (瞓覺 → 睡覺).
-    if (lang == Lang.YUE) WriteItem(id, b.written.ifEmpty { Written.show(b.yue) }) else b.english.takeIf { w -> w.isNotEmpty() && w.all { it in 'a'..'z' || it in 'A'..'Z' } }?.let { WriteItem(id, it) }
+    if (lang == Lang.YUE) WriteItem(id, b.written.ifEmpty { Written.show(b.yue) }) else srh.core.Gloss.strip(b.english).takeIf { w -> w.isNotEmpty() && w.all { it in 'a'..'z' || it in 'A'..'Z' } }?.let { WriteItem(id, it) }
 }
 
 /** Draws one glyph's outlines (Chinese) or centre lines (letters) inside the box. */
@@ -948,11 +948,10 @@ private fun DrawScope.drawGlyph(g: GlyphData, paths: List<Path>, which: Collecti
                 BigButton("", "🔊", soft = true, compact = true) { sayWord() }
             }
             val rater = if (c.store.carerPresent) "carer" else "self"
-            HandRow(8.dp) {
-                BigButton(c.uiText("self.got", lang), modifier = Modifier.weight(1f), compact = true) { e.sayRated("GOT_IT", rater); save(); tick++ }
-                BigButton(c.uiText("self.near", lang), modifier = Modifier.weight(1f), soft = true, compact = true) { e.sayRated("NEARLY", rater); save(); tick++ }
-                BigButton(c.uiText("self.not", lang), modifier = Modifier.weight(1f), soft = true, compact = true) { e.sayRated("NOT_YET", rater); save(); tick++ }
-            }
+            RatingButtons(listOf(
+                RateOption(c.uiText("self.got", lang), primary = true) { e.sayRated("GOT_IT", rater); save(); tick++ },
+                RateOption(c.uiText("self.near", lang)) { e.sayRated("NEARLY", rater); save(); tick++ },
+                RateOption(c.uiText("self.not", lang)) { e.sayRated("NOT_YET", rater); save(); tick++ }))
         }
         return
     }

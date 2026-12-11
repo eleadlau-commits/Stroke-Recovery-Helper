@@ -13,6 +13,13 @@ class NetConcept(val id: String, val en: String, val yue: String, val jp: String
 class NetLink(val a: Int, val b: Int, val type: String, val strength: Double, val conf: Double, val src: String, val grade: Int) {
     fun other(i: Int) = if (i == a) b else a
     val humanMade get() = 'h' in src
+    /**
+     * True when this link's type may be put into words (a typed question or a typed slip sentence): hand-made links, and Claude-written
+     * links with confidence 0.75 or more. Hand check (content/src/network_checked.tsv, docs/network.md): 0 of the 93 sampled links in that
+     * subset were wrong (0%, under the 10% bar), while 20 of 67 dictionary and embedding links (30%) had the wrong type or direction.
+     * "Opposite" is only ever said for a hand-made link: machine antonyms pair things that are merely different (duck and chicken).
+     */
+    val typedOk get() = if (type == "opposite") humanMade else humanMade || ('l' in src && conf >= 0.75)
 }
 
 class WordNetwork(val concepts: List<NetConcept>, val links: List<NetLink>, /** Word-vector cluster similarity 0..99 (from the embeddings). */ val clusterSim: List<IntArray> = emptyList()) {
@@ -56,7 +63,7 @@ class WordNetwork(val concepts: List<NetConcept>, val links: List<NetLink>, /** 
                 if (line.startsWith("@")) { mode = line.substring(1); continue }
                 val p = line.split('|')
                 when (mode) {
-                    "concepts" -> if (p.size >= 9) cs.add(NetConcept(p[0], p[1], p[2], p[3], p[4], p[5].toInt(), p[6].toInt() / 10.0, p[7][0], p[8] == "1",
+                    "concepts" -> if (p.size >= 9) cs.add(NetConcept(p[0], srh.core.Gloss.strip(p[1]), p[2], p[3], p[4], p[5].toInt(), p[6].toInt() / 10.0, p[7][0], p[8] == "1",
                         p.getOrElse(9) { "?" }, p.getOrNull(10)?.toIntOrNull() ?: -1, p.getOrNull(11) == "1"))
                     "clusters" -> sim.add(line.split(',').map { it.trim().toInt() }.toIntArray())
                     "links" -> if (p.size >= 7) ls.add(NetLink(p[0].toInt(), p[1].toInt(), p[2], p[3].toInt() / 99.0, p[4].toInt() / 99.0, p[5], p[6].toInt()))
@@ -95,8 +102,8 @@ fun WordNetwork.question(level: Int, rng: Random, cells: Map<String, Cell>, pict
     if (ok.isEmpty()) return null
     val l = ok[rng.nextInt(ok.size)]
     // Only links made by hand, or written by Claude with confidence 0.75 or more, get a typed question ("Where is it found?"): in a hand check
-    // 30% of the machine links had the wrong type. Every other link is asked with the neutral "Which one goes with it best?".
-    val typed = l.humanMade || ('l' in l.src && l.conf >= 0.75)
+    // 30% of the machine links had the wrong type. Every other link is asked with the neutral "Which one goes with it best?". "Opposite" only from hand-made links.
+    val typed = l.typedOk
     // directed types read "a type b" and have no reverse wording (sad -> cry, not cry -> sad), so they are always asked from a
     val cueI = if (typed && l.type in DIRECTED) l.a else if (rng.nextBoolean()) l.a else l.b; val ansI = l.other(cueI)
     val cue = cellOf(cueI)!!; val ans = cellOf(ansI)!!
@@ -125,10 +132,10 @@ fun WordNetwork.question(level: Int, rng: Random, cells: Map<String, Cell>, pict
 }
 
 /**
- * One-line explanation after a naming slip, from the network (for words outside the feature set). Only links made by hand or written by
- * Claude (src h or l) with confidence 0.75 or more get a typed sentence: in a hand check of 160 links with conf >= 0.75 all 93 of those
- * were right, while 30% of the dictionary and embedding links had the wrong type (content/src/network_checked.tsv). Any other link
- * gives the neutral "different word, same area" line. Null when the words are not linked or not known.
+ * One-line explanation after a naming slip, from the network (for words outside the feature set). Only links with [NetLink.typedOk]
+ * (hand-made, or Claude-written with confidence 0.75 or more; "opposite" hand-made only) get a typed sentence: in a hand check of 160 links
+ * with conf >= 0.75 all 93 of those were right, while 30% of the dictionary and embedding links had the wrong type
+ * (content/src/network_checked.tsv). Any other link gives the neutral "different word, same area" line. Null when the words are not linked or not known.
  */
 fun WordNetwork.explainSlip(targetId: String, said: String): T? {
     val t = indexOf(targetId) ?: return null
@@ -140,7 +147,7 @@ fun WordNetwork.explainSlip(targetId: String, said: String): T? {
     val S = T("「${sc.yue}」", "\u201c${sc.en}\u201d"); val N = T(tc.yue, tc.en)
     val end = T("呢個係${N.yue}。", "This is the ${N.en}.")
     fun j(a: String, b: String) = T(a + end.yue, b + " " + end.en)
-    if (link.conf < 0.75 || !('h' in link.src || 'l' in link.src)) return j("${S.yue}係唔同嘅字，不過意思相近。", "${S.en} is a different word in the same area.")
+    if (!link.typedOk) return j("${S.yue}係唔同嘅字，不過意思相近。", "${S.en} is a different word in the same area.")
     val tFirst = link.a == t   // directed types read "a type b"
     return when (link.type) {
         "same_group", "similar" -> j("${S.yue}同${N.yue}係同一類，但係唔同嘅嘢。", "${S.en} is in the same group, but a different thing.")

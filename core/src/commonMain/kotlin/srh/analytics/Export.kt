@@ -15,7 +15,7 @@ object Export {
         val e = r.env
         val head = "date_time,session,concept,word,category,language,kind,stage,source,error_class,error_group,credit,cues,latency_ms,carer_corrected"
         return (listOf(head) + r.attempts.map { a ->
-            listOf(Dates.isoTime(a.at, e.tzOffsetMs), a.session, a.concept, e.word(a.concept, a.lang), e.category(a.concept), a.lang.name,
+            listOf(Dates.isoTime(a.at, e.tz(a.at)), a.session, a.concept, e.word(a.concept, a.lang), e.category(a.concept), a.lang.name,
                 when { a.mode == "PROBE" -> "probe_checkin"; a.mode == "BASELINE" -> "practised_checkin"; a.stage == "ERRORLESS" -> "errorless"; else -> "practice" },
                 a.stage, a.source, a.cls.name, ErrorBucket.of(a.cls)?.name ?: "CORRECT", a.credit.name, a.cues.toString(), a.latencyMs.toString(), a.overridden.toString()).joinToString(",") { q(it) }
         }).joinToString("\n") + "\n"
@@ -37,7 +37,7 @@ object Export {
     fun reportText(r: Report): String {
         val e = r.env; val b = StringBuilder()
         fun h(t: String) { b.append("\n# ").append(t).append('\n') }
-        b.append("# Practice report, ").append(Dates.iso(Stats.day(e.nowMs, e.tzOffsetMs))).append('\n')
+        b.append("# Practice report, ").append(Dates.iso(Stats.day(e.nowMs, e.tz(e.nowMs)))).append('\n')
         b.append("Counts are shown with every percentage. Small samples are marked and are not read as trends. Not a clinical assessment.\n")
         h("This week"); r.summary.forEach { b.append("- ").append(it).append('\n') }
         h("Time on task")
@@ -47,8 +47,8 @@ object Export {
         h("Check-ins and carry-over")
         for (g in r.generalisation) {
             b.append("${g.lang.display()}: ${g.verdict}\n")
-            for (c in g.practised) b.append("  practised list ${c.listNo}, ${Dates.short(Stats.day(c.at, e.tzOffsetMs))}: ${c.full} of ${c.n}\n")
-            for (c in g.probe) b.append("  probe list ${c.listNo}, ${Dates.short(Stats.day(c.at, e.tzOffsetMs))}: ${c.full} of ${c.n}\n")
+            for (c in g.practised) b.append("  practised list ${c.listNo}, ${Dates.short(Stats.day(c.at, e.tz(c.at)))}: ${c.full} of ${c.n}${c.set?.let { " (set $it)" } ?: ""}\n")
+            for (c in g.probe) b.append("  probe list ${c.listNo}, ${Dates.short(Stats.day(c.at, e.tz(c.at)))}: ${c.full} of ${c.n}${c.set?.let { " (set $it)" } ?: ""}\n")
         }
         h("Error types")
         for (p in r.errors) { b.append("${p.lang.display()}: ${p.errors} not-fully-correct of ${p.attempts}\n"); p.rows.forEach { b.append("  ${it.bucket.label}: ${it.count} (${(it.share * 100).toInt()}%)\n") } }

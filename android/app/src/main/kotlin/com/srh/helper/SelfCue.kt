@@ -33,12 +33,15 @@ private val steps = listOf(
     val voiced = remember(lang) { c.audio.ttsHas(lang) || steps.all { (_, q) -> c.audio.natural?.let { n -> n.cached(q.of(lang), lang) != null || n.canFetch(q.of(lang)) } == true } }
     var spoken by remember { mutableStateOf<String?>(null) }
     val words = stage == 0 || !voiced
+    // All four steps the same height (room for an icon and two lines of 16 sp at the phone's text size), so none looks shorter than its neighbours.
+    val big = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f
+    val h = if (!words) 72.dp else if (big) 104.dp else 90.dp
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         steps.forEach { (icon, q) ->
-            Surface(color = Pal.ClaySoft, shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f).heightIn(min = 72.dp).clickable { onUse(); spoken = if (c.sayText(q.of(lang), lang)) null else q.of(lang) }) {
-                Column(Modifier.padding(vertical = 8.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Surface(color = Pal.ClaySoft, shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f).height(h).clickable { onUse(); spoken = if (c.sayText(q.of(lang), lang)) null else q.of(lang) }) {
+                Column(Modifier.padding(vertical = 6.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     LineIcon(icon, 28.dp, Pal.Ink)
-                    if (words) Text(q.of(lang), fontSize = 16.sp, textAlign = TextAlign.Center, color = Pal.Ink, maxLines = 2)
+                    if (words) FitText(q.of(lang), 16f, 16f, Modifier.fillMaxWidth().weight(1f), color = Pal.Ink, maxLines = 2)
                 }
             }
         }

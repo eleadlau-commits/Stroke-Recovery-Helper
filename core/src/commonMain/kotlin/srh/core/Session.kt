@@ -61,6 +61,8 @@ class SessionEngine(
     private val spacing: List<Int> = listOf(3, 6),
     /** Cross-language cue: the word in the other language as one step of the ladder (carer switch, for a person with a stronger language). */
     private val crossLanguage: Boolean = false,
+    /** Check-ins: which word list and which version of it ([CheckSets.version]); logged on every attempt as "set". */
+    private val checkSet: String? = null,
 ) {
     private val spaced = HashMap<String, Int>()
     private class Entry(val conceptId: String, val stage: SupportStage)
@@ -309,7 +311,7 @@ class SessionEngine(
         return "{\"type\":\"attempt\",\"session\":${q(sessionId)},\"id\":${a.id},\"concept\":${q(a.conceptId)},\"lang\":\"${a.lang}\",\"at\":${a.at},\"stage\":\"${a.stage}\",\"mode\":\"${a.mode}\",\"source\":\"${a.source}\"," +
             "\"text\":${q(a.text)},\"jyutping\":${q(a.jyutping)},\"verdict\":${q(a.verdict?.name)},\"class\":\"${a.errorClass}\",\"credit\":\"${a.credit}\"," +
             "\"cues\":${a.cuesUsed},\"selfCues\":${a.selfCues},\"intrusion\":${a.errorClass == ErrorClass.TRANSLATION_EQUIVALENT || a.classifierSuggested == ErrorClass.TRANSLATION_EQUIVALENT},\"latencyMs\":${a.latencyMs},\"rating\":${q(a.rating?.name)},\"classifierSuggested\":${q(a.classifierSuggested?.name)},\"carerOverrode\":${a.carerOverrode}," + TrialLog.common(a.cueLevel.name, a.assist, a.carerPresent) +
-            (a.matched?.let { ",\"matched\":${q(it)}" } ?: "") + (a.realWord?.let { ",\"realWord\":$it" } ?: "") + "}"
+            (a.matched?.let { ",\"matched\":${q(it)}" } ?: "") + (a.realWord?.let { ",\"realWord\":$it" } ?: "") + (checkSet?.let { ",\"set\":${q(it)}" } ?: "") + "}"
     }
 
     /** This session's attempts as JSON lines with their current labels, for sharing with the SLT. */

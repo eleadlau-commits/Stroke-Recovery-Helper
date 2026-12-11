@@ -10,6 +10,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+// The carer translator (CarerUi.kt): an explicit import wins over the material3 star import, so every Text here follows the carer language.
+import com.srh.helper.Text
 
 fun speechStatusText(s: SpeechStatus) = when (s) {
     SpeechStatus.READY -> "On: spoken answers are scored"
@@ -58,6 +60,7 @@ fun recogniserText(s: SpeechService) = when {
                 TextButton(onClick = { app.startActivity(Intent(app, SpeechCheckActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }) { Text("Test it (Speech check)") }
             }
         },
-        confirmButton = { TextButton(enabled = !busy, onClick = onClose) { Text("Close") } },
+        // "Done", not "Close": the carer table reads "Close" as the rating 接近
+        confirmButton = { TextButton(enabled = !busy, onClick = onClose) { Text("Done") } },
     )
 }

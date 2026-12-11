@@ -56,7 +56,9 @@ object PlacementLog {
 
 @Composable private fun PlacementIntro(c: Ctx, onExit: () -> Unit, start: (List<Lang>) -> Unit) {
     var yue by remember { mutableStateOf(true) }; var eng by remember { mutableStateOf(true) }
-    Column(Modifier.fillMaxSize().padding(20.dp).verticalScroll(rememberScrollState())) {
+    // The text scrolls if it must (carer screen); Start and Not now stay at the bottom, always on screen.
+    Column(Modifier.fillMaxSize().padding(20.dp)) {
+      Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
         Text("Placement assessment", fontSize = 22.sp)
         Spacer(Modifier.height(8.dp))
         Text("About 10 to 15 minutes. Sit next to the patient with the phone between you. The patient sees pictures only; you see what to say and tap what happened. Each part stops early when it gets too hard, and you can skip any part.", fontSize = 16.sp)
@@ -64,8 +66,10 @@ object PlacementLog {
         Text("It only decides where practice starts. It is not a diagnosis, and a tired day can lower every score: repeat it on a better day if it looks too low. Re-run it monthly to see change.", fontSize = 16.sp)
         Spacer(Modifier.height(12.dp))
         Text("Naming is tested in (the other parts use the language of the carer's choice, Cantonese first):", fontSize = 16.sp)
+      }
+        // The language choice stays on screen with Start (at large text it was below the fold, so Start ran with a choice the carer never saw).
         Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(yue, { yue = it }); Text("Cantonese"); Spacer(Modifier.width(16.dp)); Checkbox(eng, { eng = it }); Text("English") }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(4.dp))
         Button(onClick = { start(listOfNotNull(Lang.YUE.takeIf { yue }, Lang.EN.takeIf { eng }).ifEmpty { listOf(Lang.YUE) }) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Start") }
         TextButton(onClick = onExit) { Text("Not now", fontSize = 16.sp) }
     }
@@ -84,8 +88,12 @@ object PlacementLog {
     // Patient-facing words follow the language being assessed (not the carer's language): material3 Text, so the carer translation leaves them alone.
     val yue = s.lang == Lang.YUE
     @Composable fun PText(t: String, size: Int, mod: Modifier = Modifier) = androidx.compose.material3.Text(t, fontSize = size.sp, textAlign = TextAlign.Center, modifier = mod)
+    // Fixed parts (header, answer buttons, Skip and Stop) always stay on screen; the picture or the choices take what is left and shrink to fit.
+    @Composable fun Answer(label: String, m: Modifier, onClick: () -> Unit) = Button(onClick = onClick, modifier = m, contentPadding = PaddingValues(horizontal = 8.dp)) {
+        FitText(label, 20f, 16f, Modifier.fillMaxWidth(), maxLines = 2, oneLineFirst = true, lastResortSp = 14f)
+    }
     Column(Modifier.fillMaxSize().padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("${s.domain.label} · $langName · ${s.number} of ${s.of}", fontSize = 16.sp, color = MaterialTheme.colorScheme.primary)
+        Text("${s.domain.label} · $langName · ${s.number} of ${s.of}", fontSize = 18.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
         Text(s.carerNote, fontSize = 16.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 6.dp))
         // The target word for the carer, only while the carer holds this line (never left on screen where the patient can read the answer).
         if (s.kind == StepKind.JUDGED && s.domain != Domain.NAMING && s.domain != Domain.READING) {
@@ -95,16 +103,19 @@ object PlacementLog {
             }
         }
         Spacer(Modifier.height(4.dp))
+        @Composable fun ListenAgain(label: String) = OutlinedButton(onClick = { c.say(s.concept, s.lang) }, modifier = Modifier.heightIn(min = 56.dp)) { LineIcon("🔊", 24.dp, MaterialTheme.colorScheme.primary); Spacer(Modifier.width(8.dp)); PText(label, 20) }
         when (s.kind) {
             StepKind.JUDGED -> {
-                if (s.domain == Domain.READING && s.shownWord != null) Text(s.shownWord, fontSize = 64.sp, modifier = Modifier.padding(24.dp))
-                else Pic(c, s.concept, 260.dp)
-                if (s.domain == Domain.REPETITION) OutlinedButton(onClick = { c.say(s.concept, s.lang) }, modifier = Modifier.heightIn(min = 56.dp)) { LineIcon("🔊", 24.dp, MaterialTheme.colorScheme.primary); Spacer(Modifier.width(8.dp)); PText(if (yue) "聽" else "Listen", 20) }
-                Spacer(Modifier.weight(1f))
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    if (s.domain == Domain.READING && s.shownWord != null) FitText(s.shownWord, 64f, 28f, Modifier.fillMaxWidth().padding(12.dp), maxLines = 2)
+                    else { val side = minOf(maxWidth, maxHeight, 260.dp); if (side >= 48.dp) Pic(c, s.concept, side) }
+                }
+                if (s.domain == Domain.REPETITION) { Spacer(Modifier.height(6.dp)); ListenAgain(if (yue) "聽" else "Listen") }
+                Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { e.judge(Verdict.RIGHT); next() }, modifier = Modifier.weight(1f).heightIn(min = 72.dp)) { Text("Right") }
-                    Button(onClick = { e.judge(Verdict.CLOSE); next() }, modifier = Modifier.weight(1f).heightIn(min = 72.dp)) { Text("Close") }
-                    Button(onClick = { e.judge(Verdict.NOT_YET); next() }, modifier = Modifier.weight(1f).heightIn(min = 72.dp)) { Text("Not yet") }
+                    Answer("Right", Modifier.weight(1f).heightIn(min = 72.dp)) { e.judge(Verdict.RIGHT); next() }
+                    Answer("Close", Modifier.weight(1f).heightIn(min = 72.dp)) { e.judge(Verdict.CLOSE); next() }
+                    Answer("Not yet", Modifier.weight(1f).heightIn(min = 72.dp)) { e.judge(Verdict.NOT_YET); next() }
                 }
             }
             StepKind.PICK -> {
@@ -113,35 +124,51 @@ object PlacementLog {
                         s.sequence.forEach { Pic(c, it, 52.dp, Modifier.padding(2.dp)) }
                         Text(" ?", fontSize = 40.sp)
                     }
-                } else OutlinedButton(onClick = { c.say(s.concept, s.lang) }, modifier = Modifier.heightIn(min = 56.dp)) { LineIcon("🔊", 24.dp, MaterialTheme.colorScheme.primary); Spacer(Modifier.width(8.dp)); PText(if (yue) "再聽一次" else "Listen again", 20) }
+                } else ListenAgain(if (yue) "再聽一次" else "Listen again")
                 Spacer(Modifier.height(8.dp))
-                val cols = if (s.options.size > 6) 3 else 2; val box = if (cols == 3) 108.dp else 160.dp
-                s.options.chunked(cols).forEach { row ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                        row.forEach { id -> PicTap(c, id, box - 8.dp) { e.pick(id); next() } }
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    val cols = if (s.options.size > 6) 3 else 2
+                    val rows = (s.options.size + cols - 1) / cols
+                    val box = minOf(if (cols == 3) 108.dp else 160.dp, maxWidth / cols, maxHeight / rows.coerceAtLeast(1)) - 8.dp
+                    Column(verticalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxHeight()) {
+                        s.options.chunked(cols).forEach { row ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                                row.forEach { id -> PicTap(c, id, box.coerceAtLeast(40.dp)) { e.pick(id); next() } }
+                            }
+                        }
                     }
                 }
             }
             StepKind.YESNO -> {
-                Pic(c, s.concept, 240.dp)
-                PText(s.shownWord ?: "", 40, Modifier.padding(12.dp))
-                OutlinedButton(onClick = { c.say(s.concept, s.lang) }, modifier = Modifier.heightIn(min = 56.dp)) { LineIcon("🔊", 24.dp, MaterialTheme.colorScheme.primary); Spacer(Modifier.width(8.dp)); PText(if (yue) "聽" else "Listen", 20) }
-                Spacer(Modifier.weight(1f))
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    val side = minOf(maxWidth, maxHeight, 240.dp); if (side >= 48.dp) Pic(c, s.concept, side)
+                }
+                PText(s.shownWord ?: "", 40, Modifier.padding(6.dp))
+                ListenAgain(if (yue) "聽" else "Listen")
+                Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Button(onClick = { e.yesNo(true); next() }, modifier = Modifier.weight(1f).heightIn(min = 96.dp)) { PText(if (yue) "係" else "Yes", 28) }
-                    Button(onClick = { e.yesNo(false); next() }, modifier = Modifier.weight(1f).heightIn(min = 96.dp)) { PText(if (yue) "唔係" else "No", 28) }
+                    Button(onClick = { e.yesNo(true); next() }, modifier = Modifier.weight(1f).heightIn(min = 80.dp)) { PText(if (yue) "係" else "Yes", 28) }
+                    Button(onClick = { e.yesNo(false); next() }, modifier = Modifier.weight(1f).heightIn(min = 80.dp)) { PText(if (yue) "唔係" else "No", 28) }
                 }
             }
             StepKind.SPAN -> {
-                if (showSeq in s.sequence.indices) { Pic(c, s.sequence[showSeq], 240.dp); PText(if (yue) "睇住…" else "Watch…", 20) }
-                else {
+                if (showSeq in s.sequence.indices) {
+                    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { Pic(c, s.sequence[showSeq], minOf(maxWidth, maxHeight, 240.dp).coerceAtLeast(48.dp)) }
+                    PText(if (yue) "睇住…" else "Watch…", 20)
+                } else {
                     PText(if (yue) "跟返同一個次序撳（${tapped.size}／${s.sequence.size}）" else "Tap them in the same order (${tapped.size} of ${s.sequence.size})", 20)
-                    s.options.chunked(3).forEach { row ->
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                            row.forEach { id -> PicTap(c, id, 100.dp, enabled = id !in tapped) {
-                                val t = tapped + id; tapped = t
-                                if (t.size == s.sequence.size) { e.span(t); next() }
-                            } }
+                    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        val rows = (s.options.size + 2) / 3
+                        val box = minOf(100.dp, maxWidth / 3 - 8.dp, maxHeight / rows.coerceAtLeast(1) - 8.dp).coerceAtLeast(40.dp)
+                        Column(verticalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxHeight()) {
+                            s.options.chunked(3).forEach { row ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                                    row.forEach { id -> PicTap(c, id, box, enabled = id !in tapped) {
+                                        val t = tapped + id; tapped = t
+                                        if (t.size == s.sequence.size) { e.span(t); next() }
+                                    } }
+                                }
+                            }
                         }
                     }
                     TextButton(onClick = { e.span(emptyList()); next() }) { Text("They cannot do this one", fontSize = 16.sp) }
@@ -149,8 +176,8 @@ object PlacementLog {
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = skip) { Text("Skip this part", fontSize = 16.sp) }
-            TextButton(onClick = stop) { Text("Stop for now", fontSize = 16.sp) }
+            TextButton(onClick = skip, modifier = Modifier.heightIn(min = 48.dp)) { Text("Skip this part", fontSize = 16.sp) }
+            TextButton(onClick = stop, modifier = Modifier.heightIn(min = 48.dp)) { Text("Stop for now", fontSize = 16.sp) }
         }
     }
 }

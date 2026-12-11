@@ -21,6 +21,23 @@ class PackTest {
         val lex = bank.lexicon()
         for (b in bank.words) { assertNotNull(Jyutping.parse(b.jyutping), "${b.id} ${b.jyutping}"); assertNotNull(lex.lexemeFor(b.id, Lang.YUE)) }
     }
+    /** Bracketed glosses ("put on (hat, glasses)") are for the carer: matching, voices and patient screens use the bare word. */
+    @Test fun bracketedGlossesAreNeverMatchedShownOrSpoken() {
+        assertEquals("put on", Gloss.strip("put on (hat, glasses)")); assertEquals("short", Gloss.strip("short (height)"))
+        assertEquals("father-in-law", Gloss.strip("father-in-law (husband's father)")); assertEquals("cha chaan teng", Gloss.strip("cha chaan teng (HK café)"))
+        assertEquals("(only)", Gloss.strip("(only)")); assertEquals("tea", Gloss.strip("tea"))
+        val glossed = bank.items.filter { '(' in it.english }
+        assertTrue(glossed.size >= 4, glossed.map { it.id }.toString())
+        val lex = bank.lexicon()
+        for (b in glossed) {
+            val w = lex.lexemeFor(b.id, Lang.EN)!!.canonical
+            assertFalse('(' in w, w); assertEquals(Gloss.strip(b.english), w)
+            assertTrue(lex.find(w).any { it.conceptId == b.id }, "said \"$w\" does not match ${b.id}")
+        }
+        assertEquals("put on", srh.games.Cell("", "put on (hat, glasses)", "戴").label(Lang.EN))
+        val net = srh.games.WordNetwork.parse(File(dir, "pack/network.tsv").readText())
+        assertTrue(net.concepts.none { '(' in it.en }, net.concepts.filter { '(' in it.en }.take(5).joinToString { it.en })
+    }
     @Test fun distractorsAreRealIds() { val ids = bank.items.map { it.id }.toSet(); for (b in bank.words) assertTrue(b.distractors.all { it in ids }, b.id) }
     @Test fun pictureLessWordsAreAllowedButCounted() {
         // Words with neither an image file nor an emoji are fine in the pack; the app leaves them out of picture exercises until a photo is added.

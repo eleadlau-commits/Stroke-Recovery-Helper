@@ -1,5 +1,7 @@
 # Jyutping corrections applied by tools/build_pack.py on top of ToJyutping for sentences, questions, scripts and passages.
-# text|jyutping (one syllable per character). Single characters apply everywhere; longer phrases are applied after them and win.
+# text|jyutping (one syllable per character). Word-level entries (2+ characters) are applied first, longest first; a single-character fix applies
+# only where no word-level entry matched. Single-character fixes are colloquial defaults (相 soeng2 'photo', 著 zoek3 'wear'), so every common word that
+# reads the character differently is listed below as an exception word; tools/build_pack.py fails if a fixed character inside one of them is misread.
 # Hand-checked against the cross-check of ToJyutping and pycantonese (2026-12-11). Colloquial Hong Kong readings.
 坐|co5
 吓|haa5
@@ -21,3 +23,26 @@
 個女|go3 neoi2
 阿女|aa3 neoi2
 起竇|hei2 dau3
+# exception words: a single-fixed character read differently (library reading, checked against ToJyutping 3.2 and pycantonese 5.0)
+相信|soeng1 seon3
+互相|wu6 soeng1
+相同|soeng1 tung4
+相反|soeng1 faan2
+相似|soeng1 ci5
+相關|soeng1 gwaan1
+真相|zan1 soeng3
+首相|sau2 soeng3
+相貌|soeng3 maau6
+著名|zyu3 ming4
+顯著|hin2 zyu3
+著作|zyu3 zok3
+名著|ming4 zyu3
+土著|tou2 zyu3
+著重|zoek6 zung6
+著急|zoek6 gap1
+睡著|seoi6 zoek6
+著火|zoek6 fo2
+執著|zap1 zoek6
+著數|zoek6 sou3
+著手|zoek6 sau2
+坐標|zo6 biu1

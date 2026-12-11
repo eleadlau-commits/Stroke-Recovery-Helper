@@ -69,6 +69,9 @@ object TextBank {
         "record" to ("錄音" to "Record"),
         "myvoice" to ("我把聲" to "My voice"),
         "back" to ("返回" to "Back"),
+        "noted" to ("收到" to "Thank you"),
+        "match.tap" to ("㩒「%s」嘅圖" to "Tap the picture for “%s”"),
+        "match.tap.listen" to ("㩒你聽到嘅圖" to "Tap the picture you hear"),
         "undo" to ("退一步" to "Undo"),
         "find" to ("邊個係？" to "Which one?"),
         "carer.right" to ("啱" to "Right"),
@@ -83,6 +86,12 @@ object TextBank {
         "food" to ("食物" to "food"), "vehicle" to ("交通工具" to "vehicle"), "animal" to ("動物" to "animal"),
         "cutlery" to ("餐具" to "cutlery"), "kitchen" to ("廚房用品" to "kitchen item"), "drink" to ("飲品" to "drink"),
         "clothing" to ("衣服" to "clothing"), "number" to ("數字" to "number"),
+        // every category in the word bank, so the "what group" hint never shows an English key in Cantonese
+        "household" to ("屋企用品" to "household item"), "action" to ("動作" to "action"), "adjective" to ("形容詞" to "describing word"),
+        "body" to ("身體部位" to "body part"), "clothes" to ("衫褲鞋襪" to "clothes"), "feeling" to ("感覺" to "feeling"), "health" to ("健康" to "health"),
+        "hobby" to ("興趣" to "hobby"), "money" to ("錢" to "money"), "nature" to ("大自然" to "nature"), "people" to ("人物" to "person"),
+        "place" to ("地方" to "place"), "social" to ("同人打交道" to "being with people"), "time" to ("時間" to "time"), "transport" to ("交通工具" to "transport"),
+        "family" to ("屋企人" to "family"), "phrase" to ("日常用語" to "phrase"),
     )
     private val emojis = mapOf(
         "apple" to "🍎", "orange" to "🍊", "banana" to "🍌", "rice" to "🍚", "chocolate" to "🍫", "vegetable" to "🥬",
@@ -115,6 +124,8 @@ object TextBank {
     }
 
     fun ui(key: String, lang: Lang): String = ui[key]?.let { if (lang == Lang.YUE) it.first else it.second } ?: key
+    /** Every key of the patient strings (for tests). */
+    fun uiKeys(): Set<String> = ui.keys
     fun category(category: String, lang: Lang): String = categories[category]?.let { if (lang == Lang.YUE) it.first else it.second } ?: category
     /** Placeholder picture for the prototype; real photos (including personal ones) replace this. */
     /** Pictures registered by the item bank (and carer-added items) at start-up. */

@@ -21,7 +21,7 @@ Each capture also runs an automatic check (`android/app/src/test/kotlin/com/srh/
 | `NEEDS SCROLL` | (patient) something tappable sits below the fold of a scrolling screen, which docs/design.md does not allow |
 | `NOT RENDERED` | a screen could not be reached in the test (the reason follows) |
 
-The check does not fail the build yet. Read it with the images.
+`OFF SCREEN` and `KEY BUTTON` findings on patient screens (shot names starting with `p`) fail the build (CI step "Layout gate", after the screenshots are published). Every other finding, and every finding on carer screens, is a warning: read it with the images.
 
 ## Where to find them
 GitHub Actions (`.github/workflows/android-test-build.yml`) runs the screenshot tests after the APK has been built and published, and publishes a zip of all images plus `layout-report.txt` as a **release asset**:

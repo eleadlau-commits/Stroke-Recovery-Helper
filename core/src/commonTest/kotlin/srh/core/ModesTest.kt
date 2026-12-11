@@ -6,7 +6,7 @@ class ModesTest {
     private val bank = Bank.default()
     private val lex = bank.lexicon()
     private val clf = Classifier(lex)
-    private fun eng(mode: SessionMode, items: List<String>) = SessionEngine(clf, lex, items, Settings(), { 0L }, "s", mode)
+    private fun eng(mode: SessionMode, items: List<String>, checkSet: String? = null) = SessionEngine(clf, lex, items, Settings(), { 0L }, "s", mode, checkSet = checkSet)
 
     // --- choice ---
     @Test fun choiceCorrectAndMiss() {
@@ -118,6 +118,17 @@ class ModesTest {
         assertEquals(1 to 1, Progress.matching(lines))
         assertTrue(Progress.practiceDays(lines).isNotEmpty())
         assertEquals(6, Progress.changeNeeded(10)); assertEquals(9, Progress.changeNeeded(40)); assertEquals(6, Progress.changeNeeded(20))
+        // the set version is logged on every check-in attempt and read back
+        val v = CheckSets.version("BASELINE", bank.baseline.take(20), bank.baseline)
+        assertTrue(v.startsWith("BASELINE:1:"), v); assertEquals("BASELINE:1", CheckSets.list(v))
+        assertNotEquals(v, CheckSets.version("BASELINE", bank.baseline.take(19) + "teacher", bank.baseline))
+        val vs = eng(SessionMode.BASELINE, bank.baseline.take(20), checkSet = v); repeat(20) { vs.record(Verdict.RIGHT) }
+        val logged = vs.drainLog(); assertTrue(logged.all { it.contains("\"set\":\"$v\"") })
+        assertEquals(v, Progress.checkIns(logged).single().set)
+        // carer check-in change: on shared words only (one word swapped between versions)
+        val x = CheckIn("BASELINE", Lang.YUE, 0, 20, 6, 0, "BASELINE:1:a", (1..20).map { "w$it" }.toSet(), setOf("w1", "w2", "w3", "w4", "w5", "w20"))
+        val y = CheckIn("BASELINE", Lang.YUE, 1, 20, 12, 0, "BASELINE:1:b", (1..19).map { "w$it" }.toSet() + "t", (1..11).map { "w$it" }.toSet() + "t")
+        assertTrue(Progress.change(x, y).startsWith("More"))   // shared 19: 5 then 11
         val b = CheckIn("BASELINE", Lang.YUE, 0, 40, 10, 0); val a = CheckIn("BASELINE", Lang.YUE, 1, 40, 21, 0)
         assertTrue(Progress.change(b, a).startsWith("More")); assertTrue(Progress.change(b, CheckIn("BASELINE", Lang.YUE, 1, 40, 12, 0)).startsWith("About"))
     }

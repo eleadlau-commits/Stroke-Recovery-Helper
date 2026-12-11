@@ -54,10 +54,12 @@ class OnlineHub(private val app: Context, private val store: Store) {
         set(v) { prefs.edit().putString("interests", v).apply() }
 
     // ---- API key, encrypted with a non-exportable Android Keystore key ----
-    val hasKey: Boolean get() = prefs.contains("key")
+    val hasKey: Boolean get() = key() != null
     fun keyHint(): String = key()?.takeLast(4)?.let { "…$it" } ?: ""
     fun saveKey(k: String) { val t = k.trim(); if (t.isNotEmpty()) prefs.edit().putString("key", encrypt(t)).apply() }
     fun clearKey() { prefs.edit().remove("key").apply() }
+    /** Used by the "Forgot PIN" reset: removes both saved keys and switches every online feature off, so a reset can't open the paid features. */
+    fun forgetKeysAndSwitchOff() { prefs.edit().remove("key").remove("az_key").putBoolean("enabled", false).putBoolean("az_on", false).putBoolean("tts_on", false).apply() }
     private fun key(): String? = prefs.getString("key", null)?.let { runCatching { decrypt(it) }.getOrNull() }
 
     private fun secret(): SecretKey {
@@ -91,7 +93,16 @@ class OnlineHub(private val app: Context, private val store: Store) {
         return cm.getNetworkCapabilities(n)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
     }
     /** True when the patient should be offered this feature right now: switched on, key present, phone online. Never required for anything else. */
-    fun ready(f: Feature): Boolean = hasKey && config.allows(f) && connected()
+    fun ready(f: Feature): Boolean = hasKey && config.allows(f) && callsThisMonth() < config.monthlyCallCap && connected()
+    /** Why [ready] is false, in plain words for the carer (null when ready). */
+    fun notReadyReason(f: Feature): String? = when {
+        !hasKey -> "Add your Anthropic API key first."
+        !config.enabled -> "Switch on Claude features first."
+        f !in config.features -> "Switch on \"${f.title}\" first."
+        callsThisMonth() >= config.monthlyCallCap -> "This month's limit of ${config.monthlyCallCap} calls has been reached."
+        !connected() -> "The phone is offline."
+        else -> null
+    }
 
     /** Calls counted against the monthly limit (the same rolling 30 days the gateway uses), and the limit. Test calls count too. */
     fun callsThisMonth(): Int = sink.thisMonthCount(System.currentTimeMillis())
@@ -118,11 +129,11 @@ class OnlineHub(private val app: Context, private val store: Store) {
     var azureRegion: String
         get() = prefs.getString("az_region", "") ?: ""
         set(v) { prefs.edit().putString("az_region", v.trim().lowercase()).apply() }
-    val hasAzureKey: Boolean get() = prefs.contains("az_key")
+    val hasAzureKey: Boolean get() = azureKey() != null
     fun azureKeyHint(): String = azureKey()?.takeLast(4)?.let { "…$it" } ?: ""
     fun saveAzureKey(k: String) { val t = k.trim(); if (t.isNotEmpty()) prefs.edit().putString("az_key", encrypt(t)).apply() }
     fun clearAzureKey() { prefs.edit().remove("az_key").putBoolean("az_on", false).apply() }
-    private fun azureKey(): String? = prefs.getString("az_key", null)?.let { runCatching { decrypt(it) }.getOrNull() }
+    private fun azureKey(): String? = testAzureKey ?: prefs.getString("az_key", null)?.let { runCatching { decrypt(it) }.getOrNull() }
     private fun azureCreds(): AzureCreds? = azureKey()?.let { AzureCreds(it, azureRegion) }?.takeIf { it.valid() }
 
     /** Free tier is 5 hours a month. Stop at this many minutes (carer-adjustable) so the free tier is never exceeded; the offline check takes over. */
@@ -201,7 +212,7 @@ class OnlineHub(private val app: Context, private val store: Store) {
     var ttsLive: Boolean
         get() = prefs.getBoolean("tts_live", true)
         set(v) { prefs.edit().putBoolean("tts_live", v).apply() }
-    private val inFlight = java.util.Collections.synchronizedSet(HashSet<String>())
+    private val inFlight get() = Shared.inFlight
     /** True when a new natural voice can be fetched right now: switched on, key and region, phone online, allowance left. */
     fun canFetchVoice(): Boolean = ttsOn && ttsLive && azureCreds() != null && connected() && ttsCharsLeft() > 0
 
@@ -240,10 +251,21 @@ class OnlineHub(private val app: Context, private val store: Store) {
 
     /** Batch download: progress shared with the settings screen. Runs in the app's background until done, cancelled, or the allowance is used. */
     data class VoiceJob(val running: Boolean = false, val done: Int = 0, val total: Int = 0, val failed: Int = 0, val waiting: Int = 0, val message: String? = null)
-    var voiceJob by androidx.compose.runtime.mutableStateOf(VoiceJob())
-        private set
-    private val jobScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
-    private var job: kotlinx.coroutines.Job? = null
+    // Download state lives at application level (companion): an activity recreated mid-download (rotation, language change) sees the same
+    // job and cannot start a second one that would fetch, and bill, the same words twice.
+    var voiceJob: VoiceJob
+        get() = Shared.voiceJob
+        private set(v) { Shared.voiceJob = v }
+    private val jobScope get() = Shared.scope
+    private var job: kotlinx.coroutines.Job?
+        get() = Shared.job
+        set(v) { Shared.job = v }
+    private object Shared {
+        var voiceJob by androidx.compose.runtime.mutableStateOf(VoiceJob())
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+        @Volatile var job: kotlinx.coroutines.Job? = null
+        val inFlight: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet<String>())
+    }
 
     /** How many of these texts still need downloading, per language, and whether they fit this month. */
     fun voicePlan(texts: Map<Lang, List<String>>): Pair<Int, Int> {
@@ -255,8 +277,9 @@ class OnlineHub(private val app: Context, private val store: Store) {
         return now to later
     }
 
-    fun startVoiceDownload(texts: Map<Lang, List<String>>) {
+    @Synchronized fun startVoiceDownload(texts: Map<Lang, List<String>>) {
         if (job?.isActive == true) return
+        voiceJob = VoiceJob(true, 0, 0, 0, 0)
         job = jobScope.launch {
             var left = ttsCharsLeft()
             val work = ArrayList<Pair<Lang, String>>(); var waiting = 0
@@ -333,6 +356,8 @@ class OnlineHub(private val app: Context, private val store: Store) {
     fun clearSyncPass() { prefs.edit().remove("syncpass").apply() }
 
     companion object { private const val ALIAS = "srh_online_key"; const val PACE_MS = 4_000L
+        /** Screenshot tests only (Robolectric has no Android Keystore): an Azure key held in memory, never saved or sent. Null in the app. */
+        @Volatile internal var testAzureKey: String? = null
         /** Minutes a download of [clips] takes at the free tier's pace. */
         fun minutesFor(clips: Int): Int = (((clips + 24) / 25) * PACE_MS / 60_000L).toInt() + 1 }
 

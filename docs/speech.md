@@ -1,6 +1,6 @@
 # Offline speech scoring
 
-The app hears the patient's answer on the phone and scores it with the existing classifier. Nothing is sent anywhere (the app has no INTERNET permission).
+The app hears the patient's answer on the phone and scores it with the existing classifier. The offline check sends nothing anywhere. The app does have the INTERNET permission, used only by the optional online features the carer switches on (Azure speech checking and natural voices, Claude features; see docs/online.md); with those off, nothing leaves the phone.
 
 ## How it decides
 Not "transcribe and hope". The recording goes through four gates (code in `core/src/commonMain/kotlin/srh/speech/`):
@@ -28,7 +28,7 @@ It fails safe: the speech engine's own language model often "repairs" a slip int
 
 ## Easiest setup (in the app)
 1. Library: `./gradlew :app:fetchSherpaAar -PsherpaVersion=<version>` (best effort; if it fails, download the `.aar` by hand into `android/app/libs/`) and sync.
-2. On the phone: carer Settings, **Speech recognition**, **1. Download model** (opens the browser, about 150 MB), then **2. Import downloaded file** and pick the `.tar.bz2`. The app unpacks it itself. The app still has no internet permission.
+2. On the phone: carer Settings, **Data**, **Speech recognition**, **1. Download model** (opens the browser, about 150 MB), then **2. Import downloaded file** and pick the `.tar.bz2`. The app unpacks it itself. The model runs on the phone; recognition with it sends nothing.
 3. **Say it** now shows a *Say it* microphone button. Clear results (ACCEPT, CLOSE, MISS) are recorded automatically as ASR-sourced; unsure ones show the word, play the model and the person rates themselves; no speech model means the same self-rating as before. With a carer present the carer's Right/Close/Not yet buttons stay as they are.
 
 ## Setup by hand (Windows, Android Studio)

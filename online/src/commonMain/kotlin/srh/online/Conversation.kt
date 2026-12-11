@@ -12,7 +12,7 @@ object Scenarios {
         Scenario("shop", "🛒", mapOf(Lang.YUE to "買嘢", Lang.EN to "Shopping"), "You are a shop assistant in a small grocery shop. The person is buying fruit and vegetables.", mapOf(Lang.YUE to "歡迎光臨！想買啲乜嘢？", Lang.EN to "Welcome! What are you looking for?")),
         Scenario("doctor", "🩺", mapOf(Lang.YUE to "睇醫生", Lang.EN to "At the doctor"), "You are a kind receptionist at a clinic helping the person book a visit and say how they feel. Do not give medical advice.", mapOf(Lang.YUE to "你好，邊度唔舒服呀？", Lang.EN to "Hello, how are you feeling today?")),
         Scenario("phone", "📞", mapOf(Lang.YUE to "打電話畀朋友", Lang.EN to "Phoning a friend"), "You are an old friend who has just picked up the phone and is happy to hear from the person.", mapOf(Lang.YUE to "喂？係你呀！好耐冇見喎！", Lang.EN to "Hello? Oh, it's you! It's been ages!")),
-        Scenario("free", "💬", mapOf(Lang.YUE to "隨便傾下", Lang.EN to "Free chat"), "You are a patient, curious conversation partner. Ask about the person's day, their interests, food, weather and memories, one topic at a time.", mapOf(Lang.YUE to "你好！今日有咩開心嘅事呀？", Lang.EN to "Hello! Anything nice happen today?")),
+        Scenario("free", "💬", mapOf(Lang.YUE to "隨便傾吓", Lang.EN to "Free chat"), "You are a patient, curious conversation partner. Ask about the person's day, their interests, food, weather and memories, one topic at a time.", mapOf(Lang.YUE to "你好！今日有咩開心嘅事呀？", Lang.EN to "Hello! Anything nice happen today?")),
     )
     fun byId(id: String) = all.firstOrNull { it.id == id } ?: all.last()
 }

@@ -18,8 +18,20 @@ class Audio(private val ctx: Context) {
     // A Compose state, so screens that show "no voice" redraw once the phone's voice has started (it starts a moment after the app).
     private var ttsReady by androidx.compose.runtime.mutableStateOf(false)
     private var rec: MediaRecorder? = null
-    /** True while something is being played or fetched to be played. Screens disable the microphone meanwhile, so the app never hears its own voice. */
-    var playing by androidx.compose.runtime.mutableStateOf(false)
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    private var playingState by androidx.compose.runtime.mutableStateOf(false)
+    /** True while something is being played or fetched to be played. */
+    var playing: Boolean
+        get() = playingState
+        private set(v) {
+            playingState = v
+            // The microphone stays shut a moment after the voice ends: the speaker's tail and the room echo would otherwise be heard as the answer.
+            val t = ++tailToken
+            if (v) micShut = true else main.postDelayed({ if (t == tailToken && !playingState) micShut = false }, MIC_TAIL_MS)
+        }
+    private var tailToken = 0L
+    /** True while something plays or is fetched, and for [MIC_TAIL_MS] after it ends. Screens disable the microphone meanwhile, so the app never hears its own voice. */
+    var micShut by androidx.compose.runtime.mutableStateOf(false)
         private set
     private var ttsUtterance: String? = null
 
@@ -50,7 +62,6 @@ class Audio(private val ctx: Context) {
     /** Natural voices being fetched right now; patient screens show the online mark while this is above 0. */
     var fetching by androidx.compose.runtime.mutableIntStateOf(0)
         private set
-    private val main = android.os.Handler(android.os.Looper.getMainLooper())
     /** Bumped on every play or stop, so a voice that arrives late from the internet is dropped if something else was asked for meanwhile. */
     @Volatile private var seq = 0L
 
@@ -60,10 +71,11 @@ class Audio(private val ctx: Context) {
     /** The phone's own text-to-speech, if it has this language. */
     fun speakPhone(text: String?, l: Lang) {
         if (text != null && text.isNotBlank() && ttsHas(l)) {
+            val said = if (l == Lang.EN) srh.core.Gloss.strip(text) else text   // never read a carer gloss aloud
             val r = tts?.setLanguage(locale(l))
             if (r != null && r >= TextToSpeech.LANG_AVAILABLE) {
                 val u = "u" + System.nanoTime(); ttsUtterance = u; playing = true
-                if (tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, u) != TextToSpeech.SUCCESS) { ttsUtterance = null; playing = player != null }
+                if (tts?.speak(said, TextToSpeech.QUEUE_FLUSH, null, u) != TextToSpeech.SUCCESS) { ttsUtterance = null; playing = player != null }
             }
         }
     }
@@ -76,7 +88,8 @@ class Audio(private val ctx: Context) {
         stop()
         if (file != null && file.exists() && file.length() > 0 && playFile(file)) return
         // Text on screen may be Standard Written Chinese; the voice always speaks the Cantonese behind it.
-        val text = fallbackText?.takeIf { it.isNotBlank() }?.let { if (l == Lang.YUE) srh.core.Written.spokenOf(it) else it } ?: return
+        // English: a bracketed carer gloss ("short (height)") is never spoken, by Azure or the phone.
+        val text = fallbackText?.takeIf { it.isNotBlank() }?.let { if (l == Lang.YUE) srh.core.Written.spokenOf(it) else srh.core.Gloss.strip(it) } ?: return
         val last = otherwise ?: { speakPhone(text, l) }
         val n = natural
         if (useNatural && n != null) {
@@ -101,7 +114,11 @@ class Audio(private val ctx: Context) {
         last()
     }
 
-    private companion object { const val FETCH_DEADLINE_MS = 2_000L }
+    companion object {
+        private const val FETCH_DEADLINE_MS = 2_000L
+        /** How long the microphone stays shut after playback ends. */
+        const val MIC_TAIL_MS = 300L
+    }
 
     /** Plays a natural-voice file at the carer's chosen speed (Settings "Test" button). */
     fun playAt(file: File, speed: Float) { stop(); playFile(file, speed) }

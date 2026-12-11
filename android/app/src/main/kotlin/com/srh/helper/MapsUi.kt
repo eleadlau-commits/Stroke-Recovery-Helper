@@ -50,12 +50,14 @@ private enum class MapKind(val label: String) { PROFILE("Error profile"), MEANIN
 }
 private fun f2(x: Double) = ((x * 100).toInt() / 100.0).toString()
 private fun langName(l: Lang) = if (l == Lang.YUE) "廣東話" else "English"
-private fun regionName(r: String) = r.replaceFirstChar { it.uppercase() }
+/** Region (word group) name in the carer language: "food" becomes "Food" or 食物. */
+private fun regionName(r: String) = CarerText.tr(r.replace('_', ' ')).replaceFirstChar { it.uppercase() }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable fun MapsTab(c: Ctx) {
     val rep by produceState<MapsReport?>(null, c.version) {
-        val lines = c.log
         value = withContext(Dispatchers.Default) {
+            val lines = c.log
             val net = PackStore.get(c.appContext)?.network
             Maps.build(lines, net, { id, l -> net?.indexOf(id)?.let { i -> net.concepts[i].let { if (l == Lang.YUE) it.yue else it.en } }?.takeIf { it.isNotBlank() } ?: c.wordOf(id, l) },
                 { id -> c.bank.find(id)?.category ?: "other" }, { id -> c.lex.lexemeFor(id, Lang.YUE)?.forms?.firstNotNullOfOrNull { it.jyutping } })
@@ -68,17 +70,18 @@ private fun regionName(r: String) = r.replaceFirstChar { it.uppercase() }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Panel { Body("Estimates from practice so far, not a diagnosis.", bold = true)
             Small("They describe patterns in the answers. Single words get raw results only; ranges are given for groups of words, and only with enough data.") }
-        MapKind.values().toList().chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { k -> Big(k.label, kind == k, Modifier.weight(1f)) { kind = k } } }
+        // Compact choice row (the four maps used to be big 2 x 2 boxes that pushed the map below the fold).
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            MapKind.values().forEach { k -> FilterChip(kind == k, { kind = k }, { Text(k.label, fontSize = 16.sp, fontWeight = if (kind == k) FontWeight.Bold else FontWeight.Normal) }) }
         }
         val r = rep
         if (r == null) { Body("Reading the practice log…"); return@Column }
-        if (kind == MapKind.MEANING || kind == MapKind.SWAPS) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Lang.values().forEach { l -> Big(langName(l), lang == l, Modifier.weight(1f)) { lang = l } }
-        }
-        if (kind == MapKind.MEANING || kind == MapKind.LANGS) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Big("Saying", task == MapTask.SAY, Modifier.weight(1f)) { task = MapTask.SAY }
-            Big("Understanding", task == MapTask.UNDERSTAND, Modifier.weight(1f)) { task = MapTask.UNDERSTAND }
+        if (kind != MapKind.PROFILE) androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (kind == MapKind.MEANING || kind == MapKind.SWAPS) Lang.values().forEach { l -> FilterChip(lang == l, { lang = l }, { Text(langName(l), fontSize = 16.sp) }) }
+            if (kind == MapKind.MEANING || kind == MapKind.LANGS) {
+                FilterChip(task == MapTask.SAY, { task = MapTask.SAY }, { Text("Saying", fontSize = 16.sp) })
+                FilterChip(task == MapTask.UNDERSTAND, { task = MapTask.UNDERSTAND }, { Text("Understanding", fontSize = 16.sp) })
+            }
         }
         when (kind) {
             MapKind.PROFILE -> {
@@ -152,7 +155,7 @@ private fun regionName(r: String) = r.replaceFirstChar { it.uppercase() }
         fun at(x: Double, y: Double) = Offset((x * s).toFloat(), (y * s).toFloat())
         var i = 0; while (i + 1 < bg.size) { drawCircle(Color.Gray.copy(alpha = 0.18f), 1.6f, Offset(bg[i] * s, bg[i + 1] * s)); i += 2 }
         for (d in m.dots) {
-            val o = at(d.x, d.y); val r = s * 0.012f
+            val o = at(d.x, d.y); val r = maxOf(s * 0.012f, 6.dp.toPx())
             when (d.kind) {
                 DotKind.RIGHT_LATELY -> drawCircle(Navy, r, o)
                 DotKind.MIXED -> { drawArc(Navy, 90f, 180f, true, Offset(o.x - r, o.y - r), Size(2 * r, 2 * r)); drawCircle(Navy, r, o, style = Stroke(2.5f)) }
@@ -161,7 +164,13 @@ private fun regionName(r: String) = r.replaceFirstChar { it.uppercase() }
             }
         }
         val paint = android.graphics.Paint().apply { textSize = 16.sp.toPx(); color = ink.toArgb(); isAntiAlias = true; typeface = android.graphics.Typeface.DEFAULT_BOLD; textAlign = android.graphics.Paint.Align.CENTER }
-        for (rg in m.regions) if (rg.x >= 0) drawContext.canvas.nativeCanvas.drawText(regionName(rg.region), (rg.x * s).toFloat(), (rg.y * s).toFloat() - s * 0.03f, paint)
+        // Region names: a label that would overlap one already drawn is skipped (it is still listed below the map).
+        val placed = ArrayList<android.graphics.RectF>()
+        for (rg in m.regions.sortedByDescending { it.words }) if (rg.x >= 0) {
+            val t = regionName(rg.region); val w = paint.measureText(t); val cx = (rg.x * s).toFloat(); val cy = (rg.y * s).toFloat() - s * 0.03f
+            val box = android.graphics.RectF(cx - w / 2 - 4f, cy - paint.textSize, cx + w / 2 + 4f, cy + 4f)
+            if (placed.none { android.graphics.RectF.intersects(it, box) }) { placed += box; drawContext.canvas.nativeCanvas.drawText(t, cx, cy, paint) }
+        }
     }
     Legend()
     Small("Words close together on the map mean similar things (from the word network's word vectors). Grey dots are words not tried yet.")
@@ -188,7 +197,7 @@ private fun regionName(r: String) = r.replaceFirstChar { it.uppercase() }
         val x0 = xs.min(); val x1 = xs.max(); val y0 = ys.min(); val y1 = ys.max()
         val ink = MaterialTheme.colorScheme.onSurface
         Canvas(Modifier.fillMaxWidth().aspectRatio(1.2f)) {
-            val pad = 60f
+            val pad = maxOf(60f, 48.dp.toPx())
             fun at(id: String): Offset { val (x, y) = g.pos.getValue(id)
                 return Offset(pad + ((x - x0) / max(1e-6, x1 - x0) * (size.width - 2 * pad)).toFloat(), pad + ((y - y0) / max(1e-6, y1 - y0) * (size.height - 2 * pad)).toFloat()) }
             for (s in shown) if (s.target in g.pos && s.response in g.pos) {
@@ -197,7 +206,10 @@ private fun regionName(r: String) = r.replaceFirstChar { it.uppercase() }
                 drawCircle(Navy, 9f, b, style = Stroke(3f))
             }
             val paint = android.graphics.Paint().apply { textSize = 16.sp.toPx(); color = ink.toArgb(); isAntiAlias = true; textAlign = android.graphics.Paint.Align.CENTER }
-            for (id in ids) { val o = at(id); drawCircle(Navy, 7f, o); drawContext.canvas.nativeCanvas.drawText(c.wordOf(id, lang), o.x, o.y - 8.dp.toPx(), paint) }
+            val placed = ArrayList<android.graphics.RectF>()
+            for (id in ids) { val o = at(id); drawCircle(Navy, 6.dp.toPx(), o)
+                val t = c.wordOf(id, lang); val w = paint.measureText(t); val box = android.graphics.RectF(o.x - w / 2 - 4f, o.y - 8.dp.toPx() - paint.textSize, o.x + w / 2 + 4f, o.y - 8.dp.toPx() + 4f)
+                if (placed.none { android.graphics.RectF.intersects(it, box) }) { placed += box; drawContext.canvas.nativeCanvas.drawText(t, o.x, o.y - 8.dp.toPx(), paint) } }
         }
         Small("Lines join a word to what was given instead (ring = the answer given). Solid: linked in the word network. Dashed: not linked in the word network (which is incomplete). Thicker: more often. A picture picked once out of 3 or 4 may be a guess.")
     }

@@ -12,12 +12,19 @@ class AnalyticsEnv(
     val probeIds: Set<String> = emptySet(),
     /** Words currently practisable, to count how many have never been tried. */
     val practiceIds: List<String> = emptyList(),
-)
+    /** Time zone offset in force at a given moment (daylight saving changes it); null: [tzOffsetMs] everywhere. */
+    val tzAt: ((Long) -> Long)? = null,
+) {
+    /** Offset to use for the timestamp [at]: per timestamp when [tzAt] is given, so a day or week never shifts by an hour across a clock change. */
+    fun tz(at: Long): Long = tzAt?.invoke(at) ?: tzOffsetMs
+}
 
 /** One naming attempt as the carer's corrections leave it (an override line replaces the classifier's label). */
 class Att(
     val session: String, val id: Int, val concept: String, val lang: Lang, val at: Long, val stage: String, val mode: String, val source: String,
     val cls: ErrorClass, val credit: Credit, val cues: Int, val latencyMs: Long, val overridden: Boolean,
+    /** Check-ins: the word-list version logged with the attempt ([CheckSets.version]); null in older logs and for practice. */
+    val set: String? = null,
 ) {
     val full get() = credit == Credit.FULL
     val isPractice get() = mode == "TRAIN" && stage != "ERRORLESS"
@@ -37,7 +44,7 @@ object AttemptLog {
                         field(l, "at")?.toLong() ?: 0L, field(l, "stage") ?: "", field(l, "mode") ?: "TRAIN", field(l, "source") ?: "",
                         runCatching { ErrorClass.valueOf(field(l, "class") ?: "") }.getOrDefault(ErrorClass.UNRESOLVED),
                         runCatching { Credit.valueOf(field(l, "credit") ?: "") }.getOrDefault(Credit.NONE),
-                        field(l, "cues")?.toIntOrNull() ?: 0, field(l, "latencyMs")?.toLongOrNull() ?: 0L, field(l, "carerOverrode") == "true")
+                        field(l, "cues")?.toIntOrNull() ?: 0, field(l, "latencyMs")?.toLongOrNull() ?: 0L, field(l, "carerOverrode") == "true", field(l, "set"))
                     index[a.session + "#" + a.id] = out.size; out += a
                 }
                 "override" -> {
@@ -45,7 +52,7 @@ object AttemptLog {
                     val i = index[key] ?: return@runCatching; val o = out[i]
                     out[i] = Att(o.session, o.id, o.concept, o.lang, o.at, o.stage, o.mode, o.source,
                         runCatching { ErrorClass.valueOf(field(l, "class") ?: "") }.getOrDefault(o.cls), runCatching { Credit.valueOf(field(l, "credit") ?: "") }.getOrDefault(o.credit),
-                        o.cues, o.latencyMs, true)
+                        o.cues, o.latencyMs, true, o.set)
                 }
             }
         }
@@ -82,8 +89,15 @@ class LangStat(val lang: Lang, val all: Rate, val recent: Rate, val meanCues: Do
 class CatStat(val category: String, val yue: Rate, val en: Rate) { val total get() = yue.n + en.n }
 class ErrorRow(val bucket: ErrorBucket, val count: Int, val share: Double, val earlyShare: Double?, val lateShare: Double?)
 class ErrorProfile(val lang: Lang, val attempts: Int, val errors: Int, val rows: List<ErrorRow>)
-/** One check-in session. [listNo] numbers the distinct word lists (1, 2, ...) within a mode and language; only check-ins on the same list are comparable. */
-class Check(val mode: String, val lang: Lang, val at: Long, val setKey: String, val listNo: Int, val n: Int, val full: Int, val near: Int)
+/**
+ * One check-in session. [listNo] numbers the distinct word lists (1, 2, ...) within a mode and language; only check-ins on the same list are
+ * compared, and then only on the words both used ([vs]): a list may change between versions ([set], [CheckSets]).
+ */
+class Check(val mode: String, val lang: Lang, val at: Long, val setKey: String, val listNo: Int, val n: Int, val full: Int, val near: Int,
+            val set: String? = null, val items: Set<String> = emptySet(), val named: Set<String> = emptySet()) {
+    /** This check-in against an earlier one on the same list, on the words both used. */
+    fun vs(earlier: Check): CheckSets.Shared = CheckSets.shared(earlier.items, earlier.named, items, named)
+}
 class Generalisation(val lang: Lang, val practised: List<Check>, val probe: List<Check>, val verdict: String)
 class Volume(val sessionsByWeek: Map<Long, Int>, val eventsByWeek: Map<Long, Int>, val daysByWeek: Map<Long, Int>, val perDay: Map<Long, Int>, val activeDays: Int, val currentStreak: Int, val longestStreak: Int, val lastDay: Long?,
     /** Time on task in ms, from start/end marks: each activity capped at 30 minutes, activities under 30 seconds ignored. */
@@ -127,7 +141,7 @@ object Analytics {
     private fun halves(xs: List<Att>) = xs.size.let { n -> xs.take(n / 2) to xs.drop(n / 2) }
     private fun rate(xs: List<Att>) = Rate(xs.count { it.full }, xs.size)
 
-    fun weekly(xs: List<Att>, env: AnalyticsEnv): List<WeekPoint> = xs.groupBy { Stats.week(it.at, env.tzOffsetMs) }.toSortedMap().map { (w, v) ->
+    fun weekly(xs: List<Att>, env: AnalyticsEnv): List<WeekPoint> = xs.groupBy { Stats.week(it.at, env.tz(it.at)) }.toSortedMap().map { (w, v) ->
         WeekPoint(w, v.size, v.count { it.full }, v.count { it.credit == Credit.NEAR }, v.map { it.cues.toDouble() }.average(),
             Stats.median(v.filter { it.full && it.latencyMs in 1..LATENCY_CAP }.map { it.latencyMs }), v.count { it.full && it.cues == 0 })
     }
@@ -155,21 +169,30 @@ object Analytics {
         ErrorProfile(l, xs.size, errs.size, errs.groupBy { ErrorBucket.of(it.cls)!! }.map { (k, v) -> ErrorRow(k, v.size, v.size.toDouble() / errs.size, share(a, k), share(b, k)) }.sortedByDescending { it.count })
     }
 
-    /** Check-in sessions of one mode and language, each tagged with which word list it used. */
+    /**
+     * Check-in sessions of one mode and language, each tagged with which word list it used. A check-in joins the list of an earlier one when
+     * both logged the same list ("BASELINE:1"), or (older logs without a version) when at least half their words are the same; otherwise it starts a new list.
+     */
     fun checks(atts: List<Att>, l: Lang, mode: String): List<Check> {
-        val sessions = atts.filter { it.isCheck && it.lang == l && it.mode == mode }.groupBy { it.session }.values
-            .map { v -> v.sortedBy { it.at }.let { Triple(it.first().at, v.map { x -> x.concept }.sorted().joinToString("|"), v) } }.sortedBy { it.first }
-        val numbers = LinkedHashMap<String, Int>()
-        return sessions.map { (at, key, v) -> Check(mode, l, at, key, numbers.getOrPut(key) { numbers.size + 1 }, v.size, v.count { it.full }, v.count { it.credit == Credit.NEAR }) }
+        val sessions = atts.filter { it.isCheck && it.lang == l && it.mode == mode }.groupBy { it.session }.values.map { v -> v.sortedBy { it.at } }.sortedBy { it.first().at }
+        val out = ArrayList<Check>(); var lists = 0
+        for (v in sessions) {
+            val items = v.map { it.concept }.toSet(); val set = v.firstNotNullOfOrNull { it.set }
+            val prev = out.lastOrNull { CheckSets.sameList(it.set, it.items, set, items) }
+            out += Check(mode, l, v.first().at, items.sorted().joinToString("|"), prev?.listNo ?: ++lists, v.size, v.count { it.full }, v.count { it.credit == Credit.NEAR },
+                set, items, v.filter { it.full }.map { it.concept }.toSet())
+        }
+        return out
     }
 
     /** Practised check-ins against probe check-ins, first to latest on the SAME word list only. Different lists are never compared. */
     fun generalisation(l: Lang, atts: List<Att>): Generalisation {
         val pr = checks(atts, l, "BASELINE"); val pb = checks(atts, l, "PROBE")
+        // first against latest on the same list, counting only the words both check-ins used
         fun moved(v: List<Check>): Int? {
-            val g = v.groupBy { it.setKey }.values.filter { it.size >= 2 }.maxWithOrNull(compareBy({ it.size }, { it.last().at })) ?: return null
-            val d = g.last().full - g.first().full; val need = Progress.changeNeeded(minOf(g.first().n, g.last().n))
-            return if (d >= need) 1 else if (d <= -need) -1 else 0
+            val g = v.groupBy { it.listNo }.values.filter { it.size >= 2 }.maxWithOrNull(compareBy({ it.size }, { it.last().at })) ?: return null
+            val sh = g.last().vs(g.first()); if (sh.n == 0) return null
+            return if (sh.diff >= sh.need) 1 else if (sh.diff <= -sh.need) -1 else 0
         }
         val a = moved(pr); val b = moved(pb)
         val verdict = when {
@@ -207,19 +230,19 @@ object Analytics {
             if (m["event"] == "start") starts += id
             else if (m["event"] == "end") { endIds += id; val d = m["durationMs"]?.toLongOrNull() ?: continue; if (d > MIN_ACTIVITY_MS) ends += Mark(id, m["module"] ?: "", at, minOf(d, MAX_ACTIVITY_MS)) }
         }
-        val perDay = (evs.map { Stats.day(it.at, env.tzOffsetMs) } + ends.map { Stats.day(it.at, env.tzOffsetMs) }).groupingBy { it }.eachCount()
+        val perDay = (evs.map { Stats.day(it.at, env.tz(it.at)) } + ends.map { Stats.day(it.at, env.tz(it.at)) }).groupingBy { it }.eachCount()
         val days = perDay.keys.sorted()
         var longest = 0; var run = 0; var prev = Long.MIN_VALUE
         for (d in days) { run = if (d == prev + 1) run + 1 else 1; longest = maxOf(longest, run); prev = d }
-        val today = Stats.day(env.nowMs, env.tzOffsetMs)
+        val today = Stats.day(env.nowMs, env.tz(env.nowMs))
         var cur = 0; var d = if (today in perDay) today else today - 1
         while (d in perDay) { cur++; d-- }
         return Volume(
-            evs.groupBy { Stats.week(it.at, env.tzOffsetMs) }.mapValues { (_, v) -> v.map { it.session }.distinct().size }.toSortedMap(),
-            evs.groupingBy { Stats.week(it.at, env.tzOffsetMs) }.eachCount().toSortedMap(),
+            evs.groupBy { Stats.week(it.at, env.tz(it.at)) }.mapValues { (_, v) -> v.map { it.session }.distinct().size }.toSortedMap(),
+            evs.groupingBy { Stats.week(it.at, env.tz(it.at)) }.eachCount().toSortedMap(),
             days.groupingBy { Stats.week(it * DAY_MS, 0) }.eachCount().toSortedMap(), perDay, days.size, cur, longest, days.lastOrNull(),
-            ends.groupBy { Stats.day(it.at, env.tzOffsetMs) }.mapValues { (_, v) -> v.sumOf { it.ms } },
-            ends.groupBy { Stats.week(it.at, env.tzOffsetMs) }.mapValues { (_, v) -> v.sumOf { it.ms } }.toSortedMap(),
+            ends.groupBy { Stats.day(it.at, env.tz(it.at)) }.mapValues { (_, v) -> v.sumOf { it.ms } },
+            ends.groupBy { Stats.week(it.at, env.tz(it.at)) }.mapValues { (_, v) -> v.sumOf { it.ms } }.toSortedMap(),
             ends.groupBy { it.module }.mapValues { (_, v) -> v.sumOf { it.ms } }, ends.size, (starts - endIds).size)
     }
 
@@ -227,7 +250,7 @@ object Analytics {
         val ev = GameLog.events(lines); val sums = GameLog.summary(lines).associateBy { it.game }
         return Game.values().map { g ->
             val q = ev.filter { it.game == g && it.type == "game" }.sortedBy { it.at }; val lv = ev.filter { it.game == g && it.type == "gamelevel" }.sortedBy { it.at }
-            val weeks = q.groupBy { Stats.week(it.at, env.tzOffsetMs) }.toSortedMap().map { (w, v) ->
+            val weeks = q.groupBy { Stats.week(it.at, env.tz(it.at)) }.toSortedMap().map { (w, v) ->
                 val sc = v.filter { it.left > 0 && it.right > 0 }
                 GameWeek(w, v.size, v.count { it.correct == true }, v.map { it.level.toDouble() }.average(), Stats.median(sc.map { it.leftMs }), Stats.median(sc.map { it.rightMs }))
             }
