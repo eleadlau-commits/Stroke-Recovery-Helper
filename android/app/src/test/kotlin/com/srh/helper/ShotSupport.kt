@@ -58,7 +58,7 @@ import java.io.File
 /**
  * Screenshot test support (docs/screenshots.md). Every screen is rendered on the JVM by Robolectric (native graphics) at a small phone,
  * 360 x 640 dp, at font scale 1.0 and 1.3, and saved as a PNG under build/outputs/roborazzi. Each shot also runs an automatic layout check
- * ([Layout]) whose findings go to build/outputs/roborazzi/layout-report.txt. Findings never fail the test (yet).
+ * ([Layout]) whose findings go to build/outputs/roborazzi/layout-report.txt. Findings never fail the test; the CI "Layout gate" step fails the build on OFF SCREEN or KEY BUTTON findings on patient (p*) screens.
  */
 data class V(val tag: String, val lang: Lang, val font: Float) {
     override fun toString() = tag

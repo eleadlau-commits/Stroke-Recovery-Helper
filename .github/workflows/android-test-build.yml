@@ -96,7 +96,7 @@ jobs:
             if [ "${{ steps.shots.outcome }}" != "success" ]; then echo ""; echo "> :warning: Screenshot tests did not all pass (the APK above is not affected)."; fi
             if [ -s "$DIR/test-failures.txt" ]; then echo ""; echo '```'; head -40 "$DIR/test-failures.txt"; echo '```'; fi
             if [ -s "$DIR/layout-report.txt" ]; then
-              echo ""; echo "### Layout check (not blocking)"; echo ""
+              echo ""; echo "### Layout check (patient OFF SCREEN and KEY BUTTON block the build; the rest are warnings)"; echo ""
               cut -f2 "$DIR/layout-report.txt" | sort | uniq -c | sort -rn
               echo ""; echo '```'; head -60 "$DIR/layout-report.txt"; echo '```'
             fi
@@ -122,3 +122,20 @@ jobs:
             gh release delete "$TAG" --cleanup-tag --yes
           fi
           gh release create "$TAG" screens.zip --prerelease --target "$BUILD_SHA" --title "$TITLE" --notes "$NOTES"
+      # Blocking layout gate (after the screenshots are published, so they can still be looked at): on patient screens (p*) a button or
+      # text past the 360x640 dp window (OFF SCREEN) or an action button not fully visible (KEY BUTTON) fails the build. Carer screens (c*)
+      # and the other kinds of finding stay warnings in the summary above.
+      - name: Layout gate (patient screens)
+        if: always()
+        run: |
+          REP=android/app/build/outputs/roborazzi/layout-report.txt
+          if [ ! -f "$REP" ]; then echo "No layout-report.txt (no findings or no screenshots)"; exit 0; fi
+          BAD=$(awk -F'\t' '$1 ~ /^p/ && ($2 == "OFF SCREEN" || $2 == "KEY BUTTON")' "$REP")
+          if [ -n "$BAD" ]; then
+            echo "$BAD"
+            N=$(echo "$BAD" | wc -l)
+            { echo ""; echo "### Layout gate: $N blocking finding(s) on patient screens"; echo ""; echo '```'; echo "$BAD" | head -60; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error title=Layout gate::$N OFF SCREEN / KEY BUTTON finding(s) on patient screens (see layout-report.txt in screens-pr-<n>)"
+            exit 1
+          fi
+          echo "Layout gate passed: no OFF SCREEN or KEY BUTTON findings on patient screens."
