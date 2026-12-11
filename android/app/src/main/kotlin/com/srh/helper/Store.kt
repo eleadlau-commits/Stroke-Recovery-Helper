@@ -16,7 +16,12 @@ class Store(private val ctx: Context) {
     val photoDir: File = (ctx.getExternalFilesDir("photos") ?: File(ctx.filesDir, "photos")).also { it.mkdirs() }
     val audioDir: File = (ctx.getExternalFilesDir("audio") ?: File(ctx.filesDir, "audio")).also { it.mkdirs() }
 
-    fun append(lines: List<String>) { if (lines.isNotEmpty()) logFile.appendText(lines.joinToString("\n", postfix = "\n")) }
+    /** Appends whole lines. If the last write was cut off (no newline at the end), a newline is added first so two records never merge. */
+    @Synchronized fun append(lines: List<String>) {
+        if (lines.isEmpty()) return
+        val needsNl = logFile.exists() && logFile.length() > 0 && java.io.RandomAccessFile(logFile, "r").use { f -> f.seek(f.length() - 1); f.read() != '\n'.code }
+        logFile.appendText((if (needsNl) "\n" else "") + lines.joinToString("\n", postfix = "\n"))
+    }
     fun readLog(): List<String> = if (logFile.exists()) logFile.readLines() else emptyList()
     fun logFile() = logFile
 
@@ -154,6 +159,7 @@ class Store(private val ctx: Context) {
             fun put(name: String, bytes: ByteArray, time: Long = -1L) { z.putNextEntry(java.util.zip.ZipEntry(name).also { if (time > 0) it.time = time }); z.write(bytes); z.closeEntry() }
             val entries = org.json.JSONObject().also { j -> syncSnapshot().forEach { (k, e) -> j.put(k, org.json.JSONArray().put(e.stamp).put(e.value ?: org.json.JSONObject.NULL)) } }
             put("settings.json", org.json.JSONObject().put("lang", lang.name).put("carer", carerPresent).put("minutes", minutes)
+                .put("prefs", prefsJson(prefs, BACKUP_KEYS)).put("online", prefsJson(ctx.getSharedPreferences("srh_online", Context.MODE_PRIVATE), ONLINE_BACKUP_KEYS))
                 .put("disabled", org.json.JSONArray(disabled.toList())).put("fav", org.json.JSONArray(favourites.toList())).put("offcats", org.json.JSONArray(disabledCats.toList()))
                 .put("custom", prefs.getString("custom", "") ?: "").put("entries", entries).toString().toByteArray())
             photoDir.listFiles()?.forEach { put("photos/${it.name}", it.readBytes(), it.lastModified()) }
@@ -168,11 +174,13 @@ class Store(private val ctx: Context) {
      * A file from an older version (no edit times) can only add items this phone lacks.
      */
     fun importZip(inp: InputStream): Int {
-        var n = 0
+        var n = 0; var entries = 0; var known = 0
         java.util.zip.ZipInputStream(inp).use { z ->
             while (true) {
                 val e = z.nextEntry ?: break
+                entries++
                 val name = e.name
+                if (name == "settings.json" || name.startsWith("photos/") || name.startsWith("audio/") || name == "attempts.jsonl") known++
                 if (name.contains("..")) continue
                 val bytes = z.readBytes()
                 fun newer(f: File) = !f.exists() || (e.time > 0 && e.time > f.lastModified())
@@ -184,14 +192,17 @@ class Store(private val ctx: Context) {
                                 fun arr(k: String) = j.optJSONArray(k)?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList()
                                 arr("disabled").forEach { r["d:$it"] = SyncEntry(0, "1") }; arr("fav").forEach { r["f:$it"] = SyncEntry(0, "1") }; arr("offcats").forEach { r["c:$it"] = SyncEntry(0, "1") }
                                 j.optString("custom").lines().filter { it.isNotBlank() }.forEach { r["w:" + it.substringBefore('|')] = SyncEntry(0, it) } }
-                        applySync(SyncMerge.merge(syncSnapshot(), remote)) }
+                        applySync(SyncMerge.merge(syncSnapshot(), remote))
+                        j.optJSONObject("prefs")?.let { applyPrefs(prefs, it, BACKUP_KEYS) }
+                        j.optJSONObject("online")?.let { applyPrefs(ctx.getSharedPreferences("srh_online", Context.MODE_PRIVATE), it, ONLINE_BACKUP_KEYS) } }
                     name.startsWith("photos/") -> { val f = File(photoDir, File(name).name); if (newer(f)) { f.writeBytes(bytes); if (e.time > 0) f.setLastModified(e.time); n++ } }
                     name.startsWith("audio/") -> { val f = File(audioDir, File(name).name); if (newer(f)) { f.writeBytes(bytes); if (e.time > 0) f.setLastModified(e.time); n++ } }
                     name == "attempts.jsonl" -> { val have = readLog().toHashSet(); val add = String(bytes).lines().filter { it.isNotBlank() && it !in have }; if (add.isNotEmpty()) append(add) }
                 }
             }
         }
-        synchronized(cache) { cache.clear() }
+        cache.evictAll(); thumbs.evictAll()
+        if (entries == 0 || known == 0) throw IllegalArgumentException("That file is not a backup from this app.")
         return n
     }
 
@@ -222,27 +233,34 @@ class Store(private val ctx: Context) {
         fun ids(k: String) = sets?.optJSONArray(k)?.let { arr -> (0 until arr.length()).map { arr.getString(it) } }
         val probes = (ids("probe_a") ?: emptyList()) + (ids("probe_b") ?: emptyList())
         Bank.default(custom, items, phrases, ext = true, probeIds = probes.ifEmpty { null }, baselineIds = ids("baseline"))
-    }.getOrElse { Bank.default(custom) }
+    }.also { bankFailed = false }.getOrElse { bankFailed = true; Bank.default(custom) }
+    /** True when the bundled word list could not be read and the small built-in fallback is in use (shown to the carer). */
+    @Volatile var bankFailed = false
+        private set
 
-    private val cache = object : LinkedHashMap<String, Bitmap?>(16, 0.75f, true) { override fun removeEldestEntry(e: MutableMap.MutableEntry<String, Bitmap?>?) = size > 24 }
+    /** Decoded pictures, limited by memory size (not by count): about 24 MB for full pictures, 6 MB for Library thumbnails. A missing picture is cached as [NONE]. */
+    private val cache = object : android.util.LruCache<String, Any>(24 * 1024 * 1024) { override fun sizeOf(key: String, value: Any) = (value as? Bitmap)?.byteCount ?: 64 }
+    private val thumbs = object : android.util.LruCache<String, Any>(6 * 1024 * 1024) { override fun sizeOf(key: String, value: Any) = (value as? Bitmap)?.byteCount ?: 64 }
+    private object NONE
+    private fun cached(c: android.util.LruCache<String, Any>, k: String, load: () -> Bitmap?): Bitmap? = c.get(k)?.let { it as? Bitmap } ?: if (c.get(k) === NONE) null else load().also { c.put(k, it ?: NONE) }
     private val assetImgs: Set<String> by lazy { runCatching { ctx.assets.list("img")?.map { it.removeSuffix(".jpg") }?.toSet() }.getOrNull() ?: emptySet() }
     private val assetAudio: Set<String> by lazy { runCatching { ctx.assets.list("audio")?.toSet() }.getOrNull() ?: emptySet() }
     fun tag(l: Lang) = if (l == Lang.YUE) "yue" else "en"
     fun assetAudioPath(id: String, l: Lang): String? = "audio/$id.${tag(l)}.m4a".takeIf { "$id.${tag(l)}.m4a" in assetAudio }
     /** The carer's own photo wins, then the bundled picture. */
-    fun photo(id: String): Bitmap? = synchronized(cache) {
-        if (cache.containsKey(id)) cache[id] else (photoFile(id).takeIf { it.exists() }?.let { f -> decodeScaled { f.inputStream() } }
-            ?: id.takeIf { it in assetImgs }?.let { decodeScaled { ctx.assets.open("img/$it.jpg") } }).also { cache[id] = it }
+    fun photo(id: String): Bitmap? = cached(cache, id) {
+        photoFile(id).takeIf { it.exists() }?.let { f -> decodeScaled { f.inputStream() } } ?: id.takeIf { it in assetImgs }?.let { decodeScaled { ctx.assets.open("img/$it.jpg") } }
+    }
+    /** A small picture for lists (about [px] pixels), decoded with a sample size. Call it off the main thread. */
+    fun thumb(id: String, px: Int = 160): Bitmap? = cached(thumbs, "$id@$px") {
+        photoFile(id).takeIf { it.exists() }?.let { f -> decodeScaled(px) { f.inputStream() } } ?: id.takeIf { it in assetImgs }?.let { decodeScaled(px) { ctx.assets.open("img/$it.jpg") } }
     }
     fun hasRealPicture(id: String) = photoFile(id).exists() || id in assetImgs
     /** The bundled picture only (for showing a second exemplar beside the carer's own photo). */
-    fun packPhoto(id: String): Bitmap? = synchronized(cache) {
-        val k = "pack:$id"
-        if (cache.containsKey(k)) cache[k] else id.takeIf { it in assetImgs }?.let { decodeScaled { ctx.assets.open("img/$it.jpg") } }.also { cache[k] = it }
-    }
+    fun packPhoto(id: String): Bitmap? = cached(cache, "pack:$id") { id.takeIf { it in assetImgs }?.let { decodeScaled { ctx.assets.open("img/$it.jpg") } } }
     /** Different pictures of the same thing (multiple exemplars): own photo, bundled picture, symbol. */
     fun exemplars(id: String): List<String> = listOfNotNull("own".takeIf { photoFile(id).exists() }, "pack".takeIf { id in assetImgs }, "symbol".takeIf { srh.core.TextBank.picture(id) != "❓" })
-    fun forgetPhoto(id: String) = synchronized(cache) { cache.remove(id) }
+    fun forgetPhoto(id: String) { cache.remove(id); thumbs.snapshot().keys.filter { it.startsWith("$id@") }.forEach { thumbs.remove(it) } }
 
     /** Save a picked photo scaled to ~1024 px with the camera rotation applied. */
     fun savePhoto(id: String, open: () -> InputStream?): Boolean {
@@ -256,11 +274,39 @@ class Store(private val ctx: Context) {
     }
 }
 
-/** Decode a photo no larger than ~1024 px on its longest side, so a 12 MP photo cannot exhaust memory. */
-fun decodeScaled(open: () -> InputStream?): Bitmap? {
+/** Decode a photo no larger than about [max] px (default 1024) on its longest side, so a 12 MP photo cannot exhaust memory. */
+fun decodeScaled(open: () -> InputStream?): Bitmap? = decodeScaled(1024, open)
+fun decodeScaled(max: Int, open: () -> InputStream?): Bitmap? {
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     open()?.use { BitmapFactory.decodeStream(it, null, bounds) }
     var sample = 1
-    while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 1024) sample *= 2
+    while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= max) sample *= 2
     return open()?.use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample }) }
+}
+
+/** Settings copied into a backup (and restored from one): profile, accessibility, lock and PIN, practice options, flagged voices. Never API keys. */
+private val BACKUP_KEYS = listOf("pname", "cname", "hand", "textscale", "tilescale", "hicontrast", "tapguard", "audioonly", "anchorbar", "nospeech", "matchmax", "driftOn",
+    "lockpatient", "pin", "readroute", "crosslang", "badvoice", "badnatural", "homefocus", "writtenstyle", "carerlang", "hintseen", "match_YUE", "match_EN")
+/** From the online settings file: approved generated sentences, interests and conversation level. The keys themselves stay out. */
+private val ONLINE_BACKUP_KEYS = listOf("approved", "interests", "talklevel")
+
+private fun prefsJson(p: android.content.SharedPreferences, keys: List<String>): org.json.JSONObject = org.json.JSONObject().also { j ->
+    val all = p.all
+    for (k in keys) { val v = all[k] ?: continue
+        j.put(k, when (v) {
+            is Boolean -> org.json.JSONArray().put("b").put(v); is Int -> org.json.JSONArray().put("i").put(v); is Long -> org.json.JSONArray().put("l").put(v)
+            is Float -> org.json.JSONArray().put("f").put(v.toDouble()); is String -> org.json.JSONArray().put("s").put(v)
+            is Set<*> -> org.json.JSONArray().put("set").put(org.json.JSONArray(v.map { it.toString() })); else -> continue })
+    }
+}
+
+private fun applyPrefs(p: android.content.SharedPreferences, j: org.json.JSONObject, keys: List<String>) {
+    val e = p.edit()
+    for (k in keys) { val a = j.optJSONArray(k) ?: continue
+        runCatching { when (a.getString(0)) {
+            "b" -> e.putBoolean(k, a.getBoolean(1)); "i" -> e.putInt(k, a.getInt(1)); "l" -> e.putLong(k, a.getLong(1)); "f" -> e.putFloat(k, a.getDouble(1).toFloat())
+            "s" -> e.putString(k, a.getString(1)); "set" -> e.putStringSet(k, a.getJSONArray(1).let { s -> (0 until s.length()).map { s.getString(it) }.toSet() })
+        } }
+    }
+    e.apply()
 }

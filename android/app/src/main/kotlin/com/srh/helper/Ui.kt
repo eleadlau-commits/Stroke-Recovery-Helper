@@ -66,9 +66,20 @@ val LocalAccess = compositionLocalOf { Access() }
         }
     }
 }
+/** Carer type: Material's 14 sp labels (buttons, chips, tabs) and 12 sp captions raised to 16 sp, so all carer text is at least 16 sp. */
+private val CarerType = Typography().let { t ->
+    fun at16(x: androidx.compose.ui.text.TextStyle) = x.copy(fontSize = 16.sp, lineHeight = 22.sp)
+    t.copy(labelLarge = at16(t.labelLarge), labelMedium = at16(t.labelMedium), labelSmall = at16(t.labelSmall), bodyMedium = at16(t.bodyMedium), bodySmall = at16(t.bodySmall),
+        titleSmall = at16(t.titleSmall), titleMedium = t.titleMedium.copy(fontSize = 17.sp), bodyLarge = t.bodyLarge.copy(fontSize = 17.sp))
+}
 @Composable fun CarerTheme(content: @Composable () -> Unit) = MaterialTheme(
     colorScheme = lightColorScheme(primary = Color(0xFF4A5A68), onPrimary = Color.White, background = CarerBg, surface = CarerBg, onBackground = CarerInk, onSurface = CarerInk, secondaryContainer = Color(0xFFD5DAE0),
-        surfaceContainerLowest = Color(0xFFF2F4F6), surfaceContainerLow = Color(0xFFE9ECEF), surfaceContainer = Color(0xFFDDE1E6), surfaceContainerHigh = Color(0xFFD5DAE0), surfaceContainerHighest = Color(0xFFCDD3DA), surfaceVariant = Color(0xFFDDE1E6), surfaceTint = Color.Transparent),
+        surfaceContainerLowest = Color(0xFFF2F4F6), surfaceContainerLow = Color(0xFFE9ECEF), surfaceContainer = Color(0xFFDDE1E6), surfaceContainerHigh = Color(0xFFD5DAE0), surfaceContainerHighest = Color(0xFFCDD3DA), surfaceVariant = Color(0xFFDDE1E6), surfaceTint = Color.Transparent,
+        // No Material lilac and no red: outlines grey, containers grey-blue, "error" a dark amber (an input problem is not a failure).
+        onSurfaceVariant = Color(0xFF46515C), outline = Color(0xFF6B7680), outlineVariant = Color(0xFFB9C1C9), primaryContainer = Color(0xFFD5DAE0), onPrimaryContainer = CarerInk,
+        secondary = Color(0xFF55616C), onSecondary = Color.White, onSecondaryContainer = CarerInk, tertiary = Color(0xFF55616C), tertiaryContainer = Color(0xFFDDE1E6), onTertiaryContainer = CarerInk,
+        inversePrimary = Color(0xFFB9C1C9), error = Color(0xFF8A5A00), onError = Color.White, errorContainer = Color(0xFFF3E6CC), onErrorContainer = Color(0xFF4A3000)),
+    typography = CarerType,
     content = content,
 )
 
@@ -171,7 +182,7 @@ enum class VoiceSource { OWN, NATURAL, PHONE, PLACEHOLDER, NONE }
     val bmp = remember(id, c.version, source) { when (source) { "symbol" -> null; "pack" -> c.store.packPhoto(id); else -> c.store.photo(id) } }
     Box(modifier.size(size).clip(RoundedCornerShape(26.dp)).background(Color.White).border(1.5.dp, Pal.Line, RoundedCornerShape(26.dp)), contentAlignment = Alignment.Center) {
         if (bmp != null) Image(bmp.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(size * 0.05f))
-        else Text(TextBank.picture(id).takeIf { it != "❓" } ?: fallback ?: "❓", fontSize = (size.value * 0.5f).sp, modifier = Modifier.semantics { contentDescription = id })
+        else Text(TextBank.picture(id).takeIf { it != "❓" } ?: fallback ?: "❓", fontSize = (size.value * 0.5f).sp, modifier = Modifier.semantics { contentDescription = c.bank.find(id)?.let { if (c.store.lang == Lang.YUE) it.yue else it.english } ?: c.wordOf(id, c.store.lang) })
     }
 }
 

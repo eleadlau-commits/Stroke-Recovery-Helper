@@ -448,7 +448,7 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
                     }
                 }
                 carer -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    heard?.let { h -> AdvisoryLine(c, p.conceptId, lang, h.transcript, h.classifier) }
+                    heard?.let { h -> AdvisoryLine(c, p.conceptId, lang, h.transcript, h.classifier, carer) }
                     HandRow(8.dp) {
                         BigButton(c.uiText("carer.right", lang), modifier = Modifier.weight(1f), compact = true) { answer { cheer(carerRate(Verdict.RIGHT)); save(); revealed = false; tick++ } }
                         BigButton(c.uiText("carer.close", lang), modifier = Modifier.weight(1f), soft = true, compact = true) { answer { cheer(carerRate(Verdict.CLOSE)); save(); revealed = false; tick++ } }
@@ -468,7 +468,7 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
                     }
                 }
                 else -> Column {
-                    heard?.let { h -> AdvisoryLine(c, p.conceptId, lang, h.transcript, h.classifier) }
+                    heard?.let { h -> AdvisoryLine(c, p.conceptId, lang, h.transcript, h.classifier, carer) }
                     // a close word gets the exact difference ("kitchen is where you find a wok"), from the feature set only
                     heard?.let { h -> Facets.explainSlip(p.conceptId, h.transcript, h.classifier?.matchedConceptId) ?: net?.explainSlip(p.conceptId, h.transcript) }?.let { Text(it.of(lang), fontSize = 20.sp, textAlign = TextAlign.Center, maxLines = 3) }
                     HandRow(8.dp) {
@@ -579,7 +579,7 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
             Spacer(Modifier.height(8.dp))
             note?.let { Text(it, fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) }
             if (micDenied) Text(c.uiText("mic.off", lang), fontSize = 16.sp, color = Pal.Mute, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp))
-            unsure?.let { h -> if (h.transcript.isNotEmpty()) AdvisoryLine(c, p.conceptId, lang, h.transcript, h.classifier) }
+            unsure?.let { h -> if (h.transcript.isNotEmpty()) AdvisoryLine(c, p.conceptId, lang, h.transcript, h.classifier, carer) }
             when (phase) {
                 "listening" -> Listening(c, lang, level) { speech.stop(); phase = "thinking" }
                 "thinking" -> Thinking(c, lang) { speech.cancel(); phase = "idle"; tick++ }

@@ -10,12 +10,20 @@
  {} words have no voice in some language: record your own.	 {} 個字在某種語言中沒有聲音：請自行錄音。
  · few attempts	 · 嘗試次數少
  · few data	 · 數據少
+"model" is the closest mix an approximate naming model (after Foygel and Dell 2000) can produce.	「模型」是一個近似的命名模型（參照 Foygel 和 Dell 2000）所能產生的最接近組合。
 1 Short	1 簡短
+1 secure word	1 個已掌握的字詞
+1. Download model	1. 下載模型
+1. Download the model (opens the browser, about 150 MB).\n2. Import it here: pick the .tar.bz2 you downloaded. After that, scoring on the phone works without the internet.	1. 下載模型（會開啟瀏覽器，約 150 MB）。\n2. 在這裏匯入：選擇你下載的 .tar.bz2 檔案。之後，手機上的評分不需互聯網也能運作。
+1. Sign in at portal.azure.com and create a Speech resource on the Free F0 tier. Region East Asia is closest for Cantonese.	1. 登入 portal.azure.com，以免費 F0 級別建立一個「語音」(Speech) 資源。廣東話最適合選「東亞」(East Asia) 區域。
 10 to 15 minutes together: sets where practice starts and how the home screen looks	一起做 10 至 15 分鐘：設定練習的起點和主頁的樣式
 12 weeks	12 星期
 2 Medium	2 中等
+2. Import downloaded file	2. 匯入已下載的檔案
+2. Open the resource, then Keys and Endpoint. Copy KEY 1 and the Location/Region (for example eastasia).	2. 打開該資源，再打開「金鑰與端點」(Keys and Endpoint)。複製 KEY 1 和位置／區域（例如 eastasia）。
 20 words, no hints: the honest measure of progress	20 個字，不給提示：最真實的進度指標
 3 Open	3 開放
+3. Paste them above, press Save key, then Test.	3. 貼到上面，按「儲存金鑰」，然後按「測試」。
 4 digits	4 位數字
 4 weeks	4 星期
 A bright bar on one edge of every activity, as a place to begin looking	每項活動的一邊顯示一條鮮明的直條，作為開始看的位置
@@ -25,7 +33,11 @@ A fall beyond chance on at least one list. A tired or unsettled day can do this;
 A little slower	稍慢
 A model fit needs at least {} answers with a type (has {}).	模型分析需要至少 {} 個有類型的答案（現有 {} 個）。
 About 10 to 15 minutes. Sit next to the patient with the phone between you. The patient sees pictures only; you see what to say and tap what happened. Each part stops early when it gets too hard, and you can skip any part.	約 10 至 15 分鐘。坐在病人旁邊，手機放在你們中間。病人只看到圖片；你看到要說的話，並按下發生了甚麼。每部分太難時會提早停止，你也可以跳過任何部分。
+About the free allowance	關於免費額度
 About the same as last time	與上次差不多
+About this app	關於本應用程式
+About voices and speed	關於聲音和語速
+About {} min left. You can leave this page; it carries on.	約剩 {} 分鐘。你可以離開本頁，下載會繼續。
 Above zero: the same words tend to be hard in both languages. Some of this is expected anyway, because common, easy words are easy in both.	高於零：同一些字在兩種語言中都較難。部分情況本屬預期，因為常用的易字在兩種語言中都容易。
 Accessibility (patient side)	輔助功能（病人畫面）
 Account	帳戶
@@ -33,18 +45,23 @@ Actions	操作
 Add a key first.	請先加入金鑰。
 Add a word	加入字詞
 Add a word or name (for example a family member). Add a photo and your voice afterwards in My words.	加入字詞或名字（例如家人）。之後可在「我的字詞」加入相片和你的聲音。
+Add a word or name (for example a family member). After saving, it opens in the Library, where you can add a photo and your voice.	加入字詞或名字（例如家人）。儲存後會在字庫中打開，你可以在那裏加入相片和你的錄音。
 Add a word, name or photo	加入字詞、名字或相片
 Add the Azure key and region above first.	請先在上方加入 Azure 金鑰和區域。
 Add the Azure key and region first (above).	請先加入 Azure 金鑰和區域（上方）。
 Add the key and region first.	請先加入金鑰和區域。
 Add up coins and notes (HKD or GBP, set by the carer).	把硬幣和紙幣加起來（港幣或英鎊，由照顧者設定）。
+Add word	加入字詞
+Add your Anthropic API key first.	請先加入你的 Anthropic API 金鑰。
 Add your Azure Speech key and region	加入你的 Azure Speech 金鑰和區域
 After questions	問題之後
 All	全部
+All library words are downloaded in these voices.	字庫所有字詞已用這些聲音下載。
 All words	所有字詞
 All {} library words and sentences are downloaded in these voices.	字庫中全部 {} 個字詞和句子已用這些聲音下載。
 Always build up	一律逐步加深
 Always start helped	一律先給協助
+An Anthropic key starts with sk-	Anthropic 金鑰以 sk- 開頭
 Answer everyday questions: yes or no first, then who, what, where, why, how and when (content pack questions).	回答日常問題：先是「是」或「不是」，然後是誰、甚麼、哪裏、為甚麼、怎樣和何時（內容包問題）。
 Answer questions	回答問題
 Answer types come from the word checker when the answer is typed, picked or heard; a carer tap alone has no type.	答案類型來自字詞檢查：答案以打字、選擇或語音給出時才有；只有照顧者按鍵則沒有類型。
@@ -52,6 +69,7 @@ Answer yes/no questions, from pictures to everyday facts.	回答「是／不是�
 Answers used: {}. Not used (no answer, description, unscored, other language): {}.	已採用的答案：{}。未採用（沒有作答、描述、未評分、另一語言）：{}。
 Anything not downloaded uses the phone's own voice, unless you switch on fetching during practice below.	未下載的會用手機本身的聲音，除非你在下面開啟練習時下載。
 App build {}	應用程式版本 {}
+App settings	應用程式設定
 Applied	已套用
 Apply these starting settings	套用這些起始設定
 Approved ({})	已批准（{}）
@@ -59,20 +77,30 @@ Asking Azure…	正在詢問 Azure…
 Assessment finished	評估完成
 Attention	專注力
 Audio only	只聽聲音
+Azure and Claude	Azure 和 Claude
+Azure and Claude (optional)	Azure 和 Claude（可選）
 Azure answered. This is how the voice sounds.	Azure 已回應。聲音聽起來是這樣的。
+Azure key saved on this phone, encrypted ({}). It is not included in backups.	Azure 金鑰已加密儲存在這部手機（{}）。備份不會包括金鑰。
 Azure speech checking	Azure 語音檢查
 Azure speech checking: Microsoft key (voice clips are sent)	Azure 語音檢查：Microsoft 金鑰（會傳送錄音片段）
+Azure: speech checking and natural voices	Azure：語音檢查和自然聲音
 BASELINE	基線
 Back	返回
+Backup	備份
 Backup and restore	備份和還原
 Backup failed: {}	備份失敗：{}
 Backup saved.	已儲存備份。
+Backup saves your own words, photos, recordings, settings (profile, accessibility, lock and PIN) and the practice log in one file. API keys are never included. This file is NOT encrypted: it holds names, photos and voice recordings, so keep it somewhere private. (Sync, below, is encrypted.) Restoring merges into what is already on this phone.	備份會把你自己的字詞、相片、錄音、設定（個人資料、無障礙、鎖定和密碼）及練習紀錄存成一個檔案。API 金鑰永遠不會包括在內。這個檔案沒有加密：裏面有名字、相片和錄音，請存放在私密的地方。（下面的同步會加密。）還原時會合併到手機現有的資料。
 Backup saves your own words, photos, recordings, settings and the practice log in one file. This file is NOT encrypted: it holds names, photos and voice recordings, so keep it somewhere private. (Sync, below, is encrypted.) Restoring merges into what is already on this phone.	備份會把你的字詞、相片、錄音、設定和練習紀錄存成一個檔案。這個檔案沒有加密：內有名字、相片和錄音，請存放在私人地方。（下面的同步功能有加密。）還原時會與手機上現有的資料合併。
+Backup, sync, practice log, speech recognition	備份、同步、練習紀錄、語音辨識
 Bar: region estimate (dot) with its 95% range (band); a dash where there is not enough data.	直條：區域估計（圓點）及其 95% 範圍（色帶）；數據不足時顯示短線。
+Before sending, the app filters out the names in the profile, your own words, phone numbers, e-mails and addresses. That is a filter, not a guarantee: whatever the person says or types in a conversation (a relative's name, for instance) is sent as it is. Photos and voice recordings are never sent to Claude. The offline results always stay the main record.	傳送前，應用程式會過濾個人資料中的名字、你自己的字詞、電話號碼、電郵和地址。這只是過濾，並非保證：病人在對話中說出或打出的內容（例如親人的名字）會照樣傳送。相片和錄音從不傳送給 Claude。離線結果始終是主要紀錄。
 Below zero: the two languages tend to be hard on different words.	低於零：兩種語言較難的字往往不同。
 Black on white, darker buttons	白底黑字，按鈕顏色較深
 Bold left-edge bar in Find them (left-side neglect)	「找出它們」左邊顯示粗直條（左側忽略）
+Both	兩者並列
 Both languages	兩種語言
+Both off: nothing is sent to Microsoft.	兩項都關閉：不會傳送任何資料給 Microsoft。
 Both rose beyond chance on repeated lists: gains are reaching words that were never practised.	兩者在重複字表上的上升都超出偶然：進步已延伸到從未練習的字。
 Both steps look weaker than typical, with no clear difference between them.	兩個步驟都比一般弱，兩者之間沒有明顯分別。
 Build a sentence	組成句子
@@ -97,13 +125,17 @@ Carer present in Say it	「說出來」時有照顧者在場
 Carer's name	照顧者姓名
 Carer's turn: you guess	輪到照顧者：你來猜
 Carer: 	照顧者： 
+Carer: hold here to see the word	照顧者：按住這裏查看字詞
 Carer: ideas expressed {}: 	照顧者：表達了的意思 {}： 
 Carer: understood as “{}”	照顧者：理解為「{}」
 Carer: wait 10 to 15 seconds, then tap Hint for the next question. Questions first, words only after.	照顧者：先等 10 至 15 秒，再按「提示」看下一個問題。先問問題，之後才給字。
 Categories under {} attempts in a language are not comparable.	某語言中嘗試少於 {} 次的類別不能比較。
 Category	類別
+Change PIN	更改密碼
 Change passphrase	更改通行句
 Charts	圖表
+Check speech with Azure	用 Azure 檢查語音
+Check the region above.	請檢查上面的區域。
 Check the wording is natural Cantonese.	請檢查用字是否自然的廣東話。
 Check-in	測試
 Check-in due	應做測試
@@ -117,24 +149,36 @@ Chinese	中文
 Choose photo	選擇相片
 Choose sync folder	選擇同步資料夾
 Choose what to say back in dim sum, shop, phone and clinic role-plays.	在點心、購物、電話和診所的角色扮演中，選擇回應的說話。
+Claude features	Claude 功能
+Claude features (Anthropic)	Claude 功能（Anthropic）
+Claude features stop until a key is added again.	在再次加入金鑰之前，Claude 功能會停止。
+Claude features use Claude, an AI model from Anthropic, over the internet, billed to your own Anthropic account. Nothing is sent until you switch a feature on and add your own API key. Each feature says what it sends, and every call is listed at the bottom of this page.	Claude 功能透過互聯網使用 Anthropic 的 AI 模型 Claude，費用計入你自己的 Anthropic 帳戶。在你開啟功能並加入自己的 API 金鑰之前，不會傳送任何資料。每項功能都會說明傳送甚麼，每次使用都會列在本頁底部。
 Claude features: Anthropic API key	Claude 功能：Anthropic API 金鑰
+Clear search	清除搜尋
 Clear this list	清除這個清單
 Close	接近
 Comes out in the other language: name it in both, this language second.	說成了另一種語言：用兩種語言說出，這種語言放後面。
 Compared with last time	與上次比較
 Complete a repeating pattern.	完成重複的規律。
+Connected.	已連接。
 Connected. Azure accepted the key and region.	已連線。Azure 接受了金鑰和區域。
 Connection test	連線測試
 Connection test (no practice data)	連線測試（不含練習資料）
 Conversation difficulty	對話難度
 Conversation practice so far (estimate)	至今的對話練習（估計）
+Copy KEY 1 from the resource's Keys and Endpoint page.	從該資源的「金鑰與端點」頁複製 KEY 1。
 Copy a word three times from the model, write it from memory, then say it. Joins writing to naming, and gives a pen-and-paper self-cue.	照範本抄寫一個字三次，再默寫，然後說出來。把書寫和命名連起來，並提供紙筆的自我提示。
 Copy and recall	抄寫和默寫
 Copy {} of 3	抄寫 {}／3
+Copying the model…	正在複製模型……
 Could not create the file in that folder	未能在該資料夾建立檔案
+Could not save the recording.	未能儲存錄音。
 Count money	數錢
+Counting the words to download…	正在計算要下載的字詞……
 Counting, adding and taking away, times tables and everyday number problems, generated without end.	點數、加減、乘數表和日常數學題，可無限生成。
 Create a key at console.anthropic.com (separate from a claude.ai chat subscription). Set a spending limit there.	在 console.anthropic.com 建立金鑰（與 claude.ai 聊天訂閱分開）。請在那裏設定消費上限。
+Create a key at console.anthropic.com (separate from a claude.ai subscription). Set a spending limit there.	在 console.anthropic.com 建立金鑰（與 claude.ai 訂閱分開）。請在那裏設定支出上限。
+Credits	鳴謝
 Credits and licences	鳴謝和授權
 Cues	提示
 Cues per attempt	每次嘗試的提示數
@@ -143,6 +187,7 @@ Daily-life sequencing	日常生活排序
 Dark area: where the two strengths probably are. Ring: a typical speaker. Left to right: word to sounds, weak to typical. Bottom to top: meaning to word, weak to typical. It describes the mix of errors; it is not a brain location.	深色範圍：兩種能力最可能的位置。圓環：一般說話者。由左至右：字到語音，由弱到一般。由下至上：意思到字，由弱到一般。這只描述錯誤的組合，並不代表腦部位置。
 Dashboard	總覽
 Data	資料
+Data and help	資料和說明
 Day and date	日子和日期
 Days	日數
 Days in total	總日數
@@ -151,6 +196,7 @@ Days practised: {}	練習日數：{}
 Days this week	本星期日數
 Delete	刪除
 Delete saved voices	刪除已儲存的聲音
+Delete saved voices?	刪除已儲存的聲音？
 Delete this word?	刪除這個字詞？
 Device	裝置
 Did it get across?	意思傳達到嗎？
@@ -158,13 +204,19 @@ Different word sets and amounts of practice can create a gap on their own; check
 Discard	捨棄
 Done	完成
 Done for this month. {} more will fit after the free allowance resets on the 1st.	本月已完成。免費額度在 1 號重設後可再下載 {} 個。
+Done. Speech scoring is ready.	完成。語音評分已準備好。
 Done. These voices now play without internet.	完成。這些聲音現在不用上網也能播放。
+Download on Wi-Fi only	只在 Wi-Fi 下載
 Download voices	下載聲音
+Download voices now	立即下載聲音
+Downloading voices: {} of {}	正在下載聲音：{}／{}
 Drafts: check each one	草稿：請逐一檢查
 Due	到期
 ERRORLESS	無錯學習
 Each sound is saved on this phone and plays without internet from then on. Your own recordings always come first. 	每個聲音會儲存在這部手機，之後不用上網也能播放。你自己的錄音一律優先。 
+Each square a day, last 12 weeks (whatever range is chosen); darker = more activity.	每格代表一天，顯示最近 12 星期（不論選了甚麼範圍）；顏色越深 = 活動越多。
 Each square a day, last 12 weeks; darker = more activity.	每格代表一日，最近 12 星期；顏色越深代表活動越多。
+Earlier week	上一星期
 Edit	修改
 Edit word	修改字詞
 Either / not sure	兩者皆可／不確定
@@ -179,6 +231,7 @@ Estimates from practice so far, not a diagnosis.	根據至今練習的估計，�
 Events	事件
 Every attempt (CSV)	每次嘗試（CSV）
 Everyday talk	日常對話
+Everything stays on this phone unless you switch on Azure or Claude features. Back up regularly in Settings > Data.	除非你開啟 Azure 或 Claude 功能，所有資料都只留在這部手機。請定期在「設定 > 資料」備份。
 Everything stays on this phone. Back up regularly in Settings.	所有資料都留在這部手機。請定期在「設定」備份。
 Experimental, not yet checked against published fits	實驗性質，尚未與已發表的模型核對
 Export	匯出
@@ -190,6 +243,7 @@ Features ✓	特徵 ✓
 Fetch missing voices during practice	練習時下載缺少的聲音
 Fewer named than last time (a bad day can do this)	說出的字比上次少（狀態不好的日子也會這樣）
 Files are made on this phone and shared only through the share sheet you choose. They contain names of words and dates, not audio or photos.	檔案在這部手機製作，只會透過你選擇的分享方式傳送。內容包括字詞名稱和日期，不含錄音或相片。
+Fill in the English and the Cantonese to save.	填寫英文和廣東話後才可儲存。
 Fill the missing letter (English) or character (Cantonese) of a pictured word.	填上圖中字詞缺少的字母（英文）或字（中文）。
 Find all of these:	找出所有這些：
 Find every one of a picture among others, across the whole screen (left and right balanced).	在其他圖片之中找出每一個相同的圖片，範圍遍及整個畫面（左右平衡）。
@@ -206,8 +260,11 @@ Folder: 	資料夾：
 Follow instructions	按指示做
 For someone who reads better than they name: they read the word aloud first (no voice), and can choose Read it when stuck	適合閱讀比命名好的人：先把字讀出來（不播聲音），卡住時可選「讀出來」
 For tremor or spasticity: a second tap within this time is ignored	適合手震或痙攣：在這段時間內的第二下會被忽略
+Forgot PIN?	忘記密碼？
+Forgot the PIN? On the PIN screen, tap Forgot PIN? and hold the button for 10 seconds. That removes the PIN and the lock; nothing else is deleted.	忘記密碼？在輸入密碼的畫面按「忘記密碼？」，然後按住按鈕 10 秒。這會移除密碼和鎖定；其他資料不會刪除。
 Free hours used this month: {} min of {} min allowed here (Azure's free tier is 300 min). At the limit the phone switches to the offline check by itself; nothing is billed by this app.	本月已用免費時數：{} 分鐘，此處上限 {} 分鐘（Azure 免費級別為 300 分鐘）。到達上限時，手機會自動改用離線檢查；本應用程式不會收費。
 Fresh practice sentences	新的練習句子
+Fresh sentences	新句子
 From activity start/end marks: each capped at 30 minutes, under 30 seconds ignored.	根據活動開始／結束標記：每項上限 30 分鐘，少於 30 秒不計。
 Full	完整
 Gallery	相簿
@@ -224,14 +281,22 @@ Given a time in numbers, pick the clock that shows it.	看數字時間，選出�
 Group	組別
 Hand over to the patient	交給病人
 Handedness (for placing controls)	慣用手（用於擺放按鈕）
+Has my photo	有我的相片
+Has my voice	有我的錄音
 Hear an action word and pick its picture.	聽一個動作詞，選出它的圖片。
 Hello. Let's practise some words together.	你好。我們一起練習一些字詞吧。
 Hide	隱藏
 Hide the experimental model strengths	隱藏實驗性的模型能力圖
 Hides written words in Match and Say it; the word is heard instead (reading difficulty or low vision)	在「配對」和「說出來」中隱藏文字，改為播放字詞（適合閱讀困難或視力弱）
 High contrast	高對比
+Hold here to see the word	按住這裏看字詞
+Hold the button below for 10 seconds. This removes the PIN and turns off Lock to Patient mode. Words, photos and the practice log are kept.	按住下面的按鈕 10 秒。這會移除密碼並關閉「鎖定病人模式」。字詞、相片和練習紀錄都會保留。
+Hold to reset	按住以重設
 Home	主頁
+How Cantonese is written on the patient's screens. Speech, sound and naming stay spoken Cantonese	病人畫面上中文的書寫方式。說話、聲音和命名仍然是廣東話口語
+How do I know a natural voice is playing?	怎樣知道正在播放自然聲音？
 How much is it altogether?	總共多少錢？
+How to get an Azure key	怎樣取得 Azure 金鑰
 How to use	使用方法
 I got it	我明白了
 I'm ready	我準備好了
@@ -242,6 +307,7 @@ It only decides where practice starts. It is not a diagnosis, and a tired day ca
 Its photo and recordings are deleted too.	它的相片和錄音也會一併刪除。
 Judged from cued and effortful practice only, with carer corrections applied. Few tries means a word stays “learning”.	只根據有提示和需要努力的練習判斷，並已套用照顧者的修正。嘗試次數少的字詞會保持「學習中」。
 Jyutping, e.g. maa5 lai6	粵拼，例如 maa5 lai6
+Keep editing	繼續編輯
 Key findings	主要發現
 Key measures	主要指標
 Key removed and Azure switched off.	已移除金鑰並關閉 Azure。
@@ -249,20 +315,27 @@ Key removed.	已移除金鑰。
 Key saved on this phone, encrypted ({}), region {} It is not included in backups.	金鑰已加密儲存在這部手機（{}），區域 {}。它不會包括在備份中。
 Key saved on this phone, encrypted ({}). It is not included in backups.	金鑰已加密儲存在這部手機（{}）。它不會包括在備份中。
 Key saved, switched off	已儲存金鑰，功能已關閉
+Key saved. Press Test to check it.	金鑰已儲存。請按「測試」檢查。
 Key saved. Press Test.	已儲存金鑰。請按「測試」。
 Language	語言
 Language beyond nouns	名詞以外的語言
+Language, written style, Say it options, session length, games	語言、書寫方式、「講出嚟」選項、練習時間、遊戲
 Languages: set the main language in Settings. Both languages are always available to the patient on the home screen.	語言：在「設定」選擇主要語言。病人在主頁上一直可以使用兩種語言。
 Large	大
 Last 5	最近 5 次
+Last 7 days	最近 7 天
 Last check-in	上次測試
 Last check-in was {} days ago: a repeat is due.	上次測試是 {} 日前：應該再做一次。
 Last check-in {} days ago	上次測試在 {} 日前
 Last check-in {} days ago.	上次測試在 {} 日前。
 Last one was {} days ago.	上一次是 {} 日前。
 Last week: {} days.	上星期：{} 日。
+Later week	下一星期
+Latest clips sent (time and length only)	最近傳送的片段（只顯示時間和長度）
 Latest clips sent (time and length only):	最近傳送的片段（只顯示時間和長度）：
 Learning	學習中
+Leave	離開
+Leave without saving?	不儲存就離開？
 Left	左
 Left and right sides are similar (last {} rounds)	左右兩邊相若（最近 {} 輪）
 Left edge	左邊
@@ -275,18 +348,27 @@ Level {}/{} · {} sessions · {}% · {}	第 {}/{} 級 · {} 節 · {}% · {}
 Levels go up only on answers given without hints. A spoken answer (Say it, Say why, Name more) is rated by you or the person and kept apart from right/wrong.	只有不用提示的答案才會升級。口頭答案（說出來、說原因、說出更多）由你或病人評分，與對錯分開計算。
 Library	字庫
 Library: add photos, record your own voice, add names, switch words or whole groups on or off, star priority words. Your recording is played before the phone's voice or the bundled one.	字庫：加入相片、錄下自己的聲音、加入名字、開關個別字詞或整組字詞、以星號標示優先字詞。你的錄音會先於手機聲音或內置聲音播放。
+Library: tap a word to add a photo, record your own voice, flag a voice or edit it. Use Group to show one category, starred priority words, your own words, switched-off words, or words with your photo or voice. Each word shows where its voice comes from (Your voice, Natural voice, Phone voice, Robot voice). Your recording is played first.	字庫：按一個字詞可加入相片、錄下自己的聲音、標記聲音或編輯。用「組別」選單可只顯示一個類別、加星的優先字詞、你自己的字詞、已關閉的字詞，或有你的相片或錄音的字詞。每個字詞都會顯示聲音來源（你的聲音、自然聲音、手機聲音、機械聲音）。你的錄音會優先播放。
 Limit	上限
 Lines join a word to what was given instead (ring = the answer given). Solid: linked in the word network. Dashed: not linked in the word network (which is incomplete). Thicker: more often. A picture picked once out of 3 or 4 may be a guess.	線條把字詞連到代替它說出的字（圓環 = 給出的答案）。實線：在字詞網絡中有連繫。虛線：在字詞網絡中沒有連繫（網絡並不完整）。越粗代表越常出現。在 3 或 4 張圖中只選過一次，可能只是猜測。
+Listening with the online recogniser (Azure) only: no speech model on the phone, so nothing is scored when offline	只用網上辨識（Azure）收聽：手機上沒有語音模型，離線時不會評分
+Listening with the online recogniser (Azure); the phone's own model is the fallback	用網上辨識（Azure）收聽；手機本身的模型作後備
+Listening with the speech model on the phone (works offline)	用手機上的語音模型收聽（可離線運作）
+Lock and PIN	鎖定和密碼
 Lock to Patient	鎖定在病人模式
 Lock to Patient mode	鎖定在病人模式
 Lock to Patient mode is on and there is no carer PIN, so the online settings and API key are closed. Set a 4-digit carer PIN in Settings > Device first.	已開啟「鎖定在病人模式」但沒有照顧者密碼，所以網上設定和 API 金鑰已關閉。請先在「設定 > 裝置」設定 4 位數字的照顧者密碼。
+Lock to Patient mode is on and there is no carer PIN, so the online settings and API keys are closed. Set a carer PIN in Settings > Lock and PIN first.	「鎖定病人模式」已開啟但沒有照顧者密碼，所以網上設定和 API 金鑰已關閉。請先在「設定 > 鎖定和密碼」設定照顧者密碼。
+Locked to patient mode	已鎖定病人模式
 Long	長
 Look at a scene and say what is happening. The carer (or the person) rates it; hints reveal who, what, where.	看一個場景，說出正在發生甚麼。由照顧者（或病人）評分；提示會顯示誰、甚麼、在哪裏。
 Look at a short shopping list, then pick out what was on it.	看一張短的購物清單，然後選出清單上的東西。
 Look at the picture	看圖片
+Lower-case letters and digits only, e.g. eastasia	只可用小楷英文字母和數字，例如 eastasia
 Main language	主要語言
 Make a Speech resource in the Azure portal on the Free F0 tier (region East Asia is closest for Cantonese), then copy KEY 1 and the region from its Keys and Endpoint page.	在 Azure 入口網站以免費 F0 級別建立 Speech 資源（廣東話最近的區域是 East Asia），然後在「金鑰和端點」頁面複製 KEY 1 和區域。
 Maps	地圖
+Mark as priority	標為優先
 Mean cues per attempt are lower in the later half of the range.	範圍後半段每次嘗試的平均提示數較少。
 Mean number of cues used. Falling means more independent.	平均使用的提示數。下降代表更獨立。
 Meaning and sound	意思和語音
@@ -301,10 +383,12 @@ Memory (people)	記憶（人物）
 Memory for a sequence	順序記憶
 Memory pairs	記憶配對
 Merged ({} photos/voices updated), file from 	已合併（{} 張相片／聲音已更新），檔案來自 
+Microsoft's own data terms apply to your Azure resource.	你的 Azure 資源受 Microsoft 本身的資料條款約束。
 Missing letter	缺少的字
 Mixed	混合
 Model: Haiku is fastest and cheapest, Sonnet is the best balance (recommended for conversation), Opus is the most capable.	模型：Haiku 最快最便宜，Sonnet 最平衡（建議用於對話），Opus 能力最強。
 Money in:	金錢：
+Monthly limit	每月上限
 More named than last time	說出的字比上次多
 More than a month since the last one: see what has changed	距離上次已超過一個月：看看有甚麼改變
 More than half of the attempts were self-rated, so accuracy here is likely to read high; carer-rated check-ins are the firmer measure.	超過一半的嘗試是自我評分，所以這裏的準確率可能偏高；照顧者評分的測試較為可靠。
@@ -313,22 +397,33 @@ Most pictures at once in Match	「配對」最多同時顯示的圖片數
 Most tries	最多嘗試
 Mostly right in both	兩種語言大多正確
 Mostly self-rated	大多是自我評分
+My words	我的字詞
 Name the people in the carer's own photos (add a person with a photo in the word library, category family or people).	說出照顧者相片中的人的名字（在字庫加入有相片的人，類別選家人或人物）。
 Name, photo, handedness, carer	名字、相片、慣用手、照顧者
+Named	說出
 Named in full without cues on the last three tries.	最近三次都能不用提示完整說出。
+Named: named in full of all tries. * under {} attempts: an impression, not a measure.	說出：在所有嘗試中完整說出的次數。* 少於 {} 次嘗試：只是初步印象，並非量度。
 Naming	命名
 Naming accuracy	命名準確率
 Naming is tested in (the other parts use the language of the carer's choice, Cantonese first):	命名測試使用的語言（其他部分使用照顧者選擇的語言，廣東話優先）：
 Natural Cantonese and English voices: add your Azure key first	自然的廣東話和英文聲音：請先加入你的 Azure 金鑰
+Natural voice	自然聲音
 Natural voices	自然聲音
 Natural voices: Microsoft Azure (text is sent, never voice)	自然聲音：Microsoft Azure（只傳送文字，從不傳送聲音）
+Natural voices: Settings > Natural voices. Paste the Azure key and region, press Test, then Download voices now. A word in the Library marked Natural voice plays the downloaded voice.	自然聲音：「設定 > 自然聲音」。貼上 Azure 金鑰和區域，按「測試」，然後按「立即下載聲音」。字庫中標示「自然聲音」的字詞會播放已下載的聲音。
+Natural voices: only the written word or sentence is sent, never a recording, and never the names in the profile or your own added words (record those yourself in the Library). Each sound is saved on this phone and plays without internet afterwards. Your own recordings always come first.	自然聲音：只會傳送寫出來的字詞或句子，從不傳送錄音，也不會傳送個人資料中的名字或你自己加入的字詞（請在字庫自行錄音）。每段聲音都會儲存在這部手機，之後不需互聯網也能播放。你自己的錄音永遠優先。
 Nearly	接近
 Needs most work	最需要練習
 Neither	兩者皆不是
+New PIN (4 digits)	新密碼（4 位數字）
 Next	下一個
 Next steps	下一步
 No	不是
+No PIN	沒有密碼
+No PIN. Anyone can open the carer area	沒有密碼。任何人都可打開照顧者區
 No PIN. Clear the box to switch it off.	沒有密碼。清空欄位即可關閉。
+No app on this phone can receive the file.	這部手機沒有應用程式可以接收這個檔案。
+No camera app was found on this phone.	這部手機找不到相機應用程式。
 No change beyond chance between repeated check-ins yet.	重複測試之間暫時未有超出偶然的變化。
 No check-in yet	仍未做測試
 No check-in yet. A check-in of practised words and probe words gives the firm baseline.	仍未做測試。用練習字和測試字各做一次測試，可建立可靠的基線。
@@ -336,6 +431,7 @@ No check-ins yet. Do a practised-word and a probe-word check-in to set the start
 No clean tries here yet.	這裏仍未有不用提示的嘗試。
 No clear difference between the languages.	兩種語言之間沒有明顯分別。
 No clear difference between the two steps yet.	兩個步驟之間暫時沒有明顯分別。
+No gallery app was found on this phone.	這部手機找不到相簿應用程式。
 No games played in this range.	這段期間沒有玩過遊戲。
 No internet connection.	沒有互聯網連線。
 No internet right now. Let's do another activity.	現在沒有網絡。我們做另一項活動吧。
@@ -346,6 +442,7 @@ No response	沒有反應
 No struggling words flagged. A word needs at least 3 tries before it is judged.	沒有標記困難字詞。每個字詞須嘗試至少 3 次才會判斷。
 No swaps recorded yet. Swaps come from wrong pictures picked and from typed or heard answers the word checker recognised.	仍未記錄到換字。換字來自選錯的圖片，以及字詞檢查認得的打字或語音答案。
 No sync file in that folder yet. Press Save to folder on the other phone first.	該資料夾仍未有同步檔案。請先在另一部手機按「儲存到資料夾」。
+No voice	沒有聲音
 No words practised in this range.	這段期間沒有練習過的字詞。
 No-speech mode in Say it	「說出來」的無聲模式
 None flagged.	沒有標記。
@@ -353,6 +450,7 @@ None yet.	仍未有。
 None yet. Do a check-in for a starting point.	仍未有。請做一次測試作為起點。
 Normal	正常
 Not enough for an estimate yet (needs {} words and {} clean tries)	資料仍不足以估計（需要 {} 個字詞和 {} 次不用提示的嘗試）
+Not locked	未鎖定
 Not now	暫時不要
 Not played yet	仍未玩過
 Not tried	未嘗試
@@ -360,9 +458,11 @@ Not valid Jyutping: use sounds with a tone number, e.g. gau2	粵拼無效：請�
 Not yet	仍未
 Not yet confirmed	仍未確認
 Not your PIN: a 4-digit PIN is too easy to guess. If you forget the passphrase the sync file cannot be opened; your phone still has everything.	不要用你的密碼：4 位數字密碼太容易猜中。如果忘記通行句，便無法打開同步檔案；你的手機仍保留所有資料。
+Note: {}	注意：{}
 Nothing has been practised yet. Once there is a week of practice this page will summarise it.	仍未有練習。有一星期的練習後，這頁會作出總結。
 Nothing has been sent from this phone.	這部手機未曾傳送任何資料。
 Nothing in this range yet. Analytics fills in as the patient practises and as check-ins are done.	這段期間仍未有資料。病人練習及做測試後，分析會逐漸填上。
+Nothing recorded yet.	仍未有任何紀錄。
 Now from memory	現在默寫
 Now say it	現在說出來
 Number, money, time	數字、金錢、時間
@@ -374,14 +474,25 @@ Off	關
 Off (nothing is sent)	關閉（不傳送任何資料）
 Off. The app works fully offline	關閉。應用程式可完全離線運作
 Off: built-in or phone voice	關閉：使用內置或手機聲音
+Off: character table missing	關閉：缺少字表
+Off: it may also use mobile data	關閉：也可能使用流動數據
+Off: needs the speech model (about 150 MB download, one time)	關閉：需要語音模型（下載約 150 MB，只需一次）
+Off: nothing is sent to Claude	關閉：不會傳送任何資料給 Claude
+Off: nothing is sent to Claude. Azure (above) is separate	關閉：不會傳送任何資料給 Claude。Azure（上面）是分開的
 Off: only downloaded voices are used during practice	關閉：練習時只使用已下載的聲音
+Off: this build has no speech library (see docs/speech.md)	關閉：這個版本沒有語音程式庫（見 docs/speech.md）
 Offers the word in the other language as one hint (for a stronger language). Logged as its own hint, so scores stay separate	把字詞的另一種語言作為一個提示（適合較強的語言）。會另外記錄為提示，分數分開計算
 Often no response: errorless hear-and-repeat first, then name.	經常沒有反應：先做無錯的聽和跟讀，然後才命名。
 On	開
+On: a word not downloaded yet is fetched when first played (the online mark shows)	開啟：未下載的字詞會在第一次播放時下載（會顯示上網標記）
 On: a word not downloaded yet is fetched when first played (the online mark shows); the phone voice speaks if it takes over 2 s	開啟：未下載的字詞在第一次播放時下載（會顯示上網標記）；如超過 2 秒，會改用手機聲音
+On: automatic downloads wait for Wi-Fi (about 5 KB a word)	開啟：自動下載會等待 Wi-Fi（每個字約 5 KB）
 On: conversation practice, second opinions, summaries	開啟：對話練習、第二意見、總結
 On: natural voices, saved on the phone	開啟：自然聲音，儲存在手機
+On: spoken answers are checked by Azure	開啟：口頭答案由 Azure 檢查
 On: spoken answers are checked by Azure, offline check as backup	開啟：口頭答案由 Azure 檢查，離線檢查作後備
+On: spoken answers are scored	開啟：口頭答案會自動評分
+On: the features switched on below send text to Claude	開啟：下面已開啟的功能會把文字傳送給 Claude
 On: voice clips are sent to Azure	開啟：錄音片段會傳送到 Azure
 On: words are sent as text to Azure to make the voice	開啟：字詞以文字形式傳送到 Azure 生成聲音
 On: you tap Right / Close / Not yet. Off: the patient rates themselves	開啟：你按「正確／接近／仍未」。關閉：病人自己評分
@@ -392,12 +503,15 @@ Online features	網上功能
 Online features use Claude, an AI model from Anthropic, over the internet. Nothing is sent until you switch a feature on below and add your own API key. Calls are billed to your own Anthropic account. Each feature says exactly what it sends, and every call is listed at the bottom of this page. Before sending, the app filters out the names in the profile, your own custom words, phone numbers, e-mails and addresses. That is a filter, not a guarantee: whatever the person says or types in a conversation (a relative's name, for instance) is sent as it is. Photos are never sent, and voice recordings are never sent to Claude. Voice clips go anywhere only if you switch on the separate Azure speech section below. The offline results always stay the main record.	網上功能透過互聯網使用 Anthropic 的 AI 模型 Claude。在你於下面開啟功能並加入自己的 API 金鑰之前，不會傳送任何資料。使用費用會計入你自己的 Anthropic 帳戶。每項功能都會清楚說明傳送甚麼，每次使用都會列在本頁底部。傳送前，應用程式會過濾個人資料中的名字、你自訂的字詞、電話號碼、電郵和地址。這只是過濾，並非保證：病人在對話中說出或打出的內容（例如親人的名字）會照樣傳送。相片從不傳送，錄音也從不傳送給 Claude。只有在你開啟下面獨立的 Azure 語音部分時，錄音片段才會傳出。離線結果始終是主要紀錄。
 Online second opinion (advisory): 	網上第二意見（僅供參考）： 
 Only the written word or sentence is sent to Microsoft, never any recording or voice, and never the names in the profile or your own added words (record those in your own voice in My words). 	只有文字（字詞或句子）會傳送到 Microsoft，從不傳送任何錄音或聲音，也從不傳送個人資料中的名字或你自行加入的字詞（這些請在「我的字詞」用自己的聲音錄音）。 
+Only {} words are switched on. Practice needs at least 10: switch more on.	只有 {} 個字詞已開啟。練習最少需要 10 個：請開啟更多。
 Open	打開
 Open the carer area?	打開照顧者區？
 Opens straight to the patient's home. Hold the lock to get back here	直接打開病人主頁。長按鎖頭可回到這裏
 Opens the patient's home	打開病人主頁
 Optional, and separate from the Claude features above. When on, each spoken answer in Say it and Read aloud is recorded as a short audio clip and sent to Microsoft Azure Speech to be turned into text, using your own Azure resource. The clip is not kept by this app, and no names or other details are attached, but the voice itself is what is sent, and it cannot be filtered. Microsoft's own data terms apply to your resource. The text then goes through the same offline check as before. With no connection, no key, or the month's free hours used up, the phone uses its own offline speech check (or the person rates their own answer).	可選，與上面的 Claude 功能分開。開啟後，「說出來」和「朗讀」中每個口頭答案都會錄成短片段，用你自己的 Azure 資源傳送到 Microsoft Azure Speech 轉為文字。本應用程式不會保留片段，也不會附上名字或其他資料，但傳送的就是聲音本身，無法過濾。你的資源受 Microsoft 本身的資料條款約束。文字之後會經過與之前相同的離線檢查。沒有連線、沒有金鑰或本月免費時數用完時，手機會使用自己的離線語音檢查（或由病人自己評分）。
 Optional. The app works fully without it.	可選。沒有它，應用程式也能完全運作。
+Optional. Uses your own Microsoft Azure Speech resource (free F0 tier).	可選。使用你自己的 Microsoft Azure 語音資源（免費 F0 級別）。
+Or import an unpacked folder	或匯入已解壓的資料夾
 Orientation	定向
 Other	其他
 Other language	另一種語言
@@ -405,13 +519,17 @@ Other-language hint in Say it	「說出來」的另一語言提示
 Overlap needs at least {} words tried in both languages (has {}).	比較重疊需要至少 {} 個在兩種語言都嘗試過的字詞（現有 {} 個）。
 Overview	概覽
 PIN is on	已設定密碼
+PIN is on: asked before the carer area opens	密碼已開啟：打開照顧者區前會要求輸入
+PIN: Settings > Lock and PIN. If the PIN is forgotten, tap Forgot PIN? on the PIN screen and hold the button for 10 seconds: the PIN and the lock are removed, nothing else.	密碼：「設定 > 鎖定和密碼」。如忘記密碼，在輸入密碼的畫面按「忘記密碼？」並按住按鈕 10 秒：只會移除密碼和鎖定，其他不變。
 PROBE	測試字
 Passphrase missing	未有通行句
 Paste Azure Speech key (KEY 1)	貼上 Azure Speech 金鑰（KEY 1）
 Paste key (starts with sk-ant-)	貼上金鑰（以 sk-ant- 開頭）
 Patient (self-rated)	病人（自我評分）
 Patient activities: Today (a short mixed session), Words (Match, Say it, Repeat, Phrases, Build), Games, People (Together, Photo chat) and the Talk board.	病人活動：今日（一節簡短混合練習）、字詞（配對、說出來、跟讀、短語、組句）、遊戲、人物（一起做、相片傾談）和說話板。
+Patient activities: Today (a short mixed session); Words (Match, Say it, Repeat and Phrases, then Read aloud and Build on the next page); Games; People (Together, Photo chat, and Conversation and Describe when Claude features are on); and Say something (the talk board).	病人活動：今日（簡短混合練習）；字詞（配對、講出嚟、跟我讀和日常用語，下一頁有朗讀和砌字）；遊戲；親友（一齊練、睇相傾偈，開啟 Claude 功能後還有傾偈練習和講圖）；以及我想講（溝通板）。
 Patient profile	病人資料
+Patient screen	病人畫面
 Patient view	病人畫面
 Patient's	病人的
 Patient's name	病人姓名
@@ -419,7 +537,11 @@ Patterns and puzzles	規律和謎題
 Patterns and reasoning	規律和推理
 Patterns and sequences	規律和次序
 Per-word status (CSV)	每個字詞的狀況（CSV）
+Phone voice	手機聲音
 Phonological components analysis: which starts the same, which rhymes, how many beats, and (Cantonese) which has the same tone. Choose at levels 1-2, some said aloud from 3.	語音成分分析：哪個開頭相同、哪個押韻、有多少拍，以及（廣東話）哪個聲調相同。第 1 至 2 級選擇答案，第 3 級起部分要讀出來。
+Photo saved.	相片已儲存。
+Photo · Voice	相片 · 聲音
+Photo, voice and edit	相片、聲音和編輯
 Pick a folder in Google Drive, OneDrive or on the phone. "Save to folder" writes one encrypted file there; on the other phone pick the same folder, enter the same passphrase and press "Restore from folder". No account with us and no server. Settings and your own words are merged item by item (the most recently edited version of each wins, nothing is wiped); photos and voices are replaced only by newer ones; practice logs from both phones are merged without duplicates.	在 Google Drive、OneDrive 或手機上選一個資料夾。「儲存到資料夾」會在那裏寫入一個加密檔案；在另一部手機選同一個資料夾，輸入相同的通行句，然後按「從資料夾還原」。不需要在我們這裏開帳戶，也沒有伺服器。設定和你自己的字詞會逐項合併（每項以最近修改的版本為準，不會刪除任何資料）；相片和聲音只會被較新的取代；兩部手機的練習紀錄會合併而不會重複。
 Pick every member of a group among non-members, then name more members out loud.	在非成員中選出一個組別的所有成員，然後再說出更多成員。
 Pick the 3 that go best with the middle picture, then say why; reasons are shown on request.	選出與中間圖片最相配的 3 張，然後說出原因；按要求可顯示原因。
@@ -430,21 +552,32 @@ Picture (emoji, until you add a photo)	圖片（在加入相片前使用表情�
 Picture and word are shown. They answer Yes or No.	會顯示圖片和字詞。病人回答「是」或「不是」。
 Picture matching: {} of {} right	圖片配對：{}／{} 正確
 Pictures: OpenMoji (CC BY-SA 4.0, openmoji.org). Some pictures may be ARASAAC pictograms (CC BY-NC-SA, non-commercial use only, by Gobierno de Aragón / Sergio Palao). Jyutping: ToJyutping, pycantonese, HKCanCor (CC BY 4.0). English sounds: CMU Pronouncing Dictionary. Placeholder voices: eSpeak NG (GPL). Natural voices (optional): Microsoft Azure neural text-to-speech, made with your own Azure resource and saved on this phone. Full list: content/LICENSES.tsv in the project.	圖片：OpenMoji（CC BY-SA 4.0，openmoji.org）。部分圖片可能是 ARASAAC 象形圖（CC BY-NC-SA，只限非商業用途，作者 Gobierno de Aragón / Sergio Palao）。粵拼：ToJyutping、pycantonese、HKCanCor（CC BY 4.0）。英文讀音：CMU Pronouncing Dictionary。暫用聲音：eSpeak NG（GPL）。自然聲音（可選）：Microsoft Azure 神經網絡文字轉語音，用你自己的 Azure 資源生成並儲存在這部手機。完整清單：項目中的 content/LICENSES.tsv。
+Placement	程度評估
 Placement assessment	程度評估
 Plain-language summary of this week	本星期的淺白總結
+Play	播放
 Point along the row and ask: what comes next? The person taps the picture that fits.	沿着一行指着問：下一個是甚麼？病人按選合適的圖片。
 Practice	練習
 Practice accuracy is a guide, not progress: the same words come round and the app favours weak ones. Check-ins on repeated word lists are the real measure.	練習準確率只作參考，不代表進度：同樣的字詞會重複出現，而應用程式會偏重較弱的字詞。以重複字表做的測試才是真正的指標。
 Practice accuracy is higher in Cantonese than English so far (the word mix differs).	至今廣東話的練習準確率高於英文（字詞組合不同）。
 Practice accuracy is higher in English than Cantonese so far (the word mix differs).	至今英文的練習準確率高於廣東話（字詞組合不同）。
 Practice calendar	練習日曆
-Practice with {}	用 {} 練習
+Practice with the patient	與病人一起練習
+Practice with {}	與{}一起練習
+Practise	練習
 Practise the whole "{}" group	練習整組「{}」
+Practise this group	練習這一組
+Practised 1 day this week	本星期練習了 1 天
 Practised words	練習字
 Practised words ({})	練習字（{}）
 Practised words rose but probe words fell. Repeat the probe check-in before reading much into it.	練習字上升但測試字下降。在作太多解讀前，請再做一次測試字測試。
 Practised words rose; untrained probe words have not clearly changed (or have not been repeated yet). Gains may be specific to the practised words, which is common early on.	練習字上升；未經訓練的測試字沒有明顯變化（或仍未重複測試）。進步可能只限於練習過的字，這在初期很常見。
+Practised {} days this week	本星期練習了 {} 天
+Press Test Cantonese or Test English below: that is the natural voice. In the Library each word shows where its voice comes from: Your voice, Natural voice, Phone voice or Robot voice. Words not downloaded yet use the phone's voice until they are.	按下面的「測試廣東話」或「測試英文」：那就是自然聲音。字庫中每個字詞都會顯示聲音來源：你的聲音、自然聲音、手機聲音或機械聲音。未下載的字詞在下載前會用手機聲音。
 Previous word is sticking: space it away from similar words.	上一個字揮之不去：把它和相似的字分隔開。
+Priority (starred)	優先（已加星）
+Priority word, tap to remove the star	優先字詞，按一下移除星號
+Probe word (◇): used only in check-ins, never practised.	測試字（◇）：只用於測試，從不練習。
 Probe words (never practised)	測試字（從不練習）
 Probe words rose without a clear change in practised words. Unusual; check the check-ins were done in similar conditions.	測試字上升，但練習字沒有明顯變化。這並不常見；請檢查兩次測試是否在相似情況下進行。
 Probe words were practised	測試字曾被練習
@@ -464,6 +597,12 @@ Reading and conversation	閱讀和對話
 Reading route in Say it	「說出來」的閱讀途徑
 Reading the practice log…	正在讀取練習紀錄…
 Reading words	閱讀字詞
+Ready to save.	可以儲存。
+Record	錄音
+Record again	重新錄音
+Record them in the Library, or turn on natural voices	在字庫自行錄音，或開啟自然聲音
+Recording saved.	錄音已儲存。
+Region saved. Press Test.	區域已儲存。請按「測試」。
 Region, e.g. eastasia	區域，例如 eastasia
 Regions side by side	各區域並列
 Regions, lowest estimate first	各區域，由最低估計開始
@@ -471,20 +610,29 @@ Related words are coming out: try link and category games that separate it from 
 Remember the list	記住清單
 Remember them	記住它們
 Remove	移除
+Remove PIN	移除密碼
 Remove key	移除金鑰
 Remove photo	移除相片
+Remove the Anthropic key?	移除 Anthropic 金鑰？
+Remove the Azure key?	移除 Azure 金鑰？
+Remove the PIN?	移除密碼？
+Remove this photo?	移除這張相片？
 Repeat the placement assessment	重做程度評估
 Repeating words	跟讀字詞
+Replace your recording?	取代你的錄音？
 Replaces the robotic built-in voice with natural Hong Kong Cantonese and British English voices from your own Azure Speech resource (the same key as above). 	用你自己的 Azure Speech 資源（與上面相同的金鑰），以自然的香港廣東話和英式英文聲音取代內置的機械聲音。 
 Report (PDF)	報告（PDF）
+Reset the PIN	重設密碼
 Restore failed: {}	還原失敗：{}
 Restore from backup	從備份還原
 Restore from folder	從資料夾還原
 Restored ({} files).	已還原（{} 個檔案）。
+Restored: {} photos and recordings, settings and the practice log merged.	已還原：已合併 {} 張相片和錄音、設定及練習紀錄。
 Restoring…	正在還原…
 Right	正確
 Right edge	右邊
 Right side is slower than the left (last {} rounds). Can also reflect which hand is used	右邊比左邊慢（最近 {} 輪）。這也可能反映使用哪隻手
+Robot voice	機械聲音
 Robot voice flagged ✓	已標記機械聲音 ✓
 Run a check-in	做一次測試
 Same words hard in both languages: log odds {} (95% range {} to {}). 	同一些字在兩種語言中都難：對數勝算 {}（95% 範圍 {} 至 {}）。 
@@ -494,9 +642,11 @@ Save backup	儲存備份
 Save failed: {}	儲存失敗：{}
 Save key	儲存金鑰
 Save passphrase	儲存通行句
+Save region	儲存區域
 Save to folder	儲存到資料夾
 Save word	儲存字詞
 Saved (encrypted) to the folder at 	已（加密）儲存到資料夾： 
+Saved voices: {} MB.	已儲存的聲音：{} MB。
 Saved. Press Test, then switch it on.	已儲存。請按「測試」，然後開啟。
 Saving…	正在儲存…
 Say it out loud	大聲說出來
@@ -506,6 +656,7 @@ Say the word. The person finds the picture among all the others and taps it.	說
 Say what is happening	說出正在發生甚麼
 Say why	說原因
 Saying	說話
+Search	搜尋
 Secure	已掌握
 Secure but unseen for 3+ weeks	已掌握，但 3 星期以上未見過
 See progress and analytics	查看進度和分析
@@ -518,6 +669,8 @@ Sends only the level, the interests you type and a few practised words. Nothing 
 Sentences	句子
 Session length	每節練習時間
 Sessions	節數
+Set PIN	設定密碼
+Set a carer PIN	設定照顧者密碼
 Set a carer PIN first (the API key lives here)	請先設定照顧者密碼（API 金鑰存放在這裏）
 Set a carer PIN first (the Azure key lives here)	請先設定照顧者密碼（Azure 金鑰存放在這裏）
 Set starting levels and the home layout; repeat monthly	設定起始程度和主頁樣式；每月重做
@@ -550,7 +703,14 @@ Sound slips: use the first-sound cue and say-it-after-me before naming.	語音�
 Sounds of the word	字詞的語音
 Speaking speed	說話速度
 Speech check	語音檢查
+Speech checking and new natural voices stop. Voices already saved on the phone keep playing.	語音檢查和新的自然聲音會停止。已儲存在手機的聲音仍會播放。
+Speech checking this month	本月語音檢查
+Speech checking: each spoken answer in Say it and Read aloud is recorded as a short clip and sent to your Azure resource to be turned into text. The clip is not kept by this app and no names are attached, but the voice itself is sent and cannot be filtered. With no connection, no key or the month's minutes used up, the phone's own offline check is used.	語音檢查：在「講出嚟」和「朗讀」中，每個口頭答案都會錄成短片段，傳送到你的 Azure 資源轉為文字。本應用程式不會保留片段，也不會附上名字，但傳送的就是聲音本身，無法過濾。沒有網絡、沒有金鑰或本月分鐘已用完時，會改用手機本身的離線檢查。
 Speech recognition	語音辨識
+Speed is applied on the phone, so changing it needs no new download. Changing the voice does (the old sounds stay until you delete them). If a single word sounds wrong (a wrong tone is possible on characters with two readings, such as 行 or 長), flag its natural voice in the Library and the phone voice is used for it.	語速在手機上調整，所以更改語速不需重新下載。更改聲音則需要（舊的聲音會保留，直至你刪除）。如某個字詞聽起來不對（有兩個讀音的字，例如「行」或「長」，可能會讀錯聲調），請在字庫標記它的自然聲音，該字詞就會改用手機聲音。
+Spoken answers are checked by Azure, and words play in natural voices once downloaded.	口頭答案由 Azure 檢查；字詞下載後會用自然聲音播放。
+Spoken answers are checked by Azure. Words play in the phone's own voice.	口頭答案由 Azure 檢查。字詞用手機本身的聲音播放。
+Spoken answers in Say it, and Read aloud, are now scored on the phone. Only the answers it is sure about are marked automatically; the rest the person rates.	「講出嚟」和「朗讀」的口頭答案現在由手機評分。只有確定的答案會自動評分，其餘由病人自己評。
 Start	開始
 Start a check-in	開始測試
 Start here	從這裏開始
@@ -558,6 +718,7 @@ Start-here bar (neglect support)	「從這裏開始」直條（忽略支援）
 Status	狀況
 Still background	靜止背景
 Stop	停止
+Stop at (Azure's free tier is 300 minutes a month):	上限（Azure 免費級別每月 300 分鐘）：
 Stop check-in	停止測試
 Stop download	停止下載
 Stop for now	暫時停止
@@ -576,8 +737,11 @@ Suggested next	建議下一步
 Support	支援
 Switch games on or off, see game levels	開關遊戲、查看遊戲級數
 Switch off any game that is not suitable. Levels adapt by themselves and are remembered per game. These are practice tasks; do not expect them to improve daily-life ability unless they resemble what the person needs to do.	關閉任何不合適的遊戲。級數會自動調整，並按遊戲分別記住。這些是練習活動；除非與病人需要做的事相似，否則不要期望它們能改善日常生活能力。
+Switch on "{}" first.	請先開啟「{}」。
+Switch on Claude features first.	請先開啟 Claude 功能。
 Switch on Online features and "Fresh sentences and questions", add a key and connect to the internet.	開啟「網上功能」和「新的句子和問題」，加入金鑰並連接互聯網。
 Switch on natural voices to download.	請開啟自然聲音以下載。
+Switched off	已關閉
 Sync between two phones	兩部手機同步
 Sync passphrase (at least {} characters)	同步通行句（至少 {} 個字元）
 Sync passphrase is set on this phone. Use the same one on the other phone.	這部手機已設定同步通行句。在另一部手機請使用相同的通行句。
@@ -585,6 +749,7 @@ TRAIN	練習
 Tables	表格
 Take photo	拍照
 Tap a week for its numbers.	按一個星期查看數字。
+Tap a week, or use the arrows, for its numbers.	按一個星期，或用箭咀，查看該星期的數字。
 Tap them in the same order ({} of {})	按相同次序按下它們（{}／{}）
 Tap what is TRUE for this thing. It is then used in Tell me about it, Which words fit, Which word and the naming hints. Pick the group first: the other lists follow it.	按下這件東西「正確」的特徵。之後會用於「說說它」、「哪些字合適」、「哪個字」和命名提示。請先選組別：其他清單會跟隨它。
 Target: {}	目標：{}
@@ -594,20 +759,39 @@ Tell me what is happening	說說正在發生甚麼
 Test	測試
 Test Cantonese	測試廣東話
 Test English	測試英文
+Test it (Speech check)	測試（語音檢查）
 Test voice	測試聲音
 Testing…	正在測試…
+Text and button size, contrast, start-here bar, tremor, audio only	文字和按鈕大小、對比度、起點提示條、手震、只用聲音
 Text size	文字大小
 That file is not encrypted (it was saved by an older version). Press Save to folder on the other phone again, then restore.	那個檔案沒有加密（由舊版本儲存）。請在另一部手機再按一次「儲存到資料夾」，然後還原。
+That folder cannot be kept for later use. Choose a folder on the phone, or another app's folder.	無法保留這個資料夾以供日後使用。請選擇手機上的資料夾，或其他應用程式的資料夾。
 That isn't working right now. Let's try another activity.	現在暫時用不到。我們試試另一項活動吧。
 That isn't working right now. Tap Next to carry on.	現在暫時用不到。按「下一個」繼續。
+That looks too short for an Azure key (usually 32 or more characters).	這作為 Azure 金鑰似乎太短（通常有 32 個或以上字元）。
+The built-in word list could not be read, so a small fallback list is in use. Reinstall the app or tell the developer.	無法讀取內置字表，現正使用一個細小的後備字表。請重新安裝應用程式或通知開發者。
+The carer area will open without a PIN.	照顧者區將不需密碼就能打開。
 The check-ins so far used different word lists, so they are not comparable. Repeat the same list (for example Words 1–20) to see a like-for-like change.	至今的測試用了不同的字表，所以不能比較。請重複同一份字表（例如字詞 1–20），以作同等比較。
+The file could not be made: {}	無法製作檔案：{}
+The microphone could not start.	咪高峰無法啟動。
+The microphone is not allowed for this app.	這個應用程式未獲准使用咪高峰。
 The model does not describe this mix well.	模型未能很好地描述這個組合。
+The natural voices saved on this phone are deleted. They can be downloaded again, which uses the free allowance again.	儲存在這部手機的自然聲音會被刪除。之後可以再下載，但會再次用到免費額度。
+The new recording replaces the old one when you tap Stop.	按「停止」時，新錄音會取代舊錄音。
+The patient's first language for practice	病人練習用的第一語言
+The phone is offline.	手機現在離線。
+The phone is on Wi-Fi now.	手機現正使用 Wi-Fi。
+The phone is on mobile data now.	手機現正使用流動數據。
+The photo could not be saved. Try another picture.	無法儲存相片。請試另一張相片。
+The picture goes back to the built-in one.	圖片會變回內置的圖片。
 The range includes zero: no clear pattern yet.	範圍包括零：暫時未有明確模式。
+The two PINs are different.	兩次輸入的密碼不同。
 The word is spoken; the person points to or taps the picture.	播放字詞；病人指出或按下圖片。
 The written word is shown. Ask them to read it aloud. Tap what you heard.	顯示文字。請病人讀出來。按下你聽到的結果。
 They cannot do this one	病人無法做這一項
 They describe patterns in the answers. Single words get raw results only; ranges are given for groups of words, and only with enough data.	這些描述答案中的模式。單個字詞只有原始結果；只有一組字詞且數據足夠時才會給出範圍。
 This is a personal, non-commercial prototype. If it is ever sold, the non-commercial pictures must be replaced.	這是個人、非商業用途的原型。如果將來出售，必須更換非商業授權的圖片。
+This month's limit of {} calls has been reached.	已達到本月 {} 次的上限。
 This only sets where to start. It is not a diagnosis, and a tired day can lower every score.	這只設定起點。這不是診斷，疲倦的日子會令所有分數下降。
 This screen and the carer menus	這個畫面和照顧者選單
 Time	時間
@@ -618,6 +802,7 @@ Today's day, month, season and date, then calendar questions (yesterday, next Fr
 Together only (PACE): take turns to get a hidden picture across by any means (say, gesture, draw, write, point); the other guesses. Rates whether the message got across, not the word.	只限一起做（PACE）：輪流用任何方法傳達一張隱藏的圖片（說、手勢、畫、寫、指），另一人猜。評估的是意思有沒有傳達到，而不是字詞。
 Tone slips: listen and repeat with the tone, then name.	聲調偏差：命名前先聽和跟讀聲調。
 Too few attempts in one language to compare.	某種語言的嘗試太少，無法比較。
+Too short, nothing was changed. Hold on a moment longer before tapping Stop.	太短，沒有更改任何內容。請稍等一會才按「停止」。
 Touch 	按 
 Touch the one that is {}	按下{}的那個
 Touch things in the order you are told: one, two or three steps.	按指示的次序按下東西：一、二或三個步驟。
@@ -625,10 +810,12 @@ Tries	嘗試
 Turn cards over and find the matching pairs.	翻開卡片，找出相配的一對。
 Turning the word into sounds looks weaker than finding the word from its meaning.	把字詞轉成語音，看來比由意思找出字詞弱。
 Two languages	兩種語言
+Type it again	再輸入一次
 Type, or ask someone to type for you	打字，或請人代你打字
 Under {} errors: shifts between earlier and later are not meaningful yet.	錯誤少於 {} 個：較早和較後的轉變暫時沒有意義。
 Understanding	理解
 Understanding words	理解字詞
+Unpacking the model, about half a minute…	正在解壓模型，約需半分鐘……
 Unrelated or invented	無關或自創
 Unrelated word	無關的字詞
 Use	使用
@@ -638,6 +825,7 @@ Use natural voices	使用自然聲音
 Use online features	使用網上功能
 Used in the last 30 days: {} of {} (the Test button counts). Online features stop at the limit	最近 30 天已用：{}／{}（「測試」按鈕也計算在內）。到達上限時網上功能會停止
 Verb webs (VNeST style): who does it, to what, with what, where, then the action word.	動詞網絡（VNeST 方式）：誰做、對甚麼、用甚麼、在哪裏，然後說出動作詞。
+Version {} (build {}) · {}	版本 {}（建置 {}）· {}
 Visual scanning	視覺掃描
 WORTH A LOOK	值得留意
 Wait before the Hint button is shown more strongly: {}s	提示按鈕加強顯示前的等候時間：{} 秒
@@ -652,7 +840,12 @@ Week of {}: 	{} 那星期：
 Week of {}: no practice	{} 那星期：沒有練習
 Week of {}: not played	{} 那星期：沒有玩
 Week of {}: {} of {} = {}% (95% {}–{})	{} 那星期：{}／{} = {}%（95% {}–{}）
+Week of {}: {} of {} = {}% (95% {}–{}) · few attempts	{} 那星期：{}／{} = {}%（95% {}–{}）· 嘗試次數少
 Week of {}: {} of {} right = {}%, mean level {}	{} 那星期：{}／{} 正確 = {}%，平均級數 {}
+Week of {}: {} {}	{} 那星期：{} {}
+Week of {}: {} {} cues ({} attempts)	{} 那星期：{} {} 個提示（{} 次嘗試）
+Week of {}: {} {} cues ({} attempts) · {} {} cues ({} attempts)	{} 那星期：{} {} 個提示（{} 次嘗試）· {} {} 個提示（{} 次嘗試）
+Week of {}: {} {} · {} {}	{} 那星期：{} {} · {} {}
 Weekly naming summary (CSV)	每週命名總結（CSV）
 Weekly narrative	每週敘述
 Well done to both of you.	你們兩位都做得很好。
@@ -662,15 +855,25 @@ What fits	哪個合適
 What fits in the gap?	空位應填甚麼？
 What goes with it	和甚麼一起
 What goes with it?	它和甚麼一起？
+What goes with it? / 同乜嘢一齊	跟甚麼一起？
+What group is it in? / 邊一類	屬於哪一類？
+What is it like? / 樣子	它是怎樣的？
+What is it used for? / 用途	有甚麼用途？
 What is it used with or for?	它和甚麼一起用，或用來做甚麼？
 What is part of it?	它有甚麼部分？
+What is sent to Claude?	會傳送甚麼給 Claude？
+What is sent to Microsoft?	會傳送甚麼給 Microsoft？
 What is this worth?	這個值多少錢？
+What parts does it have? / 部分	有甚麼部分？
 What the not-fully-correct answers were, as classified and corrected. Descriptive, not a diagnosis.	未完全正確的答案是甚麼，經分類和修正。只作描述，並非診斷。
 What time is it?	現在幾點？
 What was on the list?	清單上有甚麼？
 What was sent (latest first)	已傳送的內容（最新的排先）
+What was sent to Claude (latest first)	傳送給 Claude 的內容（最新的在前）
 What would you say back?	你會怎樣回應？
 What would you say back? Say it.	你會怎樣回應？請說出來。
+What you typed for this word is not saved.	你為這個字詞輸入的內容未儲存。
+Where is it found? / 喺邊度	在哪裏找到？
 Where is it?	它在哪裏？
 Where would you find it?	你會在哪裏找到它？
 Which clock	哪個時鐘
@@ -688,6 +891,7 @@ Who is this	這是誰
 Who is this?	這是誰？
 Who is using it: the start screen asks Patient, Together or Carer. Lock to Patient mode in Settings skips it. Hold the Carer lock on the patient home to come back here.	誰在使用：開始畫面會問病人、一起或照顧者。在「設定」開啟「鎖定在病人模式」可跳過。在病人主頁長按照顧者鎖頭可回到這裏。
 Who rated the answers	誰評分答案
+With the lock on and no PIN, one long press opens the carer area, and the online settings stay closed. Set a PIN to protect them.	鎖定已開啟但沒有密碼時，長按一下就能打開照顧者區，而網上設定會保持關閉。請設定密碼以保護它們。
 Within the selected range. Percentages come with counts; sparklines are weekly, last 12 weeks.	在選定範圍內。百分比附有次數；走勢小圖以星期計，最近 12 星期。
 Word	字詞
 Word library	字庫
@@ -699,12 +903,14 @@ Word-meaning activities in Cantonese: allow wording not yet checked by a native 
 Words	字詞
 Words and meaning	字詞和意思
 Words close together on the map mean similar things (from the word network's word vectors). Grey dots are words not tried yet.	地圖上距離近的字詞意思相近（根據字詞網絡的詞向量）。灰點是仍未嘗試的字詞。
+Words play in natural voices once downloaded. Speech is checked on the phone.	字詞下載後會用自然聲音播放。語音在手機上檢查。
 Words to focus on	需要專注的字詞
 Words to focus on: 	需要專注的字詞： 
 Words to practise more	需要多練習的字詞
 Words to revisit	需要再練習的字詞
 Words {}–{}	字詞 {}–{}
 Words, photos, voices, settings and log in one file	字詞、相片、聲音、設定和紀錄存成一個檔案
+Words, photos, voices, settings and log in one file; sync between two phones	字詞、相片、聲音、設定和紀錄存成一個檔案；兩部手機之間同步
 Worth a recheck.	值得再檢查。
 Write summary	撰寫總結
 Write words with a finger: trace, copy, then write from memory. Traditional Chinese (stroke by stroke) and English letters.	用手指寫字：描寫、抄寫，然後默寫。繁體中文（逐筆）和英文字母。
@@ -712,7 +918,11 @@ Writing	書寫
 Writing in:	書寫語言：
 Writing words	書寫字詞
 Writing…	正在撰寫…
+Written Cantonese (口語)	口語（廣東話字）
+Written Chinese (書面語)	書面語
+Written Chinese style	中文書寫方式
 Written words are hidden in Match and Say it; words are heard instead.	「配對」和「說出來」會隱藏文字，改為播放字詞。
+Wrong PIN. Try again.	密碼錯誤。請再試。
 Wrong passphrase for this file. Nothing was changed.	這個檔案的通行句錯誤。沒有作任何更改。
 Yes	是
 Yes / No answers	「是／不是」答案
@@ -721,6 +931,7 @@ Yes or no	是或不是
 You can change every one of these in Settings.	這些全部都可以在「設定」更改。
 Your turn	輪到你
 Your turn: keep it hidden	輪到你：不要讓人看到
+Your voice	你的聲音
 about the same as last week ({}/{})	與上星期差不多（{}/{}）
 close in meaning	意思相近
 higher than last week ({}/{}); practice accuracy, word mix changes	高於上星期（{}/{}）；這是練習準確率，字詞組合會改變
@@ -749,6 +960,7 @@ right answers	正確答案
 same meaning	意思相同
 say how many to find.	說出要找多少個。
 show the answer and say it together (counts as helped).	顯示答案並一起說出來（算作有協助）。
+stopped early	提早停止
 take away some wrong choices.	拿走一些錯誤選項。
 take the phone and keep the picture hidden. Get it across using more than speech (gesture, draw, write), so they see other ways work.	拿着手機，不要讓人看到圖片。用說話以外的方法（手勢、畫、寫）傳達，讓對方看到其他方法也行得通。
 the patient	病人
@@ -759,6 +971,7 @@ who is using it	誰在使用
 {} (last week {} of {}): about the same (within normal week-to-week variation).	{}（上星期 {}／{}）：差不多（在正常的每週波動之內）。
 {} (last week {} of {}): higher than last week (practice accuracy; the word mix changes, so this is not progress by itself).	{}（上星期 {}／{}）：高於上星期（練習準確率；字詞組合會改變，所以這本身並不代表進步）。
 {} (last week {} of {}): lower than last week (practice accuracy; the word mix changes). A tired week can do this; look at cues and check-ins before worrying.	{}（上星期 {}／{}）：低於上星期（練習準確率；字詞組合會改變）。疲倦的一星期也會這樣；擔心之前請先看提示數和測試。
+{} (off)	{}（關閉）
 {} ({}, {} of last {})	{}（{}，最近 {} 次中 {} 次）
 {} No {} practice last week to compare.	{} 上星期沒有{}練習可比較。
 {} activities	{} 項活動
@@ -767,14 +980,24 @@ who is using it	誰在使用
 {} between words linked in the word network; {} within the same region.	{} 個在字詞網絡中有連繫；{} 個在同一區域內。
 {} check-ins	{} 次測試
 {} days this week	本星期 {} 日
+{} min	{} 分鐘
 {} minutes	{} 分鐘
+{} more fit after the free allowance resets on the 1st.	另有 {} 個會在下月 1 日免費額度重設後下載。
 {} naming: {} of {} named in full	{}命名：{}／{} 完整說出
+{} not answered by Azure.	{} 個 Azure 沒有回應。
 {} of 7	{}／7
 {} of {}	{}／{}
+{} of {} calls used in the last 30 days (Test counts). Claude features stop at the limit.	最近 30 天已用 {}／{} 次（「測試」也計算在內）。到達上限時 Claude 功能會停止。
+{} of {} characters used this month on this phone.	這部手機本月已用 {}／{} 個字元。
+{} of {} minutes used. At the limit the phone's offline check takes over; nothing is billed by this app.	已用 {}／{} 分鐘。到達上限時會改用手機的離線檢查；本應用程式不會收費。
+{} of {} words	{}／{} 個字詞
 {} of {} · 95% CI {}–{}%	{}／{} · 95% 置信區間 {}–{}%
+{} secure words	{} 個已掌握的字詞
 {} shown of {}. Probe words (◇) are only used in check-ins.	顯示 {}／{} 個。測試字（◇）只用於測試。
 {} tone differences that are a normal merger (2/5, 4/6) were left out.	已略去 {} 個屬正常合併的聲調差異（2/5、4/6）。
 {} words and sentences to download now	現在下載 {} 個字詞和句子
+{} words and sentences to download: about {} MB, {} min.	要下載 {} 個字詞和句子：約 {} MB，{} 分鐘。
+{} words use the robot voice	{} 個字詞使用機械聲音
 {} · named in full	{} · 完整說出
 {} · {} · {} of last {} · {} tries	{} · {} · 最近 {} 次中 {} 次 · {} 次嘗試
 {} · {} · {} of {}	{} · {} · {}／{}
@@ -800,12 +1023,4 @@ who is using it	誰在使用
 ＋ Add word	＋ 加入字詞
 🔊 Play the word	🔊 播放字詞
 🔊 Say the word again	🔊 再說一次字詞
-Written Chinese style	中文書寫方式
-How Cantonese is written on the patient's screens. Speech, sound and naming stay spoken Cantonese	病人畫面上中文的書寫方式。說話、聲音和命名仍然是廣東話口語
-Written Chinese (書面語)	書面語
-Written Cantonese (口語)	口語（廣東話字）
-Both	兩者並列
-English	英文
-Hold here to see the word	按住這裏看字詞
-On: spoken answers are scored	開啟：口頭答案會自動評分
-Off: needs the speech model (about 150 MB download, one time)	關閉：需要語音模型（下載約 150 MB，只需一次）
+No browser found. Open this address on the phone: {}	找不到瀏覽器。請在手機上打開這個網址：{}

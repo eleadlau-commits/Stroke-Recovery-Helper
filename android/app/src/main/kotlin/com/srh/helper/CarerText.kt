@@ -35,6 +35,11 @@ object CarerText {
     /** [s] in the carer language. Reading [lang] here is what makes a composable redraw when the language changes. */
     fun tr(s: String): String = if (lang == Lang.YUE) zh(s) else s
 
+    private val months = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+    private val dateRe = Regex("\\b(\\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\b")
+    /** "3 Dec" (dates from the analytics and the date formats) becomes 12月3日. */
+    private fun dates(s: String): String = if (!dateRe.containsMatchIn(s)) s else dateRe.replace(s) { m -> "${months.indexOf(m.groupValues[2]) + 1}月${m.groupValues[1]}日" }
+
     private fun zh(s: String): String {
         if (s.isBlank()) return s
         exact[s]?.let { return it }
@@ -42,11 +47,12 @@ object CarerText {
         var out = s
         for ((re, zh) in templates) {
             val m = re.matchEntire(s) ?: continue
-            val parts = m.groupValues.drop(1).map { exact[it] ?: exact[it.trim()] ?: it }
+            val parts = m.groupValues.drop(1).map { exact[it] ?: exact[it.trim()] ?: dates(it) }
             var i = 0
             out = Regex("\\{\\}").replace(zh) { parts.getOrElse(i++) { "" } }
             break
         }
+        out = dates(out)
         if (cache.size > 5000) cache.clear()
         cache[s] = out
         return out
