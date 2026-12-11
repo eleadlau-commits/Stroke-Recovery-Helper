@@ -67,7 +67,7 @@ object Lesion {
         val say = trials.filter { it.lang == lang && it.task == MapTask.SAY && it.unaided }
         val counts = IntArray(6); var unknownSound = 0; var notUsed = 0; var mergers = 0
         for (t in say) {
-            if (t.errorClass == "TONE_ERROR" && lang == Lang.YUE && onlyMerger(targetJp(t.concept), t.responseJp)) { mergers++; notUsed++; continue }
+            if (t.errorClass == "TONE_ERROR" && lang == Lang.YUE && onlyMerger(targetJp(t.concept), t.responseJp)) { mergers++; continue }   // reported on its own line, not in used or not used
             val c = if (t.correct && t.errorClass == null) 0 else category(t.errorClass, t.realWord)
             when (c) { null -> notUsed++; -1 -> unknownSound++; else -> counts[c]++ }
         }

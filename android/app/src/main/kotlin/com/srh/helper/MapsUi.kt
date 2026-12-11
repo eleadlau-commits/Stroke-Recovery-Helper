@@ -245,6 +245,7 @@ private fun regionName(r: String) = r.replaceFirstChar { it.uppercase() }
     Canvas(modifier.height(16.dp)) {
         drawRect(track, size = size)
         drawRect(color.copy(alpha = 0.6f), Offset(size.width * e.second.toFloat(), 0f), Size(size.width * (e.third - e.second).toFloat(), size.height))
+        drawRect(color, Offset(size.width * e.second.toFloat(), 0f), Size(size.width * (e.third - e.second).toFloat(), size.height), style = Stroke(1.5.dp.toPx()))   // solid outline keeps 3:1 contrast
         drawCircle(color, size.height / 2.2f, Offset(size.width * e.first.toFloat(), size.height / 2))
     }
 }
