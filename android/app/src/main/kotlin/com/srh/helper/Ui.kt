@@ -385,7 +385,7 @@ private fun breaksBetweenWords(r: androidx.compose.ui.text.TextLayoutResult, s: 
  * language, no bundled voice) it shows a quiet "no voice" state instead of a button that silently does nothing.
  */
 /** [reading]: a reading task (Read aloud, the reading route, writing): under 書面語 the written form is read as written (Ctx.say). */
-@Composable fun ListenButton(c: Ctx, id: String, lang: Lang, modifier: Modifier = Modifier, compact: Boolean = false, label: String? = null, play: (() -> Unit)? = null, reading: Boolean = false) {
+@Composable fun ListenButton(c: Ctx, id: String, lang: Lang, modifier: Modifier = Modifier, compact: Boolean = false, label: String? = null, reading: Boolean = false, play: (() -> Unit)? = null) {
     val src = c.voiceSource(id, lang, reading)
     if (src == VoiceSource.NONE && play == null) NoVoice(c, lang, modifier)
     else SpeakButton(c, lang, label ?: c.uiText("listen", lang), modifier, compact) { if (play != null) play() else c.say(id, lang, reading) }
