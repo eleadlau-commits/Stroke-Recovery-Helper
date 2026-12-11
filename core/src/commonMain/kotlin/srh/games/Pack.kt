@@ -62,34 +62,49 @@ class PackContent(
     /** A link question from the network: half picture-only, half text (any word with a Cantonese reading we trust). Null if there is no network. */
     fun networkLink(level: Int, rng: Random): PickQ? = network?.question(level, rng, cells, pictureOnly = rng.nextBoolean())
 
-    /** Reply-choice exchanges from the role-play scripts: what the other person says, the reply that fits, and a reply from the same script that does not fit here. */
-    fun exchanges(maxLevel: Int): List<Content.Exchange> = scripts.filter { it.level <= maxLevel }.flatMap { s ->
-        val replies = s.turns.filter { it.speaker == "patient" }
-        s.turns.zipWithNext().filter { (a, b) -> a.speaker == "other" && b.speaker == "patient" }.mapNotNull { (a, b) ->
-            val near = replies.filter { it != b }.minByOrNull { kotlin.math.abs(it.n - b.n) } ?: return@mapNotNull null
-            Content.Exchange("🗣️", a.text, b.text, near.text)
+    /**
+     * Reply-choice exchanges from the role-play scripts: what the other person says, the reply that fits, and (as [Content.Exchange.near])
+     * a reply from a different script. A reply from the same script is never used as a wrong choice: in the audit about one in four also fitted.
+     */
+    fun exchanges(maxLevel: Int): List<Content.Exchange> {
+        val use = scripts.filter { it.level <= maxLevel }
+        return use.withIndex().flatMap { (i, s) ->
+            val elsewhere = (1 until use.size).asSequence().map { use[(i + it) % use.size] }.flatMap { o -> o.turns.filter { it.speaker == "patient" }.asSequence() }
+            s.turns.zipWithNext().filter { (a, b) -> a.speaker == "other" && b.speaker == "patient" }.mapNotNull { (a, b) ->
+                val near = elsewhere.firstOrNull { it.text.en != b.text.en && it.text.yue != b.text.yue } ?: return@mapNotNull null
+                Content.Exchange("🗣️", a.text, b.text, near.text, group = s.id)
+            }
         }
     }
 
-    /** Link questions drawn from the pack: cue, the linked answer, and distractors that are not linked to the cue in any way. */
+    /** Link types where a "near" wrong option (same kind of thing as the answer) is too often also right (kitchen: oven, but also fridge). */
+    private val farOnly = setOf("place_of", "action_object", "wears", "used_for_by", "cause_effect")
+    /**
+     * Link questions drawn from the pack: cue, the linked answer, and distractors that are not linked to the cue in any way (in the pack, and
+     * in the word network when it is loaded). For place, action, wearing, user and cause links every distractor is a different kind of thing.
+     */
     fun link(level: Int, rng: Random): PickQ? {
         val usable = links.filter { it.a in cells && it.b in cells }
         if (usable.isEmpty()) return null
         val l = usable.pick(rng)
         val cue = l.a; val ans = l.b
+        val net = network; val ci = net?.indexOf(cue); val ai = net?.indexOf(ans)
+        fun netLinked(d: String): Boolean { if (net == null) return false; val di = net.indexOf(d) ?: return false
+            return (ci != null && net.related(ci, di)) || (ai != null && net.linked(ai, di)) }
         // a distractor must not be linked to the cue, nor share the answer's group (a spoon is as good as a knife for a fork)
-        val pool = cells.keys.filter { it != cue && it != ans && !related(cue, it) && group[it] != group[ans] && group[it] != group[cue] }
-        val near = pool.filter { cat[it] == cat[ans] }.shuffled(rng)
-        val far = pool.filter { cat[it] != cat[ans] }.shuffled(rng)
+        val pool = cells.keys.filter { it != cue && it != ans && !related(cue, it) && group[it] != group[ans] && group[it] != group[cue] && !netLinked(it) }
+        val near = if (l.rel in farOnly) emptyList() else pool.filter { cat[it] == cat[ans] }.shuffled(rng)
+        val far = pool.filter { cat[it] != cat[ans] && cat[it] != cat[cue] }.shuffled(rng)
         val n = when (level) { 1 -> 2; 2 -> 3; else -> 4 }
         val wrong = (if (level >= 2) near.take(if (level >= 3) 2 else 1) else emptyList()) + far
+        if (wrong.distinct().size < n - 1) return null
         val opts = (wrong.distinct().take(n - 1).map { cells.getValue(it) } + cells.getValue(ans)).shuffled(rng)
         val prompt = when (l.rel) {
-            "used_for_by" -> T("邊個會用佢？", "Who uses it?"); "place_of" -> T("嗰度有乜嘢或者邊個？", "What or who is found there?")
+            "used_for_by" -> T("邊個會用佢？", "Who uses it?"); "place_of" -> T("嗰度有乜嘢／邊個？", "What or who is found there?")
             "part_of" -> T("佢係邊樣嘅一部分？", "What is it part of?"); "opposite" -> T("邊個係佢嘅相反？", "Which is the opposite?")
             "same_group" -> T("邊個同佢同一類？", "Which is in the same group?"); "action_object" -> T("呢個動作配邊樣嘢？", "What goes with this action?")
-            "maker_product" -> T("佢出產乜嘢？", "What does it give or make?"); "wears" -> T("佢要著乜嘢？", "What do you wear on it?")
-            "cause_effect" -> T("噉樣要用乜嘢？", "What do you need or use then?"); "sequence" -> T("跟住做乜嘢？", "What comes next?")
+            "maker_product" -> T("佢出產乜嘢？", "What does it give or make?"); "wears" -> T("呢度著乜嘢？", "What do you wear on it?")
+            "cause_effect" -> T("噉會點？", "What happens then?"); "sequence" -> T("跟住做乜嘢？", "What comes next?")
             else -> T("邊個同佢最啱一齊？", "Which one goes with it best?")
         }
         return PickQ(Game.LINK, level, prompt, Stim.Big(cells.getValue(cue)), opts, listOf(opts.indexOf(cells.getValue(ans))))
@@ -106,7 +121,9 @@ class PackContent(
         }
         val q = wh.pick(rng); val right = Cell("", q.ans.en, q.ans.yue)
         val n = when (level) { 2 -> 3; else -> 4 }
-        val wrong = wh.filter { it.kind != q.kind && it.ans.en != q.ans.en }.map { Cell("", it.ans.en, it.ans.yue) }.distinct().shuffled(rng).take(n - 1)
+        // wrong answers of the same kind (a "why" gets other "because" answers), so the right one cannot be picked out by its form
+        val same = wh.filter { it.kind == q.kind && it.ans.en != q.ans.en && it.ans.yue != q.ans.yue }.map { Cell("", it.ans.en, it.ans.yue) }.distinct().shuffled(rng)
+        val wrong = (same + wh.filter { it.kind != q.kind && it.ans.en != q.ans.en }.map { Cell("", it.ans.en, it.ans.yue) }.distinct().shuffled(rng)).distinct().take(n - 1)
         val opts = (wrong + right).shuffled(rng)
         return PickQ(Game.ANSWER, level, q.q, Stim.None, opts, listOf(opts.indexOf(right)))
     }
@@ -120,7 +137,10 @@ class PackContent(
         return if (q.kind == "yn") PickQ(Game.STORY, level, q.q, Stim.None, listOf(Gen.YES, Gen.NO), listOf(if (q.ans.en.lowercase() == "yes") 0 else 1), passage = passage, hidePassage = level >= 4)
         else {
             val right = Cell("", q.ans.en, q.ans.yue)
-            val wrong = passages.flatMap { it.questions }.filter { it.kind != "yn" && it.ans.en != q.ans.en }.map { Cell("", it.ans.en, it.ans.yue) }.distinct().shuffled(rng).take(3)
+            // same kind of answer first (who with who, where with where); never an answer this passage would also support
+            val mine = p.questions.map { it.ans.en }.toSet()
+            val all = passages.flatMap { it.questions }.filter { it.kind != "yn" && it.ans.en != q.ans.en && it.ans.en !in mine }
+            val wrong = (all.filter { it.kind == q.kind }.map { Cell("", it.ans.en, it.ans.yue) }.distinct().shuffled(rng) + all.map { Cell("", it.ans.en, it.ans.yue) }.distinct().shuffled(rng)).distinct().take(3)
             val opts = (wrong + right).shuffled(rng)
             PickQ(Game.STORY, level, q.q, Stim.None, opts, listOf(opts.indexOf(right)), passage = passage, hidePassage = level >= 4)
         }

@@ -173,12 +173,19 @@ class FacetsTest {
     }
 
     @Test fun scriptRepliesGetStagedCuesAndASpokenMode() {
-        var spoken = 0; var cued = 0
+        var spoken = 0; var cued = 0; var clues = 0
         for (seed in 1..60) {
             val q = Gen.make(Game.SCRIPT, 3, Random(seed), Currency.HKD, Gen.WebState())
-            if (q.spoken != null) spoken++ else { cued++; assertEquals(HintKind.CLUE, q.hints.first().kind) }
+            if (q.spoken != null) spoken++ else {
+                cued++
+                // the first-words clue never gives a short reply away: it is only offered when the reply is long enough
+                val reply = q.options[q.answer[0]]
+                val clue = q.hints.firstOrNull { it.kind == HintKind.CLUE }?.text
+                if (clue != null) { clues++; assertTrue(clue.yue.removeSuffix("…").length <= reply.yue.length - 2, "${clue.yue} gives away ${reply.yue}") }
+                else assertTrue(reply.yue.length < 4 || reply.en.split(" ").size < 3, "no clue for ${reply.en}")
+            }
         }
-        assertTrue(spoken > 10 && cued > 10)
+        assertTrue(spoken > 10 && cued > 10 && clues > 0)
         repeat(30) { assertNull(Gen.make(Game.SCRIPT, 1, Random(it), Currency.HKD, Gen.WebState()).spoken) }
     }
 

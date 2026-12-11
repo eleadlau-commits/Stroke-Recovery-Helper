@@ -125,7 +125,8 @@ class GamesTest {
             assertEquals(listOf(Gen.YES, Gen.NO), q.options)
             if (level == 2) {
                 val t = (q.stim as Stim.Big).cell; val cat = Content.categoryOf(t.key)!!
-                val yes = q.prompt.en.endsWith("${cat.name.en}?")
+                val yes = q.prompt.en.endsWith(" ${cat.name.en}?") || (t.en in Content.pluralWords && q.prompt.en.endsWith(" ${cat.plural}?"))
+                assertFalse((q.stim as Stim.Big).label, "the word under the picture would give the answer away")
                 assertEquals(if (yes) 0 else 1, q.answer[0])
             }
         }
@@ -164,8 +165,8 @@ class GamesTest {
             while (!e.finished && guard++ < 20) {
                 val q = e.current()!!
                 assertNotEquals(q.tokens.indices.toList(), e.tiles, "tiles must start shuffled")
-                // a wrong tile springs back
-                val wrongPos = e.tiles.indexOfFirst { it != 0 }
+                // a wrong tile springs back (one that starts no accepted order; equal tiles are interchangeable)
+                val wrongPos = e.tiles.indexOfFirst { t -> q.orders.none { it[0] == q.tokens[t] } }
                 assertFalse(e.tap(wrongPos))
                 assertEquals(0, e.placed.size)
                 for (k in q.tokens.indices) assertTrue(e.tap(e.tiles.indexOf(k)))
@@ -327,11 +328,13 @@ class GamesTest {
                 p == "What day is tomorrow?" -> assertEquals(dayNames[(t.dow + 1) % 7], a)
                 p == "What year is it?" -> assertEquals("${t.year}", a)
                 p == "What is today's date?" -> assertEquals("${t.day} ${monthNames[t.month - 1]}", a)
-                p == "What season is it?" -> assertEquals(listOf("winter", "spring", "summer", "autumn")[DateMath.season(t.month)], a)
+                p == "What season is it?" -> assertEquals(listOf("winter", "spring", "summer", "autumn")[DateMath.seasonHK(t.month)], a)
                 Regex("What day comes after (\\w+)\\?").matches(p) -> assertEquals(dayNames[(dayNames.indexOf(Regex("after (\\w+)").find(p)!!.groupValues[1]) + 1) % 7], a)
                 Regex("What day comes before (\\w+)\\?").matches(p) -> assertEquals(dayNames[(dayNames.indexOf(Regex("before (\\w+)").find(p)!!.groupValues[1]) + 6) % 7], a)
-                p.startsWith("What is the date of next ") -> { val d = dayNames.indexOf(p.removePrefix("What is the date of next ").removeSuffix("?")); val x = DateMath.nextWeekday(t, d); assertEquals("${x.day} ${monthNames[x.month - 1]}", a) }
-                p.startsWith("How many days until ") -> { val d = dayNames.indexOf(p.removePrefix("How many days until ").removeSuffix("?")); assertEquals("${DateMath.nextWeekday(t, d).days - t.days}", a) }
+                // "next Friday" (下個星期五) is the Friday of next week, Monday to Sunday
+                p.startsWith("What is the date on ") -> { val d = dayNames.indexOf(p.removePrefix("What is the date on ").removeSuffix(" next week?")); val x = DateMath.addDays(t, 7 - t.dow + d)
+                    assertTrue(x.days - t.days > 6 - t.dow && DateMath.dow(x.days) == d); assertEquals("${x.day} ${monthNames[x.month - 1]}", a) }
+                p.startsWith("How many days until ") -> { val d = dayNames.indexOf(p.removePrefix("How many days until ").removeSuffix("?")); assertNotEquals(t.dow, d, "never today"); assertEquals("${DateMath.nextWeekday(t, d).days - t.days}", a) }
                 p.startsWith("What will the date be in ") -> { val k = Regex("in (\\d+) days").find(p)!!.groupValues[1].toInt(); val x = DateMath.addDays(t, k); assertEquals("${x.day} ${monthNames[x.month - 1]}", a) }
                 p.startsWith("What day will it be in ") -> { val k = Regex("in (\\d+) days").find(p)!!.groupValues[1].toInt(); assertEquals(dayNames[DateMath.addDays(t, k).dow], a) }
                 p.startsWith("What was the date ") -> { val k = Regex("date (\\d+) days").find(p)!!.groupValues[1].toInt(); val x = DateMath.addDays(t, -k); assertEquals("${x.day} ${monthNames[x.month - 1]}", a) }
@@ -344,16 +347,20 @@ class GamesTest {
         val rng = Random(4)
         repeat(600) { i ->
             val level = 1 + i % 6; val q = Gen.make(Game.CALC, level, rng, Currency.HKD, Gen.WebState())
-            val a = q.options[q.answer[0]].glyph.toInt(); assertEquals(q.options.size, q.options.toSet().size); assertTrue(q.options.all { it.glyph.toInt() >= 0 })
+            fun num(g: String) = g.removePrefix("$").removePrefix("£").toInt()
+            val a = num(q.options[q.answer[0]].glyph); assertEquals(q.options.size, q.options.toSet().size); assertTrue(q.options.all { num(it.glyph) >= 0 })
             val s = q.stim
             if (s is Stim.Big) {
                 val m = Regex("(\\d+) ([+−×]) (\\d+)").matchEntire(s.cell.glyph)!!; val x = m.groupValues[1].toInt(); val y = m.groupValues[3].toInt()
                 assertEquals(when (m.groupValues[2]) { "+" -> x + y; "−" -> x - y; else -> x * y }, a)
             } else if (s is Stim.Row) {
                 assertEquals(s.cells.count { it!!.glyph != "+" }, a)
+            } else if (s is Stim.Rows) {
+                assertEquals(3, s.rows.size); assertTrue(s.rows.all { it.size <= 5 }, "each group fits one row")
+                assertEquals(s.rows.flatten().count { it.glyph != "+" }, a)
             } else {
                 val nums = Regex("\\d+").findAll(q.prompt.en).map { it.value.toInt() }.toList(); val p = q.prompt.en
-                assertEquals(when { "more" in p -> nums[0] + nums[1]; "change" in p -> nums[0] - nums[1]; "bags" in p -> nums[0] * nums[1]; "shared" in p -> nums[0] / nums[1]; else -> fail(p) }, a)
+                assertEquals(when { "more" in p -> nums[0] + nums[1]; "change" in p -> nums[1] - nums[0]; "bags" in p -> nums[0] * nums[1]; "shared" in p -> nums[0] / nums[1]; else -> fail(p) }, a)
             }
         }
     }
