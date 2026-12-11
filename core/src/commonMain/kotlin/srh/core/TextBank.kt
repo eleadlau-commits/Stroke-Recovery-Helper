@@ -47,6 +47,7 @@ object TextBank {
         "g.people" to ("人" to "People"),
         "g.carer" to ("照顧者" to "Carer"),
         "m.together" to ("一齊練" to "Together"),
+        "m.pace" to ("輪流估" to "Get it across"),
         "m.chat" to ("睇相傾偈" to "Photo chat"),
         "m.talk" to ("傾偈練習" to "Conversation"),
         "m.describe" to ("講圖" to "Describe"),

@@ -84,7 +84,7 @@ class GameSettings(ctx: Context) {
     fun enabled(): Set<Game> = Game.values().toSet() - disabled
 }
 /** Feature activities need words the patient may see in this language (Cantonese ones wait for a native check unless the carer allows them). */
-private fun playable(gs: GameSettings, g: Game, lang: Lang) = !g.usesFacets || Facets.available(gs.facetCtx(lang))
+private fun playable(gs: GameSettings, g: Game, lang: Lang) = g != Game.PACE && (!g.usesFacets || Facets.available(gs.facetCtx(lang)))   // PACE runs only from Together
 
 private fun todayNow(): Today { val cal = java.util.Calendar.getInstance(); return Today(cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH) + 1, cal.get(java.util.Calendar.DAY_OF_MONTH)) }
 /** Games whose answers are written words or numbers: hidden from the home when the person works by sound and pictures only. */
@@ -134,7 +134,7 @@ private fun seed() = (System.nanoTime() % 1_000_000).toInt()
         Family.SCAN -> ScanScreen(c, lang, gs, onExit, if (short) 1 else 3)
         Family.SEQ -> SequenceScreen(c, lang, onExit, if (short) 2 else 4)
         Family.WRITE -> WriteScreen(c, lang, onExit, if (short) 3 else 5, when (gs.writeLang) { "YUE" -> Lang.YUE; "EN" -> Lang.EN; else -> lang }, cart = g == Game.CART)
-        Family.RATE -> DescribeScreen(c, lang, onExit, if (short) 2 else 5)
+        Family.RATE -> if (g == Game.PACE) PaceScreen(c, lang, onExit) else DescribeScreen(c, lang, onExit, if (short) 2 else 5)
     }
 }
 
@@ -230,7 +230,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
 
 @Composable fun PickScreen(c: Ctx, g: Game, lang: Lang, gs: GameSettings, onExit: () -> Unit, total: Int = 10) {
     val e = remember { PickEngine(g, lang, startLevel(c, g), total, seed(), { c.now() }, UUID.randomUUID().toString(), gs.currency, if (g == Game.FAMILY) peopleCells(c) else emptyList(), todayNow(), gs.gentle, PackStore.get(c.appContext),
-        fx = if (g.usesFacets || g == Game.ODD) gs.facetCtx(lang) else null, mostToLeast = gs.mostToLeast(g)) }
+        fx = if (g.usesFacets || g == Game.ODD || g == Game.PCA) gs.facetCtx(lang) else null, mostToLeast = gs.mostToLeast(g)) }
     val rater = if (c.store.carerPresent) "carer" else "self"
     var tick by remember { mutableIntStateOf(0) }
     var studied by remember { mutableStateOf<PickQ?>(null) }   // the shopping list or story the person has said they have read
@@ -814,3 +814,48 @@ private fun levelEvent(c: Ctx, g: Game, level: Int) = "{\"type\":\"gamelevel\",\
         }
     }
 }
+
+// ---------------------------------------------------------------- PACE (Together only)
+
+/** Get it across: the sender sees a hidden picture and gets it across any way they can; the other guesses. Rates the message, not the word. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable fun PaceScreen(c: Ctx, lang: Lang, onExit: () -> Unit, total: Int = 8) {
+    val e = remember { PaceEngine(lang, c.practiceIds(), total, seed(), { c.now() }, UUID.randomUUID().toString()) }
+    var tick by remember { mutableIntStateOf(0) }
+    var ways by remember { mutableStateOf(setOf<PaceEngine.Way>()) }
+    fun save() = c.store.append(e.drainLog())
+    val leave = { e.stop(); e.close(); save(); onExit() }
+    BackHandler { leave() }
+    if (e.finished) { LaunchedEffect(Unit) { e.close(); save() }; DoneScreen(c, lang, onExit); return }
+    val card = e.card!!
+    val person = e.sender == PaceEngine.Who.PERSON
+    key(tick) {
+        Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            TopBar(c.uiText("stop", lang), leave, c.uiText("tired", lang), leave)
+            Dots(e.turn, e.total)
+            Text(if (person) (if (lang == Lang.YUE) "到你：唔好俾人睇到" else "Your turn: keep it hidden") else (if (lang == Lang.YUE) "到照顧者：你嚟估" else "Carer's turn: you guess"), fontSize = 28.sp, textAlign = TextAlign.Center)
+            if (!e.revealed) {
+                Surface(shape = RoundedCornerShape(26.dp), color = Pal.ClaySoft, modifier = Modifier.size(220.dp)) {}
+                BigButton(if (lang == Lang.YUE) "睇張圖" else "Look at the picture", "👁️", modifier = Modifier.fillMaxWidth()) { e.reveal(); tick++ }
+                Text("Carer: " + (if (person) "look away while they look. Then they get it across any way: saying, gesture, drawing, writing or pointing. Guess out loud and ask yes/no questions." else "take the phone and keep the picture hidden. Get it across using more than speech (gesture, draw, write), so they see other ways work."), fontSize = 15.sp, color = CarerInk, textAlign = TextAlign.Center)
+            } else {
+                Pic(c, card, 220.dp)
+                Text(if (lang == Lang.YUE) "用任何方法表達：講、做手勢、畫、寫、指" else "Get it across any way: say, gesture, draw, write, point", fontSize = 20.sp, textAlign = TextAlign.Center)
+                Text(if (lang == Lang.YUE) "用咗：" else "Used:", fontSize = 18.sp)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    PaceEngine.Way.values().forEach { w ->
+                        val label = when (w) { PaceEngine.Way.SAID -> "講 said"; PaceEngine.Way.GESTURE -> "手勢 gesture"; PaceEngine.Way.DREW -> "畫 drew"; PaceEngine.Way.WROTE -> "寫 wrote"; PaceEngine.Way.POINTED -> "指 pointed"; PaceEngine.Way.DESCRIBED -> "形容 described" }
+                        FilterChip(w in ways, { ways = if (w in ways) ways - w else ways + w; tick++ }, { Text(label, fontSize = 16.sp) })
+                    }
+                }
+                Text(if (lang == Lang.YUE) "傳達到未？" else "Did it get across?", fontSize = 22.sp)
+                HandRow(8.dp) {
+                    BigButton(if (lang == Lang.YUE) "一次就得" else "First try", modifier = Modifier.weight(1f)) { e.done(PaceEngine.Outcome.FIRST_TRY, ways); ways = emptySet(); save(); tick++ }
+                    BigButton(if (lang == Lang.YUE) "問完先得" else "After questions", modifier = Modifier.weight(1f), soft = true) { e.done(PaceEngine.Outcome.AFTER_QUESTIONS, ways); ways = emptySet(); save(); tick++ }
+                    BigButton(if (lang == Lang.YUE) "未得" else "Not yet", modifier = Modifier.weight(1f), soft = true) { e.done(PaceEngine.Outcome.NOT_YET, ways); ways = emptySet(); save(); tick++ }
+                }
+            }
+        }
+    }
+}
+
