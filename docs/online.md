@@ -19,7 +19,7 @@ The offline app is the ground truth and works fully without a connection. The on
 | Semantic second opinion on answers the classifier cannot credit (circumlocution etc.) | `claude-haiku-5-5` | target word + the transcript | Carer note in Say it |
 | Plain-language weekly summary | `claude-haiku-5-5` | the weekly lines already on the Progress page | Settings > Online features |
 
-Engine only, no screen yet: `ContentGenerator` (fresh sentences, stories, questions; every item is a `Draft` that needs carer approval).
+Fresh sentences, stories and questions: Settings > Online features > Fresh practice sentences. Every item is a draft; only items the carer taps "Use" on join the Read aloud list (Cantonese Jyutping is auto-suggested, so check it).
 
 Input today is typed text (the carer can type for the patient) or one-tap choices the partner offers. Spoken input to the conversation needs a free-form recogniser; see below.
 
