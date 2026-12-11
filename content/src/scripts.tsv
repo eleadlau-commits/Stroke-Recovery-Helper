@@ -87,13 +87,13 @@ r15|食藥步驟|Steps for taking medicine|2|4|step|我將藥放入口。|I put 
 r15|食藥步驟|Steps for taking medicine|2|5|step|我飲一啖水。|I drink a mouthful of water.
 r15|食藥步驟|Steps for taking medicine|2|6|step|我食咗藥喇。|I have taken my medicine.
 r16|打電話畀親戚|Phone call to a relative|2|1|patient|喂，係我呀。|Hello, it is me.
-r16|打電話畀親戚|Phone call to a relative|2|2|other|喂，你好嗎？|Hello, how are you?
+r16|打電話畀親戚|Phone call to a relative|2|2|other|喂，你點呀？|Hello, how are you?
 r16|打電話畀親戚|Phone call to a relative|2|3|patient|我幾好，你呢？|I am quite well, and you?
 r16|打電話畀親戚|Phone call to a relative|2|4|other|我都好，得閒嚟食飯啦。|I am well too, come for a meal when you are free.
 r16|打電話畀親戚|Phone call to a relative|2|5|patient|好呀，到時見。|Sure, see you then.
 r16|打電話畀親戚|Phone call to a relative|2|6|other|好，到時見，再見。|Good, see you then, goodbye.
 r17|打電話畀個女|Phone call to my daughter|3|1|patient|喂，女呀，係我。|Hello, daughter, it is me.
-r17|打電話畀個女|Phone call to my daughter|3|2|other|喂，你好嗎？|Hello, how are you?
+r17|打電話畀個女|Phone call to my daughter|3|2|other|喂，你點呀？|Hello, how are you?
 r17|打電話畀個女|Phone call to my daughter|3|3|patient|我今日幾好。|I am quite well today.
 r17|打電話畀個女|Phone call to my daughter|3|4|other|食咗飯未呀？|Have you eaten yet?
 r17|打電話畀個女|Phone call to my daughter|3|5|patient|食咗喇，食咗粥。|Yes, I had congee.
@@ -130,10 +130,10 @@ r23|沖涼|Bathing|2|3|step|我坐好先。|I sit down first.
 r23|沖涼|Bathing|2|4|step|我洗頭。|I wash my hair.
 r23|沖涼|Bathing|2|5|step|我洗身。|I wash my body.
 r23|沖涼|Bathing|2|6|step|我抹乾身。|I dry myself.
-r24|着衫|Getting dressed|1|1|step|我拎件衫。|I take my shirt.
-r24|着衫|Getting dressed|1|2|step|我着上衣。|I put on my top.
-r24|着衫|Getting dressed|1|3|step|我着條褲。|I put on my trousers.
-r24|着衫|Getting dressed|1|4|step|我着對襪。|I put on my socks.
+r24|著衫|Getting dressed|1|1|step|我拎件衫。|I take my shirt.
+r24|著衫|Getting dressed|1|2|step|我著上衣。|I put on my top.
+r24|著衫|Getting dressed|1|3|step|我著條褲。|I put on my trousers.
+r24|著衫|Getting dressed|1|4|step|我著對襪。|I put on my socks.
 r25|食飯|Mealtime|1|1|step|我洗手。|I wash my hands.
 r25|食飯|Mealtime|1|2|step|我坐低。|I sit down.
 r25|食飯|Mealtime|1|3|step|我食飯。|I eat my meal.
@@ -142,7 +142,7 @@ r26|瞓覺前|Bedtime routine|3|1|step|我鎖好門。|I lock the door.
 r26|瞓覺前|Bedtime routine|3|2|step|我熄電視。|I turn off the television.
 r26|瞓覺前|Bedtime routine|3|3|step|我刷牙。|I brush my teeth.
 r26|瞓覺前|Bedtime routine|3|4|step|我食藥。|I take my medicine.
-r26|瞓覺前|Bedtime routine|3|5|step|我着睡衣。|I put on my pyjamas.
+r26|瞓覺前|Bedtime routine|3|5|step|我著睡衣。|I put on my pyjamas.
 r26|瞓覺前|Bedtime routine|3|6|step|我上床。|I get into bed.
 r26|瞓覺前|Bedtime routine|3|7|step|我熄燈。|I turn off the light.
 r26|瞓覺前|Bedtime routine|3|8|step|我瞓覺喇。|I am going to sleep.
@@ -248,8 +248,8 @@ r43|問時間|Asking the time|2|5|patient|好，多謝你。|Good, thank you.
 r43|問時間|Asking the time|2|6|other|唔使客氣。|You are welcome.
 r44|郵局寄信|Posting a letter|2|1|patient|我想寄封信。|I would like to post a letter.
 r44|郵局寄信|Posting a letter|2|2|other|寄去邊度呀？|Where to?
-r44|郵局寄信|Posting a letter|2|3|patient|寄去英國。|To England.
-r44|郵局寄信|Posting a letter|2|4|other|四十蚊。|Forty dollars.
+r44|郵局寄信|Posting a letter|2|3|patient|寄去英國。|To the UK.
+r44|郵局寄信|Posting a letter|2|4|other|六蚊。|Six dollars.
 r44|郵局寄信|Posting a letter|2|5|patient|畀你，唔該。|Here you are, thank you.
 r44|郵局寄信|Posting a letter|2|6|other|好，大約七日到。|Fine, it will arrive in about seven days.
 r45|覺得頭暈|Telling my carer I feel dizzy|3|1|patient|我有啲頭暈。|I feel a bit dizzy.
@@ -288,13 +288,13 @@ r50|聽電話|Answering the phone|1|1|patient|喂，邊位呀？|Hello, who is c
 r50|聽電話|Answering the phone|1|2|other|我係你個仔呀。|It is your son.
 r50|聽電話|Answering the phone|1|3|patient|阿仔呀，你好。|Oh, hello, son.
 r50|聽電話|Answering the phone|1|4|other|我今晚返嚟食飯。|I am coming home for dinner tonight.
-r51|出去散步|Going out for a walk|2|1|step|我着好對鞋。|I put on my shoes properly.
+r51|出去散步|Going out for a walk|2|1|step|我著好對鞋。|I put on my shoes properly.
 r51|出去散步|Going out for a walk|2|2|step|我拎支手杖。|I take my walking stick.
 r51|出去散步|Going out for a walk|2|3|step|我拎部電話。|I take my phone.
 r51|出去散步|Going out for a walk|2|4|step|我鎖好門。|I lock the door.
 r51|出去散步|Going out for a walk|2|5|step|我落樓。|I go downstairs.
 r51|出去散步|Going out for a walk|2|6|step|我出去行行。|I go out for a walk.
-r52|沖茶|Making tea|3|1|step|我燒開水。|I boil the water.
+r52|沖茶|Making tea|3|1|step|我煲滾水。|I boil the water.
 r52|沖茶|Making tea|3|2|step|我洗淨茶壺。|I rinse the teapot.
 r52|沖茶|Making tea|3|3|step|我放啲茶葉。|I put in some tea leaves.
 r52|沖茶|Making tea|3|4|step|我倒滾水落壺。|I pour hot water into the pot.
@@ -312,7 +312,7 @@ r54|做運動|Gentle exercise|2|3|step|我慢慢放低。|I slowly lower them.
 r54|做運動|Gentle exercise|2|4|step|我郁郁隻腳。|I move my legs.
 r54|做運動|Gentle exercise|2|5|step|我深呼吸。|I breathe deeply.
 r54|做運動|Gentle exercise|2|6|step|我做完喇。|I am finished.
-r55|約覆診|Booking a follow-up appointment|3|1|other|你好，覆診嗎？|Hello, a follow-up visit?
+r55|約覆診|Booking a follow-up appointment|3|1|other|你好，覆診呀？|Hello, a follow-up visit?
 r55|約覆診|Booking a follow-up appointment|3|2|patient|係，我想約醫生。|Yes, I would like to see the doctor.
 r55|約覆診|Booking a follow-up appointment|3|3|other|想約幾時呀？|When would you like?
 r55|約覆診|Booking a follow-up appointment|3|4|patient|下個禮拜，得唔得？|Next week, is that possible?

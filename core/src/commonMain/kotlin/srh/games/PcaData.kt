@@ -54,7 +54,7 @@ phone|F OW1 N|din6 waa2
 tv|T IY1 V IY1|din6 si6
 clock|K L AA1 K|zung1
 lamp|L AE1 M P|dang1
-toothbrush|T UW1 TH B R AH0 SH|ngaa4 caat3
+toothbrush|T UW1 TH B R AH0 SH|ngaa4 caat2
 soap|S OW1 P|faan1 gaan2
 toilet|T OY1 L AH0 T|ci3 so2
 umbrella|AH0 M B R EH1 L AH0|ze1
@@ -95,13 +95,13 @@ tooth|T UW1 TH|ngaa4
 heart|HH AA1 R T|sam1
 mother|M AH1 M|maa1 maa1
 father|D AE1 D|baa1 baa1
-baby|B EY1 B IY0|bi1 bi1
+baby|B EY1 B IY0|bi4 bi1
 doctor|D AA1 K T ER0|ji1 sang1
 grandmother|G R AE1 N D M AA0|po4 po2
 grandfather|G R AE1 N D P AA2|gung1 gung1
 dog|D AO1 G|gau2
 cat|K AE1 T|maau1
-bird|B ER1 D|niu5
+bird|B ER1 D|zoek3 zai2
 fish|F IH1 SH|jyu4
 horse|HH AO1 R S|maa5
 cow|K AW1|ngau4
@@ -119,7 +119,7 @@ bicycle|B AY1 S IH0 K AH0 L|daan1 ce1
 taxi|T AE1 K S IY0|dik1 si2
 plane|P L EY1 N|fei1 gei1
 boat|B OW1 T|syun4
-mtr|AH1 N D ER0 G R AW2 N D|dei6 tit3
+mtr||dei6 tit3
 house|HH AW1 S|uk1
 hospital|HH AA1 S P IH2 T AH0 L|ji1 jyun2
 shop|SH AA1 P|pou3 tau2
@@ -162,12 +162,12 @@ sandwich|S AE1 N D W IH0 CH|saam1 man4 zi6
 burger|HH AE1 M B ER0 G ER0|hon3 bou2 baau1
 chips|CH IH1 P S|syu4 tiu2
 pancake|P AE1 N K EY2 K|baan1 kik1
-honey|HH AH1 N IY0|mat6 tong2
+honey|HH AH1 N IY0|mat6 tong4
 salt|S AO1 L T|jim4
-sugar|SH UH1 G ER0|tong4
+sugar|SH UH1 G ER0|saa1 tong4
 oil|OY1 L|jau4
 beer|B IH1 R|be1 zau2
-wine|W AY1 N|hung4 zau2
+wine||hung4 zau2
 soymilk||dau6 zoeng1
 cola|K OW1 L AH0|ho2 lok6
 milktea||naai5 caa4
@@ -176,39 +176,39 @@ wok|W AA1 K|wok6
 ricecooker||din6 faan6 bou1
 oven|AH1 V AH0 N|guk6 lou4
 microwave|M AY1 K R AH0 W EY2 V|mei4 bo1 lou4
-tap|T AE1 P|seoi2 lung4 tau4
-sink|S IH1 NG K|sai2 sau2 pun4
+tap|T AE1 P|seoi2 hau4
+sink|S IH1 NG K|sing1 pun4
 bottle|B AA1 T AH0 L|zeon1
 glass|G L AE1 S|bo1 lei1 bui1
-mug|M AH1 G|bui1 zai2
+mug|M AH1 G|maa5 hak1 bui1
 sofa|S OW1 F AH0|so1 faa2
 table|T EY1 B AH0 L|toi2
 wardrobe|W AO1 R D R OW2 B|ji1 gwai6
 pillow|P IH1 L OW0|zam2 tau4
-blanket|B L AE1 NG K AH0 T|bei6
+blanket|B L AE1 NG K AH0 T|pei5
 mirror|M IH1 R ER0|geng3
 towel|T AW1 AH0 L|mou4 gan1
 shower|SH AW1 ER0|faa1 saa2
 bathtub|B AE1 TH|juk6 gong1
 toothpaste|T UW1 TH P EY2 S T|ngaa4 gou1
 comb|K OW1 M|so1
-razor|R EY1 Z ER0|sou1 paau4
+razor|R EY1 Z ER0|sou1 paau2
 tissue|T IH1 S Y UW2 Z|zi2 gan1
 fan|F AE1 N|fung1 sin3
-aircon||laang5 hei3
+aircon||laang5 hei3 gei1
 washing_machine||sai2 ji1 gei1
-iron|AY1 ER0 N|wan3 dau2
+iron|AY1 ER0 N|tong3 dau2
 vacuum||kap1 can4 gei1
 remote||jiu4 hung3
 radio|R EY1 D IY0 OW2|sau1 jam1 gei1
 mobile||sau2 gei1
-charger|CH AA1 R JH ER0|cung1 din6 hei3
+charger|CH AA1 R JH ER0|caa1 din6 hei3
 wheelchair|W IY1 L CH EH2 R|leon4 ji2
 walkingstick||gwaai2 zoeng6
 bandage|P L AE1 S T ER0|gaau1 bou3
 thermometer|TH ER0 M AA1 M AH0 T ER0|taam3 jit6 zam1
 pill|T AE1 B L AH0 T|joek6 jyun2
-syringe|IH2 N JH EH1 K SH AH0 N|zam1
+syringe|IH2 N JH EH1 K SH AH0 N|daa2 zam1
 envelope|EH1 N V AH0 L OW2 P|seon3 fung1
 stamp|S T AE1 M P|jau4 piu3
 paper|P EY1 P ER0|zi2
@@ -240,12 +240,12 @@ thumb|TH AH1 M|mou5 zi2
 toe|T OW1|goek3 zi2
 tongue|T AH1 NG|lei6
 lips|L IH1 P S|zeoi2 seon4
-chin|CH IH1 N|haa5 baa1
+chin|CH IH1 N|haa6 paa4
 brain|B R EY1 N|nou5
 son|S AH1 N|zai2
 daughter|D AO1 T ER0|neoi2
-brother|B R AH1 DH ER0|go4 go1
-sister|S IH1 S T ER0|ze2 ze1
+brother||go4 go1
+sister||ze4 ze1
 husband|HH AH1 Z B AH0 N D|lou5 gung1
 wife|W AY1 F|lou5 po4
 friend|F R EH1 N D|pang4 jau5
@@ -262,7 +262,7 @@ school|S K UW1 L|hok6 haau6
 park|P AA1 R K|gung1 jyun2
 market|M AA1 R K AH0 T|gaai1 si5
 restaurant|R EH1 S T ER0 AA2 N T|caan1 teng1
-supermarket|S UW1 P ER0 M AA2 R K IH0 T|ciu1 kap1 si5 coeng4
+supermarket|S UW1 P ER0 M AA2 R K IH0 T|ciu1 si5
 bank|B AE1 NG K|ngan4 hong4
 bathroom|B AE1 TH R UW2 M|juk6 sat1
 kitchen_room|K IH1 CH AH0 N|cyu4 fong2
@@ -297,7 +297,7 @@ walk|W AO1 K|haang4 lou6
 run|R AH1 N|paau2 bou6
 sit|S IH1 T|co5
 stand|S T AE1 N D|kei5
-wash|W AA1 SH|cung1 loeng4
+wash||cung1 loeng4
 cook_v|K UH1 K|zyu2 faan6
 read_v|R EH1 D|tai2 syu1
 write_v|R AY1 T|se2 zi6
@@ -324,7 +324,7 @@ angry|AE1 NG G R IY0|nau1
 tired|T AY1 ER0 D|gui6
 hungry|HH AH1 NG G R IY0|tou5 ngo6
 thirsty|TH ER1 S T IY0|hau2 hot3
-cold|K OW1 L D|laang5
+cold|K OW1 L D|dung3
 hot|HH AA1 T|jit6
 pain|P EY1 N|tung3
 siumai||siu1 maai2
@@ -335,7 +335,7 @@ springroll||ceon1 gyun2
 eggtart||daan2 taat1
 pineapplebun||bo1 lo4 baau1
 wonton||wan4 tan1
-roastgoose||siu1 ngo4
+roastgoose||siu1 ngo2
 charsiu||caa1 siu1
 riceroll||coeng2 fan2
 turnipcake||lo4 baak6 gou1
@@ -343,7 +343,7 @@ mooncake||jyut6 beng2
 ricedumpling||zung2
 tangyuan||tong1 jyun2
 redbeansoup||hung4 dau6 saa1
-eggwaffle||gai1 daan2 zai2
+eggwaffle||gai1 daan6 zai2
 fishball||jyu4 daan2
 saltedegg||haam4 daan2
 centuryegg||pei4 daan2
@@ -380,19 +380,19 @@ mop|M AA1 P|dei6 to1
 dustpan||ban2 gei1
 washingpowder||sai2 ji1 fan2
 hanger||ji1 gaa2
-curtain|K ER1 T AH0 N|coeng1 lim4
+curtain|K ER1 T AH0 N|coeng1 lim2
 carpet|K AA1 R P AH0 T|dei6 zin1
 stool|S T UW1 L|dang3
 bookshelf|B UH1 K SH EH2 L F|syu1 gaa2
 drawer|D R AO1 R|gwai6 tung2
-lightbulb||dang1 paau1
-plug|P L AH1 G|caap3 tau4
+lightbulb||dang1 daam2
+plug|P L AH1 G|caap3 sou1
 matches|M AE1 CH AH0 Z|fo2 caai4
 lighter|L AY1 T ER0|fo2 gei1
 hammer|HH AE1 M ER0|ceoi4 zai2
 screwdriver|S K R UW1 D R AY2 V ER0|lo4 si1 pai1
 nail|N EY1 L|deng1
-rope|R OW1 P|sing4
+rope|R OW1 P|sing2
 thread|TH R EH1 D|sin3
 teapot|T IY1 P AA2 T|caa4 wu2
 spatula|S P AE1 CH UH2 L AH0|wok6 caan2
@@ -403,8 +403,8 @@ toiletpaper||ci3 zi2
 nappy||niu6 pin2
 bedpan|B EH1 D P AE2 N|bin6 pun4
 mask||hau2 zaau3
-ruler|R UW1 L ER0|ce3
-eraser|IH0 R EY1 S ER0|caat3 gaau1
+ruler|R UW1 L ER0|gaan3 cek3
+eraser|IH0 R EY1 S ER0|gaau1 caat2
 stapler|S T EY1 P AH0 L ER0|deng1 syu1 gei1
 sellotape||tau3 ming4 gaau1 zi2
 glue|G L UW1|gaau1 seoi2
@@ -419,18 +419,18 @@ suit|S UW1 T|sai1 zong1
 tie|T AY1|leng5 taai1
 vest|V EH1 S T|bui3 sam1
 underwear|AH1 N D ER0 P AE2 N T S|noi6 fu3
-jumper|JH AH1 M P ER0|laang5 saam1
+jumper|JH AH1 M P ER0|laang1 saam1
 raincoat|R EY1 N K OW2 T|jyu5 lau1
 sandals|S AE1 N D AH0 L Z|loeng4 haai4
 boots|B UW1 T S|hoe1
-qipao||kei4 pou4
-apron|EY1 P R AH0 N|wai4 kwan4
+qipao||kei4 pou2
+apron|EY1 P R AH0 N|wai4 kwan2
 handkerchief|HH AE1 NG K ER0 CH IH0 F|sau2 gan1 zai2
 sunglasses|S AH1 N G L AE2 S IH0 Z|taai3 joeng4 ngaan5 geng2
 jadebracelet||juk6 zuk6
 dentures|D EH1 N CH ER0 Z|gaa2 ngaa4
 hearingaid||zo6 ting1 hei3
-elbow|EH1 L B OW2|sau2 zang1
+elbow|EH1 L B OW2|sau2 zaang1
 wrist|R IH1 S T|sau2 wun2
 ankle|AE1 NG K AH0 L|goek3 ngaan5
 fingernail|F IH1 NG G ER0 N EY2 L|zi2 gaap3
@@ -454,34 +454,34 @@ chinesemedicine||zung1 joek6
 ambulance|AE1 M B Y AH0 L AH0 N S|gau3 wu6 ce1
 uncle||suk1 suk1
 maternalaunt||ji4 maa1
-maternaluncle||gau5 fu6
+maternaluncle||kau5 fu2
 cousin|K AH1 Z AH0 N|biu2 can1
 grandson|G R AE1 N D S AH2 N|syun1 zai2
 granddaughter|G R AE1 N D AO2 T ER0|syun1 neoi2
 daughterinlaw||san1 pou5
 soninlaw||neoi5 sai3
 motherinlaw||gaa1 po4
-fatherinlaw||ngoi6 fu2
+fatherinlaw||gaa1 gung1
 nephew|N EH1 F Y UW0|zat6 zai2
 niece|N IY1 S|zat6 neoi2
 neighbour|N EY1 B ER0|leon4 geoi1
 waiter|W EY1 T ER0|si6 jing3
 hairdresser|HH EH1 R D R EH2 S ER0|faat3 jing4 si1
 securityguard||bou2 on1
-cleaner|K L IY1 N ER0|cing1 gip3 gung1 jan4
-carer|K EH1 R ER0|hon3 wu6
+cleaner|K L IY1 N ER0|cing1 git3 gung1 jan4
+carer|K EH1 R ER0|hon1 wu6
 physio||mat6 lei5 zi6 liu4 si1
 farmer|F AA1 R M ER0|nung4 fu1
-fireman|F AY1 R M AH0 N|siu1 fong4 jyun4
+fireman|F AY1 R F AY2 T ER0|siu1 fong4 jyun4
 postman|P OW1 S T M AH0 N|jau4 caai1
-tailor|T EY1 L ER0|coi4 fung4
+tailor|T EY1 L ER0|coi4 fung2
 monk|M AH1 NG K|wo4 soeng2
 boss|B AA1 S|lou5 baan2
 student|S T UW1 D AH0 N T|hok6 saang1
 clinic|K L IH1 N IH0 K|can2 so2
 pharmacy|F AA1 R M AH0 S IY0|joek6 fong2
 postoffice||jau4 guk2
-temple|T EH1 M P AH0 L|miu6
+temple|T EH1 M P AH0 L|miu2
 pier||maa5 tau4
 library|L AY1 B R EH0 R IY2|tou4 syu1 gun2
 cinema|S IH1 N AH0 M AH0|hei3 jyun2
@@ -521,15 +521,15 @@ lotus|L OW1 T AH0 S|lin4 faa1
 crow|K R OW1|wu1 aa1
 parrot|P EH1 R AH0 T|jing1 mou5
 goldfish|G OW1 L D F IH2 SH|gam1 jyu2
-cockroach|K AA1 K R OW2 CH|gaat3 zaat6
+cockroach|K AA1 K R OW2 CH|gaat6 zaat2
 mosquito|M AH0 S K IY1 T OW0|man1
 bear|B EH1 R|hung4
 deer|D IH1 R|luk6
-giraffe|JH ER0 AE1 F|coeng4 geng2 luk6
+giraffe|JH ER0 AE1 F|coeng4 geng2 luk2
 dolphin|D AA1 L F AH0 N|hoi2 tyun4
-mahjong||maa4 zoek3
-playingcards||zi2 paai2
-chess||zoeng6 kei4
+mahjong||maa4 zoek2
+playingcards||pe1 paai2
+chess||zoeng6 kei2
 dice|D AY1 S|sik1 zai2
 jigsaw|JH IH1 G S AO2|ping3 tou4
 kite|K AY1 T|fung1 zang1
@@ -553,9 +553,9 @@ trolley||sau2 teoi1 ce1
 atm||gwai6 jyun4 gei1
 scales|S K EY1 L Z|cing3
 morning|M AO1 R N IH0 NG|ziu1 zou2
-noon|N UW1 N|zung1 ng5
+noon|N UW1 N|aan3 zau3
 afternoon|AE2 F T ER0 N UW1 N|haa6 zau3
-evening|IY1 V N IH0 NG|maan5 hak1
+evening|IY1 V N IH0 NG|wong4 fan1
 night|N AY1 T|je6 maan5
 today|T AH0 D EY1|gam1 jat6
 tomorrow|T AH0 M AA1 R OW2|ting1 jat6
@@ -576,12 +576,12 @@ pour|P AO1 R|dou3
 cut|K AH1 T|cit3
 wipe|W AY1 P|maat3
 sweep|S W IY1 P|sou3 dei6
-mop_v|M AA1 P|to1 dei6
+mop_v||to1 dei6
 knock|N AA1 K|haau1 mun4
 pull|P UH1 L|laai1
 push|P UH1 SH|teoi1
 carry|K AE1 R IY0|ling1
-throw|TH R OW1|ding3
+throw|TH R OW1|deng3
 catch|K AE1 CH|zip3
 kick|K IH1 K|tek3
 climb|K L AY1 M|paa4
@@ -597,18 +597,18 @@ text|T EH1 K S T|faat3 dyun2 seon3
 plug_in||caap3 din6
 turn_on||hoi1 dang1
 turn_off||sik1 dang1
-lock|L AA1 K|so2
+lock||so2 mun4
 unlock|AH0 N L AA1 K|hoi1 so2
 wait|W EY1 T|dang2
 bend|B EH1 N D|waan1 jiu1
-stretch|S T R EH1 CH|san1 sau2
+stretch|S T R EH1 CH|laai1 gan1
 nod|N AA1 D|dim2 tau4
 shake_head||jiu4 tau4
 shake_hands||ak1 sau2
 stir|S T ER1|gaau2
 peel|P IY1 L|mok1 pei4
 chop|CH AA1 P|zaam2
-boil|B OY1 L|gwan2 seoi2
+boil|B OY1 L|bou1 seoi2
 fry|F R AY1|zin1
 steam|S T IY1 M|zing1
 bake|B EY1 K|guk6
@@ -617,14 +617,14 @@ hang_clothes||long6 saam1
 iron_clothes||tong3 saam1
 get_dressed||zoek3 saam1
 undress|AH0 N D R EH1 S|ceoi4 saam1
-wear|W EH1 R|daai3
-tie_v|T AY1|bong2
+wear||daai3
+tie_v||bong2
 button||kau3 nau2
 scratch|S K R AE1 CH|zaau2
 comb_hair||so1 tau4
 shave|SH EY1 V|tai3 sou1
 cough|K AA1 F|kat1
-sneeze|S N IY1 Z|daa2 pan3 tai3
+sneeze|S N IY1 Z|daa2 hat1 ci1
 yawn|Y AO1 N|daa2 ho1 hin3
 breathe|B R IY1 DH|fu1 kap1
 smile|S M AY1 L|mei4 siu3
@@ -636,7 +636,7 @@ help|HH EH1 L P|bong1 sau2
 learn|L ER1 N|hok6
 teach|T IY1 CH|gaau3
 count|K AW1 N T|sou2 sou3
-draw|D R AO1|waa6 waa2
+draw|D R AO1|waak6 waa2
 type|T AY1 P|daa2 zi6
 fix|F IH1 K S|zing2
 break|B R EY1 K|daa2 laan6
@@ -659,7 +659,7 @@ go_home||faan1 uk1 kei2
 cross|K R AO1 S|gwo3 maa5 lou6
 fly|F L AY1|fei1
 sew|S OW1|fung4 saam1
-knit|N IH1 T|zik1 laang5 saam1
+knit|N IH1 T|zik1 laang1 saam1
 wake_up||seng2
 play|P L EY1|waan2
 exercise|EH1 K S ER0 S AY2 Z|zou6 wan6 dung6
@@ -670,14 +670,14 @@ want|W AA1 N T|soeng2 jiu3
 know|N OW1|zi1 dou3
 understand|AH2 N D ER0 S T AE1 N D|ming4 baak6
 remember|R IH0 M EH1 M B ER0|gei3 dak1
-forget|F ER0 G EH1 T|mong4 gei3
+forget|F ER0 G EH1 T|m4 gei3 dak1
 wash_hands||sai2 sau2
 big|B IH1 G|daai6
 small|S M AO1 L|sai3
 long|L AO1 NG|coeng4
 short|SH AO1 R T|dyun2
 tall|T AO1 L|gou1
-low|L OW1|ngai2
+low|SH AO1 R T|ngai2
 thick|TH IH1 K|hau5
 thin|TH IH1 N|bok6
 wide|W AY1 D|fut3
@@ -687,8 +687,8 @@ shallow|SH AE1 L OW0|cin2
 fat|F AE1 T|fei4
 skinny|S K IH1 N IY0|sau3
 heavy|HH EH1 V IY0|cung5
-lightweight|L AY1 T W EY1 T|hing1
-near|N IH1 R|gan6
+lightweight|L AY1 T W EY1 T|heng1
+near|N IH1 R|kan5
 far|F AA1 R|jyun5
 fast|F AE1 S T|faai3
 slow|S L OW1|maan6

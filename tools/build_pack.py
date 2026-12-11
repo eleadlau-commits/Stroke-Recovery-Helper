@@ -10,7 +10,7 @@ from collections import Counter, defaultdict
 root = pathlib.Path(__file__).resolve().parent.parent
 C = root / "content"; SRC = C / "src"; PACK = C / "pack"
 MEDIA = "--no-media" not in sys.argv
-PACK_VERSION = "1.1.0"; SCHEMA_VERSION = 1
+PACK_VERSION = "1.1.1"; SCHEMA_VERSION = 1
 
 # ---------- load items ----------
 def rows(p):
@@ -87,14 +87,25 @@ def sim_en(a, b):
     if len(pa) > 1 and len(pb) > 1 and pa[:2] == pb[:2]: sc += 2
     if pa[-2:] == pb[-2:]: sc += 3   # rhyme
     return sc
-def ident(a, b): return a["jp"] == b["jp"] or a["en"] == b["en"]
+def zh(i): return i["written"] or i["yue"]
+def core_en(i): return re.sub(r"\(.*\)", "", i["en"]).strip().lower()
+def ident(a, b):
+    # same word, or a word inside the other in the same category (杯/馬克杯, 燈/燈膽, 菜/椰菜, 糖/砂糖): a picture or a word could be either
+    if a["jp"] == b["jp"] or core_en(a) == core_en(b) or a["yue"] == b["yue"] or zh(a) == zh(b): return True
+    if a["cat"] == b["cat"] and (a["yue"] in b["yue"] or b["yue"] in a["yue"]): return True
+    return frozenset((a["id"], b["id"])) in NOT_DISTRACT
+# pairs never offered as each other's distractor: synonyms, hypernyms and near-synonyms (content/src/not_distractors.tsv)
+NOT_DISTRACT = {frozenset(r[:2]) for r in rows(SRC / "not_distractors.tsv")}
+for pr in NOT_DISTRACT: assert all(x in byid for x in pr), pr
+OVERRIDE = {r[0]: r[1].split(",") for r in rows(SRC / "distractor_overrides.tsv")}
+for k, v in OVERRIDE.items(): assert k in byid and all(x in byid for x in v), (k, v)
 act = {"action", "feeling", "adjective", "social"}
 for t in items:
     others = [o for o in items if o["id"] != t["id"] and not ident(t, o) and (o["cat"] in act) == (t["cat"] in act)]
     sem = [o for o in others if o["group"] == t["group"]] + [o for o in others if o["cat"] == t["cat"] and o["group"] != t["group"]]
     # close in familiarity first, so distractors are fair, then id for determinism
     sem.sort(key=lambda o: (o["group"] != t["group"], abs(o["difficulty"] - t["difficulty"]), o["id"]))
-    t["sem"] = [o["id"] for o in sem[:4]]
+    t["sem"] = OVERRIDE.get(t["id"]) or [o["id"] for o in sem[:4]]
     t["pho_yue"] = [o["id"] for o in sorted((o for o in others if sim_yue(t, o) >= 4), key=lambda o: (-sim_yue(t, o), o["id"]))[:3]]
     t["pho_en"] = [o["id"] for o in sorted((o for o in others if sim_en(t, o) >= 3), key=lambda o: (-sim_en(t, o), o["id"]))[:3]]
     t["unrelated"] = [o["id"] for o in sorted((o for o in others if o["cat"] != t["cat"]), key=lambda o: hashlib.md5((t["id"] + o["id"]).encode()).hexdigest())[:4]]
@@ -102,6 +113,7 @@ vis = defaultdict(list)
 for r in rows(SRC / "visual_pairs.tsv"):
     vis[r[0]].append(r[1]); vis[r[1]].append(r[0])
 for i in items: i["visual"] = sorted(set(vis.get(i["id"], [])))
+for a, b in ((a, b) for a in vis for b in vis[a]): assert frozenset((a, b)) not in NOT_DISTRACT and byid[a]["yue"] != byid[b]["yue"], ("visual pair is the same thing", a, b)
 for k in vis: assert k in byid, k
 
 # ---------- images (OpenMoji, CC BY-SA 4.0) ----------
@@ -136,6 +148,10 @@ if MEDIA:
         im = Image.open(io.BytesIO(png)).convert("RGB"); im.save(IMG / f"{i['id']}.jpg", quality=82, optimize=True)
         i["img"] = f"img/{i['id']}.jpg"
         lic.append((i["id"], i["img"], "OpenMoji 17.0.0 (openmoji.org) " + s.name, "CC BY-SA 4.0", "OpenMoji contributors / HfG Schwäbisch Gmünd"))
+    # pictures of items that no longer have one (dropped as wrong) must not linger in the APK
+    keep = {f"{i['id']}.jpg" for i in items if i["img"]}
+    for f in IMG.glob("*.jpg"):
+        if f.name not in keep: f.unlink(); print("removed stale picture", f.name)
     # photos with their own licence rows
     pl = C / "photo" / "LICENSES.tsv"
     if pl.exists():
@@ -143,6 +159,13 @@ if MEDIA:
         lic += [tuple(l.split("|")) for l in pl.read_text(encoding="utf-8").splitlines()[1:] if l.strip()]
 else:
     for i in items: i["img"] = f"img/{i['id']}.jpg" if (IMG / f"{i['id']}.jpg").exists() else ""
+# check: no two different items may share a byte-identical picture (that was how watch = look and lamp = lightbulb slipped through)
+seen = {}
+for i in items:
+    if not i["img"]: continue
+    h = hashlib.sha256((C / i["img"]).read_bytes()).hexdigest()
+    assert h not in seen, f"identical picture for {seen.get(h)} and {i['id']}"
+    seen[h] = i["id"]
 
 # ---------- audio (espeak-ng, offline; quality: robotic placeholder) ----------
 def tones(jp): return [int(s[-1]) for s in jp.split()]
@@ -155,7 +178,9 @@ if MEDIA:
     AUD.mkdir(exist_ok=True)
     tmp = pathlib.Path(tempfile.mkdtemp())
     tone_mismatch = []
-    for i in items:
+    # phrases (p_*) get clips too, named by their id like the words, so the app can play them offline
+    phrase_items = [dict(id=r[0], yue=r[1], jp=r[2], en=r[3], written="") for r in rows(C / "phrases.tsv")]
+    for i in items + phrase_items:
         text = i["written"] or i["yue"]
         # Cantonese: read the characters, check the tones espeak chose against our Jyutping; if they differ, speak the Jyutping itself.
         out = subprocess.run(["espeak-ng", "-v", "yue", "-q", "-x", text], capture_output=True, text=True).stdout
@@ -169,13 +194,15 @@ if MEDIA:
         m4a(tmp / "b.wav", AUD / f"{i['id']}.en.m4a")
         i["en_audio"] = "tts"
     print("audio: Cantonese tone mismatch (used Jyutping voice) for", len(tone_mismatch), "items")
-    for i in items:
+    for i in items + phrase_items:
         for lang, k in (("yue", "yue_audio"), ("en", "en_audio")):
             lic.append((i["id"], f"audio/{i['id']}.{lang}.m4a", "espeak-ng 1.51 offline synthesis (" + i[k] + ")", "GPL-3.0 tool; output is the user's own, no restriction asserted", "generated"))
     shutil.rmtree(tmp)
 else:
     for i in items: i["yue_audio"] = i["en_audio"] = "tts"
 if MEDIA:
+    missing = [i["id"] for i in items if i["img"] and not any(l[0] == i["id"] and l[1] == i["img"] for l in lic)]
+    assert not missing, ("pictures without a licence row", missing)
     (C / "LICENSES.tsv").write_text("id|file|source|licence|author\n" + "\n".join("|".join(l) for l in lic) + "\n", encoding="utf-8")
 
 # ---------- baselines & probes ----------
@@ -193,18 +220,36 @@ def stratified(pool, seed, n=40):
         if len(pick) < n and i not in pick: pick.append(i)
     return pick
 used = set(); sets = {}
-for name, seed in (("baseline", 11), ("probe_a", 22), ("probe_b", 33)):
+FROZEN = SRC / "sets.tsv"   # frozen since 1.1.0 so a patient's earlier results stay comparable; delete it to pick new sets
+if FROZEN.exists():
+    sets = {r[0]: r[1].split(",") for r in rows(FROZEN)}
+    for name, v in sets.items():
+        for x in v:
+            assert x in byid and byid[x]["cat"] not in act, (name, x)
+            if MEDIA: assert byid[x]["img"], ("set item lost its picture", name, x)
+else:
+  for name, seed in (("baseline", 11), ("probe_a", 22), ("probe_b", 33)):
     pool = [i for i in ELIG if i["id"] not in used]
     s = stratified(pool, seed); used |= {i["id"] for i in s}
     sets[name] = [i["id"] for i in sorted(s, key=lambda i: i["id"])]
+assert not (set(sets["baseline"]) & set(sets["probe_a"])) and not (set(sets["probe_a"]) & set(sets["probe_b"])) and not (set(sets["baseline"]) & set(sets["probe_b"]))
 # probes should not be neighbours of baseline words (so training baseline words cannot cue them): drop same-group conflicts
 for k, v in sets.items(): assert len(set(v)) == len(v)
 for name, v in sets.items():
     for x in v: byid[x].setdefault("sets", []).append(name)
 
 # ---------- text content: sentences, questions, scripts, passages, links ----------
+# hand corrections on top of ToJyutping (content/src/jp_fixes.tsv): single characters first, then longer phrases win
+JPFIX = sorted(((r[0], r[1].split()) for r in rows(SRC / "jp_fixes.tsv")), key=lambda kv: len(kv[0]))
+for k, v in JPFIX: assert len(k) == len(v), (k, v)
 def jp_text(zh):
-    return " ".join(j for _, j in ToJyutping.get_jyutping_list(zh) if j)
+    lst = [list(x) for x in ToJyutping.get_jyutping_list(zh)]
+    chars = "".join(c for c, _ in lst)
+    for k, v in JPFIX:
+        for m in re.finditer(re.escape(k), chars):
+            for n, j in enumerate(v):
+                if lst[m.start() + n][1]: lst[m.start() + n][1] = j
+    return " ".join(j for _, j in lst if j)
 wordkeys = sorted({(i["written"] or i["yue"]): i["id"] for i in items if len(i["written"] or i["yue"]) >= 2}.items(), key=lambda kv: -len(kv[0]))
 def concepts_in(zh):   # concept ids whose Cantonese word occurs in the text (words of 2+ characters only)
     found = []
@@ -229,6 +274,46 @@ if MEDIA:
             m4a(tmp / "a.wav", AUD / "t" / f"{kind}_{tid}.yue.m4a")
     shutil.rmtree(tmp)
 audio_t = lambda kind, tid: f"audio/t/{kind}_{tid}.yue.m4a"
+
+# ---------- word network: keep its pack (P) rows in step with the pack, apply hand fixes ----------
+def sync_network():
+    nf = PACK / "network.tsv"
+    if not nf.exists(): return
+    L = nf.read_text(encoding="utf-8").split("\n")
+    ci, cl, li = L.index("@concepts"), L.index("@clusters"), L.index("@links")
+    head = [l for l in L[ci + 1:cl] if l.startswith("#")]
+    con = [l.split("|") for l in L[ci + 1:cl] if l and not l.startswith("#")]
+    fixes = rows(SRC / "network_fixes.tsv")
+    for c in con:
+        i = byid.get(c[0])
+        if i and c[7] == "P":
+            c[1], c[2], c[3], c[8] = i["en"], i["yue"], i["jp"], "1" if i["img"] else "0"
+        for f in fixes:
+            if f[0] == c[0]:
+                for k, v in zip((1, 2, 3), f[1:4]):
+                    if v: c[k] = v
+    merge = {f[1]: f[2] for f in fixes if f[0] == "merge"}
+    # a non-pack concept that now has the same Cantonese word as a pack concept is the same word: merge it too
+    pack_yue = {c[2]: c[0] for c in con if c[7] == "P"}
+    for c in con:
+        if c[7] != "P" and c[2] in pack_yue: merge.setdefault(c[0], pack_yue[c[2]])
+    ids = [c[0] for c in con]; pos = {x: n for n, x in enumerate(ids)}
+    keep = [c for c in con if c[0] not in merge]; newpos = {c[0]: n for n, c in enumerate(keep)}
+    def to(n): x = ids[int(n)]; return newpos[merge.get(x, x)]
+    links = {}
+    lhead = [l for l in L[li + 1:] if l.startswith("#")]
+    for l in L[li + 1:]:
+        if not l or l.startswith("#"): continue
+        a, b, *rest = l.split("|"); a2, b2 = to(a), to(b)
+        if a2 == b2: continue
+        k = (min(a2, b2), max(a2, b2))   # one link per pair: keep the stronger when a merge brings two together
+        if k not in links or int(rest[1]) > int(links[k][1][1]): links[k] = ((a2, b2), rest)
+    dup = [y for y, n in Counter(c[2] for c in keep).items() if n > 1]
+    assert not dup, ("network has the same Cantonese word twice", dup[:10])
+    out = L[:ci + 1] + head + ["|".join(c) for c in keep] + L[cl:li + 1] + lhead + ["|".join([str(a), str(b)] + r) for (a, b), r in links.values()] + [""]
+    nf.write_text("\n".join(out), encoding="utf-8")
+    print("network:", len(keep), "concepts,", len(links), "links,", len(merge), "merged")
+sync_network()
 
 # ---------- write outputs ----------
 PACK.mkdir(exist_ok=True)

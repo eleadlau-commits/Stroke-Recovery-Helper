@@ -1,0 +1,23 @@
+# Jyutping corrections applied by tools/build_pack.py on top of ToJyutping for sentences, questions, scripts and passages.
+# text|jyutping (one syllable per character). Single characters apply everywhere; longer phrases are applied after them and win.
+# Hand-checked against the cross-check of ToJyutping and pycantonese (2026-12-11). Colloquial Hong Kong readings.
+坐|co5
+吓|haa5
+抹|maat3
+相|soeng2
+著|zoek3
+瞓唔著|fan3 m4 zoek6
+喂，|wai2 ，
+我會|ngo5 wui5
+行下|haang4 haa5
+睇下|tai2 haa5
+試下|si3 haa5
+量下|loeng4 haa5
+下晝|haa6 zau3
+種啲|zung3 di1
+轉右|zyun3 jau6
+行行|haang4 haang4
+嘟|dyut1
+個女|go3 neoi2
+阿女|aa3 neoi2
+起竇|hei2 dau3
