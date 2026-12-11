@@ -374,6 +374,8 @@ private fun JhApproved(d: Draft) = OnlineHub.Approved(d.lang, d.kind.name, d.tex
         if (!hub.hasAzureKey) { Text("Add the Azure key and region above first.", fontSize = 16.sp, modifier = Modifier.padding(top = 6.dp)); return@Column }
         SettingRow("🔊", "Use natural voices", if (on) "On: words are sent as text to Azure to make the voice" else "Off (nothing is sent)", trailing = { Switch(on, { on = it; hub.ttsOn = it; refresh++; if (it) hub.autoDownload { texts } }) })
         var live by remember { mutableStateOf(hub.ttsLive) }
+        var wifi by remember { mutableStateOf(hub.ttsWifiOnly) }
+        if (on) SettingRow("☁", "Download automatically on Wi-Fi only", if (wifi) "On: the library downloads by itself only on Wi-Fi (about 5 KB a word)" else "Off: it may also use mobile data", trailing = { Switch(wifi, { wifi = it; hub.ttsWifiOnly = it }) })
         if (on) SettingRow("☁", "Fetch missing voices during practice", if (live) "On: a word not downloaded yet is fetched when first played (the online mark shows); the phone voice speaks if it takes over 2 s" else "Off: only downloaded voices are used during practice (others use the phone or built-in voice)", trailing = { Switch(live, { live = it; hub.ttsLive = it }) })
         for (l in Lang.values()) {
             Text(if (l == Lang.YUE) "Cantonese voice" else "English voice", fontSize = 16.sp, modifier = Modifier.padding(top = 6.dp))
@@ -393,7 +395,8 @@ private fun JhApproved(d: Draft) = OnlineHub.Approved(d.lang, d.kind.name, d.tex
         Spacer(Modifier.height(8.dp))
         val (now, later) = plan
         Text(if (now + later == 0) "All ${texts.values.sumOf { it.size }} library words and sentences are downloaded in these voices." else
-            "$now words and sentences to download now" + (if (later > 0) ", $later more next month (free allowance)" else "") + ".", fontSize = 16.sp)
+            "$now words and sentences to download now, about ${"%.1f".format(now * 5 / 1000.0)} MB" + (if (later > 0) ", $later more next month (free allowance)" else "") + ". " +
+            (if (hub.metered()) "The phone is on mobile data now." else "The phone is on Wi-Fi now."), fontSize = 16.sp)
         if (job.running) {
             LinearProgressIndicator(progress = { if (job.total == 0) 0f else (job.done + job.failed).toFloat() / job.total }, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp))
             Text("${job.done + job.failed} of ${job.total}" + if (job.failed > 0) " (${job.failed} not answered)" else "", fontSize = 16.sp)

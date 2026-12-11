@@ -277,8 +277,14 @@ class OnlineHub(private val app: Context, private val store: Store) {
     /** Downloads missing library voices in the background (app start, key saved, switch turned on), so practice uses natural voices without the carer having to tap Download. */
     fun autoDownload(texts: () -> Map<Lang, List<String>>) {
         if (job?.isActive == true || !ttsOn || azureCreds() == null || !connected() || ttsCharsLeft() <= 0) return
+        if (ttsWifiOnly && metered()) return
         jobScope.launch { runCatching { val t = texts(); if (voicePlan(t).first > 0) startVoiceDownload(t) } }
     }
+    /** Automatic downloads wait for Wi-Fi (or another unmetered network) unless the carer allows mobile data. */
+    var ttsWifiOnly: Boolean
+        get() = prefs.getBoolean("tts_wifi", true)
+        set(v) { prefs.edit().putBoolean("tts_wifi", v).apply() }
+    fun metered(): Boolean = (app.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager)?.isActiveNetworkMetered ?: true
     fun cancelVoiceDownload() { job?.cancel(); voiceJob = voiceJob.copy(running = false, message = "Stopped. Finished voices are kept.") }
 
     // ---- sync passphrase: kept Keystore-encrypted on this phone (same protection as the API key), never in backups ----
