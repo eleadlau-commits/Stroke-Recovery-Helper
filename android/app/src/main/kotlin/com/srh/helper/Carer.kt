@@ -218,7 +218,7 @@ internal fun shareLog(c: Ctx) {
 
 /** Check-in session (baseline or probe): carer taps what happened. No hints, no model, nothing taught. */
 @Composable fun CheckSession(c: Ctx, mode: SessionMode, items: List<String>, lang: Lang, onExit: () -> Unit) {
-    val e = remember { SessionEngine(c.clf, c.lex, items, Settings(lang, lang, lang, Hand.EITHER, 60), { c.now() }, UUID.randomUUID().toString(), mode) }
+    val e = remember { SessionEngine(c.clf, c.lex, items, Settings(lang, lang, lang, Hand.EITHER, 60), { c.now() }, UUID.randomUUID().toString(), mode, carerPresent = true) }
     var tick by remember { mutableIntStateOf(0) }
     fun save() = c.store.append(e.drainLog())
     BackHandler { save(); onExit() }

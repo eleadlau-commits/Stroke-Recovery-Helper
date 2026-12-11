@@ -26,6 +26,8 @@ class Attempt(
     val source: InputSource, val text: String?, val jyutping: String?, val verdict: Verdict?,
     var errorClass: ErrorClass, var credit: Credit, val cuesUsed: Int, val latencyMs: Long, var rating: Rating?,
     val classifierSuggested: ErrorClass?, var carerOverrode: Boolean = false, val mode: SessionMode = SessionMode.TRAIN,
+    /** The step of the cue ladder in force when answered, and the strongest help given (schema v2). */
+    val cueLevel: Cue = Cue.NONE, val assist: Assist = Assist.NONE, val carerPresent: Boolean = false,
 )
 
 /** What the patient sees. Lines only; the UI decides the layout. Never contains a "wrong" message. */
@@ -44,6 +46,8 @@ class SessionEngine(
     val mode: SessionMode = SessionMode.TRAIN,
     /** Words the person already names reliably: asked straight away (no errorless copy first). Level goes up word by word. */
     private val skipErrorless: Set<String> = emptySet(),
+    /** A carer is at the screen (Together mode, or "Carer present" on). Logged on every attempt. */
+    private val carerPresent: Boolean = false,
 ) {
     private class Entry(val conceptId: String, val stage: SupportStage)
     private val queue = ArrayDeque<Entry>()
@@ -134,10 +138,19 @@ class SessionEngine(
             Verdict.NO_ANSWER -> ErrorClass.NO_RESPONSE to Credit.NONE
         }
         val latency = clock() - shownAt
+        val ladder = Policy.ladder(settings.targetLang)
+        val cueLevel = if (e.stage == SupportStage.ERRORLESS) Cue.MODEL else ladder[minOf(cues, ladder.lastIndex)]
+        val assist = when {
+            cueLevel == Cue.MODEL -> Assist.MODELLED
+            cueLevel != Cue.NONE -> Assist.PROMPTED
+            carerPresent || source == InputSource.CARER -> Assist.CARER_PRESENT
+            else -> Assist.NONE
+        }
         val res = Result(cls, credit, 1.0, needsConfirmation = false)
         val rating = if (e.stage == SupportStage.ERRORLESS || mode != SessionMode.TRAIN) null else Policy.rating(res, cues, latency, e.stage)
         log += Attempt(nextId++, e.conceptId, settings.targetLang, clock(), e.stage, source, text, jyutping, verdict, cls, credit, cues, latency, rating,
-            suggestion?.primary, carerOverrode = suggestion != null && suggestion.credit != credit, mode = mode)
+            suggestion?.primary, carerOverrode = suggestion != null && suggestion.credit != credit, mode = mode,
+            cueLevel = cueLevel, assist = assist, carerPresent = carerPresent || source == InputSource.CARER)
         events += attemptLine(log.last())
         if (e.stage != SupportStage.ERRORLESS && mode == SessionMode.TRAIN) {
             if (credit == Credit.NONE) {
@@ -193,7 +206,7 @@ class SessionEngine(
         fun q(s: String?) = if (s == null) "null" else "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
         return "{\"type\":\"attempt\",\"session\":${q(sessionId)},\"id\":${a.id},\"concept\":${q(a.conceptId)},\"lang\":\"${a.lang}\",\"at\":${a.at},\"stage\":\"${a.stage}\",\"mode\":\"${a.mode}\",\"source\":\"${a.source}\"," +
             "\"text\":${q(a.text)},\"jyutping\":${q(a.jyutping)},\"verdict\":${q(a.verdict?.name)},\"class\":\"${a.errorClass}\",\"credit\":\"${a.credit}\"," +
-            "\"cues\":${a.cuesUsed},\"latencyMs\":${a.latencyMs},\"rating\":${q(a.rating?.name)},\"classifierSuggested\":${q(a.classifierSuggested?.name)},\"carerOverrode\":${a.carerOverrode}}"
+            "\"cues\":${a.cuesUsed},\"latencyMs\":${a.latencyMs},\"rating\":${q(a.rating?.name)},\"classifierSuggested\":${q(a.classifierSuggested?.name)},\"carerOverrode\":${a.carerOverrode}," + TrialLog.common(a.cueLevel.name, a.assist, a.carerPresent) + "}"
     }
 
     /** This session's attempts as JSON lines with their current labels, for sharing with the SLT. */

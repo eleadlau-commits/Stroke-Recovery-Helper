@@ -23,6 +23,8 @@ class Step(
     val shownWord: String? = null, val expectedYes: Boolean = false,
     /** Plain instruction for the carer, never shown to the patient. */
     val carerNote: String = "",
+    /** YESNO: when the answer is no, the concept whose word is shown instead of the picture's (logged with its closeness). */
+    val foil: String? = null,
 )
 
 class DomainScore(val domain: Domain, val lang: Lang?, val n: Int, val full: Int, val near: Int, val level: Int, val skipped: Boolean, val reliable: Boolean = true) {
@@ -128,7 +130,7 @@ class PlacementEngine(
                     Domain.READING -> Step(p.domain, p.lang, StepKind.JUDGED, id, no, cap, shownWord = lex.lexemeFor(id, p.lang)?.canonical, carerNote = "The written word is shown. Ask them to read it aloud. Tap what you heard.")
                     Domain.WRITING -> Step(p.domain, p.lang, StepKind.JUDGED, id, no, cap, carerNote = "Show the picture. Ask them to write the word (or copy it from the card). Tap what you see; skip if they cannot hold a pen.")
                     Domain.YESNO -> { val yes = listOf(true, false, false, true, true, false, true, false)[stepNo % 8]; val other = pickDistractors(id, 1).first()
-                        Step(p.domain, p.lang, StepKind.YESNO, id, no, cap, shownWord = lex.lexemeFor(if (yes) id else other, p.lang)?.canonical, expectedYes = yes, carerNote = "Picture and word are shown. They answer Yes or No.") }
+                        Step(p.domain, p.lang, StepKind.YESNO, id, no, cap, shownWord = lex.lexemeFor(if (yes) id else other, p.lang)?.canonical, expectedYes = yes, carerNote = "Picture and word are shown. They answer Yes or No.", foil = if (yes) null else other) }
                     Domain.SCANNING -> { val n = listOf(5, 5, 8, 8, 11)[stepNo.coerceAtMost(4)]
                         Step(p.domain, p.lang, StepKind.PICK, id, no, cap, options = (pickDistractors(id, n) + id).shuffled(rnd), carerNote = "Say the word. The person finds the picture among all the others and taps it.") }
                     Domain.PATTERN -> {
@@ -154,7 +156,10 @@ class PlacementEngine(
         val s = cur ?: return; val c = count(); c[0]++
         when (credit) { Credit.FULL -> c[1]++; Credit.NEAR -> c[2]++; else -> {} }
         missRun = if (credit == Credit.NONE) missRun + 1 else 0
-        log("item", s.domain, s.lang, s.concept, "\"credit\":\"$credit\"" + (extra?.let { ",$it" } ?: ""))
+        // Placement is carer-run, no cues: every item is logged with the carer present, plus how close the wrong options were (schema v2).
+        val foils = when { s.kind == StepKind.PICK -> s.options; s.foil != null -> listOf(s.foil); else -> emptyList() }
+        val meta = TrialLog.common("NONE", Assist.CARER_PRESENT, true) + (if (foils.isEmpty()) "" else ",\"foils\":${TrialLog.foilsJson(lex, s.concept, foils, s.lang)}")
+        log("item", s.domain, s.lang, s.concept, "\"credit\":\"$credit\"" + (extra?.let { ",$it" } ?: "") + ",$meta")
         if (s.domain == Domain.NAMING) diff = if (credit == Credit.FULL) minOf(3, diff + 1) else if (credit == Credit.NONE) maxOf(1, diff - 1) else diff
         stepNo++; cur = null; settle()
     }
@@ -171,7 +176,7 @@ class PlacementEngine(
     /** SPAN step: the pictures tapped, in order. Two tries per length; the length goes up after a success. */
     fun span(tapped: List<String>): Boolean { val s = cur ?: return false; if (s.kind != StepKind.SPAN) return false
         val ok = tapped == s.sequence
-        log("span", Domain.SPAN, s.lang, null, "\"length\":$spanLen,\"correct\":$ok")
+        log("span", Domain.SPAN, s.lang, null, "\"length\":$spanLen,\"correct\":$ok," + TrialLog.common("NONE", Assist.CARER_PRESENT, true))
         val c = count(); c[0]++
         if (ok) { c[1]++; spanBest = maxOf(spanBest, spanLen); spanLen++; spanTry = 0; if (spanLen > 5) spanDone = true }
         else { spanTry++; if (spanTry >= 2) spanDone = true }
