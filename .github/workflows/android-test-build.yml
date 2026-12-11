@@ -5,7 +5,6 @@ on:
     branches: [claude/bilingual-classifier]
     paths: ['android/**', 'core/**', 'online/**', 'content/**', '.github/workflows/android-test-build.yml']
   pull_request:
-    branches: [claude/bilingual-classifier]
     paths: ['android/**', 'core/**', 'online/**', 'content/**', '.github/workflows/android-test-build.yml']
   workflow_dispatch:
 
@@ -13,7 +12,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: android-test-build-${{ github.event_name }}-${{ github.ref }}
+  group: android-test-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -41,8 +40,9 @@ jobs:
         with:
           name: StrokeRecoveryHelper-debug
           path: StrokeRecoveryHelper-debug.apk
+      # Only builds of the main branch replace the test release; pull requests and other branches are a compile check only.
       - name: Publish rolling pre-release
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/claude/bilingual-classifier'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

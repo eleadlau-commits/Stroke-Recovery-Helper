@@ -33,7 +33,8 @@ class Attempt(
 )
 
 /** What the patient sees. Lines only; the UI decides the layout. Never contains a "wrong" message. */
-class Prompt(val conceptId: String, val picture: String, val stage: SupportStage, val title: String, val lines: List<String>, val cue: Cue, val modelOnly: Boolean = false)
+/** [choices]: words to pick from when the cue is CHOICE (the target among close words). */
+class Prompt(val conceptId: String, val picture: String, val stage: SupportStage, val title: String, val lines: List<String>, val cue: Cue, val modelOnly: Boolean = false, val choices: List<String> = emptyList())
 
 class Summary(val total: Int, val full: Int, val near: Int, val practise: List<String>, val tiredPressed: Boolean, val stoppedEarly: Boolean)
 
@@ -50,6 +51,10 @@ class SessionEngine(
     private val skipErrorless: Set<String> = emptySet(),
     /** A carer is at the screen (Together mode, or "Carer present" on). Logged on every attempt. */
     private val carerPresent: Boolean = false,
+    /** Feature and choice cue content per word (from the feature set); null leaves those steps out unless the word has its own features. */
+    private val cueContent: (String) -> CueContent? = { null },
+    /** Where each word starts on its ladder: one step below the strongest cue it needed last time, so help fades over sessions. */
+    private val startCue: Map<String, Int> = emptyMap(),
 ) {
     private class Entry(val conceptId: String, val stage: SupportStage)
     private val queue = ArrayDeque<Entry>()
@@ -103,22 +108,50 @@ class SessionEngine(
         if (e.stage == SupportStage.ERRORLESS) {
             return Prompt(e.conceptId, TextBank.picture(e.conceptId), e.stage, TextBank.ui("prompt.copy", settings.uiLang), listOfNotNull(word, jp), Cue.MODEL)
         }
-        val cue = Policy.ladder(settings.targetLang).let { it[minOf(cues, it.lastIndex)] }
+        val content = contentFor(e.conceptId)
+        val cue = ladderFor(e.conceptId).let { it[minOf(idx(e.conceptId), it.lastIndex)] }
         val cat = lex.concept(e.conceptId).category
         val lines = when (cue) {
             Cue.NONE -> emptyList()
             Cue.SEMANTIC -> listOf(TextBank.category(cat, cl))
+            Cue.FEATURE_USE -> listOfNotNull(content?.use)
+            Cue.FEATURE_PLACE -> listOfNotNull(content?.use, content?.place)
+            Cue.CHOICE -> emptyList()
             Cue.CARRIER_PHRASE -> listOf(TextBank.ui(if (cat == "food") "cue.carrier.food" else "cue.carrier.other", cl))
             Cue.FIRST_SYLLABLE, Cue.FIRST_SOUND -> listOf(if (settings.targetLang == Lang.YUE) word.take(1) else word.take(1).uppercase() + "…")
             Cue.WRITTEN_FORM -> listOf(word)
             Cue.TONE -> listOfNotNull(jp)
             Cue.MODEL -> listOfNotNull(word, jp)
         }
-        return Prompt(e.conceptId, TextBank.picture(e.conceptId), e.stage, TextBank.ui("prompt.name", settings.uiLang), lines, cue)
+        return Prompt(e.conceptId, TextBank.picture(e.conceptId), e.stage, TextBank.ui("prompt.name", settings.uiLang), lines, cue,
+            choices = if (cue == Cue.CHOICE) content?.choices ?: emptyList() else emptyList())
     }
 
+    /** Feature cues: the feature set first, else the word's own use and location features in the cue language. */
+    private fun contentFor(id: String): CueContent? {
+        val fromSet = cueContent(id)
+        if (fromSet != null) return fromSet
+        val fs = runCatching { lex.concept(id).features }.getOrDefault(emptyList())
+        fun f(k: FeatureKind) = fs.firstOrNull { it.kind == k }?.cues?.get(settings.cueLang)?.firstOrNull()
+        return CueContent(f(FeatureKind.USE), f(FeatureKind.LOCATION), emptyList())
+    }
+    private fun ladderFor(id: String) = Policy.ladderFor(settings.targetLang, contentFor(id))
+    /** No cues at all in measurement modes; otherwise the item's own start step plus the hints asked for now. */
+    private fun idx(id: String) = if (mode == SessionMode.BASELINE || mode == SessionMode.PROBE) 0 else (startCue[id] ?: 0) + cues
+
     /** Patient or carer asks for a hint: next step of the cue ladder. */
-    fun giveCue() { if (mode == SessionMode.BASELINE || mode == SessionMode.PROBE) return; cues = minOf(cues + 1, Policy.ladder(settings.targetLang).lastIndex) }
+    fun giveCue() {
+        if (mode == SessionMode.BASELINE || mode == SessionMode.PROBE) return
+        val e = queue.firstOrNull() ?: return
+        if (idx(e.conceptId) < ladderFor(e.conceptId).lastIndex) cues++
+    }
+
+    /** CHOICE cue: the person picked a word. Right counts as recognition (logged with cue CHOICE), wrong goes to the model. */
+    fun choose(word: String): String {
+        val e = queue.firstOrNull() ?: return "together"
+        val t = lex.lexemeFor(e.conceptId, settings.targetLang)?.canonical
+        return record(if (word == t) Verdict.RIGHT else Verdict.NOT_YET, text = word, source = InputSource.CANDIDATE)
+    }
 
     /** Classifier suggestion for a typed or recognised answer. Shown to the carer only, never to the patient. */
     fun suggest(text: String?, jyutping: String?, source: InputSource = InputSource.CARER): Result? {
@@ -140,8 +173,8 @@ class SessionEngine(
             Verdict.NO_ANSWER -> ErrorClass.NO_RESPONSE to Credit.NONE
         }
         val latency = clock() - shownAt
-        val ladder = Policy.ladder(settings.targetLang)
-        val cueLevel = if (e.stage == SupportStage.ERRORLESS) Cue.MODEL else ladder[minOf(cues, ladder.lastIndex)]
+        val ladder = ladderFor(e.conceptId)
+        val cueLevel = if (e.stage == SupportStage.ERRORLESS) Cue.MODEL else ladder[minOf(idx(e.conceptId), ladder.lastIndex)]
         val assist = when {
             cueLevel == Cue.MODEL -> Assist.MODELLED
             cueLevel != Cue.NONE -> Assist.PROMPTED
@@ -149,8 +182,8 @@ class SessionEngine(
             else -> Assist.NONE
         }
         val res = Result(cls, credit, 1.0, needsConfirmation = false)
-        val rating = if (e.stage == SupportStage.ERRORLESS || mode != SessionMode.TRAIN) null else Policy.rating(res, cues, latency, e.stage)
-        log += Attempt(nextId++, e.conceptId, settings.targetLang, clock(), e.stage, source, text, jyutping, verdict, cls, credit, cues, latency, rating,
+        val rating = if (e.stage == SupportStage.ERRORLESS || mode != SessionMode.TRAIN) null else Policy.rating(res, idx(e.conceptId), latency, e.stage)
+        log += Attempt(nextId++, e.conceptId, settings.targetLang, clock(), e.stage, source, text, jyutping, verdict, cls, credit, idx(e.conceptId), latency, rating,
             suggestion?.primary, carerOverrode = suggestion != null && suggestion.credit != credit, mode = mode,
             cueLevel = cueLevel, assist = assist, carerPresent = carerPresent || source == InputSource.CARER,
             matched = suggestion?.matchedConceptId?.takeIf { it != e.conceptId }, realWord = suggestion?.flags?.realWord)
@@ -203,6 +236,23 @@ class SessionEngine(
             naming.size, naming.count { it.credit == Credit.FULL }, naming.count { it.credit == Credit.NEAR },
             naming.filter { it.credit == Credit.NONE }.map { it.conceptId }.distinct(), tired, stopped && !queue.isEmpty(),
         )
+    }
+
+    companion object {
+        /**
+         * Start step per word for a language, from the log: one step below the cue the word needed at its last cued naming attempt
+         * (training only; baseline and probe attempts never count). Help fades over sessions; a word that needed nothing starts clean.
+         */
+        fun startCues(lines: List<String>, lang: Lang): Map<String, Int> {
+            fun f(l: String, k: String) = Regex("\"$k\":\"?([^\",}]*)").find(l)?.groupValues?.get(1)
+            val out = HashMap<String, Int>()
+            for (l in lines) {
+                if (!l.contains("\"type\":\"attempt\"") || f(l, "lang") != lang.name || f(l, "stage") != "CUED" || f(l, "mode") != "TRAIN") continue
+                val c = f(l, "concept") ?: continue; val n = f(l, "cues")?.toIntOrNull() ?: continue
+                out[c] = (n - 1).coerceAtLeast(0)
+            }
+            return out
+        }
     }
 
     private fun attemptLine(a: Attempt): String {

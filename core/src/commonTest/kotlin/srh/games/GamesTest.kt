@@ -39,7 +39,8 @@ class GamesTest {
         for (g in pickGames) for (level in 1..g.maxLevel) for (seed in 1..60) {
             val rng = Random(seed); val web = Gen.WebState()
             for (cur in Currency.values()) {
-                val q = Gen.make(g, level, rng, cur, web, people)
+                val q = Gen.make(g, level, rng, cur, web, people, fx = FacetCtx(Lang.EN))
+                if (q.spoken != null) { assertTrue(q.options.isEmpty() && q.spoken!!.en.isNotBlank()); continue }
                 assertTrue(q.options.size >= 2, "$g L$level has ${q.options.size} options")
                 assertTrue(q.answer.isNotEmpty() && q.answer.all { it in q.options.indices }, "$g L$level answer range")
                 assertEquals(q.answer.size, q.answer.toSet().size, "$g answer repeats an option")

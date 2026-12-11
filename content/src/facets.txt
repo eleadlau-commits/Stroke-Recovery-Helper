@@ -1,0 +1,677 @@
+# Semantic features for therapy activities (feature matching, SFA, groups, which-go-together, odd one out, word nuance, naming cues).
+# Hand-written by Claude 2026-12-11. PROVISIONAL: not checked by a clinician; Cantonese not checked by a native speaker (yue_ok = 0 on every row).
+# Closed world: a value is TRUE (+), hand-verified FALSE (-) or AMBIGUOUS (?). Distractors come only from FALSE. Anything not listed is never shown as a distractor.
+# Parents (term ^ parent) close upwards: apple is a fruit, so it is also food and a plant part; a parent of a true term can never be a distractor.
+# Facets: T group, U use, P place, L looks/feels, W goes with, R parts. Verb roles: AG who does it, OB to what, IN with what, PL where.
+# Verb items carry v:<bare Cantonese verb>:<bare English verb> in the sense column.
+# Lines: "term|facet|key|en|yue|parent,parent", "item|id|en|yue|emoji|sense note|yue_ok", "fact|id|facet|+a,b|-c,d|?e"
+
+term|T|food|food|食物|
+term|T|plantpart|from a plant|植物嚟嘅|
+term|T|fruit|fruit|水果|food,plantpart
+term|T|vegetable|vegetable|蔬菜|food,plantpart
+term|T|meat|meat|肉|food
+term|T|drink|drink|飲品|
+term|T|dairy|dairy|奶類|
+term|T|animal|animal|動物|
+term|T|pet|pet|寵物|animal
+term|T|farmanimal|farm animal|農場動物|animal
+term|T|bird|bird|雀鳥|animal
+term|T|clothes|clothes|衣服|
+term|T|shoes_t|footwear|鞋襪|clothes
+term|T|furniture|furniture|傢俬|
+term|T|kitchenware|kitchen thing|廚房用品|
+term|T|cutlery|cutlery|餐具|kitchenware
+term|T|dishes|crockery|碗碟|kitchenware
+term|T|cookware|cooking pot or pan|煮食用具|kitchenware
+term|T|appliance|electrical appliance|電器|
+term|T|vehicle|vehicle|交通工具|
+term|T|tool|tool|工具|
+term|T|stationery|stationery|文具|
+term|T|toiletries|toiletries|洗漱用品|
+term|T|toy|toy|玩具|
+term|T|jewellery|jewellery|首飾|
+term|T|building|building|建築物|
+term|T|insect|insect|昆蟲|
+term|T|weather|weather|天氣|
+term|T|bodypart|body part|身體部位|
+
+term|U|eat|eat|食|
+term|U|drink_u|drink|飲|
+term|U|eatwith|eat with|用嚟食嘢|
+term|U|drinkfrom|drink from|用嚟飲嘢|
+term|U|cook|cook|煮嘢食|
+term|U|boilwater|boil water|煲水|
+term|U|cut|cut things|切嘢|
+term|U|holdfood|hold food|裝食物|
+term|U|wear|wear|著|
+term|U|sit|sit on|坐|
+term|U|sleep|sleep on|瞓覺|
+term|U|light|give light|照明|
+term|U|time|tell the time|睇時間|
+term|U|call|phone people|打電話|
+term|U|watch|watch shows|睇節目|
+term|U|travel|travel|出行|
+term|U|brushteeth|brush teeth|刷牙|
+term|U|wash|wash|洗|
+term|U|dry|dry yourself|抹乾身|
+term|U|rain|keep the rain off|遮雨|
+term|U|see|see clearly|睇清楚|
+term|U|write|write|寫字|
+term|U|read|read|閱讀|
+term|U|unlock|unlock doors|開鎖|
+term|U|keepcold|keep food cold|雪住食物|
+term|U|keepwarm|keep warm|保暖|
+term|U|play|play|玩|
+term|U|sweep|sweep the floor|掃地|
+term|U|putthings|put things on|放嘢|
+
+term|P|kitchen|kitchen|廚房|
+term|P|bathroom|bathroom|浴室|
+term|P|bedroom|bedroom|睡房|
+term|P|livingroom|living room|客廳|
+term|P|garden|garden|花園|
+term|P|farm|farm|農場|
+term|P|sea|sea|海|
+term|P|sky|sky|天空|
+term|P|street|street|街|
+term|P|shop|shop|舖頭|
+term|P|school|school|學校|
+term|P|office|office|寫字樓|
+term|P|restaurant|restaurant|餐廳|
+term|P|wardrobe|wardrobe|衣櫃|
+term|P|tree|tree|樹上|
+term|P|river|river|河|
+term|P|station|station|車站|
+term|P|airport|airport|機場|
+term|P|hospital|hospital|醫院|
+term|P|park|park|公園|
+term|P|desert|desert|沙漠|
+term|P|space|outer space|太空|
+
+term|L|round|round|圓|
+term|L|long|long|長|
+term|L|square|square|四方|
+term|L|flat|flat|扁|
+term|L|small|small|細|
+term|L|big|big|大|
+term|L|soft|soft|軟|
+term|L|hard|hard|硬|
+term|L|sharp|sharp|利|
+term|L|heavy|heavy|重|
+term|L|hot|hot|熱|
+term|L|cold|cold|凍|
+term|L|sweet|sweet|甜|
+term|L|sour|sour|酸|
+term|L|red|red|紅色|
+term|L|yellow|yellow|黃色|
+term|L|green|green|綠色|
+term|L|white|white|白色|
+term|L|orangec|orange-coloured|橙色|
+term|L|brown|brown|啡色|
+term|L|furry|furry|毛茸茸|
+term|L|feathery|feathery|有羽毛|
+term|L|wet|wet|濕|
+term|L|wooden|wooden|木造|
+term|L|metal|made of metal|金屬造|
+term|L|glass|made of glass|玻璃造|
+term|L|liquid|runny|水狀|
+term|L|fast|fast|快|
+term|L|curved|curved|彎|
+term|L|spiky|spiky|有刺|
+term|L|transparent|see-through|透明|
+
+term|W|water|water|水|
+term|W|milk_w|milk|奶|
+term|W|sugar|sugar|糖|
+term|W|rice_w|rice|飯|
+term|W|soup|soup|湯|
+term|W|butter|butter|牛油|
+term|W|spoon_w|spoon|匙羹|
+term|W|tea_w|tea|茶|
+term|W|trousers_w|trousers|褲|
+term|W|shirt_w|shirt|恤衫|
+term|W|glasses_w|glasses|眼鏡|
+term|W|plate_w|plate|碟|
+term|W|fork_w|fork|叉|
+term|W|knife_w|knife|刀|
+term|W|bowl_w|bowl|碗|
+term|W|chopsticks_w|chopsticks|筷子|
+term|W|table_w|table|枱|
+term|W|pillow|pillow|枕頭|
+term|W|blanket|blanket|被|
+term|W|socks_w|socks|襪|
+term|W|shoes_w|shoes|鞋|
+term|W|belt|belt|皮帶|
+term|W|tie|tie|領呔|
+term|W|toothpaste|toothpaste|牙膏|
+term|W|towel_w|towel|毛巾|
+term|W|soap_w|soap|番梘|
+term|W|rain_w|rain|雨|
+term|W|paper|paper|紙|
+term|W|lock|lock|鎖|
+term|W|matches|matches|火柴|
+term|W|electricity|electricity|電|
+term|W|battery|battery|電池|
+term|W|remote|remote control|遙控|
+term|W|bone|bone|骨頭|
+term|W|grass|grass|草|
+term|W|petrol|petrol|汽油|
+term|W|ticket|ticket|車飛|
+term|W|stove|cooker|爐頭|
+term|W|ink|ink|墨水|
+term|W|book_w|book|書|
+term|W|snow|snow|雪|
+term|W|sand|sand|沙|
+
+term|R|skin|skin|皮|
+term|R|core|core|芯|
+term|R|pips|pips|核|
+term|R|stalk|stalk|梗|
+term|R|shell|shell|殼|
+term|R|yolk|yolk|蛋黃|
+term|R|crust|crust|麵包皮|
+term|R|tail|tail|尾|
+term|R|paws|paws|腳掌|
+term|R|fur|fur|毛|
+term|R|whiskers|whiskers|鬚|
+term|R|beak|beak|鳥嘴|
+term|R|wings|wings|翼|
+term|R|feathers|feathers|羽毛|
+term|R|fins|fins|魚鰭|
+term|R|scales|scales|魚鱗|
+term|R|hooves|hooves|蹄|
+term|R|horns|horns|角|
+term|R|sleeves|sleeves|衫袖|
+term|R|collar|collar|衫領|
+term|R|buttons|buttons|鈕|
+term|R|pockets|pockets|口袋|
+term|R|laces|laces|鞋帶|
+term|R|sole|sole|鞋底|
+term|R|brim|brim|帽簷|
+term|R|handle|handle|柄|
+term|R|lid|lid|蓋|
+term|R|spout|spout|壺嘴|
+term|R|blade|blade|刀鋒|
+term|R|legs|legs|腳|
+term|R|seat|seat|座位|
+term|R|screen|screen|螢幕|
+term|R|hands|clock hands|指針|
+term|R|bulb|bulb|燈膽|
+term|R|switch|switch|掣|
+term|R|wheels|wheels|轆|
+term|R|pedals|pedals|腳踏|
+term|R|engine|engine|引擎|
+term|R|sail|sail|帆|
+term|R|bristles|bristles|刷毛|
+term|R|pages|pages|頁|
+term|R|cover|cover|封面|
+term|R|nib|nib|筆咀|
+term|R|wick|wick|燭芯|
+term|R|lenses|lenses|鏡片|
+term|R|mattress|mattress|床褥|
+term|R|cushions|cushions|咕𠱸|
+term|R|zip|zip|拉鏈|
+term|R|roots|roots|根|
+term|R|keyboard|keys you press|按鍵|
+
+# verb role terms (who does it, to what, with what, where)
+term|AG|chef|chef|廚師|
+term|AG|person|a person|人|
+term|AG|child|a child|細路|
+term|AG|driver|driver|司機|
+term|AG|baby|baby|BB|
+term|AG|fish_a|fish|魚|
+term|AG|doctor|doctor|醫生|
+term|AG|car_a|car|汽車|
+term|AG|table_a|table|枱|
+term|AG|book_a|book|書|
+term|OB|rice_o|rice|飯|
+term|OB|noodles|noodles|麵|
+term|OB|soup_o|soup|湯|
+term|OB|tea_o|tea|茶|
+term|OB|water_o|water|水|
+term|OB|letter|letter|信|
+term|OB|newspaper|newspaper|報紙|
+term|OB|car_o|car|車|
+term|OB|teeth|teeth|牙|
+term|OB|dishes_o|dishes|碗碟|
+term|OB|chair_o|chair|椅|
+term|OB|sky_o|sky|天空|
+term|OB|shoes_o|shoes|鞋|
+term|OB|bed_o|bed|床|
+term|IN|wok_i|wok|鑊|
+term|IN|chopsticks_i|chopsticks|筷子|
+term|IN|cup_i|cup|杯|
+term|IN|pen_i|pen|筆|
+term|IN|glasses_i|glasses|眼鏡|
+term|IN|toothbrush_i|toothbrush|牙刷|
+term|IN|sponge|sponge|海綿|
+term|IN|steeringwheel|steering wheel|軚盤|
+term|IN|scissors_i|scissors|剪刀|
+term|IN|hammer_i|hammer|鎚仔|
+term|IN|pillow_i|pillow|枕頭|
+term|PL|kitchen_v|kitchen|廚房|
+term|PL|bathroom_v|bathroom|浴室|
+term|PL|bedroom_v|bedroom|睡房|
+term|PL|restaurant_v|restaurant|餐廳|
+term|PL|road_v|road|馬路|
+term|PL|desk_v|desk|書枱|
+term|PL|pool_v|swimming pool|泳池|
+term|PL|sky_v|sky|天空|
+term|PL|cinema_v|cinema|戲院|
+
+# ---------------------------------------------------------------- nouns
+item|apple|apple|蘋果|🍎|the fruit|0
+fact|apple|T|+fruit|-vegetable,meat,drink,animal,clothes,furniture,vehicle,tool|?dairy
+fact|apple|U|+eat|-wear,sit,write,call,travel,brushteeth|?drink_u,cook
+fact|apple|P|+kitchen,shop,tree|-bathroom,sky,sea,office,station|?garden,school
+fact|apple|L|+round,hard,sweet|-square,long,furry,liquid,metal,spiky,soft|?red,green,sour,big,small,yellow
+fact|apple|W||-socks_w,petrol,toothpaste,battery,tie|?knife_w
+fact|apple|R|+skin,core,pips,stalk|-wheels,tail,sleeves,feathers,screen,laces|
+item|banana|banana|香蕉|🍌|the fruit|0
+fact|banana|T|+fruit|-vegetable,meat,drink,animal,clothes,furniture,tool|
+fact|banana|U|+eat|-wear,sit,write,call,travel,unlock|
+fact|banana|P|+kitchen,shop|-bathroom,sky,sea,office,station,wardrobe|?tree,garden
+fact|banana|L|+long,curved,yellow,sweet|-square,round,furry,metal,spiky,orangec|?green,soft
+fact|banana|W||-socks_w,petrol,toothpaste,battery,tie,lock|?milk_w
+fact|banana|R|+skin|-wheels,tail,sleeves,feathers,screen,laces,shell|?stalk,pips
+item|orange|orange|橙|🍊|the fruit|0
+fact|orange|T|+fruit|-vegetable,meat,animal,clothes,furniture,vehicle|?drink
+fact|orange|U|+eat|-wear,sit,write,call,travel|?drink_u
+fact|orange|P|+kitchen,shop|-bathroom,sky,sea,office,station|?tree,garden
+fact|orange|L|+round,orangec|-square,long,furry,metal,curved|?sweet,sour,soft
+fact|orange|W||-socks_w,petrol,toothpaste,battery,tie|
+fact|orange|R|+skin,pips|-wheels,tail,sleeves,feathers,laces,shell|?core,stalk
+item|bread|bread|麵包|🍞||0
+fact|bread|T|+food|-fruit,vegetable,meat,drink,animal,clothes,furniture,tool|
+fact|bread|U|+eat|-wear,sit,write,call,travel,brushteeth|
+fact|bread|P|+kitchen,shop|-bathroom,sky,sea,wardrobe,station|?restaurant
+fact|bread|L|+soft|-sharp,metal,liquid,spiky,furry,transparent|?square,brown,white
+fact|bread|W|+butter|-socks_w,petrol,toothpaste,battery,tie,ink|?knife_w,plate_w
+fact|bread|R|+crust|-wheels,tail,sleeves,feathers,laces,shell,screen|
+item|egg|egg|蛋|🥚|a hen's egg|0
+fact|egg|T|+food|-fruit,vegetable,drink,clothes,furniture,tool,vehicle|?meat,dairy,animal
+fact|egg|U|+eat|-wear,sit,write,call,travel|?cook
+fact|egg|P|+kitchen,shop,farm|-bathroom,sky,sea,office,station|
+fact|egg|L|+small|-square,long,furry,metal,spiky|?white,round,hard
+fact|egg|W||-socks_w,petrol,toothpaste,battery,tie,ink|?rice_w
+fact|egg|R|+shell,yolk|-wheels,tail,sleeves,feathers,laces,screen,pips|
+item|rice|rice|飯|🍚|cooked rice|0
+fact|rice|T|+food|-fruit,meat,drink,animal,clothes,furniture,tool|?vegetable
+fact|rice|U|+eat|-wear,sit,write,call,travel,brushteeth|
+fact|rice|P|+kitchen,restaurant|-bathroom,sky,sea,wardrobe,station|?shop
+fact|rice|L|+white,soft|-square,long,furry,metal,spiky,liquid|?hot,small
+fact|rice|W|+chopsticks_w,bowl_w|-socks_w,petrol,toothpaste,battery,tie,ink|?soup,spoon_w
+fact|rice|R||-wheels,tail,sleeves,feathers,laces,screen,shell|
+item|milk|milk|牛奶|🥛|a glass of milk|0
+fact|milk|T|+drink,dairy|-fruit,vegetable,meat,animal,clothes,furniture,tool|?food
+fact|milk|U|+drink_u|-wear,sit,write,call,travel,cut|?cook
+fact|milk|P|+kitchen,shop|-bathroom,sky,sea,wardrobe,station|?farm
+fact|milk|L|+white,liquid|-square,long,furry,metal,spiky,sharp,hard|?cold
+fact|milk|W||-socks_w,petrol,toothpaste,battery,tie,ink|?sugar,tea_w
+fact|milk|R||-wheels,tail,sleeves,feathers,laces,screen,pips|
+item|tea|tea|茶|🍵|a cup of tea|0
+fact|tea|T|+drink|-fruit,vegetable,meat,animal,clothes,furniture,tool|
+fact|tea|U|+drink_u|-wear,sit,write,call,travel,cut|
+fact|tea|P|+kitchen,restaurant|-bathroom,sky,sea,wardrobe,station|?shop,office
+fact|tea|L|+hot,liquid|-square,long,furry,metal,spiky,sharp|?brown,green
+fact|tea|W|+water|-socks_w,petrol,toothpaste,battery,tie,ink|?milk_w,sugar
+fact|tea|R||-wheels,tail,sleeves,feathers,laces,screen,pips|
+item|carrot|carrot|紅蘿蔔|🥕||0
+fact|carrot|T|+vegetable|-fruit,meat,drink,animal,clothes,furniture,tool|
+fact|carrot|U|+eat|-wear,sit,write,call,travel,brushteeth|?cook
+fact|carrot|P|+kitchen,shop|-bathroom,sky,sea,wardrobe,office|?garden,farm
+fact|carrot|L|+long,orangec,hard|-square,furry,metal,liquid|
+fact|carrot|W||-socks_w,petrol,toothpaste,battery,tie,ink|
+fact|carrot|R||-wheels,tail,sleeves,feathers,laces,screen,shell|?skin,roots
+item|potato|potato|薯仔|🥔||0
+fact|potato|T|+vegetable|-fruit,meat,drink,animal,clothes,furniture,tool|
+fact|potato|U|+eat|-wear,sit,write,call,travel|?cook
+fact|potato|P|+kitchen,shop|-bathroom,sky,sea,wardrobe,office|?farm,garden
+fact|potato|L|+hard|-furry,metal,liquid,spiky,sharp|?round,brown
+fact|potato|W||-socks_w,petrol,toothpaste,battery,tie,ink|
+fact|potato|R|+skin|-wheels,tail,sleeves,feathers,laces,screen,shell|
+item|dog|dog|狗|🐕||0
+fact|dog|T|+animal,pet|-fruit,vegetable,food,clothes,furniture,vehicle,tool,insect,bird|?farmanimal
+fact|dog|P||-sky,sea,office,wardrobe|?street,garden,livingroom
+fact|dog|L|+furry|-square,feathery,metal,wooden,liquid|?big,small,fast
+fact|dog|W|+bone|-petrol,toothpaste,battery,tie,ink|?grass
+fact|dog|R|+tail,paws,fur|-wheels,beak,feathers,fins,sleeves,screen,hooves|?whiskers
+item|cat|cat|貓|🐈||0
+fact|cat|T|+animal,pet|-fruit,vegetable,food,clothes,furniture,vehicle,tool,insect,bird|
+fact|cat|P||-sky,sea,office,wardrobe|?livingroom,garden,street
+fact|cat|L|+furry,small|-square,feathery,metal,wooden,liquid,big|
+fact|cat|W||-petrol,toothpaste,battery,tie,ink|?milk_w
+fact|cat|R|+tail,paws,fur,whiskers|-wheels,beak,feathers,fins,sleeves,screen,hooves,horns|
+item|bird|bird|鳥|🐦|a small bird|0
+fact|bird|T|+animal,bird|-fruit,vegetable,food,clothes,furniture,vehicle,tool,insect|?pet
+fact|bird|P|+sky,tree|-sea,office,wardrobe,kitchen,bathroom|?garden
+fact|bird|L|+feathery,small|-square,furry,metal,wooden,liquid,big|
+fact|bird|W||-petrol,toothpaste,battery,tie,ink,socks_w|
+fact|bird|R|+beak,wings,feathers,tail|-wheels,fur,fins,sleeves,screen,hooves,horns|
+item|fish|fish|魚|🐟|a live fish|0
+fact|fish|T|+animal|-fruit,vegetable,clothes,furniture,vehicle,tool,insect,bird|?food,meat,pet
+fact|fish|P|+sea,river|-sky,office,wardrobe,desert,street|?shop
+fact|fish|L|+wet|-square,furry,feathery,metal,wooden|?small,fast
+fact|fish|W|+water|-petrol,toothpaste,battery,tie,ink,socks_w|
+fact|fish|R|+fins,scales,tail|-wheels,fur,beak,feathers,sleeves,screen,hooves,horns,paws|
+item|cow|cow|牛|🐄||0
+fact|cow|T|+animal,farmanimal|-fruit,vegetable,clothes,furniture,vehicle,tool,insect,bird,pet|?food
+fact|cow|P|+farm|-sky,sea,office,wardrobe,bathroom|
+fact|cow|L|+big,heavy|-small,feathery,metal,wooden,liquid,square|
+fact|cow|W|+grass,milk_w|-petrol,toothpaste,battery,tie,ink,socks_w|
+fact|cow|R|+tail,hooves|-wheels,beak,feathers,fins,sleeves,screen,wings|?horns
+item|pig|pig|豬|🐖||0
+fact|pig|T|+animal,farmanimal|-fruit,vegetable,clothes,furniture,vehicle,tool,insect,bird|?food,pet
+fact|pig|P|+farm|-sky,sea,office,wardrobe,bathroom|
+fact|pig|L||-feathery,metal,wooden,liquid,square,spiky|?big,heavy
+fact|pig|W||-petrol,toothpaste,battery,tie,ink,socks_w|
+fact|pig|R|+tail,hooves|-wheels,beak,feathers,fins,sleeves,screen,wings,horns|
+item|shirt|shirt|恤衫|👕|a shirt|0
+fact|shirt|T|+clothes|-food,fruit,animal,furniture,vehicle,tool,appliance|
+fact|shirt|U|+wear|-eat,sit,write,call,travel,cook|?keepwarm
+fact|shirt|P|+wardrobe,shop|-sky,sea,kitchen,farm|?bedroom
+fact|shirt|L|+soft|-sharp,metal,liquid,spiky,wooden,glass,heavy|
+fact|shirt|W|+trousers_w|-petrol,toothpaste,battery,bone,ink,grass|?tie,belt
+fact|shirt|R|+sleeves,collar,buttons|-wheels,tail,beak,feathers,screen,pages,blade|?pockets
+item|trousers|trousers|褲|👖||0
+fact|trousers|T|+clothes|-food,fruit,animal,furniture,vehicle,tool,appliance|
+fact|trousers|U|+wear|-eat,sit,write,call,travel,cook|?keepwarm
+fact|trousers|P|+wardrobe,shop|-sky,sea,kitchen,farm|?bedroom
+fact|trousers|L|+long|-sharp,metal,liquid,spiky,glass,round|?soft
+fact|trousers|W|+belt|-petrol,toothpaste,battery,bone,ink,grass|?shirt_w,shoes_w,socks_w
+fact|trousers|R|+pockets,legs|-wheels,tail,beak,feathers,screen,pages,blade,sleeves|?zip,buttons
+item|shoes|shoes|鞋|👟||0
+fact|shoes|T|+clothes,shoes_t|-food,fruit,animal,furniture,vehicle,tool,appliance|
+fact|shoes|U|+wear|-eat,sit,write,call,cook,sleep|
+fact|shoes|P|+shop|-sky,sea,kitchen,farm,tree|?wardrobe,bedroom,street
+fact|shoes|L||-liquid,spiky,glass,transparent,feathery|
+fact|shoes|W|+socks_w|-petrol,toothpaste,battery,bone,ink,grass,tie|
+fact|shoes|R|+laces,sole|-wheels,tail,beak,feathers,screen,pages,blade,sleeves,collar|
+item|socks|socks|襪|🧦||0
+fact|socks|T|+clothes,shoes_t|-food,fruit,animal,furniture,vehicle,tool|
+fact|socks|U|+wear|-eat,sit,write,call,cook,travel|?keepwarm
+fact|socks|P|+shop|-sky,sea,kitchen,farm,tree|?wardrobe,bedroom
+fact|socks|L|+soft|-sharp,metal,liquid,spiky,glass,heavy,hard|
+fact|socks|W|+shoes_w|-petrol,toothpaste,battery,bone,ink,grass,tie|
+fact|socks|R||-wheels,tail,beak,feathers,screen,pages,blade,sleeves,laces|
+item|hat|hat|帽|🧢|a cap|0
+fact|hat|T|+clothes|-food,fruit,animal,furniture,vehicle,tool,appliance|
+fact|hat|U|+wear|-eat,sit,write,call,cook,sleep|
+fact|hat|P|+shop|-sky,sea,kitchen,farm,river|?wardrobe
+fact|hat|L||-liquid,spiky,glass,transparent,sharp,long|?soft
+fact|hat|W||-petrol,toothpaste,battery,bone,ink,grass|
+fact|hat|R|+brim|-wheels,tail,beak,feathers,screen,pages,blade,sleeves,laces|
+item|coat|coat|褸|🧥||0
+fact|coat|T|+clothes|-food,fruit,animal,furniture,vehicle,tool,appliance|
+fact|coat|U|+wear,keepwarm|-eat,sit,write,call,cook|
+fact|coat|P|+wardrobe,shop|-sky,sea,kitchen,farm,river|
+fact|coat|L||-liquid,spiky,glass,transparent,sharp|?long,heavy,soft
+fact|coat|W||-petrol,toothpaste,battery,bone,ink,grass|?snow
+fact|coat|R|+sleeves,buttons,pockets|-wheels,tail,beak,feathers,screen,pages,blade,laces|?collar,zip
+item|fork|fork|叉|🍴||0
+fact|fork|T|+cutlery|-food,fruit,animal,clothes,furniture,vehicle,appliance|?tool
+fact|fork|U|+eatwith|-wear,sit,write,call,travel,sleep|
+fact|fork|P|+kitchen,restaurant|-sky,sea,farm,wardrobe,bathroom|
+fact|fork|L|+metal|-soft,furry,liquid,round,feathery|?sharp
+fact|fork|W|+knife_w,plate_w|-petrol,toothpaste,battery,bone,ink,grass,socks_w|
+fact|fork|R|+handle|-wheels,tail,beak,feathers,screen,pages,sleeves,laces,lid|
+item|spoon|spoon|匙羹|🥄||0
+fact|spoon|T|+cutlery|-food,fruit,animal,clothes,furniture,vehicle,appliance|
+fact|spoon|U|+eatwith|-wear,sit,write,call,travel,cut|
+fact|spoon|P|+kitchen,restaurant|-sky,sea,farm,wardrobe,bathroom|
+fact|spoon|L||-soft,furry,liquid,sharp,feathery,spiky|?metal
+fact|spoon|W|+soup,bowl_w|-petrol,toothpaste,battery,bone,ink,grass,socks_w|
+fact|spoon|R|+handle|-wheels,tail,beak,feathers,screen,pages,sleeves,laces,lid,blade|
+item|knife|knife|刀|🔪|a kitchen knife|0
+fact|knife|T|+cutlery|-food,fruit,animal,clothes,furniture,vehicle,appliance|?tool
+fact|knife|U|+cut|-wear,sit,write,call,travel,sleep,drink_u|?eatwith,cook
+fact|knife|P|+kitchen|-sky,sea,farm,wardrobe,bathroom,bedroom|?restaurant
+fact|knife|L|+sharp,metal|-soft,furry,liquid,round,feathery|
+fact|knife|W|+fork_w|-petrol,toothpaste,battery,bone,ink,grass,socks_w|?plate_w
+fact|knife|R|+blade,handle|-wheels,tail,beak,feathers,screen,pages,sleeves,laces,lid|
+item|chopsticks|chopsticks|筷子|🥢||0
+fact|chopsticks|T|+cutlery|-food,fruit,animal,clothes,furniture,vehicle,appliance|
+fact|chopsticks|U|+eatwith|-wear,sit,write,call,travel,cut|
+fact|chopsticks|P|+kitchen,restaurant|-sky,sea,farm,wardrobe,bathroom|
+fact|chopsticks|L|+long|-soft,furry,liquid,feathery,square|?wooden
+fact|chopsticks|W|+rice_w,bowl_w|-petrol,toothpaste,battery,bone,ink,grass,socks_w|
+fact|chopsticks|R||-wheels,tail,beak,feathers,screen,pages,sleeves,laces,lid,blade|
+item|bowl|bowl|碗|🥣||0
+fact|bowl|T|+dishes|-food,fruit,animal,clothes,furniture,vehicle,appliance|
+fact|bowl|U|+holdfood|-wear,sit,write,call,travel,cut|?eatwith
+fact|bowl|P|+kitchen,restaurant|-sky,sea,farm,wardrobe,bathroom|
+fact|bowl|L|+round|-soft,furry,liquid,sharp,feathery,long,square|
+fact|bowl|W|+rice_w,chopsticks_w,soup|-petrol,toothpaste,battery,bone,ink,grass,socks_w|?spoon_w
+fact|bowl|R||-wheels,tail,beak,feathers,screen,pages,sleeves,laces,blade|
+item|plate|plate|碟|🍽️||0
+fact|plate|T|+dishes|-food,fruit,animal,clothes,furniture,vehicle,appliance|
+fact|plate|U|+holdfood|-wear,sit,write,call,travel,cut|?eatwith
+fact|plate|P|+kitchen,restaurant|-sky,sea,farm,wardrobe,bathroom|
+fact|plate|L|+round,flat|-soft,furry,liquid,sharp,feathery,long|
+fact|plate|W|+fork_w,knife_w|-petrol,toothpaste,battery,bone,ink,grass,socks_w|
+fact|plate|R||-wheels,tail,beak,feathers,screen,pages,sleeves,laces,blade,lid|
+item|cup|cup|杯|🥤|a drinking cup|0
+fact|cup|T|+dishes|-food,fruit,animal,clothes,furniture,vehicle,appliance|
+fact|cup|U|+drinkfrom|-wear,sit,write,call,travel,cut|
+fact|cup|P|+kitchen,restaurant|-sky,sea,farm,wardrobe|?office
+fact|cup|L||-soft,furry,liquid,sharp,feathery,long,flat|
+fact|cup|W|+water|-petrol,toothpaste,battery,bone,ink,grass,socks_w|?tea_w,milk_w
+fact|cup|R||-wheels,tail,beak,feathers,screen,pages,sleeves,laces,blade|?handle,lid
+item|pot|pot|煲|🍲|a cooking pot, not a plant pot|0
+fact|pot|T|+cookware|-food,fruit,animal,clothes,furniture,vehicle|?appliance
+fact|pot|U|+cook|-wear,sit,write,call,travel,sleep|?boilwater
+fact|pot|P|+kitchen|-sky,sea,farm,wardrobe,bedroom,bathroom|?restaurant
+fact|pot|L||-soft,furry,liquid,sharp,feathery,long,flat|?metal,round,hot
+fact|pot|W|+stove|-petrol,toothpaste,battery,bone,ink,grass,socks_w|?soup,water,rice_w
+fact|pot|R|+lid|-wheels,tail,beak,feathers,screen,pages,sleeves,laces,blade|?handle
+item|wok|wok|鑊|🍳|a Chinese wok (a pan for stir-frying)|0
+fact|wok|T|+cookware|-food,fruit,animal,clothes,furniture,vehicle,appliance|
+fact|wok|U|+cook|-wear,sit,write,call,travel,sleep|
+fact|wok|P|+kitchen|-sky,sea,farm,wardrobe,bedroom,bathroom|?restaurant
+fact|wok|L|+round,metal|-soft,furry,liquid,sharp,feathery,square|?hot
+fact|wok|W|+stove|-petrol,toothpaste,battery,bone,ink,grass,socks_w|
+fact|wok|R|+handle|-wheels,tail,beak,feathers,screen,pages,sleeves,laces,blade|?lid
+item|kettle|kettle|水煲|🫖|an electric kettle|0
+fact|kettle|T|+kitchenware|-food,fruit,animal,clothes,furniture,vehicle|?appliance,cookware
+fact|kettle|U|+boilwater|-wear,sit,write,call,travel,sleep,cut|
+fact|kettle|P|+kitchen|-sky,sea,farm,wardrobe,bedroom,bathroom|?office
+fact|kettle|L||-soft,furry,sharp,feathery,long,flat|?hot,metal
+fact|kettle|W|+water|-petrol,toothpaste,bone,ink,grass,socks_w|?electricity,tea_w
+fact|kettle|R|+lid,handle,spout|-wheels,tail,beak,feathers,screen,pages,sleeves,laces,blade|
+item|bed|bed|床|🛏️||0
+fact|bed|T|+furniture|-food,fruit,animal,clothes,vehicle,tool,appliance|
+fact|bed|U|+sleep|-eat,wear,write,call,travel,cook|?sit
+fact|bed|P|+bedroom|-sky,sea,kitchen,farm,river,street|?hospital
+fact|bed|L|+big,soft|-sharp,liquid,spiky,glass,small,transparent|
+fact|bed|W|+pillow,blanket|-petrol,toothpaste,battery,bone,ink,grass|
+fact|bed|R|+mattress|-wheels,tail,beak,feathers,screen,pages,sleeves,laces,blade,spout|?legs
+item|chair|chair|椅|🪑||0
+fact|chair|T|+furniture|-food,fruit,animal,clothes,vehicle,appliance|
+fact|chair|U|+sit|-eat,wear,write,call,travel,cook,sleep|
+fact|chair|P||-sky,sea,river|?kitchen,livingroom,office,school
+fact|chair|L||-liquid,spiky,furry,transparent,sharp|?wooden,hard
+fact|chair|W|+table_w|-petrol,toothpaste,battery,bone,ink,grass,socks_w|
+fact|chair|R|+legs,seat|-wheels,tail,beak,feathers,screen,pages,sleeves,laces,blade,spout|
+item|sofa|sofa|梳化|🛋️||0
+fact|sofa|T|+furniture|-food,fruit,animal,clothes,vehicle,appliance,tool|
+fact|sofa|U|+sit|-eat,wear,write,call,travel,cook|?sleep
+fact|sofa|P|+livingroom|-sky,sea,river,kitchen,bathroom,farm|
+fact|sofa|L|+soft,big|-liquid,spiky,sharp,transparent,small,metal|
+fact|sofa|W||-petrol,toothpaste,battery,bone,ink,grass,socks_w|?remote
+fact|sofa|R|+cushions,seat|-wheels,tail,beak,feathers,screen,pages,sleeves,laces,blade,spout|?legs
+item|lamp|lamp|燈|💡|a light bulb|0
+fact|lamp|T||-food,fruit,animal,clothes,vehicle,furniture|?appliance
+fact|lamp|U|+light|-eat,wear,write,call,travel,cook,sit|
+fact|lamp|P||-sky,sea,river,farm|?livingroom,bedroom,office
+fact|lamp|L||-liquid,spiky,furry,soft,feathery|?glass
+fact|lamp|W|+electricity|-petrol,toothpaste,bone,ink,grass,socks_w,rain_w|
+fact|lamp|R||-wheels,tail,beak,feathers,pages,sleeves,laces,blade,spout|?bulb,switch
+item|tv|television|電視|📺||0
+fact|tv|T|+appliance|-food,fruit,animal,clothes,vehicle,furniture,tool|
+fact|tv|U|+watch|-eat,wear,write,travel,cook,sit,sleep|
+fact|tv|P|+livingroom|-sky,sea,river,farm,bathroom|?bedroom,shop
+fact|tv|L||-liquid,spiky,furry,soft,feathery,round|?flat,big,square
+fact|tv|W|+remote,electricity|-petrol,toothpaste,bone,ink,grass,socks_w|
+fact|tv|R|+screen|-wheels,tail,beak,feathers,pages,sleeves,laces,blade,spout|?buttons
+item|clock|clock|鐘|🕐|a wall or desk clock|0
+fact|clock|T||-food,fruit,animal,clothes,vehicle,furniture|?appliance
+fact|clock|U|+time|-eat,wear,write,travel,cook,sit,sleep|
+fact|clock|P||-sky,sea,river,farm|?livingroom,bedroom,office,school,kitchen
+fact|clock|L||-liquid,spiky,furry,soft,feathery|?round
+fact|clock|W||-petrol,toothpaste,bone,ink,grass,socks_w|?battery
+fact|clock|R|+hands|-tail,beak,feathers,pages,sleeves,laces,blade,spout|?wheels
+item|phone|telephone|電話|📱|a mobile phone|0
+fact|phone|T|+appliance|-food,fruit,animal,clothes,vehicle,furniture|?tool
+fact|phone|U|+call|-eat,wear,travel,cook,sit,sleep,cut|?write,read,time,watch
+fact|phone|P||-sky,sea,river,farm|
+fact|phone|L|+small|-liquid,spiky,furry,soft,feathery|?flat
+fact|phone|W|+battery|-petrol,toothpaste,bone,ink,grass,socks_w|?electricity
+fact|phone|R|+screen|-tail,beak,feathers,pages,sleeves,laces,blade,spout,wheels|?buttons,keyboard
+item|car|car|汽車|🚗||0
+fact|car|T|+vehicle|-food,fruit,animal,clothes,furniture,appliance|
+fact|car|U|+travel|-eat,wear,write,cook,sleep,brushteeth|
+fact|car|P|+street|-sky,sea,kitchen,bathroom,bedroom,wardrobe|?station
+fact|car|L|+fast|-liquid,furry,soft,feathery|?big,heavy,metal
+fact|car|W|+petrol|-toothpaste,bone,ink,grass,socks_w,butter|
+fact|car|R|+wheels,engine,seat|-tail,beak,feathers,pages,sleeves,laces,blade,spout,sail|
+item|bus|bus|巴士|🚌||0
+fact|bus|T|+vehicle|-food,fruit,animal,clothes,furniture,appliance|
+fact|bus|U|+travel|-eat,wear,write,cook,sleep,brushteeth|
+fact|bus|P|+street,station|-sky,sea,kitchen,bathroom,bedroom,wardrobe|
+fact|bus|L|+big,long|-liquid,furry,soft,feathery,small|?heavy
+fact|bus|W|+ticket|-toothpaste,bone,ink,grass,socks_w,butter|?petrol
+fact|bus|R|+wheels,seat|-tail,beak,feathers,pages,sleeves,laces,blade,spout,sail|?engine
+item|bicycle|bicycle|單車|🚲||0
+fact|bicycle|T|+vehicle|-food,fruit,animal,clothes,furniture,appliance|
+fact|bicycle|U|+travel|-eat,wear,write,cook,sleep,brushteeth|?play
+fact|bicycle|P||-sky,sea,kitchen,bathroom,bedroom,wardrobe|?street,park
+fact|bicycle|L||-liquid,furry,soft,feathery,big,heavy|?metal
+fact|bicycle|W||-toothpaste,bone,ink,grass,socks_w,butter,petrol|
+fact|bicycle|R|+wheels,pedals,seat|-tail,beak,feathers,pages,sleeves,laces,blade,spout,sail,engine|
+item|plane|aeroplane|飛機|✈️||0
+fact|plane|T|+vehicle|-food,fruit,animal,clothes,furniture,appliance,bird|
+fact|plane|U|+travel|-eat,wear,write,cook,brushteeth|
+fact|plane|P|+sky,airport|-sea,kitchen,bathroom,bedroom,wardrobe,river|
+fact|plane|L|+big,fast|-liquid,furry,soft,feathery,small|?heavy
+fact|plane|W|+ticket|-toothpaste,bone,ink,grass,socks_w,butter|?petrol
+fact|plane|R|+wings,engine,seat|-beak,feathers,pages,sleeves,laces,blade,spout,sail,pedals|?wheels,tail
+item|boat|boat|船|🚢|a ship|0
+fact|boat|T|+vehicle|-food,fruit,animal,clothes,furniture,appliance|
+fact|boat|U|+travel|-eat,wear,write,cook,brushteeth|
+fact|boat|P|+sea|-sky,kitchen,bathroom,bedroom,wardrobe,desert|?river
+fact|boat|L|+big|-liquid,furry,soft,feathery|?heavy
+fact|boat|W|+water|-toothpaste,bone,ink,grass,socks_w,butter|?ticket
+fact|boat|R||-beak,feathers,pages,sleeves,laces,blade,spout,pedals,wheels|?engine,sail
+item|toothbrush|toothbrush|牙刷|🪥||0
+fact|toothbrush|T|+toiletries|-food,fruit,animal,clothes,furniture,vehicle,appliance|
+fact|toothbrush|U|+brushteeth|-eat,wear,write,cook,travel,sit|
+fact|toothbrush|P|+bathroom|-sky,sea,kitchen,farm,office,river|
+fact|toothbrush|L|+long,small|-liquid,furry,heavy,feathery,round,big|
+fact|toothbrush|W|+toothpaste,water|-petrol,bone,ink,grass,socks_w,butter|
+fact|toothbrush|R|+bristles,handle|-wheels,tail,beak,feathers,pages,sleeves,laces,blade,spout|
+item|soap|soap|番梘|🧼|a bar of soap|0
+fact|soap|T|+toiletries|-food,fruit,animal,clothes,furniture,vehicle,appliance|
+fact|soap|U|+wash|-eat,wear,write,cook,travel,sit|
+fact|soap|P|+bathroom|-sky,sea,farm,office,wardrobe|?kitchen
+fact|soap|L|+small|-liquid,furry,heavy,feathery,long,sharp|?wet
+fact|soap|W|+water,towel_w|-petrol,bone,ink,grass,socks_w,butter|
+fact|soap|R||-wheels,tail,beak,feathers,pages,sleeves,laces,blade,spout,handle|
+item|towel|towel|毛巾|🧺|a bath towel|0
+fact|towel|T||-food,fruit,animal,furniture,vehicle,appliance|?toiletries,clothes
+fact|towel|U|+dry|-eat,write,cook,travel,sit,call|?wear
+fact|towel|P|+bathroom|-sky,sea,farm,office,river|
+fact|towel|L|+soft|-liquid,sharp,heavy,metal,spiky,glass|?wet
+fact|towel|W|+soap_w,water|-petrol,bone,ink,grass,battery,butter|
+fact|towel|R||-wheels,tail,beak,feathers,pages,laces,blade,spout,handle,screen|
+item|umbrella|umbrella|遮|☂️||0
+fact|umbrella|T||-food,fruit,animal,furniture,vehicle,appliance,clothes|?tool
+fact|umbrella|U|+rain|-eat,write,cook,travel,sit,call,sleep|
+fact|umbrella|P||-sky,sea,farm,river,kitchen|?street
+fact|umbrella|L||-liquid,spiky,furry,feathery|?long,curved
+fact|umbrella|W|+rain_w|-petrol,bone,ink,grass,battery,butter,socks_w|
+fact|umbrella|R|+handle|-wheels,tail,beak,feathers,pages,laces,blade,spout,screen,sleeves|
+item|glasses|glasses|眼鏡|👓|spectacles|0
+fact|glasses|T||-food,fruit,animal,furniture,vehicle,appliance|?clothes,jewellery
+fact|glasses|U|+see|-eat,write,cook,travel,sit,call,sleep|?read
+fact|glasses|P||-sky,sea,farm,river|
+fact|glasses|L|+small|-liquid,furry,feathery,heavy,soft,big|?transparent,glass
+fact|glasses|W||-petrol,bone,grass,battery,butter,socks_w,water|?book_w
+fact|glasses|R|+lenses|-wheels,tail,beak,feathers,pages,laces,blade,spout,screen,sleeves|
+item|pen|pen|筆|🖊️|a ballpoint pen|0
+fact|pen|T|+stationery|-food,fruit,animal,furniture,vehicle,appliance,clothes|?tool
+fact|pen|U|+write|-eat,cook,travel,sit,call,sleep,wear|
+fact|pen|P||-sky,sea,farm,river,bathroom|?office,school,shop
+fact|pen|L|+long,small|-liquid,furry,feathery,heavy,soft,big|
+fact|pen|W|+paper,ink|-petrol,bone,grass,butter,socks_w,water|
+fact|pen|R|+nib|-wheels,tail,beak,feathers,pages,laces,blade,spout,screen,sleeves|?lid
+item|book|book|書|📖||0
+fact|book|T||-food,fruit,animal,furniture,vehicle,appliance,clothes|?stationery
+fact|book|U|+read|-eat,cook,travel,sit,call,sleep,wear|
+fact|book|P||-sky,sea,farm,river|?school,shop,livingroom,bedroom
+fact|book|L||-liquid,furry,feathery,sharp,spiky,round,transparent|?flat,square
+fact|book|W|+paper|-petrol,bone,grass,butter,socks_w,water,battery|?glasses_w
+fact|book|R|+pages,cover|-wheels,tail,beak,feathers,laces,blade,spout,screen,sleeves|
+item|scissors|scissors|剪刀|✂️||0
+fact|scissors|T|+tool|-food,fruit,animal,furniture,vehicle,appliance,clothes|?stationery
+fact|scissors|U|+cut|-eat,cook,travel,sit,call,sleep,wear|
+fact|scissors|P||-sky,sea,farm,river|?office,school,kitchen
+fact|scissors|L|+sharp,metal|-liquid,furry,feathery,soft,round|
+fact|scissors|W|+paper|-petrol,bone,grass,butter,socks_w,battery|
+fact|scissors|R|+blade,handle|-wheels,tail,beak,feathers,laces,spout,screen,sleeves,pages|
+item|candle|candle|蠟燭|🕯️||0
+fact|candle|T||-food,fruit,animal,furniture,vehicle,appliance,clothes|
+fact|candle|U|+light|-eat,cook,travel,sit,call,sleep,wear,write|
+fact|candle|P||-sky,sea,river|
+fact|candle|L||-liquid,furry,feathery,metal,square,spiky|?long,hot,white
+fact|candle|W|+matches|-petrol,bone,grass,butter,socks_w,battery,electricity,ink|
+fact|candle|R|+wick|-wheels,tail,beak,feathers,laces,spout,screen,sleeves,pages,blade|
+item|key|key|鎖匙|🔑|a door key|0
+fact|key|T||-food,fruit,animal,furniture,vehicle,appliance,clothes|?tool
+fact|key|U|+unlock|-eat,cook,travel,sit,call,sleep,wear,write|
+fact|key|P||-sky,sea,river,farm|
+fact|key|L|+small,metal|-liquid,furry,feathery,soft,big|
+fact|key|W|+lock|-petrol,bone,grass,butter,socks_w,battery,ink|
+fact|key|R||-wheels,tail,beak,feathers,laces,spout,screen,sleeves,pages,wick|
+
+# ---------------------------------------------------------------- verbs (VNeST-style roles)
+item|cook_v|cook|煮飯|🍳|v:煮:cook|0
+fact|cook_v|AG|+chef,person|-baby,car_a,table_a,book_a|?child
+fact|cook_v|OB|+rice_o,noodles,soup_o|-letter,newspaper,car_o,teeth,sky_o,shoes_o|?water_o
+fact|cook_v|IN|+wok_i|-pen_i,glasses_i,toothbrush_i,steeringwheel,pillow_i|?chopsticks_i
+fact|cook_v|PL|+kitchen_v|-bathroom_v,bedroom_v,road_v,pool_v,sky_v,cinema_v|?restaurant_v
+item|eat|eat|食|🍚|v:食:eat|0
+fact|eat|AG|+person,child,baby|-car_a,table_a,book_a|?fish_a
+fact|eat|OB|+rice_o,noodles|-letter,newspaper,car_o,teeth,sky_o,shoes_o,chair_o|?soup_o
+fact|eat|IN|+chopsticks_i|-pen_i,glasses_i,toothbrush_i,steeringwheel,pillow_i,hammer_i|?wok_i
+fact|eat|PL|+restaurant_v|-bathroom_v,road_v,pool_v,sky_v|?kitchen_v,bedroom_v
+item|drink_v|drink|飲|🥤|v:飲:drink|0
+fact|drink_v|AG|+person,child,baby|-car_a,table_a,book_a|
+fact|drink_v|OB|+tea_o,water_o|-letter,newspaper,car_o,teeth,sky_o,shoes_o,rice_o,noodles|?soup_o
+fact|drink_v|IN|+cup_i|-pen_i,glasses_i,toothbrush_i,steeringwheel,hammer_i,wok_i|
+fact|drink_v|PL|+restaurant_v|-road_v,pool_v,sky_v,bathroom_v|?kitchen_v
+item|read_v|read|睇書|📖|v:睇:read|0
+fact|read_v|AG|+person,child|-car_a,table_a,fish_a,baby|?doctor
+fact|read_v|OB|+newspaper,letter|-rice_o,tea_o,car_o,teeth,sky_o,shoes_o,chair_o|
+fact|read_v|IN|+glasses_i|-wok_i,cup_i,toothbrush_i,steeringwheel,hammer_i,sponge|
+fact|read_v|PL|+desk_v|-pool_v,sky_v,road_v,bathroom_v|?bedroom_v
+item|write_v|write|寫字|✍️|v:寫:write|0
+fact|write_v|AG|+person,child|-car_a,table_a,fish_a,baby,book_a|
+fact|write_v|OB|+letter|-rice_o,tea_o,car_o,teeth,sky_o,shoes_o,chair_o,water_o|
+fact|write_v|IN|+pen_i|-wok_i,cup_i,toothbrush_i,steeringwheel,sponge,pillow_i|
+fact|write_v|PL|+desk_v|-pool_v,sky_v,road_v,bathroom_v,kitchen_v|
+item|drive|drive|揸車|🚗|v:揸:drive|0
+fact|drive|AG|+driver,person|-baby,child,fish_a,table_a,book_a|
+fact|drive|OB|+car_o|-rice_o,tea_o,letter,teeth,sky_o,shoes_o,noodles|
+fact|drive|IN|+steeringwheel|-wok_i,cup_i,toothbrush_i,pen_i,sponge,pillow_i,chopsticks_i|
+fact|drive|PL|+road_v|-pool_v,sky_v,bathroom_v,kitchen_v,bedroom_v,desk_v|
+item|brush_teeth|brush your teeth|刷牙|🪥|v:刷:brush|0
+fact|brush_teeth|AG|+person,child|-car_a,table_a,fish_a,book_a|
+fact|brush_teeth|OB|+teeth|-rice_o,tea_o,letter,car_o,sky_o,shoes_o,noodles|
+fact|brush_teeth|IN|+toothbrush_i|-wok_i,cup_i,pen_i,steeringwheel,glasses_i,hammer_i,chopsticks_i|
+fact|brush_teeth|PL|+bathroom_v|-pool_v,sky_v,road_v,kitchen_v,cinema_v,restaurant_v|
+item|sleep|sleep|瞓覺|🛌|v:瞓:sleep|0
+fact|sleep|AG|+person,child,baby|-car_a,table_a,book_a|
+fact|sleep|IN|+pillow_i|-wok_i,cup_i,pen_i,steeringwheel,glasses_i,hammer_i,toothbrush_i|
+fact|sleep|PL|+bedroom_v|-pool_v,sky_v,road_v,kitchen_v,restaurant_v|

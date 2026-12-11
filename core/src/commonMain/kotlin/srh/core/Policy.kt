@@ -2,7 +2,11 @@ package srh.core
 
 /** Cue ladder, next-support choice and scheduler rating. Rules, not an LLM: predictable and safe for vulnerable users. */
 
-enum class Cue { NONE, SEMANTIC, CARRIER_PHRASE, FIRST_SOUND, FIRST_SYLLABLE, TONE, WRITTEN_FORM, MODEL }
+/** New kinds go at the end so stored names and order of the older ones never change. CHOICE turns naming into recognition and is analysed that way. */
+enum class Cue { NONE, SEMANTIC, CARRIER_PHRASE, FIRST_SOUND, FIRST_SYLLABLE, TONE, WRITTEN_FORM, MODEL, FEATURE_USE, FEATURE_PLACE, CHOICE }
+
+/** Content for the feature and choice cues of one word (from the feature set, or the word's own features). */
+class CueContent(val use: String?, val place: String?, val choices: List<String>)
 enum class Exercise { NAMING, FEATURE_ANALYSIS, CONTRAST_PAIR, SOUND_NAMING, REPEAT, SENTENCE, REREAD, CARER_CHECK, BREAK }
 enum class SupportStage { ERRORLESS, VANISHING, CUED, EFFORTFUL }
 enum class Rating { AGAIN, HARD, GOOD, EASY }
@@ -10,10 +14,17 @@ enum class Rating { AGAIN, HARD, GOOD, EASY }
 class Support(val cue: Cue, val exercise: Exercise, val messageKey: String)
 
 object Policy {
-    /** Cue ladder per language: Cantonese cues by syllable and tone, English by first sound. */
+    /**
+     * Cue ladder per language, least to most: group, use, place, carrier phrase, first sound (English) or first syllable (Cantonese:
+     * the whole first syllable, which also covers words with no initial consonant), a choice of three, the written word, the model.
+     * Steps with no content for a word are skipped ([ladderFor]).
+     */
     fun ladder(lang: Lang): List<Cue> = when (lang) {
-        Lang.YUE -> listOf(Cue.NONE, Cue.SEMANTIC, Cue.CARRIER_PHRASE, Cue.FIRST_SYLLABLE, Cue.WRITTEN_FORM, Cue.MODEL)
-        Lang.EN -> listOf(Cue.NONE, Cue.SEMANTIC, Cue.CARRIER_PHRASE, Cue.FIRST_SOUND, Cue.WRITTEN_FORM, Cue.MODEL)
+        Lang.YUE -> listOf(Cue.NONE, Cue.SEMANTIC, Cue.FEATURE_USE, Cue.FEATURE_PLACE, Cue.CARRIER_PHRASE, Cue.FIRST_SYLLABLE, Cue.CHOICE, Cue.WRITTEN_FORM, Cue.MODEL)
+        Lang.EN -> listOf(Cue.NONE, Cue.SEMANTIC, Cue.FEATURE_USE, Cue.FEATURE_PLACE, Cue.CARRIER_PHRASE, Cue.FIRST_SOUND, Cue.CHOICE, Cue.WRITTEN_FORM, Cue.MODEL)
+    }
+    fun ladderFor(lang: Lang, content: CueContent?): List<Cue> = ladder(lang).filter {
+        when (it) { Cue.FEATURE_USE -> content?.use != null; Cue.FEATURE_PLACE -> content?.place != null; Cue.CHOICE -> (content?.choices?.size ?: 0) >= 2; else -> true }
     }
 
     fun nextCue(lang: Lang, cuesUsed: Int): Cue = ladder(lang).let { it[minOf(cuesUsed + 1, it.lastIndex)] }

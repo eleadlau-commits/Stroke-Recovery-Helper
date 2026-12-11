@@ -24,7 +24,8 @@ class PackGamesTest {
     @Test fun everyPickGameStaysWellFormedWithThePack() {
         val people = listOf("mum", "dad", "son").map { Cell("🙂", it, it, "c_$it") }
         for (g in Game.values().filter { it.family == Family.PICK }) for (level in 1..g.maxLevel) for (seed in 1..80) {
-            val q = Gen.make(g, level, Random(seed), Currency.HKD, Gen.WebState(), people, Today.DEFAULT, pack)
+            val q = Gen.make(g, level, Random(seed), Currency.HKD, Gen.WebState(), people, Today.DEFAULT, pack, FacetCtx(Lang.EN))
+            if (q.spoken != null) continue
             assertTrue(q.options.size >= 2 && q.answer.all { it in q.options.indices }, "$g L$level")
             if (g != Game.ODD) assertEquals(q.options.size, q.options.toSet().size, "$g L$level ${q.options.map { it.en }}")
             assertTrue(q.prompt.en.isNotBlank() && q.prompt.yue.isNotBlank(), "$g prompt")

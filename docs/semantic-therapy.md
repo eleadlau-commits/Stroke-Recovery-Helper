@@ -1,0 +1,28 @@
+# Semantic therapy activities and hint ladders
+
+Built from the principles behind E's therapist's worksheets (not copies of the sheets). Design brief and the referee's verdicts (PASS with required changes) are in the project files: `design/semantic-therapy-activities-brief.md`.
+
+## Activities (Games hub, "Words and meaning")
+| Game | Principle | Levels |
+|---|---|---|
+| Tell me about it (DESCRIBE_IT) | Semantic feature analysis: group, use, place, looks, goes with, parts, then the name | 1-2 choose the feature (feature matching); 3-4 say it out loud, then rate (production tier); name last |
+| Which words fit (FEATURES) | Feature verification and selection | 1 "Is it ...?" yes/no; 2-4 pick every word that fits among verified-false ones (4: false ones from the same features, the confusable kind) |
+| Which word (WORDMATCH) | Semantic distractor contrast with nuance | name among its place, use, group, part, a sibling; any slip gets the exact difference ("kitchen is where you find it; its name is wok") |
+| What belongs (GROUP) | Categorisation, then generative naming | pick all members among verified non-members (3+: non-members from a parent group); then "name more" counted by taps, model on request |
+| Which go together (TOGETHER) | Semantic relatedness, then explain why | 3 items sharing 2+ features with the centre vs unrelated ones (3+: one decoy sharing 1); "say why" rated, reasons on request |
+| Odd one out (ODD, extended) | Odd one out with the reason | levels 2+ mix in feature-set questions: pictures only at 2, with words from 3, near groups from 4; "say why" rated |
+| Who does what (VERBS) | Verb networks (VNeST style) | who, to what, with what, where, then the action word |
+| Missing letter (MISSING) | Orthographic support | English letter (last, first, then middle; vowel against vowel later), Cantonese character; wrong choices never make another word |
+
+Naming (Say it) uses the same data: the cue ladder is now group, use, place, carrier phrase, first sound (English) or first syllable (Cantonese), word choice of three, written word, model. Steps with no content are skipped. Each word starts one step below the cue it needed last time (help fades over sessions); baseline and probes get no cues. A choice-cue answer is logged with cue CHOICE (recognition, not naming). After a heard slip, the screen shows the exact difference when the feature set knows both words.
+
+## Hint ladders (all pick games)
+One engine (`PickEngine.hint()`): each tap gives the next, stronger step; the step reached is logged (`"hints"`), and `"fewer"` records how many options were removed (fewer options raise the chance of a lucky tap). Near-reveals (highlight, the group as a question) sit second to last; the last step shows the answer and is logged as not correct. Levels go up only on unaided successes; they go down after two misses or two answers that needed one of the last two steps. Direction is a carer setting: AUTO (build up for language, start fully helped and fade for memory games), always build up, or always start helped. The Hint button is shown more strongly once after a carer-set wait (default 12 s); nothing moves on by itself. Spoken answers (say it, say why, name more) are logged as `gamerated` events (self or carer), never as accuracy.
+
+## Data: `content/src/facets.txt`
+62 items (54 nouns with pack pictures, 8 verbs), 247 terms. Every value is true (+), hand-verified false (-) or ambiguous (?); distractors come only from false values; ambiguous ones are never shown; parents close upwards (apple is fruit, so food). Polysemy is noted per item (pot = cooking pot). `python3 -I tools/gen_facets.py` checks the file (unknown keys, a distractor that is true or ambiguous directly or through a parent) and regenerates `core/.../FacetData.kt`; `FacetsTest` checks every generated question against the data.
+
+**Provisional:** written by Claude, not a clinician. Cantonese wording has not been checked by a native speaker, so every row has `yue_ok = 0` and the Cantonese versions stay hidden from the patient until the carer turns on "allow wording not yet checked" (Games settings). Set `yue_ok` to 1 per row once checked.
+
+## Not built yet (referee build order B to E)
+Personal photos with carer-written features (top priority next), spaced retrieval within a session, cue coach for every activity, script cues, self-cueing card, scene description with feature prompts, copy-and-recall writing, reading as a self-cue, network-based nuance (needs 100+ links above confidence 0.75 hand-checked first), cross-language cues (log intrusions), phonological components analysis (needs speech scoring), barrier game, multiple exemplars, untrained probe sets and a timed fluency probe. Category priming before naming is deliberately not built (cumulative semantic interference); naming sets stay mixed.
