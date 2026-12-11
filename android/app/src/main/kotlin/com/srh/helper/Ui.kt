@@ -254,3 +254,9 @@ object TapGuard {
         Spacer(Modifier.width(6.dp)); Text(label, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1)
     }
 }
+
+/** A tappable picture on the standard tile (no button outline around it); dimmed when already used. */
+@Composable fun PicTap(c: Ctx, id: String, size: Dp, enabled: Boolean = true, onClick: () -> Unit) {
+    val haptic = LocalHapticFeedback.current
+    Box(Modifier.padding(4.dp).graphicsLayer { alpha = if (enabled) 1f else 0.35f }.clip(RoundedCornerShape(26.dp)).clickable(enabled = enabled, role = Role.Button) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }) { Pic(c, id, size) }
+}

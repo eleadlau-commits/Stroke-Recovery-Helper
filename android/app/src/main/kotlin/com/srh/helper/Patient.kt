@@ -82,7 +82,7 @@ import java.util.UUID
             Triple("board", { m -> CategoryCard(c.uiText("m.board", lang), "📣", m, Pal.Plum, Pal.PlumDeep) { onStart("board", lang) } }, 3),
         )
         val focus = remember { c.store.homeFocus }
-        val ordered = if (focus == "board") listOf("board", "people", "words", "games") else listOf("words", "games", "people", "board")
+        val ordered = when (focus) { "board" -> listOf("board", "people", "words", "games"); "stories" -> listOf("words", "games", "board", "people"); else -> listOf("words", "games", "people", "board") }
         ordered.map { k -> tiles.first { it.first == k } }.chunked(2).forEach { row ->
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) { row.forEach { it.second(Modifier.weight(1f).fillMaxHeight()) } }
         }
@@ -109,7 +109,7 @@ import java.util.UUID
     BackHandler { onBack() }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         TopBar(c.uiText("back", lang), onBack)
-        PagedGrid(Modules.group(group), 1, 4, Modifier.weight(1f)) { m -> BigButton(c.uiText(m.titleKey, lang), m.icon, Modifier.fillMaxWidth().heightIn(min = 92.dp)) { onStart(m.id, lang) } }
+        PagedGrid(Modules.group(group, c.store.homeFocus), 1, 4, Modifier.weight(1f)) { m -> BigButton(c.uiText(m.titleKey, lang), m.icon, Modifier.fillMaxWidth().heightIn(min = 92.dp)) { onStart(m.id, lang) } }
     }
 }
 
