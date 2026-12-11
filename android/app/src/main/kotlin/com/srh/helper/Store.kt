@@ -84,6 +84,10 @@ class Store(private val ctx: Context) {
     var matchMax: Int
         get() = prefs.getInt("matchmax", 4).coerceIn(2, 4)
         set(v) { prefs.edit().putInt("matchmax", v.coerceIn(2, 4)).apply() }
+    /** How Cantonese is written on patient screens (srh.core.Written). Default: Standard Written Chinese, as E chose. */
+    var writtenStyle: WrittenStyle
+        get() = runCatching { WrittenStyle.valueOf(prefs.getString("writtenstyle", "STANDARD")!!) }.getOrDefault(WrittenStyle.STANDARD)
+        set(v) { prefs.edit().putString("writtenstyle", v.name).apply() }
     /** Language of the carer screens (menus and settings). */
     var carerLang: Lang
         get() = runCatching { Lang.valueOf(prefs.getString("carerlang", "EN")!!) }.getOrDefault(Lang.EN)

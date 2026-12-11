@@ -178,7 +178,7 @@ import java.util.UUID
             Dots(e.total, total)
             Spacer(Modifier.height(12.dp))
             // At the highest level the word is only heard, not shown (listen-only).
-            if ((e.choices < 4 && !LocalAccess.current.audioOnly) || shownReveal != null) { Text(q.word, fontSize = 54.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center); if (q.jyutping != null) Text(q.jyutping!!, fontSize = 22.sp, color = Pal.Mute) }
+            if ((e.choices < 4 && !LocalAccess.current.audioOnly) || shownReveal != null) { Text(if (lang == Lang.YUE) Written.show(q.word) else q.word, fontSize = 54.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center); if (q.jyutping != null) Text(q.jyutping!!, fontSize = 22.sp, color = Pal.Mute) }
             else LineIcon("🔊", 56.dp, Pal.Teal)
             Spacer(Modifier.height(6.dp))
             BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.say(q.target, lang) }
@@ -289,7 +289,7 @@ import java.util.UUID
                 Text("🔊", fontSize = 64.sp)
                 BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.say(p.conceptId, lang) }
             } else if (showWord) {
-                Text(c.wordOf(p.conceptId, lang), fontSize = 52.sp, textAlign = TextAlign.Center)
+                Text(c.shownWordOf(p.conceptId, lang), fontSize = 52.sp, textAlign = TextAlign.Center)
                 if (lang == Lang.YUE) c.jyutpingOf(p.conceptId)?.let { Text(it, fontSize = 22.sp) }
                 BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.say(p.conceptId, lang) }
             } else {
@@ -432,7 +432,7 @@ import java.util.UUID
             Spacer(Modifier.height(10.dp))
             Pic(c, p.conceptId, if (phrases) 180.dp else 230.dp)
             Spacer(Modifier.height(10.dp))
-            Text(c.wordOf(p.conceptId, lang), fontSize = if (phrases) 38.sp else 52.sp, textAlign = TextAlign.Center)
+            Text(c.shownWordOf(p.conceptId, lang), fontSize = if (phrases) 38.sp else 52.sp, textAlign = TextAlign.Center)
             if (lang == Lang.YUE) c.jyutpingOf(p.conceptId)?.let { Text(it, fontSize = 20.sp, textAlign = TextAlign.Center) }
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -545,7 +545,7 @@ private fun fb(key: String, lang: Lang) = TextBank.ui(key, lang)
     Column(Modifier.fillMaxSize().padding(12.dp)) {
         TopBar(c.uiText("back", lang), onExit)
         Surface(color = Sand, shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp)) {
-            Box(Modifier.padding(12.dp), contentAlignment = Alignment.Center) { Text(shown?.let { c.wordOf(it, lang) } ?: "", fontSize = 36.sp, textAlign = TextAlign.Center) }
+            Box(Modifier.padding(12.dp), contentAlignment = Alignment.Center) { Text(shown?.let { c.shownWordOf(it, lang) } ?: "", fontSize = 36.sp, textAlign = TextAlign.Center) }
         }
         Spacer(Modifier.height(8.dp))
         // Six categories in a fixed 3x2 grid: always all visible, never a sideways scroll.
@@ -578,7 +578,7 @@ private fun fb(key: String, lang: Lang) = TextBank.ui(key, lang)
         TopBar(c.uiText("back", lang), onExit)
         Pic(c, id, 300.dp)
         Spacer(Modifier.height(10.dp))
-        Text(c.wordOf(id, lang), fontSize = 44.sp, textAlign = TextAlign.Center)
+        Text(c.shownWordOf(id, lang), fontSize = 44.sp, textAlign = TextAlign.Center)
         BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.say(id, lang) }
         Spacer(Modifier.height(10.dp))
         Surface(color = Pal.ClaySoft, shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {

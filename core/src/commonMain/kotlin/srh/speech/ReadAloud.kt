@@ -3,7 +3,8 @@ package srh.speech
 import srh.core.*
 
 /** Something to read aloud: a word, phrase or short sentence in Traditional Chinese (Cantonese) or English. [jyutping] is optional and used for the expected tones. */
-class ReadItem(val id: String, val lang: Lang, val text: String, val jyutping: String? = null)
+class ReadItem(val id: String, val lang: Lang, val text: String, val jyutping: String? = null, val spoken: ReadItem? = null)
+// [spoken]: when [text] is Standard Written Chinese (書面語), the same words as spoken Cantonese. Reading either aloud counts (看 or 睇).
 
 /** OK = read as written. SLIP = tone slip (Cantonese, same sound other tone) or a near spelling/sound (English). SUB = another word. OMITTED = not heard. */
 enum class UnitStatus { OK, SLIP, SUB, OMITTED }
@@ -29,6 +30,20 @@ object ReadAligner {
     private fun split(text: String, lang: Lang): List<String> =
         if (lang == Lang.YUE) text.filter { isHan(it) }.map { it.toString() }
         else Regex("[A-Za-z]+(?:'[A-Za-z]+)?").findAll(text.lowercase()).map { it.value.replace("'", "") }.toList()
+
+    /**
+     * Like [align], but when the item also has a spoken Cantonese form, the reading that fits better wins. A spoken-form win is laid onto the
+     * written units in order, so the shading still follows the text on screen.
+     */
+    fun alignEither(item: ReadItem, heard: String, pron: CharPron): ReadScore {
+        val written = align(item, heard, pron)
+        val sp = item.spoken ?: return written
+        val said = align(sp, heard, pron)
+        if (said.accuracy <= written.accuracy || said.n == 0) return written
+        val n = written.n
+        val units = written.units.mapIndexed { i, u -> said.units[minOf(said.n - 1, i * said.n / maxOf(1, n))].let { s -> ReadUnit(u.text, s.status, s.heard) } }
+        return ReadScore(units, said.insertions, said.heardUnits)
+    }
 
     fun align(item: ReadItem, heard: String, pron: CharPron): ReadScore {
         val tgtText = split(item.text, item.lang)
@@ -116,9 +131,9 @@ class ReadAloudJudge(private val scorer: SpeechScorer, private val pron: CharPro
             AudioIssue.NONE -> {}
             else -> return early(ReadRoute.RETRY, report.issue.name.lowercase())
         }
-        val hyp = scorer.recognise(AudioAnalyzer.trim(audio, lim = limits).toPcm16(), item.lang, listOf(item.text))
+        val hyp = scorer.recognise(AudioAnalyzer.trim(audio, lim = limits).toPcm16(), item.lang, listOfNotNull(item.text, item.spoken?.text))
         val passes = hyp.nBest.ifEmpty { listOf(hyp.text) }
-        val scores = passes.map { ReadAligner.align(item, it, pron) }
+        val scores = passes.map { ReadAligner.alignEither(item, it, pron) }
         val first = scores.first()
         if (passes.first().isBlank() || first.heardUnits == 0) return ReadOutcome(ReadRoute.SELF_RATE, "", null, fl, 0.0, report, reason = "speech heard but nothing recognised")
         val agreement = when {

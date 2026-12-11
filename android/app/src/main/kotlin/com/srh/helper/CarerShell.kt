@@ -40,7 +40,6 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun CarerArea(c: Ctx, onExit: () -> Unit, pickPhoto: (String, Boolean, () -> Unit) -> Unit, requestMic: ((Boolean) -> Unit) -> Unit, startCheck: (SessionMode, List<String>, Lang) -> Unit) {
-    CarerText.lang = c.store.carerLang
     var tab by remember { mutableStateOf(Tab.HOME) }
     var sub by remember { mutableStateOf<CarerRoute?>(null) }
     var editId by remember { mutableStateOf<String?>(null) }
@@ -168,9 +167,11 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
         SectionHeader("Account")
         SettingRow("🙂", c.store.patientName.ifBlank { "Patient profile" }, "Name, photo, handedness, carer", { open(CarerRoute.PROFILE) })
         var cl by remember { mutableStateOf(c.store.carerLang) }
+        // One state change redraws every carer screen at once; also passed to Android's per-app language (Android 13+), which keeps them in step.
+        val setCarerLang = { l: Lang -> cl = l; c.store.carerLang = l; CarerText.lang = l; setAppLocale(ctx, l) }
         SettingRow("🌐", "Carer language", "This screen and the carer menus", trailing = {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterChip(cl == Lang.EN, { cl = Lang.EN; c.store.carerLang = cl; CarerText.lang = cl }, { Text("EN") }); FilterChip(cl == Lang.YUE, { cl = Lang.YUE; c.store.carerLang = cl; CarerText.lang = cl }, { Text("粵") })
+                FilterChip(cl == Lang.EN, { setCarerLang(Lang.EN) }, { Text("English") }); FilterChip(cl == Lang.YUE, { setCarerLang(Lang.YUE) }, { Text("中文") })
             }
         })
         SectionHeader("Practice")
@@ -179,6 +180,13 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
                 FilterChip(lang == Lang.YUE, { lang = Lang.YUE; c.store.lang = lang }, { Text("粵") }); FilterChip(lang == Lang.EN, { lang = Lang.EN; c.store.lang = lang }, { Text("EN") })
             }
         })
+        var ws by remember { mutableStateOf(c.store.writtenStyle) }
+        SettingRow("✍️", "Written Chinese style", "How Cantonese is written on the patient's screens. Speech, sound and naming stay spoken Cantonese", trailing = {})
+        androidx.compose.foundation.layout.FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(WrittenStyle.STANDARD to "Written Chinese (書面語)", WrittenStyle.CANTONESE to "Written Cantonese (口語)", WrittenStyle.BOTH to "Both").forEach { (v, t) ->
+                FilterChip(ws == v, { ws = v; c.store.writtenStyle = v; srh.core.Written.style = v }, { Text(t) })
+            }
+        }
         SettingRow("👥", "Carer present in Say it", "On: you tap Right / Close / Not yet. Off: the patient rates themselves", trailing = { Switch(present, { present = it; c.store.carerPresent = it }) })
         SettingRow("🔁", "Other-language hint in Say it", "Offers the word in the other language as one hint (for a stronger language). Logged as its own hint, so scores stay separate", trailing = { Switch(crossLang, { crossLang = it; c.store.crossLanguageCue = it }) })
         SettingRow("📖", "Reading route in Say it", "For someone who reads better than they name: they read the word aloud first (no voice), and can choose Read it when stuck", trailing = { Switch(readRoute, { readRoute = it; c.store.readingRoute = it }) })
@@ -276,4 +284,11 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
     Text("Library: add photos, record your own voice, add names, switch words or whole groups on or off, star priority words. Your recording is played before the phone's voice or the bundled one.", fontSize = 16.sp)
     Text("Check-in: 20 words with no hints and no teaching. Repeat every couple of weeks. Probe words are never practised, so a rise there shows real carry-over.", fontSize = 16.sp)
     Text("Everything stays on this phone. Back up regularly in Settings.", fontSize = 16.sp)
+}
+
+/** Tells Android 13+ which language this app uses (Settings > Apps > Language shows it). The activity handles the change itself, so nothing restarts. */
+internal fun setAppLocale(ctx: android.content.Context, l: Lang) {
+    if (android.os.Build.VERSION.SDK_INT < 33) return
+    val tag = if (l == Lang.YUE) "zh-HK" else "en-GB"
+    runCatching { ctx.getSystemService(android.app.LocaleManager::class.java)?.applicationLocales = android.os.LocaleList.forLanguageTags(tag) }
 }

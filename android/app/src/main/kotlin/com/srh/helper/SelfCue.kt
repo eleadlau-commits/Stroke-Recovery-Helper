@@ -26,7 +26,7 @@ private val steps = listOf(
 @Composable fun SelfCueCard(c: Ctx, lang: Lang, stage: Int, onUse: () -> Unit) {
     var open by remember { mutableStateOf(stage < 2) }
     if (!open) {
-        Text(if (lang == Lang.YUE) "我嘅提示卡" else "My card", fontSize = 18.sp, color = Pal.Ink,
+        Text(if (lang == Lang.YUE) srh.core.Written.show("我嘅提示卡") else "My card", fontSize = 18.sp, color = Pal.Ink,
             modifier = Modifier.clickable { open = true }.padding(8.dp))
         return
     }

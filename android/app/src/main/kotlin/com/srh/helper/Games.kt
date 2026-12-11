@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import srh.core.Lang
+import srh.core.Written
+import srh.core.WrittenStyle
 import srh.games.*
 import java.util.UUID
 import kotlin.math.cos
@@ -260,7 +262,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
                     q.study.chunked(3).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { row.forEach { CellTile(it, lang, 104.dp, !audioOnly, BlueSoft, c = c, photos = photos) } } }
                 } else {
                     BigButton(c.uiText("listen", lang), "🔊", soft = true, modifier = Modifier.fillMaxWidth()) { c.audio.play(null, q.passage!!.of(lang), lang) }
-                    if (!audioOnly) Surface(shape = RoundedCornerShape(20.dp), color = Color.White) { Text(q.passage!!.of(lang), fontSize = 28.sp, modifier = Modifier.padding(16.dp)) }
+                    if (!audioOnly) Surface(shape = RoundedCornerShape(20.dp), color = Color.White) { Text(withSpoken(q.passage!!, lang), fontSize = 28.sp, modifier = Modifier.padding(16.dp)) }
                 }
                 BigButton(if (lang == Lang.YUE) "記住喇" else "I'm ready", modifier = Modifier.fillMaxWidth()) { studied = q; tick++ }
             }
@@ -268,9 +270,9 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
         Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
             TopBar(c.uiText("stop", lang), leave, c.uiText("tired", lang), leave)
             Dots(e.asked, e.total)
-            if (q.passage != null && (!q.hidePassage || again) && !audioOnly) Surface(shape = RoundedCornerShape(20.dp), color = Color.White) { Text(q.passage.of(lang), fontSize = 24.sp, modifier = Modifier.padding(14.dp)) }
-            if (q.passage != null && q.hidePassage && !again) BigButton(if (lang == Lang.YUE) "再睇一次" else "Read again", "📖", soft = true) { again = true; c.audio.play(null, q.passage.of(lang), lang); tick++ }
-            if (q.stim !is Stim.Bubble && !audioOnly) Text(q.prompt.of(lang), fontSize = 28.sp, textAlign = TextAlign.Center)
+            if (q.passage != null && (!q.hidePassage || again) && !audioOnly) Surface(shape = RoundedCornerShape(20.dp), color = Color.White) { Text(withSpoken(q.passage, lang), fontSize = 24.sp, modifier = Modifier.padding(14.dp)) }
+            if (q.passage != null && q.hidePassage && !again) BigButton(if (lang == Lang.YUE) Written.show("再睇一次") else "Read again", "📖", soft = true) { again = true; c.audio.play(null, q.passage.of(lang), lang); tick++ }
+            if (q.stim !is Stim.Bubble && !audioOnly) Text(withSpoken(q.prompt, lang), fontSize = 28.sp, textAlign = TextAlign.Center)
             BigButton(c.uiText("listen", lang), "🔊", soft = true, modifier = if (audioOnly) Modifier.fillMaxWidth().heightIn(min = 110.dp) else Modifier) { c.audio.play(null, (if (again) (q.passage?.of(lang)?.plus(" ") ?: "") else "") + q.say.of(lang), lang) }
             StimView(q.stim, lang, c, photos)
             val locked = e.reveal != null || e.answeredRight
@@ -621,7 +623,8 @@ object GlyphStore {
 
 private fun writeItems(c: Ctx, lang: Lang): List<WriteItem> = c.practiceIds().mapNotNull { id ->
     val b = c.bank.find(id) ?: return@mapNotNull null
-    if (lang == Lang.YUE) WriteItem(id, b.written.ifEmpty { b.yue }) else b.english.takeIf { w -> w.isNotEmpty() && w.all { it in 'a'..'z' || it in 'A'..'Z' } }?.let { WriteItem(id, it) }
+    // Written Cantonese keeps the bank's written form (雪櫃 → 冰箱 where given); Standard Written Chinese converts the rest too (瞓覺 → 睡覺).
+    if (lang == Lang.YUE) WriteItem(id, b.written.ifEmpty { Written.show(b.yue) }) else b.english.takeIf { w -> w.isNotEmpty() && w.all { it in 'a'..'z' || it in 'A'..'Z' } }?.let { WriteItem(id, it) }
 }
 
 /** Draws one glyph's outlines (Chinese) or centre lines (letters) inside the box. */
@@ -859,3 +862,7 @@ private fun levelEvent(c: Ctx, g: Game, level: Int) = "{\"type\":\"gamelevel\",\
     }
 }
 
+/** Text to show; with the written style Both, the spoken Cantonese follows on its own line where it differs. */
+private fun withSpoken(t: T, lang: Lang): String = t.of(lang).let { shown ->
+    if (lang == Lang.YUE && Written.style == WrittenStyle.BOTH && shown != t.yue) "$shown\n${t.yue}" else shown
+}

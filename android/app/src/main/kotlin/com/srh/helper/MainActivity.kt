@@ -28,7 +28,25 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         audio = Audio(this)
         val ctx = Ctx(Store(this), audio, applicationContext)
+        store = ctx.store
+        CarerText.load(this)
+        CarerText.lang = carerLangFromSystem() ?: ctx.store.carerLang
+        srh.core.Written.style = ctx.store.writtenStyle
         setContent { App(ctx) }
+    }
+    private lateinit var store: Store
+
+    /** Android 13+ per-app language (Settings > Apps > this app > Language): Chinese or English there sets the carer language. */
+    private fun carerLangFromSystem(): Lang? {
+        if (android.os.Build.VERSION.SDK_INT < 33) return null
+        val l = getSystemService(android.app.LocaleManager::class.java)?.applicationLocales?.takeIf { !it.isEmpty }?.get(0) ?: return null
+        return when (l.language) { "zh", "yue" -> Lang.YUE; "en" -> Lang.EN; else -> null }?.also { store.carerLang = it }
+    }
+
+    // The manifest keeps locale changes in this activity, so a per-app language change lands here without restarting the app.
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        carerLangFromSystem()?.let { CarerText.lang = it }
     }
     override fun onDestroy() { audio.release(); super.onDestroy() }
 }
@@ -98,7 +116,8 @@ private sealed interface Screen {
     }
     TapGuard.ms = c.store.tapGuardMs
     val access = Access(c.store.textScale, c.store.tileScale, c.store.highContrast, c.store.tapGuardMs, c.store.audioOnly, c.store.hand)
-    CompositionLocalProvider(LocalAccess provides access) { if (inCarer) CarerTheme(body) else PatientTheme(body) }
+    CompositionLocalProvider(LocalAccess provides access, LocalCarerUi provides inCarer) { if (inCarer) CarerTheme(body) else PatientTheme(body) }
+    CompositionLocalProvider(LocalCarerUi provides true) {
     if (pinAsk) AlertDialog(onDismissRequest = { pinAsk = false; pinTry = "" }, title = { Text("Carer PIN") },
         text = { OutlinedTextField(pinTry, { pinTry = it.filter { ch -> ch.isDigit() }.take(4) }, singleLine = true, label = { Text("4 digits") }) },
         confirmButton = { TextButton(onClick = { if (pinTry == c.store.pin) { screen = Screen.Carer }; pinAsk = false; pinTry = "" }) { Text("Open") } },
@@ -106,6 +125,7 @@ private sealed interface Screen {
     if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text("Carer area") }, text = { Text("Open the carer area?") },
         confirmButton = { TextButton(onClick = { confirm = false; screen = Screen.Carer }) { Text("Open") } },
         dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } })
+    }
 }
 
 /** Writes a start and an end line to the log around every activity, so time on task can be shown. Format: {"type":"sessionmark","event":"start|end","id":..,"module":..,"lang":..,"at":..,"durationMs":..} */

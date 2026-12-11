@@ -54,7 +54,8 @@ class Audio(private val ctx: Context) {
     fun play(file: File?, fallbackText: String?, l: Lang, useNatural: Boolean = true, otherwise: (() -> Unit)? = null) {
         stop()
         if (file != null && file.exists() && file.length() > 0 && playFile(file)) return
-        val text = fallbackText?.takeIf { it.isNotBlank() } ?: return
+        // Text on screen may be Standard Written Chinese; the voice always speaks the Cantonese behind it.
+        val text = fallbackText?.takeIf { it.isNotBlank() }?.let { if (l == Lang.YUE) srh.core.Written.spokenOf(it) else it } ?: return
         val last = otherwise ?: { speakPhone(text, l) }
         val n = natural
         if (useNatural && n != null) {
