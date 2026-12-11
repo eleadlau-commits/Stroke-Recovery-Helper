@@ -356,7 +356,7 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
     /** The carer's verdict, with what the phone heard (if the carer used the microphone) kept as the suggestion. */
     fun carerRate(v: Verdict): String { val h = heard; heard = null; return if (h != null && h.transcript.isNotEmpty()) e.record(v, h.classifier, h.transcript, h.jyutping, InputSource.CARER) else e.record(v) }
     fun listen() = requestMic?.invoke { ok ->
-        if (!ok) micDenied = true else {
+        if (!ok) { micDenied = true } else {
         // never listen while the app's own voice is still playing (it would hear itself)
         c.audio.stop()
         phase = "listening"; level = -90.0; retryNote = false; heard = null
@@ -536,7 +536,7 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
         else e.record(v, source = if (carer) InputSource.CARER else InputSource.SELF)
         finish(when (r) { SelfRating.GOT_IT -> "praise"; SelfRating.NEARLY -> "encourage"; SelfRating.NOT_YET -> "together" })
     }
-    fun listen() = requestMic { ok -> if (!ok) micDenied = true else {
+    fun listen() = requestMic { ok -> if (!ok) { micDenied = true } else {
         if (recording) { c.audio.stopRecord(); recording = false }
         c.audio.stop()
         phase = "listening"; level = -90.0; note = null; unsure = null
@@ -572,7 +572,7 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
                 ListenButton(c, p.conceptId, lang, Modifier.weight(1f), compact = true)
                 if (phase == "idle" && !micDenied) BigButton(if (recording) c.uiText("stop", lang) else c.uiText("record", lang), if (recording) "⏹" else "🎙️", Modifier.weight(1f), soft = true, compact = true, enabled = recording || !micBusy) {
                     if (recording) { c.audio.stopRecord(); recording = false; haveMine = true }
-                    else requestMic { ok -> if (ok) { c.audio.stop(); recording = c.audio.startRecord(mine) } else micDenied = true }
+                    else requestMic { ok -> if (ok) { c.audio.stop(); recording = c.audio.startRecord(mine) } else { micDenied = true } }
                 }
                 if (haveMine && !recording && phase == "idle") BigButton(c.uiText("myvoice", lang), "▶️", Modifier.weight(1f), soft = true, compact = true) { c.audio.play(mine, null, lang) }
             }

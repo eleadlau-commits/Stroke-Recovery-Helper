@@ -28,7 +28,7 @@ class Audio(private val ctx: Context) {
             ttsReady = st == TextToSpeech.SUCCESS
             tts?.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
                 override fun onStart(id: String?) {}
-                override fun onDone(id: String?) { main.post { if (id == ttsUtterance) { ttsUtterance = null; playing = player != null } } }
+                override fun onDone(id: String?) { android.os.Handler(android.os.Looper.getMainLooper()).post { if (id == ttsUtterance) { ttsUtterance = null; playing = player != null } } }
                 @Deprecated("Deprecated in Java") override fun onError(id: String?) { onDone(id) }
                 override fun onStop(id: String?, interrupted: Boolean) { onDone(id) }
             })

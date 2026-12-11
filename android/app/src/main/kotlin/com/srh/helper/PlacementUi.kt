@@ -67,7 +67,7 @@ object PlacementLog {
         Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(yue, { yue = it }); Text("Cantonese"); Spacer(Modifier.width(16.dp)); Checkbox(eng, { eng = it }); Text("English") }
         Spacer(Modifier.height(12.dp))
         Button(onClick = { start(listOfNotNull(Lang.YUE.takeIf { yue }, Lang.EN.takeIf { eng }).ifEmpty { listOf(Lang.YUE) }) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Start") }
-        TextButton(onClick = onExit) { Text("Not now") }
+        TextButton(onClick = onExit) { Text("Not now", fontSize = 16.sp) }
     }
 }
 
@@ -144,13 +144,13 @@ object PlacementLog {
                             } }
                         }
                     }
-                    TextButton(onClick = { e.span(emptyList()); next() }) { Text("They cannot do this one") }
+                    TextButton(onClick = { e.span(emptyList()); next() }) { Text("They cannot do this one", fontSize = 16.sp) }
                 }
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = skip) { Text("Skip this part") }
-            TextButton(onClick = stop) { Text("Stop for now") }
+            TextButton(onClick = skip) { Text("Skip this part", fontSize = 16.sp) }
+            TextButton(onClick = stop) { Text("Stop for now", fontSize = 16.sp) }
         }
     }
 }

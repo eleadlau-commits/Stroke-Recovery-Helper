@@ -89,7 +89,7 @@ private fun marked(item: ReadItem, score: ReadScore?): AnnotatedString = buildAn
     fun next() { save(); outcome = null; phase = "idle"; tick++ }
     val rater = if (together) InputSource.CARER else InputSource.SELF
     fun listen() = requestMic { ok ->
-        if (!ok) micDenied = true
+        if (!ok) { micDenied = true }
         else {
             c.audio.stop()
             phase = "listening"; level = -90.0

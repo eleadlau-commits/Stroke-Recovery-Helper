@@ -126,8 +126,9 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
         audio.play(null, text, lang, useNatural = !naturalFlagged(id, lang)) {
             // The phone's voice when it has this language; otherwise the placeholder voice bundled in the app, even one the carer
             // flagged (flagged only means "prefer another voice": with no other voice, a flagged word is better than silence).
-            if (audio.ttsHas(lang)) audio.speakPhone(text, lang)
-            else if (asset != null) audio.playAsset(asset)
+            if (audio.ttsHas(lang)) { audio.speakPhone(text, lang) }
+            else if (asset != null) { audio.playAsset(asset) }
+            Unit
         }
         return src != VoiceSource.NONE
     }
