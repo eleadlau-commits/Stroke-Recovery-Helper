@@ -5,6 +5,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -44,7 +48,7 @@ class PatientShots(v: V) : ShotTest(v, carerArea = false) {
         module("match"); shot("p10-match-1")
         // tap the first picture choice (any clickable that is not Stop/Back)
         val stop = setOf(ui("stop"), ui("back"), ui("tired"))
-        val nodes = rule.onAllNodes(androidx.compose.ui.test.hasClickAction())
+        val nodes = rule.onAllNodes(hasClickAction())
         val n = nodes.fetchSemanticsNodes().size
         for (i in 0 until n) {
             val sn = nodes[i].fetchSemanticsNode()
@@ -63,7 +67,7 @@ class PatientShots(v: V) : ShotTest(v, carerArea = false) {
             step++
             when {
                 has(ui("hint")) && "hint" !in seen -> { seen += "hint"; shot("p11-say-naming"); click(ui("hint")); shot("p11-say-hint-1"); click(ui("hint")); shot("p11-say-hint-2"); click(ui("showme")); shot("p11-say-showme") }
-                has(ui("self.said")) -> { rule.onAllNodesWithTextFirst(ui("self.said")); settle(150); if ("praise" !in seen) { seen += "praise"; shot("p11-say-praise") }; settle(1500); if ("errorless2" !in seen) { seen += "errorless2"; shot("p11-say-2") } }
+                has(ui("self.said")) -> { clickNow(ui("self.said")); settle(150); if ("praise" !in seen) { seen += "praise"; shot("p11-say-praise") }; settle(1500); if ("errorless2" !in seen) { seen += "errorless2"; shot("p11-say-2") } }
                 has(ui("self.got")) -> { click(ui("self.got")); settle(150) }
                 has(ui("next")) -> click(ui("next"))
                 else -> break
@@ -138,8 +142,7 @@ class PatientShots(v: V) : ShotTest(v, carerArea = false) {
     @Test fun gameVerbs() = game(Game.VERBS)
     @Test fun gameMissing() = game(Game.MISSING)
 
-    private fun androidx.compose.ui.test.SemanticsNodeInteraction.performClickSafe() { runCatching { performClick() } }
-    private fun androidx.compose.ui.test.junit4.ComposeTestRule.onAllNodesWithTextFirst(t: String) {
-        runCatching { onAllNodes(androidx.compose.ui.test.hasText(t) and androidx.compose.ui.test.hasClickAction())[0].performClick() }
-    }
+    private fun SemanticsNodeInteraction.performClickSafe() { runCatching { performClick() } }
+    /** Clicks without settling, so a short-lived state (praise) can be captured. */
+    private fun clickNow(t: String) { runCatching { rule.onAllNodes(hasText(t) and hasClickAction())[0].performClick() } }
 }
