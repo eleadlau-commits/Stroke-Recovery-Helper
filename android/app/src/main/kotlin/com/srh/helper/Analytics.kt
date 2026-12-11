@@ -206,31 +206,31 @@ private class Ser(val name: String, val color: Color, val pts: List<Pt>)
 }
 
 @Composable private fun Spark(values: List<Double?>, color: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier.fillMaxWidth().height(28.dp)) {
+    Canvas(modifier.fillMaxWidth().height(36.dp)) {
         val pts = values.mapIndexedNotNull { i, v -> v?.let { i to it } }
         if (pts.isEmpty()) return@Canvas
         val lo = pts.minOf { it.second }; val hi = pts.maxOf { it.second }; val n = values.size
-        fun o(i: Int, v: Double) = Offset(if (n <= 1) size.width / 2 else size.width * i / (n - 1), if (hi == lo) size.height / 2 else size.height - 3f - (size.height - 6f) * ((v - lo) / (hi - lo)).toFloat())
-        for (k in 1 until pts.size) drawLine(color, o(pts[k - 1].first, pts[k - 1].second), o(pts[k].first, pts[k].second), 3f)
-        drawCircle(color, 4f, o(pts.last().first, pts.last().second))
+        fun o(i: Int, v: Double) = Offset(if (n <= 1) size.width / 2 else size.width * i / (n - 1), if (hi == lo) size.height / 2 else size.height - 6f - (size.height - 12f) * ((v - lo) / (hi - lo)).toFloat())
+        for (k in 1 until pts.size) drawLine(color, o(pts[k - 1].first, pts[k - 1].second), o(pts[k].first, pts[k].second), 5f, androidx.compose.ui.graphics.StrokeCap.Round)
+        drawCircle(color, 7f, o(pts.last().first, pts.last().second))
     }
 }
 
 @Composable private fun KpiCard(k: Kpi, modifier: Modifier) = Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp, shape = RoundedCornerShape(8.dp), modifier = modifier) {
     Column(Modifier.padding(10.dp)) {
-        Text(k.label, fontSize = 11.sp, color = muted, maxLines = 2)
+        Text(k.label, fontSize = 13.sp, color = muted, maxLines = 2)
         Row(verticalAlignment = Alignment.Bottom) { Text(k.value, fontSize = 26.sp, fontWeight = FontWeight.SemiBold); if (k.unit.isNotEmpty()) Text(" " + k.unit, fontSize = 13.sp, color = muted, modifier = Modifier.padding(bottom = 4.dp)) }
-        Spark(k.spark, k.lang?.let { langColor(it) } ?: MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f))
-        Text(k.sub, fontSize = 11.sp, color = muted)
+        Spark(k.spark, k.lang?.let { langColor(it) } ?: MaterialTheme.colorScheme.onBackground)
+        Text(k.sub, fontSize = 13.sp, color = muted)
     }
 }
 
 @Composable private fun FindingRow(f: Finding) = Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
     Text(if (f.tone == Tone.WATCH) "◆" else "•", color = if (f.tone == Tone.WATCH) Amber else muted, fontSize = 14.sp, modifier = Modifier.width(14.dp))
     Column {
-        if (f.tone == Tone.WATCH) Text("WORTH A LOOK", fontSize = 9.sp, color = Amber, fontWeight = FontWeight.Bold)
-        Text(f.head, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-        if (f.body.isNotBlank()) Text(f.body, fontSize = 13.sp, color = muted)
+        if (f.tone == Tone.WATCH) Text("WORTH A LOOK", fontSize = 12.sp, color = Amber, fontWeight = FontWeight.Bold)
+        Text(f.head, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+        if (f.body.isNotBlank()) Text(f.body, fontSize = 14.sp, color = muted)
     }
 }
 

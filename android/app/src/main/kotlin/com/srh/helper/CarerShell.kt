@@ -17,13 +17,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import srh.core.*
 
 /** Pushed (detail) screens inside the carer area. */
 enum class CarerRoute { ADD, CHECKIN, GAMES, BACKUP, CREDITS, HELP, PROFILE, PLACEMENT, ONLINE, GENERATE }
-private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠"), LIBRARY("Library", "📚"), PROGRESS("Progress", "📈"), SETTINGS("Settings", "⚙️") }
+private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠"), LIBRARY("Library", "📚"), PROGRESS("Progress", "📈"), SETTINGS("Settings", "⚙") }
 
 /**
  * Carer area: standard app layout (top bar, bottom navigation, lists with section headers, settings page, profile).
@@ -44,12 +46,17 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
     Scaffold(
         topBar = {
             TopAppBar(title = { Text(CarerText.tr(title)) },
-                navigationIcon = { if (sub != null) TextButton(onClick = { sub = null; editId = null }) { Text("←", fontSize = 24.sp) } },
+                navigationIcon = { if (sub != null) IconButton(onClick = { sub = null; editId = null }) { LineIcon("‹", 28.dp, CarerInk, 2f) } },
                 actions = { TextButton(onClick = onExit) { Text(CarerText.tr("Patient view")) } })
         },
         bottomBar = {
-            if (sub == null) NavigationBar {
-                Tab.values().forEach { t -> NavigationBarItem(selected = tab == t, onClick = { tab = t }, icon = { Text(t.icon, fontSize = 22.sp) }, label = { Text(CarerText.tr(t.label)) }) }
+            if (sub == null) NavigationBar(containerColor = Color(0xFFDDE1E6)) {
+                Tab.values().forEach { t ->
+                    NavigationBarItem(selected = tab == t, onClick = { tab = t },
+                        icon = { LineIcon(t.icon, 26.dp, if (tab == t) CarerInk else Color(0xFF55616C), 1.9f) },
+                        label = { Text(CarerText.tr(t.label), fontSize = 14.sp, fontWeight = if (tab == t) FontWeight.SemiBold else FontWeight.Normal) },
+                        colors = NavigationBarItemDefaults.colors(indicatorColor = Color(0xFFC6CCD4), selectedTextColor = CarerInk, unselectedTextColor = Color(0xFF55616C)))
+                }
             }
         },
     ) { pad ->

@@ -41,5 +41,8 @@ Task colour worlds (a band and accent per task family, neutral surface, maximum 
 ## Checklist for a new screen
 1. One task. Shared components only. 2. No emoji chrome, no red or green. 3. Nothing scrolls or overflows at 360x640 dp and at large font scale. 4. Targets at least 72 dp tall for primary actions. 5. Secondary text 16 sp or more. 6. Pictures via `Pic`. 7. Every word has audio. 8. Stop always reachable. 9. Motion one-shot and reduce-motion safe. 10. Test with the emulator at font scale 1.3.
 
+## Carer area
+Same system in a cool grey shell: `CarerTheme` (surface containers set so nothing turns Material lilac), bottom navigation with `LineIcon` only, labels 14 sp, body 16 sp, KPI labels 13 sp, sparklines 5 px with a round end dot. Carer rows use line icons wherever one exists. **No streaks anywhere** (patient or carer): show days this week, not a chain.
+
 ## Known gaps
 Carer area keeps its own grey theme. Some practice screens keep a vertical-scroll fallback. Cantonese line height untested on a device. Items with no pack picture still use an emoji fallback.

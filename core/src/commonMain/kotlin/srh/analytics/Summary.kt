@@ -13,7 +13,7 @@ object Summary {
         val sess = v.sessionsByWeek[thisW] ?: 0; val days = v.daysByWeek[thisW] ?: 0; val prevDays = v.daysByWeek[lastW] ?: 0
         if (r.attempts.isEmpty() && v.activeDays == 0) return listOf("Nothing has been practised yet. Once there is a week of practice this page will summarise it.")
         out += if (sess == 0) "No practice recorded so far this week (last week: ${plural(prevDays, "day")})."
-        else "This week: ${plural(sess, "session")} on ${plural(days, "day")} (last week: ${plural(prevDays, "day")}). Current streak ${plural(v.currentStreak, "day")}, longest ${v.longestStreak}."
+        else "This week: ${plural(sess, "session")} on ${plural(days, "day")} (last week: ${plural(prevDays, "day")})."
 
         val tNow = v.timeByWeek[thisW] ?: 0L; val tPrev = v.timeByWeek[lastW] ?: 0L
         if (v.timedActivities > 0) out += "Time on task this week: ${fmtMinutes(tNow)} (last week ${fmtMinutes(tPrev)}). Each activity is capped at 30 minutes and very short ones are ignored."
