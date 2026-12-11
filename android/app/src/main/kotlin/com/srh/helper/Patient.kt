@@ -183,8 +183,9 @@ internal fun wordSize(text: String, big: Int = 52): TextUnit {
 @Composable internal fun WordRow(c: Ctx, id: String, lang: Lang, shown: String, jyutping: String?, listen: Boolean = true, play: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(shown, fontSize = wordSize(shown), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, lineHeight = wordSize(shown) * 1.15f)
-            if (jyutping != null) Text(jyutping, fontSize = 20.sp, color = Pal.Mute, maxLines = 1)
+            // shrinks to fit beside Listen; a word is never broken in the middle ("cabbag/e")
+            FitText(shown, wordSize(shown).value, 26f, Modifier.fillMaxWidth(), weight = FontWeight.Bold, maxLines = 2)
+            if (jyutping != null) FitText(jyutping, 20f, 16f, Modifier.fillMaxWidth(), color = Pal.Mute, maxLines = 2)
         }
         if (listen) ListenButton(c, id, lang, compact = true, play = play)
     }
@@ -197,9 +198,9 @@ internal fun wordSize(text: String, big: Int = 52): TextUnit {
         FitPic(c, id, Modifier.weight(1f))
         Spacer(Modifier.height(8.dp))
         val w = c.shownWordOf(id, lang)
-        Text(w, fontSize = wordSize(w), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2)
+        FitText(w, wordSize(w).value, 26f, Modifier.fillMaxWidth(), weight = FontWeight.Bold, maxLines = 2)
         Spacer(Modifier.height(10.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) { CalmCheck(48.dp); Spacer(Modifier.width(12.dp)); Text(text, fontSize = 30.sp, fontWeight = FontWeight.Bold) }
+        Row(verticalAlignment = Alignment.CenterVertically) { CalmCheck(48.dp); Spacer(Modifier.width(12.dp)); FitText(text, 30f, 22f, Modifier.weight(1f, fill = false), weight = FontWeight.Bold, maxLines = 2) }
         Spacer(Modifier.height(24.dp))
     }
 }
@@ -253,7 +254,13 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
             // At the highest level the word is only heard, not shown (listen-only).
             if ((e.choices < 4 && !LocalAccess.current.audioOnly) || shownReveal != null) WordRow(c, q.target, lang, if (lang == Lang.YUE) Written.show(q.word) else q.word, q.jyutping)
             else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { LineIcon("🔊", 48.dp, Pal.Teal); ListenButton(c, q.target, lang, compact = true) }
-            Spacer(Modifier.height(12.dp))
+            // What to do, in words (the word alone left people unsure whether to tap, say or wait).
+            if (flash == null && shownReveal == null) {
+                val listenOnly = !((e.choices < 4 && !LocalAccess.current.audioOnly))
+                val shownWord = if (lang == Lang.YUE) Written.show(q.word) else q.word
+                FitText(if (listenOnly) c.uiText("match.tap.listen", lang) else c.uiText("match.tap", lang).replace("%s", shownWord), 22f, 18f, Modifier.fillMaxWidth().padding(top = 6.dp), color = Pal.Mute, maxLines = 2)
+            }
+            Spacer(Modifier.height(10.dp))
             // Pictures are sized from the room left (BoxWithConstraints), so two rows of options never push past the bottom of a small phone.
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                 val h = maxHeight; val w = maxWidth
@@ -269,9 +276,14 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
                         BigButton(c.uiText("next", lang), modifier = Modifier.fillMaxWidth()) { e.next(); save(); flashQ = null; tick++ }
                     }
                 } else {
-                    val rows = q.options.chunked(2)
-                    val side = minOf((w - 12.dp) / 2 - 20.dp, h / maxOf(1, rows.size) - 32.dp, if (q.options.size <= 2) 150.dp else 140.dp).coerceAtLeast(56.dp)
-                    Column {
+                    // Two choices: side by side or one above the other, whichever gives the bigger pictures. Pictures use the room (up to 220 dp).
+                    val n = q.options.size
+                    val sideBySide = minOf((w - 12.dp) / 2 - 20.dp, h - 32.dp)
+                    val stacked = minOf(w - 20.dp, h / 2 - 32.dp)
+                    val cols = if (n <= 2 && stacked > sideBySide) 1 else 2
+                    val rows = q.options.chunked(cols)
+                    val side = minOf((w - 12.dp * (cols - 1)) / cols - 20.dp, h / maxOf(1, rows.size) - 32.dp, 220.dp).coerceAtLeast(56.dp)
+                    Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.SpaceEvenly) {
                         rows.forEach { row ->
                             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
                                 row.forEach { id -> Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { PicButton(c, id, side) { val ok = e.answer(id); save(); flashQ = q; if (ok) flash = id; tick++ } } }
@@ -392,7 +404,7 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
                 readRoute && p.stage == SupportStage.ERRORLESS -> if (lang == Lang.YUE) "讀出嚟" else "Read it out loud"
                 else -> p.title
             }
-            Text(title, fontSize = 26.sp, textAlign = TextAlign.Center, maxLines = 2)
+            FitText(title, 26f, 20f, Modifier.fillMaxWidth(), maxLines = 2)
             Spacer(Modifier.height(6.dp))
             val showWord = p.stage == SupportStage.ERRORLESS || p.modelOnly || revealed
             val showCard = !showWord && !carer && p.choices.isEmpty() && phase == "idle"
@@ -403,7 +415,7 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
             } else if (showWord) {
                 WordRow(c, p.conceptId, lang, c.shownWordOf(p.conceptId, lang), if (lang == Lang.YUE) c.jyutpingOf(p.conceptId) else null)
             } else {
-                p.lines.forEach { Text(it, fontSize = 28.sp, textAlign = TextAlign.Center, maxLines = 2) }
+                p.lines.forEach { FitText(it, 28f, 20f, Modifier.fillMaxWidth(), maxLines = 2) }
                 // word choice cue: picking the right word counts as recognition, not naming (logged with cue CHOICE). Stacked, so long words never overflow.
                 if (p.choices.isNotEmpty() && phase == "idle") Column(Modifier.fillMaxWidth().padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     p.choices.forEach { w -> BigButton(w, modifier = Modifier.fillMaxWidth(), soft = true, compact = true) { answer { cheer(e.choose(w)); save(); revealed = false; tick++ } } }
@@ -416,7 +428,7 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
                 // Discreet prompt for the carer only: wait, then the next cue. It never contains the answer.
                 Surface(color = Pal.ClaySoft, shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(10.dp)) {
-                        Text((if (lang == Lang.YUE) "照顧者：" else "Carer: ") + coach(p.cue, lang), fontSize = 16.sp, color = CarerInk, maxLines = 3)
+                        FitText((if (lang == Lang.YUE) "照顧者：" else "Carer: ") + coach(p.cue, lang), 16f, 16f, Modifier.fillMaxWidth(), align = TextAlign.Start, color = CarerInk, maxLines = 4, lastResortSp = 14f)
                         heard?.takeIf { it.transcript.isNotBlank() }?.let { h -> Text((if (lang == Lang.YUE) "手機聽到：" else "The phone heard: ") + h.transcript, fontSize = 16.sp, color = CarerInk, maxLines = 1) }
                     }
                 }
@@ -431,34 +443,29 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
                     if (canListen && !revealed && !carer) BigButton(c.uiText("say.go", lang), "🎙️", modifier = Modifier.fillMaxWidth(), enabled = !micBusy) { listen() }
                     when {
                         // the phone was unsure what it heard: the person says how it went
-                        revealed && !p.modelOnly -> HandRow(8.dp) {
-                            BigButton(c.uiText("self.got", lang), modifier = Modifier.weight(1f)) { answer { cheer(selfRate(SelfRating.GOT_IT)); save(); revealed = false; tick++ } }
-                            BigButton(c.uiText("self.not", lang), modifier = Modifier.weight(1f), soft = true) { answer { cheer(selfRate(SelfRating.NOT_YET)); save(); revealed = false; tick++ } }
-                        }
+                        revealed && !p.modelOnly -> RatingButtons(listOf(
+                            RateOption(c.uiText("self.got", lang), primary = true) { answer { cheer(selfRate(SelfRating.GOT_IT)); save(); revealed = false; tick++ } },
+                            RateOption(c.uiText("self.not", lang)) { answer { cheer(selfRate(SelfRating.NOT_YET)); save(); revealed = false; tick++ } }))
                         p.modelOnly -> BigButton(c.uiText("next", lang), modifier = Modifier.fillMaxWidth(), soft = canListen) { answer { e.advance(); save(); revealed = false; retryNote = false; tick++ } }
-                        carer -> HandRow(10.dp) {
-                            BigButton(c.uiText("carer.right", lang), modifier = Modifier.weight(1f)) { answer { cheer(carerRate(Verdict.RIGHT)); save(); retryNote = false; tick++ } }
-                            BigButton(c.uiText("carer.notyet", lang), modifier = Modifier.weight(1f), soft = true) { answer { carerRate(Verdict.NOT_YET); cheer("together"); save(); retryNote = false; tick++ } }
-                        }
+                        carer -> RatingButtons(listOf(
+                            RateOption(c.uiText("carer.right", lang), primary = true) { answer { cheer(carerRate(Verdict.RIGHT)); save(); retryNote = false; tick++ } },
+                            RateOption(c.uiText("carer.notyet", lang)) { answer { carerRate(Verdict.NOT_YET); cheer("together"); save(); retryNote = false; tick++ } }))
                         canListen -> BigButton(c.uiText("skip", lang), modifier = Modifier.fillMaxWidth(), soft = true, compact = true) { answer { e.record(Verdict.NO_ANSWER, source = InputSource.SELF); save(); retryNote = false; tick++ } }
-                        else -> HandRow(10.dp) {
-                            BigButton(c.uiText("self.said", lang), modifier = Modifier.weight(1f)) { answer { cheer(e.recordSelf(SelfRating.GOT_IT)); save(); tick++ } }
-                            BigButton(c.uiText("self.not", lang), modifier = Modifier.weight(1f), soft = true) { answer { e.recordSelf(SelfRating.NOT_YET); cheer("together"); save(); tick++ } }
-                        }
+                        else -> RatingButtons(listOf(
+                            RateOption(c.uiText("self.said", lang), primary = true) { answer { cheer(e.recordSelf(SelfRating.GOT_IT)); save(); tick++ } },
+                            RateOption(c.uiText("self.not", lang)) { answer { e.recordSelf(SelfRating.NOT_YET); cheer("together"); save(); tick++ } }))
                     }
                 }
                 carer -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     heard?.let { h -> AdvisoryLine(c, p.conceptId, lang, h.transcript, h.classifier) }
-                    HandRow(8.dp) {
-                        BigButton(c.uiText("carer.right", lang), modifier = Modifier.weight(1f), compact = true) { answer { cheer(carerRate(Verdict.RIGHT)); save(); revealed = false; tick++ } }
-                        BigButton(c.uiText("carer.close", lang), modifier = Modifier.weight(1f), soft = true, compact = true) { answer { cheer(carerRate(Verdict.CLOSE)); save(); revealed = false; tick++ } }
-                        BigButton(c.uiText("carer.notyet", lang), modifier = Modifier.weight(1f), soft = true, compact = true) { answer { cheer(carerRate(Verdict.NOT_YET)); save(); revealed = false; tick++ } }
-                    }
-                    HandRow(8.dp) {
-                        BigButton(c.uiText("carer.noanswer", lang), modifier = Modifier.weight(1f), soft = true, compact = true) { answer { carerRate(Verdict.NO_ANSWER); cheer("together"); save(); revealed = false; tick++ } }
-                        BigButton(c.uiText("hint", lang), "💡", modifier = Modifier.weight(1f), soft = true, compact = true, enabled = e.canCue()) { e.giveCue(); tick++ }
-                        if (canListen) BigButton(c.uiText("say.go", lang), "🎙️", modifier = Modifier.weight(1f), soft = true, compact = true, enabled = !micBusy) { listen() }
-                    }
+                    RatingButtons(listOf(
+                        RateOption(c.uiText("carer.right", lang), primary = true) { answer { cheer(carerRate(Verdict.RIGHT)); save(); revealed = false; tick++ } },
+                        RateOption(c.uiText("carer.close", lang)) { answer { cheer(carerRate(Verdict.CLOSE)); save(); revealed = false; tick++ } },
+                        RateOption(c.uiText("carer.notyet", lang)) { answer { cheer(carerRate(Verdict.NOT_YET)); save(); revealed = false; tick++ } }))
+                    RatingButtons(listOfNotNull(
+                        RateOption(c.uiText("carer.noanswer", lang)) { answer { carerRate(Verdict.NO_ANSWER); cheer("together"); save(); revealed = false; tick++ } },
+                        RateOption(c.uiText("hint", lang), enabled = e.canCue()) { e.giveCue(); tick++ },
+                        if (canListen) RateOption(c.uiText("say.go", lang), enabled = !micBusy) { listen() } else null), minHeight = 64.dp)
                 }
                 !revealed -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (canListen && p.choices.isEmpty()) BigButton(c.uiText("say.go", lang), "🎙️", modifier = Modifier.fillMaxWidth(), enabled = !micBusy) { listen() }
@@ -470,12 +477,11 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
                 else -> Column {
                     heard?.let { h -> AdvisoryLine(c, p.conceptId, lang, h.transcript, h.classifier) }
                     // a close word gets the exact difference ("kitchen is where you find a wok"), from the feature set only
-                    heard?.let { h -> Facets.explainSlip(p.conceptId, h.transcript, h.classifier?.matchedConceptId) ?: net?.explainSlip(p.conceptId, h.transcript) }?.let { Text(it.of(lang), fontSize = 20.sp, textAlign = TextAlign.Center, maxLines = 3) }
-                    HandRow(8.dp) {
-                        BigButton(c.uiText("self.got", lang), modifier = Modifier.weight(1f), compact = true) { answer { cheer(selfRate(SelfRating.GOT_IT)); save(); revealed = false; tick++ } }
-                        BigButton(c.uiText("self.near", lang), modifier = Modifier.weight(1f), soft = true, compact = true) { answer { cheer(selfRate(SelfRating.NEARLY)); save(); revealed = false; tick++ } }
-                        BigButton(c.uiText("self.not", lang), modifier = Modifier.weight(1f), soft = true, compact = true) { answer { cheer(selfRate(SelfRating.NOT_YET)); save(); revealed = false; tick++ } }
-                    }
+                    heard?.let { h -> Facets.explainSlip(p.conceptId, h.transcript, h.classifier?.matchedConceptId) ?: net?.explainSlip(p.conceptId, h.transcript) }?.let { FitText(it.of(lang), 20f, 16f, Modifier.fillMaxWidth(), maxLines = 3) }
+                    RatingButtons(listOf(
+                        RateOption(c.uiText("self.got", lang), primary = true) { answer { cheer(selfRate(SelfRating.GOT_IT)); save(); revealed = false; tick++ } },
+                        RateOption(c.uiText("self.near", lang)) { answer { cheer(selfRate(SelfRating.NEARLY)); save(); revealed = false; tick++ } },
+                        RateOption(c.uiText("self.not", lang)) { answer { cheer(selfRate(SelfRating.NOT_YET)); save(); revealed = false; tick++ } }))
                 }
             }
         }
@@ -564,20 +570,21 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
             FitPic(c, p.conceptId, Modifier.weight(1f), if (phrases) 180.dp else 230.dp)
             Spacer(Modifier.height(8.dp))
             val w = c.shownWordOf(p.conceptId, lang)
-            Text(w, fontSize = wordSize(w, if (phrases) 38 else 52), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2)
-            if (lang == Lang.YUE) c.jyutpingOf(p.conceptId)?.let { Text(it, fontSize = 20.sp, color = Pal.Mute, textAlign = TextAlign.Center, maxLines = 1) }
+            FitText(w, wordSize(w, if (phrases) 38 else 52).value, 24f, Modifier.fillMaxWidth(), weight = FontWeight.Bold, maxLines = 2)
+            if (lang == Lang.YUE) c.jyutpingOf(p.conceptId)?.let { FitText(it, 20f, 16f, Modifier.fillMaxWidth(), color = Pal.Mute, maxLines = 2) }
             Spacer(Modifier.height(8.dp))
             // Listen, Record and My voice in one compact row.
+            // Listen and Record are the same height as the answer buttons under them (72 dp), so nothing looks like a lesser button.
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ListenButton(c, p.conceptId, lang, Modifier.weight(1f), compact = true)
-                if (phase == "idle" && !micDenied) BigButton(if (recording) c.uiText("stop", lang) else c.uiText("record", lang), if (recording) "⏹" else "🎙️", Modifier.weight(1f), soft = true, compact = true, enabled = recording || !micBusy) {
+                ListenButton(c, p.conceptId, lang, Modifier.weight(1f).heightIn(min = 72.dp), compact = true)
+                if (phase == "idle" && !micDenied) BigButton(if (recording) c.uiText("stop", lang) else c.uiText("record", lang), if (recording) "⏹" else "🎙️", Modifier.weight(1f), soft = true, compact = true, minHeight = 72.dp, enabled = recording || !micBusy) {
                     if (recording) { c.audio.stopRecord(); recording = false; haveMine = true }
                     else requestMic { ok -> if (ok) { c.audio.stop(); recording = c.audio.startRecord(mine) } else { micDenied = true } }
                 }
-                if (haveMine && !recording && phase == "idle") BigButton(c.uiText("myvoice", lang), "▶️", Modifier.weight(1f), soft = true, compact = true) { c.audio.play(mine, null, lang) }
+                if (haveMine && !recording && phase == "idle") BigButton(c.uiText("myvoice", lang), "▶️", Modifier.weight(1f), soft = true, compact = true, minHeight = 72.dp) { c.audio.play(mine, null, lang) }
             }
             Spacer(Modifier.height(8.dp))
-            note?.let { Text(it, fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) }
+            note?.let { FitText(it, 26f, 20f, Modifier.fillMaxWidth().padding(bottom = 6.dp), weight = FontWeight.Bold, maxLines = 2) }
             if (micDenied) Text(c.uiText("mic.off", lang), fontSize = 16.sp, color = Pal.Mute, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp))
             unsure?.let { h -> if (h.transcript.isNotEmpty()) AdvisoryLine(c, p.conceptId, lang, h.transcript, h.classifier) }
             when (phase) {
@@ -586,11 +593,10 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
                 else -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     // The phone checks when it can; the three rating buttons are always there (carer's verdict when present, else their own).
                     if (canCheck && !carer) BigButton(c.uiText("say.go", lang), "🎙️", modifier = Modifier.fillMaxWidth(), enabled = !micBusy && !recording) { listen() }
-                    HandRow(8.dp) {
-                        BigButton(c.uiText(if (carer) "carer.right" else "self.got", lang), modifier = Modifier.weight(1f), soft = canCheck && unsure == null && !carer, compact = true) { rate(SelfRating.GOT_IT) }
-                        BigButton(c.uiText(if (carer) "carer.close" else "self.near", lang), modifier = Modifier.weight(1f), soft = true, compact = true) { rate(SelfRating.NEARLY) }
-                        BigButton(c.uiText(if (carer) "carer.notyet" else "self.not", lang), modifier = Modifier.weight(1f), soft = true, compact = true) { rate(SelfRating.NOT_YET) }
-                    }
+                    RatingButtons(listOf(
+                        RateOption(c.uiText(if (carer) "carer.right" else "self.got", lang), primary = !(canCheck && unsure == null && !carer)) { rate(SelfRating.GOT_IT) },
+                        RateOption(c.uiText(if (carer) "carer.close" else "self.near", lang)) { rate(SelfRating.NEARLY) },
+                        RateOption(c.uiText(if (carer) "carer.notyet" else "self.not", lang)) { rate(SelfRating.NOT_YET) }))
                 }
             }
         }
@@ -623,7 +629,7 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Surface(color = Sand, shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp), modifier = Modifier.weight(1f).heightIn(min = 80.dp)) {
                     val n = (e.target ?: "").let { w -> if (lang == Lang.YUE) w.length else w.count { it.isLetter() } }
-                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(8.dp)) { Text(e.built.ifEmpty { "＿".repeat(n) }, fontSize = 40.sp, letterSpacing = 4.sp, maxLines = 1) }
+                    FitText(e.built.ifEmpty { "＿".repeat(n) }, 40f, 24f, Modifier.padding(8.dp).fillMaxWidth(), maxLines = 1)
                 }
                 ListenButton(c, id, lang, compact = true)
             }
@@ -694,7 +700,7 @@ private fun fb(key: String, lang: Lang) = TextBank.ui(key, lang).let { if (lang 
         Surface(color = Sand, shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp)) {
             Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 val t = shown?.let { c.shownWordOf(it, lang) } ?: ""
-                Text(t, fontSize = wordSize(t, 36), textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.weight(1f))
+                FitText(t, wordSize(t, 36).value, 20f, Modifier.weight(1f).heightIn(max = 96.dp), maxLines = 2)
                 if (silent && shown != null) LineIcon("🔇", 28.dp, Pal.Mute)
             }
         }
@@ -708,15 +714,21 @@ private fun fb(key: String, lang: Lang) = TextBank.ui(key, lang).let { if (lang 
         Spacer(Modifier.height(4.dp))
         // Pages hold as many cards as fit: 2 on a short screen (or large text), so the grid and its Back/Next never clip.
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-            val rows = ((maxHeight - 80.dp) / 108.dp).toInt().coerceIn(1, if (one) 3 else 2)
-            val per = if (one) rows else rows * 2
+            val cols = if (one) 1 else 2
+            val fitsOnePage = { r: Int -> entries.size <= r * cols }
+            // as many rows as fit at 88 dp or more; Back/Next (80 dp) only when there is more than one page
+            var rows = (maxHeight / 100.dp).toInt().coerceIn(1, if (one) 3 else 2)
+            if (!fitsOnePage(rows)) rows = ((maxHeight - 80.dp) / 100.dp).toInt().coerceIn(1, if (one) 3 else 2)
+            val per = rows * cols
+            val nav = if (entries.size > per) 80.dp else 0.dp
+            val cardH = ((maxHeight - nav - 12.dp * (rows - 1)) / rows).coerceIn(72.dp, 130.dp)
             if (entries.isEmpty()) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(if (group == "mine") c.uiText("board.mine.empty", lang) else "", fontSize = 18.sp, color = Pal.Mute, textAlign = TextAlign.Center) }
-            else PagedGrid(entries, if (one) 1 else 2, per, Modifier.fillMaxSize(), resetKey = group to per) { b -> PhraseCard(c, b.id, c.wordOf(b.id, lang), b.emoji) { speak(b.id) } }
+            else PagedGrid(entries, if (one) 1 else 2, per, Modifier.fillMaxSize(), resetKey = group to per) { b -> PhraseCard(c, b.id, c.shownWordOf(b.id, lang), b.emoji, cardH) { speak(b.id) } }
         }
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            ph["p_yes"]?.let { y -> BigButton(c.wordOf(y.id, lang), "👍", Modifier.weight(1f).heightIn(min = 88.dp)) { speak(y.id) } }
-            ph["p_no"]?.let { n -> BigButton(c.wordOf(n.id, lang), "👎", Modifier.weight(1f).heightIn(min = 88.dp), soft = true) { speak(n.id) } }
+            ph["p_yes"]?.let { y -> BigButton(c.shownWordOf(y.id, lang), "👍", Modifier.weight(1f), minHeight = 80.dp) { speak(y.id) } }
+            ph["p_no"]?.let { n -> BigButton(c.shownWordOf(n.id, lang), "👎", Modifier.weight(1f), soft = true, minHeight = 80.dp) { speak(n.id) } }
         }
     }
 }
@@ -743,9 +755,13 @@ private fun fb(key: String, lang: Lang) = TextBank.ui(key, lang).let { if (lang 
         return
     }
     val id = mine[i % mine.size]
+    // A tap on a rating is acknowledged on the picture just rated (a calm check, about a second) before the next picture comes up.
+    var ack by remember { mutableStateOf(false) }
+    LaunchedEffect(ack) { if (ack) { delay(900); ack = false; i++; q = 0; shownAt = c.now() } }
     fun rated(level: String) {
+        if (ack) return
         c.store.append(listOf("{\"type\":\"gamerated\",\"task\":\"chat\",\"session\":\"$sid\",\"at\":${c.now()},\"concept\":\"$id\",\"lang\":\"$lang\",\"rating\":\"$level\",\"questions\":${q + 1},\"durationMs\":${c.now() - shownAt},\"carerPresent\":true}"))
-        i++; q = 0; shownAt = c.now()
+        ack = true
     }
     Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         TopBar(c.uiText("back", lang), onExit)
@@ -753,22 +769,25 @@ private fun fb(key: String, lang: Lang) = TextBank.ui(key, lang).let { if (lang 
         Spacer(Modifier.height(8.dp))
         WordRow(c, id, lang, c.shownWordOf(id, lang), null)
         Spacer(Modifier.height(8.dp))
+        // The carer's line and the question share one card; "Ask another" sits beside the question (at most 140 dp wide), so the card stays short.
         Surface(color = Pal.ClaySoft, shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
-            Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(if (lang == Lang.YUE) "照顧者：問完要等，唔好幫佢講埋。" else "Carer: ask, then wait. Don't finish their word.", fontSize = 16.sp, color = CarerInk)
-                    Text(prompts[q % prompts.size], fontSize = 22.sp, color = CarerInk)
+            Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
+                FitText(if (lang == Lang.YUE) "照顧者：問完要等，唔好幫佢講埋。" else "Carer: ask, then wait. Don't finish their word.", 16f, 16f, Modifier.fillMaxWidth(), align = TextAlign.Start, color = CarerInk, maxLines = 2, lastResortSp = 14f)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FitText(prompts[q % prompts.size], 22f, 18f, Modifier.weight(1f), align = TextAlign.Start, color = CarerInk, maxLines = 2, contentAlignment = Alignment.CenterStart)
+                    BigButton(c.uiText("ask.another", lang), null, Modifier.widthIn(max = 140.dp), soft = true, compact = true, minHeight = 64.dp) { q++ }
                 }
-                BigButton(c.uiText("ask.another", lang), "❓", soft = true, compact = true) { q++ }
             }
         }
         Spacer(Modifier.height(8.dp))
-        // The carer's rating of how much was said moves on to the next picture.
-        HandRow(8.dp) {
-            BigButton(c.uiText("chat.lot", lang), modifier = Modifier.weight(1f), compact = true) { rated("lot") }
-            BigButton(c.uiText("chat.few", lang), modifier = Modifier.weight(1f), soft = true, compact = true) { rated("few") }
-            BigButton(c.uiText("chat.none", lang), modifier = Modifier.weight(1f), soft = true, compact = true) { rated("none") }
+        // The carer's rating of how much was said moves on to the next picture (after a short acknowledgement).
+        if (ack) Row(Modifier.fillMaxWidth().heightIn(min = 72.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            CalmCheck(48.dp); Spacer(Modifier.width(12.dp)); Text(c.uiText("noted", lang), fontSize = 28.sp, fontWeight = FontWeight.Bold)
         }
+        else RatingButtons(listOf(
+            RateOption(c.uiText("chat.lot", lang), primary = true) { rated("lot") },
+            RateOption(c.uiText("chat.few", lang)) { rated("few") },
+            RateOption(c.uiText("chat.none", lang)) { rated("none") }))
     }
 }
 
@@ -886,14 +905,15 @@ internal fun todayLeft(c: Ctx): List<String> { val done = todayDoneSet(c); retur
 
 
 /** One word on the talk board: the picture on its standard tile, the word beside it. */
-@Composable private fun PhraseCard(c: Ctx, id: String, word: String, emoji: String, onClick: () -> Unit) {
+@Composable private fun PhraseCard(c: Ctx, id: String, word: String, emoji: String, height: Dp, onClick: () -> Unit) {
     // Phrases like p_toilet use the pack picture "toilet" when there is a reliable one, otherwise the phrase's own emoji (never a blank question mark).
     val picId = id.removePrefix("p_").takeIf { id.startsWith("p_") && c.store.hasRealPicture(it) && c.hasGoodPicture(it) } ?: id
     val haptic = LocalHapticFeedback.current
-    Row(Modifier.fillMaxWidth().heightIn(min = 96.dp).clip(RoundedCornerShape(24.dp)).background(Pal.Card).border(1.5.dp, Pal.Line, RoundedCornerShape(24.dp))
+    Row(Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(24.dp)).background(Pal.Card).border(1.5.dp, Pal.Line, RoundedCornerShape(24.dp))
         .clickable(role = androidx.compose.ui.semantics.Role.Button) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }.padding(10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Pic(c, picId, 64.dp, fallback = emoji)
-        Text(word, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, maxLines = 3, modifier = Modifier.weight(1f))
+        Pic(c, picId, minOf(64.dp, height - 20.dp), fallback = emoji)
+        // never broken inside a word ("woul/d like"): smaller type first, then more lines
+        FitText(word, 22f, 16f, Modifier.weight(1f).fillMaxHeight(), align = TextAlign.Start, weight = FontWeight.SemiBold, maxLines = 4, oneLineFirst = false, contentAlignment = Alignment.CenterStart)
     }
 }

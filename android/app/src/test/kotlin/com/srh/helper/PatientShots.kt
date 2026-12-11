@@ -63,7 +63,7 @@ class PatientShots(v: V) : ShotTest(v, carerArea = false) {
         // Walk the session: errorless "say it with me" items first, then naming with hints. Capture praise and each new state once.
         val seen = HashSet<String>()
         var step = 0
-        while (step < 12) {
+        while (step < 30) {
             step++
             when {
                 has(ui("hint")) && "hint" !in seen -> { seen += "hint"; shot("p11-say-naming"); click(ui("hint")); shot("p11-say-hint-1"); click(ui("hint")); shot("p11-say-hint-2"); click(ui("showme")); shot("p11-say-showme") }
@@ -90,8 +90,15 @@ class PatientShots(v: V) : ShotTest(v, carerArea = false) {
     @Test fun talk() { module("talk"); shot("p21-talk-online") }
     @Test fun describe() { module("describe"); shot("p22-describe-online") }
     @Test fun pace() { module("pace"); shot("p23-pace") }
-    @Test fun gamesToday() { module("gamestoday"); shot("p24-games-today") }
-    @Test fun gamesHub() { module("games"); shot("p25-games-hub") }
+    @Test fun gamesToday() { module("gamestoday"); waitHub(); shot("p24-games-today") }
+    @Test fun gamesHub() { module("games"); waitHub(); shot("p25-games-hub") }
+
+    /** The hub reads the content pack on a background thread: wait until "Getting ready" has gone (it was captured half the time). */
+    private fun waitHub() {
+        val loading = listOf("準備緊…", "Getting ready…").map { shown(it) }
+        runCatching { rule.waitUntil(20_000) { loading.none { has(it) } } }
+        settle(300)
+    }
 
     @Test fun selfCue() {
         show { Column(Modifier.fillMaxSize().padding(16.dp)) { SelfCueCard(c, lang, 0) {}; SelfCueCard(c, lang, 1) {}; SelfCueCard(c, lang, 2) {} } }
@@ -104,6 +111,7 @@ class PatientShots(v: V) : ShotTest(v, carerArea = false) {
         gs.disabled = Game.values().toSet() - g
         gs.allowUncheckedYue = true
         module("games")
+        waitHub()
         if (!click(shown(g.title.of(lang)))) { Layout.note("p30-game-${g.name.lowercase()}__${v.tag}\tNOT RENDERED\tgame tile not on the hub (not playable here)"); return }
         settle(500)
         shot("p30-game-${g.name.lowercase()}")
