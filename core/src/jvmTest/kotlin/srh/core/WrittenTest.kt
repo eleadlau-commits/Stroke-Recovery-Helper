@@ -58,6 +58,14 @@ class WrittenTest {
             assertTrue(TextBank.category(cat, Lang.YUE).none { it in 'a'..'z' }, cat)
     }
 
+    /** PR 48 changed the content to 新抱 and 煲滾水; the written-Chinese table follows it (仔同媳婦 and 煲開水 no longer occur). */
+    @Test fun contentWordingChangesAreConverted() {
+        assertEquals("中午，兒子和媳婦帶了我去", Written.swc("中午，仔同新抱帶咗我去"))
+        assertEquals("我的媳婦", Written.swc("我嘅新抱"))
+        assertTrue(Written.swc("點樣先可以煲滾水？").contains("燒開水"), Written.swc("點樣先可以煲滾水？"))
+        assertEquals("我燒開水。", Written.swc("我煲滾水。"))
+    }
+
     @Test fun convertingTwiceChangesNothing() {
         for (s in listOf("我想睇電視", "佢喺邊度？", "你好，想飲啲咩？", "今日好熱，記得飲水", "唔該，幫我埋單。")) {
             val once = Written.swc(s); assertEquals(once, Written.swc(once), s)
