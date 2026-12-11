@@ -2177,6 +2177,7 @@ drive|audio/drive.yue-swc.m4a|espeak-ng offline synthesis of the written form �
 give|audio/give.yue-swc.m4a|espeak-ng offline synthesis of the written form 給 (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
 think|audio/think.yue-swc.m4a|espeak-ng offline synthesis of the written form 想 (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
 look|audio/look.yue-swc.m4a|espeak-ng offline synthesis of the written form 看 (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+angry|audio/angry.yue-swc.m4a|espeak-ng offline synthesis of the written form 生氣 (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
 tired|audio/tired.yue-swc.m4a|espeak-ng offline synthesis of the written form 累 (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
 hungry|audio/hungry.yue-swc.m4a|espeak-ng offline synthesis of the written form 肚子餓 (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
 cold|audio/cold.yue-swc.m4a|espeak-ng offline synthesis of the written form 冷 (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
@@ -2197,6 +2198,8 @@ today|audio/today.yue-swc.m4a|espeak-ng offline synthesis of the written form �
 tomorrow|audio/tomorrow.yue-swc.m4a|espeak-ng offline synthesis of the written form 明天 (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
 yesterday|audio/yesterday.yue-swc.m4a|espeak-ng offline synthesis of the written form 昨天 (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
 carry|audio/carry.yue-swc.m4a|espeak-ng offline synthesis of the written form 拿 (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+throw|audio/throw.yue-swc.m4a|espeak-ng offline synthesis of the written form 扔 (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+hug|audio/hug.yue-swc.m4a|espeak-ng offline synthesis of the written form 抱 (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
 hold|audio/hold.yue-swc.m4a|espeak-ng offline synthesis of the written form 拿 (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
 pay|audio/pay.yue-swc.m4a|espeak-ng offline synthesis of the written form 付錢 (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
 boil|audio/boil.yue-swc.m4a|espeak-ng offline synthesis of the written form 燒水 (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
@@ -2205,6 +2208,7 @@ hang_clothes|audio/hang_clothes.yue-swc.m4a|espeak-ng offline synthesis of the w
 iron_clothes|audio/iron_clothes.yue-swc.m4a|espeak-ng offline synthesis of the written form 燙衣服 (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
 get_dressed|audio/get_dressed.yue-swc.m4a|espeak-ng offline synthesis of the written form 穿衣服 (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
 undress|audio/undress.yue-swc.m4a|espeak-ng offline synthesis of the written form 脫衣服 (tts-jyutping)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
+sneeze|audio/sneeze.yue-swc.m4a|espeak-ng offline synthesis of the written form 打噴嚏 (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
 shout|audio/shout.yue-swc.m4a|espeak-ng offline synthesis of the written form 叫 (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
 say|audio/say.yue-swc.m4a|espeak-ng offline synthesis of the written form 說 (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
 find|audio/find.yue-swc.m4a|espeak-ng offline synthesis of the written form 找 (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated

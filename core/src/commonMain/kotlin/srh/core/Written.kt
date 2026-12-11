@@ -141,6 +141,12 @@ private const val PHRASE_TABLE = """
 好需要|很需要
 著好|穿好
 個轆|個輪子
+# bank words still colloquial after the rules (found by the written-style audit)
+打乞嗤|打噴嚏
+好嬲|很生氣
+嬲|生氣
+掟|扔
+攬|抱
 # already written words that hold a colloquial character: kept as they are (返回 must not become 回回)
 返回|返回
 往返|往返

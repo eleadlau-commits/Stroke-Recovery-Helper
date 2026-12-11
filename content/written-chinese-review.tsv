@@ -343,6 +343,7 @@ pack	好，早啲瞓，再見。	好，早一點睡，再見。
 pack	好，邊間醫院呀？	好，哪間醫院？
 pack	如果我唔舒服，我會同你講	如果我不舒服，我會同你說
 pack	姪仔	姪兒
+pack	嬲	生氣
 pack	孫仔	孫子
 pack	孫仔七歲，係咪？	孫子七歲，是不是？
 pack	孫仔今日嚟探我	孫子今天來探我
@@ -556,6 +557,7 @@ pack	我飲茶就得。	我喝茶就得。
 pack	我點樣返屋企？	我怎樣回家？
 pack	手巾仔	手帕
 pack	手機係咪用嚟煮飯？	手機是不是用來煮飯？
+pack	打乞嗤	打噴嚏
 pack	打畀阿仔	打給兒子
 pack	打電話畀個女	打電話給女兒
 Conversation.kt	打電話畀朋友	打電話給朋友
@@ -564,6 +566,7 @@ pack	扶我起身	扶我起床
 pack	拎	拿
 Content.kt	拎起電話	拿起電話
 Content.kt	拎麵包	拿麵包
+pack	掟	扔
 pack	揀	選
 Games.kt	揀一類	選一類
 pack	提子	葡萄
@@ -578,6 +581,7 @@ pack	摺衫	摺衣服
 TextBank.kt	播放緊	播放中
 pack	攞一千蚊，唔該。	拿一千元，謝謝。
 pack	攞個杯畀我，我想飲水	拿個杯給我，我想喝水
+pack	攬	抱
 pack	攰	累
 TextBank.kt	攰喇	累了
 TextBank.kt	改返	改回

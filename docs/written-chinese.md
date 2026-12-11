@@ -21,7 +21,7 @@ E found 站 (stand) shown with kei5 and spoken as 企 under 書面語. The rule 
   checks every written word and phrase has Jyutping that fits its characters (`chars_jyutping.tsv`, plus readings listed in the test).
 - Voices, in order: the carer's own recording; the natural (Azure) voice of the text the style reads (the download list holds both the spoken and
   the written form of every word, phrase, sentence, question, script turn and story); the phone's voice of that text; the bundled placeholder voice:
-  `audio/<id>.yue.m4a` (spoken) or, under 書面語 where the forms differ, `audio/<id>.yue-swc.m4a` (espeak-ng, written form, 102 clips).
+  `audio/<id>.yue.m4a` (spoken) or, under 書面語 where the forms differ, `audio/<id>.yue-swc.m4a` (espeak-ng, written form, 106 clips).
   A carer recording is per word, not per style: it plays in every style.
 - A phrase can set its own written form where the rule would be wrong for it (`content/phrases.tsv` column 6: the board's 唔該 = "please" → 麻煩你,
   while 唔該 in a sentence stays 謝謝).
