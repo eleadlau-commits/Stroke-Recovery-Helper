@@ -1,0 +1,467 @@
+package srh.core
+
+/**
+ * How Cantonese text is written on screen. Speech never changes: audio, naming targets and speech scoring stay spoken Cantonese.
+ * CANTONESE = written Cantonese as spoken (我哋唔係睇電視). STANDARD = Standard Written Chinese, 書面語, Traditional characters as in Hong Kong (我們不是看電視).
+ * BOTH = Standard Written Chinese, with the spoken Cantonese wording shown underneath on the reading screens where the two differ.
+ */
+enum class WrittenStyle { CANTONESE, STANDARD, BOTH }
+
+/**
+ * Turns written Cantonese into Standard Written Chinese (書面語) by rule, then by whole-string corrections.
+ * DRAFT: the rules and corrections are Claude's, not a native teacher's. A wrong line is fixed by adding it to [FIX] (whole string, exact).
+ * The text the app holds stays the spoken Cantonese; only what is shown changes, so audio and speech checks never see the converted text.
+ */
+object Written {
+    @kotlin.concurrent.Volatile var style: WrittenStyle = WrittenStyle.CANTONESE
+
+    /** Text to show for a piece of Cantonese, in the current style. [person]: 佢 means he or she (stories, scripts) rather than it (questions about a picture). */
+    fun show(yue: String, person: Boolean = false): String = if (style == WrittenStyle.CANTONESE) yue else swc(yue, person)
+
+    /** The spoken Cantonese under the written line in BOTH, or null when there is nothing different to show. */
+    fun spokenLine(yue: String, person: Boolean = false): String? = if (style != WrittenStyle.BOTH) null else yue.takeIf { swc(it, person) != it }
+
+    /** The spoken Cantonese behind a converted string, so audio that only receives the shown text still speaks Cantonese. */
+    fun spokenOf(shown: String): String = back[shown] ?: if (' ' in shown) shown.split(' ').joinToString(" ") { back[it] ?: it } else shown
+
+    private val cache = HashMap<String, String>()
+    private val back = HashMap<String, String>()
+
+    /** Standard Written Chinese for [yue]. Cached; safe to call often. */
+    fun swc(yue: String, person: Boolean = false): String {
+        if (yue.isEmpty() || yue.none { it.code in 0x4E00..0x9FFF }) return yue
+        val key = if (person) "\u0001$yue" else yue
+        cache[key]?.let { return it }
+        val out = FIX[yue] ?: convert(yue, person)
+        if (cache.size > 20000) { cache.clear(); back.clear() }
+        cache[key] = out
+        if (out != yue) back[out] = yue
+        return out
+    }
+
+    private fun convert(s: String, person: Boolean): String {
+        // one left-to-right pass, longest phrase first at each position, so an entry that maps to itself protects a word
+        val sb = StringBuilder(); var i = 0
+        while (i < s.length) {
+            var hit = false
+            for (n in minOf(MAXLEN, s.length - i) downTo 1) {
+                val to = PHRASES[s.substring(i, i + n)] ?: continue
+                sb.append(to); i += n; hit = true; break
+            }
+            if (!hit) { sb.append(s[i]); i++ }
+        }
+        var t = sb.toString()
+        for ((re, to) in RULES) t = re.replace(t, to)
+        t = t.replace("佢", if (person) "他" else "它")
+        return t
+    }
+
+    private val PHRASES: Map<String, String> = PHRASE_TABLE.trim().lines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
+        .associate { it.split("|").let { p -> p[0] to p.getOrElse(1) { "" } } }
+    private val MAXLEN = PHRASES.keys.maxOf { it.length }
+
+    /** Context rules, applied in order after the phrases: Java regex | replacement ($1 for groups). */
+    private val RULES: List<Pair<Regex, String>> = RULE_TABLE.trim().lines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
+        .map { val i = it.lastIndexOf(" =>"); Regex(it.substring(0, i)) to it.substring(i + 3).trim() }
+
+    /** Whole strings the rules get wrong: spoken Cantonese | Standard Written Chinese. */
+    private val FIX: Map<String, String> = FIX_TABLE.trim().lines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
+        .associate { it.split("|").let { p -> p[0] to p[1] } }
+}
+
+// Phrases: matched longest first in one pass. Colloquial on the left, written on the right. An entry mapping to itself protects a word from shorter rules.
+private const val PHRASE_TABLE = """
+# words and fixed phrases
+我哋|我們
+你哋|你們
+佢哋|他們
+人哋|別人
+屋企人|家人
+返屋企|回家
+喺屋企|在家
+屋企|家
+唔好意思|不好意思
+唔該晒|多謝
+唔該，|麻煩你，
+，唔該|，謝謝
+唔該幫|請幫
+唔該|謝謝
+唔記得|忘記
+唔見咗|不見了
+好唔好|好不好
+女人|女人
+女仔|女孩
+男仔|男孩
+係數|係數
+入嚟|進來
+冇事|沒事
+冇力|沒有力氣
+冇嘢|沒事
+冇乜|沒什麼
+凍檸茶|凍檸茶
+凍飲|凍飲
+嚟緊|就來
+睇住|看著
+唔該 |請 
+好返|好轉
+好叻|很棒
+叻|棒
+靚|漂亮
+好嘢|太好了
+日頭|白天
+光猛|光亮
+帶遮|帶雨傘
+用遮|用雨傘
+張檯|桌
+檯|桌
+檯面|桌面
+落完雨|下完雨
+唔知|不知道
+我知|我知道
+唔明|不明白
+估計|估計
+借借|借過
+咩咩|咩咩
+好唔舒服|很不舒服
+好唔開心|很不開心
+得唔好|得不好
+耳仔|耳朵
+雀仔|小鳥
+車仔|手推車
+好肚餓|很餓
+肚餓|肚子餓
+幾好|還好
+下晝|下午
+傾咗|聊了
+傾吓|聊聊
+得閒|有空
+屋企嘢|家居用品
+拎|拿
+褸|外套
+想點|想怎樣
+煲水|燒水
+佢個名|佢的名字
+阿女|女兒
+阿媽|媽媽
+阿爸|爸爸
+成日|經常
+一啖|一口
+有啲人|有些人
+煮嘢食|煮東西吃
+雪嘢食|冷藏食物
+叉嘢食|叉食物
+講晒|說完
+搵晒|找齊
+早晨|早安
+揀|選
+洗面|洗臉
+匙羹|湯匙
+畀邊個|給誰
+俾邊個|給誰
+最啱一齊|最適合一起
+啱放|適合放
+講台|講台
+講演|講演
+講吓|說說
+講電話|講電話
+停低|停下
+生果|水果
+仔同媳婦|兒子和媳婦
+兔仔|小兔
+貓仔|小貓
+熊仔|小熊
+鴨仔|小鴨
+杯仔|小杯
+格仔|格子
+腸仔|香腸
+鎚仔|小錘
+骰仔|骰子
+靚仔|帥哥
+姪仔|姪兒
+仔女|子女
+細路女|小女孩
+手巾仔|手帕
+煲仔飯|煲仔飯
+艇仔粥|艇仔粥
+雞蛋仔|雞蛋仔
+仲夏|仲夏
+仲裁|仲裁
+凍結|凍結
+凍膠|凍膠
+解凍|解凍
+雪凍|雪凍
+凍親|著涼
+凍奶茶|凍奶茶
+冷衫|毛衣
+襤褸|襤褸
+廣東話|廣東話
+你嚟估|你來猜
+估吓|猜猜
+估下|猜猜
+唔使驚|不用怕
+好驚|很怕
+我驚|我怕
+除衫|脫衣服
+返祖|返祖
+靚女|美女
+雨褸|雨衣
+大褸|大衣
+得唔得閒|有沒有空
+每日|每天
+得唔得|可以嗎
+鍾唔鍾意|喜不喜歡
+咗喇|了
+做乜嘢|做什麼
+做咩嘢|做什麼
+係乜嘢|是什麼
+定係|還是
+邊日|哪天
+影相|拍照
+好多相|很多照片
+鎖匙|鑰匙
+枱面|桌面
+枱|桌
+張枱|桌子
+咭|卡
+入面|裏面
+出面|外面
+跌咗喺度|掉在這裏
+跌咗|掉了
+唔使驚|不用怕
+牛仔|牛仔
+公仔|公仔
+唔使|不用
+唔好|不要
+唔得|不行
+唔識|不會
+係咪|是不是
+係唔係|是不是
+係咩|是嗎
+都係|也是
+淨係|只是
+就係|就是
+關係|關係
+係|是
+冇問題|沒問題
+冇見|沒見
+冇聽|沒聽
+冇去|沒去
+冇食|沒吃
+冇飲|沒喝
+冇做|沒做
+冇睇|沒看
+冇講|沒說
+冇|沒有
+食咗飯未|吃了飯沒有
+未呀？|沒有？
+乜嘢|什麼
+咩嘢|什麼
+做咩|做什麼
+做乜|做什麼
+係乜|是什麼
+乜|什麼
+咩|什麼
+啲咩|點什麼
+有啲|有點
+少少|一點
+多少少|一點點
+啱啱|剛剛
+啱唔啱|對不對
+啱|對
+嘢食|食物
+嘢飲|飲品
+食物|食物
+零食|零食
+飲食|飲食
+飲品|飲品
+飲料|飲料
+講嘢|說話
+做嘢|做事
+嘢|東西
+點解|為什麼
+點樣|怎樣
+點算|怎麼辦
+點呀|怎樣
+噉樣|這樣
+咁樣|這樣
+咁多|這麼多
+咁|這麼
+噉|這樣
+邊度|哪裏
+呢度|這裏
+嗰度|那裏
+喺度|在這裏
+呢排|最近
+呢陣|這時
+嗰陣時|的時候
+嗰陣|的時候
+一陣間|一會兒
+等一陣|等一會兒
+一陣|一會兒
+嗰|那
+而家|現在
+依家|現在
+尋日|昨天
+琴日|昨天
+今日|今天
+聽日|明天
+今朝|今天早上
+朝早|早上
+晏晝|中午
+夜晚|晚上
+宜家|現在
+幾多錢|多少錢
+幾錢|多少錢
+幾多|多少
+幾耐|多久
+幾時|什麼時候
+好耐|很久
+一齊|一起
+鍾意|喜歡
+頭先|剛才
+睇醫生|看醫生
+睇吓|看看
+睇下|看看
+試吓|試試
+試下|試試
+行吓|走走
+行下|走走
+行路|走路
+行街|逛街
+行花市|逛花市
+出街|出門
+落雨|下雨
+落街|下樓
+埋單|結帳
+傾偈|聊天
+煲開水|燒開水
+執筷子|拿筷子
+執屋|收拾房子
+企起身|站起來
+起身|起床
+瞓低|躺下
+瞓覺|睡覺
+眼瞓|睏
+攰|累
+仲有|還有
+仲未|還沒有
+仲|還
+先可以|才可以
+個仔|兒子
+阿仔|兒子
+個女|女兒
+孫仔|孫子
+後生仔|年輕人
+細路|小孩
+雪櫃|冰箱
+雪糕|冰淇淋
+士多啤梨|草莓
+提子|葡萄
+薯仔|馬鈴薯
+粟米|玉米
+車厘子|櫻桃
+著衫|穿衣服
+着衫|穿衣服
+新衫|新衣服
+衫褲|衣服
+買餸|買菜
+餸|菜
+用嚟|用來
+講出嚟|說出來
+返嚟|回來
+返工|上班
+返|回
+嚟|來
+嘅|的
+咗|了
+喺|在
+畀錢|付錢
+俾人偷|被人偷
+俾人睇|被人看
+畀|給
+俾|給
+攞|拿
+搵|找
+揾|找
+瞓|睡
+諗|想
+企業|企業
+企鵝|企鵝
+企|站
+揸車|開車
+揸|拿
+嗌|叫
+嘈|吵
+㩒|按
+撳|按
+凍|冷
+睇|看
+講|說
+演講|演講
+講座|講座
+銀行|銀行
+行人|行人
+唔|不
+"""
+
+// Context rules (Java regex). Applied after the phrases.
+private const val RULE_TABLE = """
+# 我個頭 → 我的頭, 我部手機 → 我的手機
+(我|你|他|它)[個隻部架條對本間張](?=[一-鿿]) => $1的
+# 邊個 as who
+邊個(?=[打照做捉話說講看睇來嚟會]|[？?]|$) => 誰
+# 喺櫈度 → 在櫈上
+(在[一-鿿]{1,3}?)度(?=[，。？！\s]|$) => $1上
+煲(?=[粥了咗飯開]) => 煮
+([一二三四五六七八九十兩半幾])個鐘(?!頭) => $1個小時
+([推拿揸拎抱牽拖])住 => $1著
+# 這/那/哪 for 呢 and 邊 before a measure word; 呢 elsewhere is the question particle and stays
+呢(?=[個度些啲條隻間本次種一類件位樣排邊張對份杯碗架幅句袋盒包碟瓶支枝套段頁格首]) => 這
+(?<![左右旁身兩一這那海天])邊(?=[個位間一日樣隻條本種類度張幅句啲些三兩四五幾]) => 哪
+# 好 + adjective → 很
+(?<![你最])好(?=[痛甜靜凍熱多大細開耐差悶遠近冷暖口肚高矮快慢忙辛重輕靚舒難易乾濕濃淡鹹酸苦香臭累餓飽好新心清靜接漂喜驚怕])(?![吃食味聽睇看玩用]) => 很
+# 食 → 吃, 飲 → 喝 (not in compounds)
+(?<![糧零素飲肉主美即厭煮熟暴節餵])食(?![物品堂譜材糧指糊]) => 吃
+(?<![餐冷熱凍啜])飲(?![食品料]) => 喝
+# A同B → A和B, except in 不同, 同一, 相同 and the like
+(?<![不相一共認贊如陪協合會等])同(?![一學事意時樣類伴志位素僚功化性情步盟義謀輩胞鄉齡等音期]) => 和
+# 識 → 會 (can), not in 認識, 知識, 識字
+# 啲 at the end of a phrase → 一點, otherwise 些
+啲(?=[，。？！、」）\s]|$) => 一點
+(?<=[早遲快慢多少大細好遠近短長高低平貴靜輕重])啲 => 一點
+啲 => 些
+# 七日 → 七天
+([一二三四五六七八九十兩幾])日 => $1天
+# 仔 alone is a son
+# 話 (say)
+# 影 (take a photo)
+# 驚 → 怕
+# wear
+[着著](?=[了衫褲鞋襪新外帽衣什在]) => 穿
+(?<![襯恤])衫 => 衣服
+# V緊 → 正在V
+# 行 (walk)
+(?<![銀旅步流進執同平自發運履航飛修言品德罪銀一])行(?=[得了路過去開走不一多]) => 走
+什麼東西 => 什麼
+(?<=[我你他它佢們生太人家都仔女兒])話(?![題筒劇語]) => 說
+(?<![電陰身背倒合錄顯幻攝眼])影(?=[了咗相張低]) => 拍
+識(?=[唔不講說寫做煮用讀]) => 會
+([做看睇食吃飲喝講說煮寫行走玩等打瞓睡洗食])緊 => 正在$1
+傾(?=[了咗吓下計偈]) => 聊
+([零一二三四五六七八九十百千萬兩幾0-9])蚊 => $1元
+# sentence-final particles
+喇(?=[。！？，]|$) => 了
+[啦吖](?=[。！？，]|$) => 吧
+[呀㗎喎囉咯啫嘛吓](?=[。！？，」]|$) =>
+# a final 的 that was 嘅 after a lone adjective is fine; tidy spaces left by removed particles
+\s+(?=[。！？，]) =>
+"""
+
+// Whole-string corrections: spoken Cantonese | Standard Written Chinese.
+private const val FIX_TABLE = """
+好呀|好的
+植物嚟嘅|是植物
+驚|怕
+仔|兒子
+冰凍過啱煲滾嘅茶，係咪？|冰比剛燒開的茶冷，是不是？
+"""

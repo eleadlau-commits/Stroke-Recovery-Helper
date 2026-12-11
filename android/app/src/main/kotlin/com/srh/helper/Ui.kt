@@ -105,8 +105,10 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
     /** Words for one session, by spaced review: missed lately first, then due, then never seen, then the rest. Shuffled so the order is not predictable. */
     fun pick(n: Int, lang: Lang, ids: List<String> = practiceIds()): List<String> =
         Progress.order(ids.shuffled(), lang, log, now(), store.favourites).take(n).shuffled()
-    fun uiText(key: String, lang: Lang) = TextBank.ui(key, lang)
+    fun uiText(key: String, lang: Lang) = TextBank.ui(key, lang).let { if (lang == Lang.YUE) Written.show(it) else it }
     fun wordOf(id: String, lang: Lang) = lex.lexemeFor(id, lang)?.canonical ?: id
+    /** The word as shown on screen: Cantonese follows the carer's written style (Written.style); [wordOf] stays the spoken word for audio. */
+    fun shownWordOf(id: String, lang: Lang) = wordOf(id, lang).let { if (lang == Lang.YUE) Written.show(it) else it }
     fun jyutpingOf(id: String) = lex.lexemeFor(id, Lang.YUE)?.forms?.firstNotNullOfOrNull { it.jyutping }
     /**
      * Own recording first, then the natural voice (saved on the phone, or fetched now and saved), then the phone's own voice, then the

@@ -30,7 +30,13 @@ private fun readPool(c: Ctx, lang: Lang): List<ReadItem> {
     val phrases = c.bank.phrases
     val own = c.online.approved().filter { it.lang == lang }.map { ReadItem("g_" + it.text.hashCode().toUInt().toString(16), lang, it.text, if (lang == Lang.YUE) c.suggestJyutping(it.text).ifBlank { null } else null) }
     return (words + phrases).filter { if (lang == Lang.YUE) it.yue.isNotBlank() else it.english.isNotBlank() }
-        .map { if (lang == Lang.YUE) ReadItem(it.id, Lang.YUE, it.yue, it.jyutping.ifBlank { null }) else ReadItem(it.id, Lang.EN, it.english) } + own
+        .map { if (lang == Lang.YUE) writtenItem(ReadItem(it.id, Lang.YUE, it.yue, it.jyutping.ifBlank { null })) else ReadItem(it.id, Lang.EN, it.english) } + own
+}
+
+/** In Standard Written Chinese the person reads the written form (看電視); the spoken Cantonese (睇電視) rides along, and reading either counts. */
+private fun writtenItem(spoken: ReadItem): ReadItem {
+    val shown = Written.show(spoken.text)
+    return if (shown == spoken.text) spoken else ReadItem(spoken.id, Lang.YUE, shown, null, spoken)
 }
 
 /** The text with the words that were read well shaded. Nothing is ever marked as wrong. */
@@ -94,6 +100,11 @@ private fun marked(item: ReadItem, score: ReadScore?): AnnotatedString = buildAn
             val len = item.text.length
             Text(marked(item, outcome?.score.takeIf { phase == "scored" }), fontSize = when { len <= 3 -> 64.sp; len <= 8 -> 44.sp; else -> 32.sp }, textAlign = TextAlign.Center, lineHeight = 1.3.em)
             if (lang == Lang.YUE) item.jyutping?.let { Text(it, fontSize = 20.sp, textAlign = TextAlign.Center) }
+            // Both: the spoken Cantonese under the written line, with its Jyutping
+            if (lang == Lang.YUE && Written.style == WrittenStyle.BOTH) item.spoken?.let { sp ->
+                Text(sp.text, fontSize = 24.sp, textAlign = TextAlign.Center, color = Pal.Mute)
+                sp.jyutping?.let { Text(it, fontSize = 18.sp, textAlign = TextAlign.Center, color = Pal.Mute) }
+            }
             Spacer(Modifier.height(14.dp))
             BigButton(c.uiText("listen", lang), "🔊", soft = true, modifier = Modifier.fillMaxWidth()) { play() }
             Spacer(Modifier.height(12.dp))

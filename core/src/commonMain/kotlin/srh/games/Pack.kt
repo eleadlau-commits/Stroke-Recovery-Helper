@@ -145,16 +145,16 @@ class PackContent(
             val group = items.associate { s(it, "id") to s(it, "group").ifEmpty { s(it, "id") } }
             val turns = list("script_turns").groupBy { s(it, "script") }.map { (id, ts) ->
                 val f = ts.first()
-                PackScript(id, T(s(f, "title_yue"), s(f, "title_en")), (f["level"] as? Double)?.toInt() ?: 1,
-                    ts.sortedBy { (it["n"] as Double).toInt() }.map { PackTurn((it["n"] as Double).toInt(), s(it, "speaker"), T(s(it, "yue"), s(it, "en"))) })
+                PackScript(id, T(s(f, "title_yue"), s(f, "title_en"), person = true), (f["level"] as? Double)?.toInt() ?: 1,
+                    ts.sortedBy { (it["n"] as Double).toInt() }.map { PackTurn((it["n"] as Double).toInt(), s(it, "speaker"), T(s(it, "yue"), s(it, "en"), person = true)) })
             }
             val pq = list("passage_questions").groupBy { s(it, "passage") }
             return PackContent(cells, cat, group,
-                list("sentences").map { PackSentence(s(it, "id"), (it["level"] as Double).toInt(), T(s(it, "yue"), s(it, "en"))) },
-                list("questions").map { PackQuestion(s(it, "id"), s(it, "kind"), T(s(it, "yue"), s(it, "en")), T(s(it, "ans_yue"), s(it, "ans_en"))) },
+                list("sentences").map { PackSentence(s(it, "id"), (it["level"] as Double).toInt(), T(s(it, "yue"), s(it, "en"), person = true)) },
+                list("questions").map { PackQuestion(s(it, "id"), s(it, "kind"), T(s(it, "yue"), s(it, "en"), person = true), T(s(it, "ans_yue"), s(it, "ans_en"), person = true)) },
                 turns,
-                list("passages").map { p -> PackPassage(s(p, "id"), (p["level"] as Double).toInt(), T(s(p, "title_yue"), s(p, "title_en")), T(s(p, "yue"), s(p, "en")),
-                    (pq[s(p, "id")] ?: emptyList()).map { PackPQ(s(it, "kind"), T(s(it, "yue"), s(it, "en")), T(s(it, "ans_yue"), s(it, "ans_en"))) }) },
+                list("passages").map { p -> PackPassage(s(p, "id"), (p["level"] as Double).toInt(), T(s(p, "title_yue"), s(p, "title_en"), person = true), T(s(p, "yue"), s(p, "en"), person = true),
+                    (pq[s(p, "id")] ?: emptyList()).map { PackPQ(s(it, "kind"), T(s(it, "yue"), s(it, "en"), person = true), T(s(it, "ans_yue"), s(it, "ans_en"), person = true)) }) },
                 list("links").map { PackLink(s(it, "a"), s(it, "b"), s(it, "rel")) })
         }
     }

@@ -5,12 +5,18 @@ import srh.core.Lang
 // Content for the games. PROVISIONAL: the Cantonese is the author's draft and needs a native-speaker check (same status as TextBank).
 // Pictures are emoji for now; the content pack (photos, audio) can replace them through the Android Pic() path later.
 
-/** Bilingual text. */
-class T(val yue: String, val en: String) { fun of(l: Lang) = if (l == Lang.YUE) yue else en }
+/**
+ * Bilingual text. [yue] is always spoken Cantonese; [of] gives what to show, which follows the carer's written style (Written.style),
+ * so audio should use [said]. [person]: 佢 in this text means he or she, not it (stories, scripts, everyday questions).
+ */
+class T(val yue: String, val en: String, val person: Boolean = false) {
+    fun of(l: Lang) = if (l == Lang.YUE) srh.core.Written.show(yue, person) else en
+    fun said(l: Lang) = if (l == Lang.YUE) yue else en
+}
 
 /** One picture or chip with its two labels. [glyph] is an emoji or short text such as "$5". */
 class Cell(val glyph: String, val en: String = "", val yue: String = "", val key: String = "") {
-    fun label(l: Lang) = if (l == Lang.YUE) yue else en
+    fun label(l: Lang) = if (l == Lang.YUE) srh.core.Written.show(yue) else en
     override fun equals(other: Any?) = other is Cell && other.glyph == glyph && other.en == en && other.yue == yue
     override fun hashCode() = glyph.hashCode() * 31 + en.hashCode()
 }
