@@ -157,6 +157,8 @@ enum class ReadRating { EASY, OK, HARD }
 class ReadEngine(
     pool: List<ReadItem>, val lang: Lang, startLevel: Int = 0, private val maxItems: Int = 8, seed: Int = 1,
     private val clock: () -> Long = { 0L }, val sessionId: String = "read",
+    /** A carer is sitting with the person (Read together): logged on every line, whoever judged it (the phone or the carer). */
+    private val carerPresent: Boolean = false,
 ) {
     private val rng = kotlin.random.Random(seed)
     private val pool = pool.filter { it.lang == lang }
@@ -224,7 +226,7 @@ class ReadEngine(
             "\"units\":${s?.n ?: ReadAligner.targetUnits(item, CharPron.EMPTY).size},\"ok\":${s?.ok ?: "null"},\"slip\":${s?.slip ?: "null"},\"sub\":${s?.sub ?: "null"},\"omit\":${s?.omitted ?: "null"},\"ins\":${s?.insertions ?: "null"}," +
             "\"accuracy\":${f(acc)},\"credit\":\"$credit\",\"source\":\"$source\",\"rating\":${rating?.let { "\"$it\"" } ?: "null"},\"skipped\":$skipped,\"confidence\":${f(o?.confidence)}," +
             "\"unitsPerMin\":${f(o?.unitsPerMin)},\"pauses\":${fl?.pauses ?: "null"},\"pauseMs\":${fl?.pausedMs ?: "null"},\"longestPauseMs\":${fl?.longestPauseMs ?: "null"},\"onsetMs\":${fl?.onsetMs ?: "null"}," +
-            "\"level\":$level,\"latencyMs\":${clock() - shownAt}}"
+            "\"level\":$level,\"latencyMs\":${clock() - shownAt},\"carerPresent\":$carerPresent}"
     }
 
     fun stop() { stopped = true }

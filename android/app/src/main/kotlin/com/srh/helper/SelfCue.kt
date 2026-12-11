@@ -26,19 +26,23 @@ private val steps = listOf(
 @Composable fun SelfCueCard(c: Ctx, lang: Lang, stage: Int, onUse: () -> Unit) {
     var open by remember { mutableStateOf(stage < 2) }
     if (!open) {
-        Text(if (lang == Lang.YUE) srh.core.Written.show("我嘅提示卡") else "My card", fontSize = 18.sp, color = Pal.Ink,
-            modifier = Modifier.clickable { open = true }.padding(8.dp))
+        ChipButton(if (lang == Lang.YUE) srh.core.Written.show("我嘅提示卡") else "My card", "🗂️", false, Modifier.heightIn(min = 56.dp)) { open = true }
         return
     }
-    val words = stage == 0
+    // The question is read aloud when the phone has a voice for it; when it has none, the words always show (never icons alone and silence).
+    val voiced = remember(lang) { c.audio.ttsHas(lang) || steps.all { (_, q) -> c.audio.natural?.let { n -> n.cached(q.of(lang), lang) != null || n.canFetch(q.of(lang)) } == true } }
+    var spoken by remember { mutableStateOf<String?>(null) }
+    val words = stage == 0 || !voiced
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         steps.forEach { (icon, q) ->
-            Surface(color = Pal.ClaySoft, shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f).clickable { onUse(); c.audio.play(null, q.of(lang), lang) }) {
-                Column(Modifier.padding(vertical = 8.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(icon, fontSize = 26.sp)
-                    if (words) Text(q.of(lang), fontSize = 16.sp, textAlign = TextAlign.Center, color = Pal.Ink)
+            Surface(color = Pal.ClaySoft, shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f).heightIn(min = 72.dp).clickable { onUse(); spoken = if (c.sayText(q.of(lang), lang)) null else q.of(lang) }) {
+                Column(Modifier.padding(vertical = 8.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    LineIcon(icon, 28.dp, Pal.Ink)
+                    if (words) Text(q.of(lang), fontSize = 16.sp, textAlign = TextAlign.Center, color = Pal.Ink, maxLines = 2)
                 }
             }
         }
     }
+    // No voice for the question: it is shown large instead, so the step still works.
+    spoken?.let { Text(it, fontSize = 24.sp, textAlign = TextAlign.Center, color = Pal.Ink, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) }
 }

@@ -115,15 +115,35 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
      * placeholder voice bundled in the app. The carer can flag a word's natural voice (for the chosen voice only, e.g. a wrong tone on a
      * single character) and, separately, its placeholder voice.
      */
-    fun say(id: String, lang: Lang) {
+    fun say(id: String, lang: Lang): Boolean {
         val own = store.audioFile(id, lang)
-        if (own.exists() && own.length() > 0) { audio.play(own, null, lang); return }
-        val flagged = id in store.badVoice
+        if (own.exists() && own.length() > 0) { audio.play(own, null, lang); return true }
         val text = wordOf(id, lang)
+        val asset = store.assetAudioPath(id, lang)
+        val src = voiceSource(id, lang)
         audio.play(null, text, lang, useNatural = !naturalFlagged(id, lang)) {
+            // The phone's voice when it has this language; otherwise the placeholder voice bundled in the app, even one the carer
+            // flagged (flagged only means "prefer another voice": with no other voice, a flagged word is better than silence).
             if (audio.ttsHas(lang)) audio.speakPhone(text, lang)
-            else { val asset = store.assetAudioPath(id, lang); if (asset == null || flagged || !audio.playAsset(asset)) audio.speakPhone(text, lang) }
+            else if (asset != null) audio.playAsset(asset)
         }
+        return src != VoiceSource.NONE
+    }
+    /** Speaks free text with no word id (approved sentences, self-cue questions): natural voice, then the phone's voice. Returns false when nothing can be heard. */
+    fun sayText(text: String, lang: Lang): Boolean {
+        val can = audio.ttsHas(lang) || audio.natural?.let { n -> n.cached(text, lang) != null || n.canFetch(text) } == true
+        audio.play(null, text, lang)
+        return can
+    }
+    /** Which voice will be heard for this word, for the carer's badges and the patient's quiet "no voice" state. */
+    fun voiceSource(id: String, lang: Lang): VoiceSource {
+        if (store.audioFile(id, lang).let { it.exists() && it.length() > 0 }) return VoiceSource.OWN
+        val text = wordOf(id, lang)
+        val spoken = if (lang == Lang.YUE) Written.spokenOf(text) else text
+        if (!naturalFlagged(id, lang) && audio.natural?.let { n -> n.cached(spoken, lang) != null || n.canFetch(spoken) } == true) return VoiceSource.NATURAL
+        if (audio.ttsHas(lang)) return VoiceSource.PHONE
+        if (store.assetAudioPath(id, lang) != null) return VoiceSource.PLACEHOLDER
+        return VoiceSource.NONE
     }
     fun naturalFlagged(id: String, lang: Lang) = "${online.ttsVoice(lang).id}|$id" in store.badNatural
     fun flagNatural(id: String, lang: Lang, bad: Boolean) { val k = "${online.ttsVoice(lang).id}|$id"; store.badNatural = if (bad) store.badNatural + k else store.badNatural - k }
@@ -138,6 +158,9 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
         (bank.items.filter { it.id !in custom }.map { wordOf(it.id, l) } + approved + games).filter { it.isNotBlank() }.distinct()
     }
 }
+
+/** Where a word's voice comes from: the carer's own recording, a natural (online) voice, the phone's text-to-speech, the voice bundled in the app, or nothing at all. */
+enum class VoiceSource { OWN, NATURAL, PHONE, PLACEHOLDER, NONE }
 
 /** A picture: the carer's photo if there is one, otherwise the pack picture or emoji. Every picture sits on the same tile (warm card, hairline border, same radius), so photos and illustrations never clash. */
 /** [source]: one exemplar ("own", "pack" or "symbol", from Store.exemplars); null shows the best picture. */
@@ -195,13 +218,29 @@ object TapGuard {
     }
 }
 
-/** Calm confirmation: a soft sage ring with a check that eases in. Replaces star bursts. */
+/**
+ * The Listen button for a word. When nothing on this phone can say the word (no recording, no natural voice, no phone voice for this
+ * language, no bundled voice) it shows a quiet "no voice" state instead of a button that silently does nothing.
+ */
+@Composable fun ListenButton(c: Ctx, id: String, lang: Lang, modifier: Modifier = Modifier, compact: Boolean = false, play: (() -> Unit)? = null) {
+    val src = c.voiceSource(id, lang)
+    if (src == VoiceSource.NONE && play == null) NoVoice(c, lang, modifier)
+    else BigButton(c.uiText("listen", lang), "🔊", modifier, soft = true, compact = compact) { if (play != null) play() else c.say(id, lang) }
+}
+/** Quiet, disabled-looking state shown where a Listen button would be, when the phone has no voice for this item. */
+@Composable fun NoVoice(c: Ctx, lang: Lang, modifier: Modifier = Modifier) {
+    Row(modifier.heightIn(min = 56.dp).clip(RoundedCornerShape(22.dp)).background(Pal.Track).padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+        LineIcon("🔇", 26.dp, Pal.Mute); Spacer(Modifier.width(8.dp)); Text(c.uiText("novoice", lang), fontSize = 20.sp, color = Pal.Mute)
+    }
+}
+
+/** Calm confirmation: a soft neutral ring with an ink check that eases in (no green: right and wrong never have a colour). Replaces star bursts. */
 @Composable fun CalmCheck(size: Dp = 96.dp) {
     val s = remember { Animatable(0.85f) }
     val calm = reduceMotion()
     LaunchedEffect(Unit) { if (calm) s.snapTo(1f) else s.animateTo(1f, tween(320)) }
-    Box(Modifier.size(size).graphicsLayer { scaleX = s.value; scaleY = s.value }.clip(CircleShape).background(Pal.Sage), contentAlignment = Alignment.Center) {
-        LineIcon("✓", size * 0.5f, Pal.SageDeep, 2.2f)
+    Box(Modifier.size(size).graphicsLayer { scaleX = s.value; scaleY = s.value }.clip(CircleShape).background(Pal.TealSoft), contentAlignment = Alignment.Center) {
+        LineIcon("✓", size * 0.5f, Pal.Ink, 2.2f)
     }
 }
 
@@ -219,8 +258,20 @@ object TapGuard {
     }
 }
 
+/** Called by DoneScreen: the activity reached its end (the shell logs it as completed, which fills a Today stop). */
+val LocalSessionDone = compositionLocalOf<() -> Unit> { {} }
+/** Leave the whole plan and go Home (used by "I'm tired", also from inside Today). Defaults to nothing; screens then fall back to their own exit. */
+val LocalExitHome = compositionLocalOf<(() -> Unit)?> { null }
+
+/** Stops sound, recording and listening when the screen closes, so nothing from this exercise plays or posts on the next one. */
+@Composable fun QuietOnExit(c: Ctx) {
+    DisposableEffect(Unit) { onDispose { c.audio.stop(); c.audio.stopRecord(); com.srh.helper.speech.SpeechService.cancelShared() } }
+}
+
 /** Neutral finish screen: no score, no label. */
 @Composable fun DoneScreen(c: Ctx, lang: Lang, onExit: () -> Unit) {
+    val markDone = LocalSessionDone.current
+    LaunchedEffect(Unit) { markDone() }
     Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         CalmCheck(140.dp)
         Spacer(Modifier.height(16.dp))
