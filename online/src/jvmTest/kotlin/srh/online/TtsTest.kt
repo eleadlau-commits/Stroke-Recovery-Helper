@@ -71,3 +71,43 @@ class TtsTest {
         assertTrue(NeuralVoice.forLang(Lang.YUE).all { it.id.startsWith("zh-HK-") })
     }
 }
+
+class TtsBatchTest {
+    private fun tone(ms: Int, rate: Int = 16000) = ShortArray(rate * ms / 1000) { (8000 * kotlin.math.sin(it * 0.2)).toInt().toShort() }
+    private fun quiet(ms: Int, rate: Int = 16000) = ShortArray(rate * ms / 1000) { ((it % 7) - 3).toShort() }
+
+    @Test fun split_finds_each_word_and_ignores_short_pauses() {
+        // word, comma pause 300 ms inside a sentence, word, break, word
+        val pcm = quiet(200) + tone(500) + quiet(1200) + tone(300) + quiet(300) + tone(400) + quiet(1200) + tone(600) + quiet(300)
+        val parts = TtsBatch.split(pcm, 16000, 3)!!
+        assertEquals(3, parts.size)
+        assertTrue(parts[0].first in 0..200 && parts[0].second in 700..1300)
+        assertTrue(parts[1].second < parts[2].first)
+        assertNull(TtsBatch.split(pcm, 16000, 4))
+        assertNull(TtsBatch.split(quiet(2000), 16000, 1))
+    }
+
+    @Test fun groups_respect_items_and_chars() {
+        val g = TtsBatch.groups(List(60) { "w$it" }, maxItems = 25)
+        assertEquals(listOf(25, 25, 10), g.map { it.size })
+        assertEquals(2, TtsBatch.groups(listOf("a".repeat(200), "b".repeat(200)), maxChars = 300).size)
+    }
+
+    @Test fun batch_ssml_and_billing() {
+        val s = TtsBatch.ssml(listOf("蘋果", "橙"), NeuralVoice.YUE_HIUMAAN)
+        assertTrue(s.contains(">蘋果<break time='1200ms'/>橙</voice>"))
+        assertEquals(4 + 2 + "<break time='1200ms'/>".length + 2, TtsBatch.billable(listOf("蘋果", "橙")))
+    }
+
+    private fun frame(): ByteArray { // MPEG-2 Layer III, 32 kbit/s, 16 kHz, no padding: 144 bytes, 36 ms
+        val f = ByteArray(144); f[0] = 0xff.toByte(); f[1] = 0xf3.toByte(); f[2] = (4 shl 4 or (2 shl 2)).toByte(); f[3] = 0xc4.toByte(); return f
+    }
+    @Test fun mp3_frames_and_cut() {
+        val b = ByteArray(0).let { var x = it; repeat(100) { x += frame() }; x }
+        val fr = Mp3.frames(b)
+        assertEquals(100, fr.size); assertEquals(36.0, fr[1].startMs, 0.01)
+        val c = Mp3.cut(b, fr, 360, 720)
+        assertEquals(10 * 144, c.size)
+        assertEquals(10, Mp3.frames(c).size)
+    }
+}
