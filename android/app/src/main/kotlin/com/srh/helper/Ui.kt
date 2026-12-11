@@ -134,7 +134,7 @@ object TapGuard {
     return { val t = System.currentTimeMillis(); if (ms <= 0 || t - last[0] >= ms) { last[0] = t; true } else false }
 }
 
-@Composable fun BigButton(label: String, icon: String? = null, modifier: Modifier = Modifier, soft: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
+@Composable fun BigButton(label: String, icon: String? = null, modifier: Modifier = Modifier, soft: Boolean = false, enabled: Boolean = true, compact: Boolean = false, onClick: () -> Unit) {
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) 0.97f else 1f, tween(90), label = "press")
@@ -146,15 +146,15 @@ object TapGuard {
     Box(
         modifier.heightIn(min = (76f * LocalAccess.current.tileScale).dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(shape).background(bg)
             .clickable(interactionSource = src, indication = null, enabled = enabled, role = Role.Button) { if (guard()) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() } }
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+            .padding(horizontal = if (compact) 10.dp else 20.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             if (icon != null) {
-                if (hasLineIcon(icon)) LineIcon(icon, 30.dp, fg) else Text(icon, fontSize = 28.sp)
-                if (label.isNotEmpty()) Spacer(Modifier.width(12.dp))
+                if (hasLineIcon(icon)) LineIcon(icon, if (compact) 26.dp else 30.dp, fg) else Text(icon, fontSize = 28.sp)
+                if (label.isNotEmpty()) Spacer(Modifier.width(if (compact) 8.dp else 12.dp))
             }
-            if (label.isNotEmpty()) Text(label, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = fg, textAlign = TextAlign.Center)
+            if (label.isNotEmpty()) Text(label, fontSize = if (compact) 22.sp else 26.sp, fontWeight = FontWeight.SemiBold, color = fg, textAlign = TextAlign.Center)
         }
     }
 }
