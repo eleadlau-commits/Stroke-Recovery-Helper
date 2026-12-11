@@ -182,10 +182,10 @@ private fun voiceLabel(v: VoiceSource) = when (v) { VoiceSource.OWN -> "Your voi
                         Thumb(c, w.id, srh.core.TextBank.picture(w.id).takeIf { it != "❓" } ?: w.emoji, wordName, 48.dp); Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f).clickable(onClickLabel = CarerText.tr("Photo, voice and edit")) { open = if (isOpen) null else w.id }) {
                             Text("${w.yue}  ·  ${w.english}${if (probe) "  ◇" else ""}", fontSize = 18.sp)
-                            Text(w.jyutping + "  ·  " + w.category, fontSize = 16.sp)
-                            sources?.let { m -> Text(Lang.values().joinToString("  ") { l -> (if (l == Lang.YUE) "粵 " else "EN ") + CarerText.tr(voiceLabel(m.getValue(l))) }, fontSize = 16.sp, color = CarerInk) }
+                            Text(w.jyutping + "  ·  " + CarerText.tr(w.category), fontSize = 16.sp)
+                            sources?.let { m -> Lang.values().forEach { l -> Text((if (l == Lang.YUE) "粵 " else "EN ") + CarerText.tr(voiceLabel(m.getValue(l))), fontSize = 16.sp, color = CarerInk, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) } }
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(if (isOpen) "Close" else "Photo · Voice", fontSize = 16.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                                Text(if (isOpen) "Hide" else "Photo · Voice", fontSize = 16.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                                 LineIcon(if (isOpen) "−" else "›", 18.dp, MaterialTheme.colorScheme.primary)
                             }
                         }

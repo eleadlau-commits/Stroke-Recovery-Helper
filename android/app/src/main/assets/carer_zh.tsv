@@ -238,7 +238,7 @@ Export	匯出
 Extra large	特大
 Family names and favourites make practice personal	加入家人的名字和喜愛的東西，令練習更貼身
 Feature matching: is it ...? (yes/no) at level 1, then pick every word that goes with the picture among verified wrong ones.	特徵配對：第 1 級問「它是不是……？」（是／不是），之後在已核實的錯誤選項中，選出所有與圖片相關的字。
-Features	特徵
+Features	功能
 Features ✓	特徵 ✓
 Fetch missing voices during practice	練習時下載缺少的聲音
 Fewer named than last time (a bad day can do this)	說出的字比上次少（狀態不好的日子也會這樣）
@@ -972,7 +972,7 @@ who is using it	誰在使用
 {} (last week {} of {}): higher than last week (practice accuracy; the word mix changes, so this is not progress by itself).	{}（上星期 {}／{}）：高於上星期（練習準確率；字詞組合會改變，所以這本身並不代表進步）。
 {} (last week {} of {}): lower than last week (practice accuracy; the word mix changes). A tired week can do this; look at cues and check-ins before worrying.	{}（上星期 {}／{}）：低於上星期（練習準確率；字詞組合會改變）。疲倦的一星期也會這樣；擔心之前請先看提示數和測試。
 {} (off)	{}（關閉）
-{} ({}, {} of last {})	{}（{}，最近 {} 次中 {} 次）
+{} ({}, {} of last {})	{}（{}，完整說出 {} 次／最近 {} 次）
 {} No {} practice last week to compare.	{} 上星期沒有{}練習可比較。
 {} activities	{} 項活動
 {} activities have no end recorded and are not counted.	{} 項活動沒有結束紀錄，不計算在內。
@@ -999,7 +999,7 @@ who is using it	誰在使用
 {} words and sentences to download: about {} MB, {} min.	要下載 {} 個字詞和句子：約 {} MB，{} 分鐘。
 {} words use the robot voice	{} 個字詞使用機械聲音
 {} · named in full	{} · 完整說出
-{} · {} · {} of last {} · {} tries	{} · {} · 最近 {} 次中 {} 次 · {} 次嘗試
+{} · {} · {} of last {} · {} tries	{} · {} · 完整說出 {} 次／最近 {} 次 · {} 次嘗試
 {} · {} · {} of {}	{} · {} · {}／{}
 {}/{} named	{}／{} 已說出
 {}: fewer cues needed lately	{}：最近需要較少提示
@@ -1024,3 +1024,56 @@ who is using it	誰在使用
 🔊 Play the word	🔊 播放字詞
 🔊 Say the word again	🔊 再說一次字詞
 No browser found. Open this address on the phone: {}	找不到瀏覽器。請在手機上打開這個網址：{}
+action	動作
+food	食物
+household	家居用品
+adjective	形容詞
+people	人物
+body	身體
+place	地方
+clothes	衣物
+animal	動物
+nature	大自然
+kitchen	廚房
+time	時間
+transport	交通
+hobby	嗜好
+drink	飲品
+social	社交
+health	健康
+money	金錢
+feeling	感受
+other	其他
+phrase	短句
+family	家人
+Woman (HiuMaan)	女聲（曉曼）
+Man (WanLung)	男聲（雲龍）
+Woman 2 (HiuGaai)	女聲二（曉佳）
+Woman (Sonia)	女聲（Sonia）
+Man (Ryan)	男聲（Ryan）
+Woman 2 (Libby)	女聲二（Libby）
+Conversation and role-play	對話和角色扮演
+Everything the person says or types in the conversation, and the partner's replies, is sent to Anthropic's Claude. Names in the profile, phone numbers, e-mails and addresses are filtered out first, but a relative's name typed in a sentence can get through. Photos and voice recordings are never sent to Claude.	對話中病人說的或輸入的所有內容，以及對方的回覆，都會傳送給 Anthropic 的 Claude。個人資料中的名字、電話號碼、電郵和地址會先被過濾，但句子中輸入的親人名字仍可能傳送出去。相片和錄音永遠不會傳送給 Claude。
+Picture description scored on meaning	描述圖片，按意思評分
+The name of the picture (for example "apple") and what the person said about it. The picture itself is not sent.	圖片的名稱（例如「蘋果」）和病人對圖片說的話。圖片本身不會傳送。
+Second opinion on unclear answers	不確定的答案取第二意見
+The target word and the answer the phone heard or the carer typed, only when the offline check cannot decide. It only adds a note; the offline result stays.	只在離線檢查無法判斷時，傳送目標字詞和手機聽到或照顧者輸入的答案。這只會加上備註，離線結果不變。
+Fresh sentences and questions	新句子和問題
+The person's level, interests the carer typed, and a few practised words. Nothing the person said. Every item waits for carer approval.	病人的程度、照顧者輸入的興趣，以及幾個練習過的字詞。不會傳送病人說過的話。每一項都要照顧者批准才會使用。
+Plain-language progress summary	淺白的進度摘要
+The weekly figures and word lists already shown on the Progress page. Words you added yourself (for example family names) are replaced by "a personal word" first, but check the lines before you share them. No recordings or answers.	「進度」頁已顯示的每週數字和字詞列表。你自己加入的字詞（例如家人名字）會先換成「一個個人字詞」，但分享前請先檢查內容。不會傳送錄音或答案。
+Pick a folder both phones can reach: a folder on the phone, or a cloud folder if your phone offers one in the folder picker (for example Google Drive or OneDrive, when that app is installed and allows it). "Save to folder" writes one encrypted file there; on the other phone pick the same folder, enter the same passphrase and press "Restore from folder". No account with us and no server. Settings and your own words are merged item by item (the most recently edited version of each wins, nothing is wiped); photos and voices are replaced only by newer ones; practice logs from both phones are merged without duplicates.	選擇一個兩部手機都可以存取的資料夾：手機內的資料夾，或資料夾選擇器提供的雲端資料夾（例如 Google Drive 或 OneDrive，視乎該應用程式已安裝並允許）。「儲存到資料夾」會在那裏寫入一個加密檔案；在另一部手機選擇同一個資料夾，輸入相同的通行句，然後按「從資料夾還原」。不需要帳戶，也沒有伺服器。設定和你自己的字詞會逐項合併（最近修改的版本為準，不會清除任何資料）；相片和聲音只會被較新的取代；兩部手機的練習紀錄會合併，不會重複。
+Azure's Free (F0) tier gives 500,000 characters a month (a Chinese character counts as two) and is free only on that tier; a paid tier charges for extra use. This counter is for this phone only: two phones using the same key share one allowance. At the limit no more voices are fetched until the 1st of next month (UTC).	Azure 的免費（F0）級別每月提供 500,000 個字元（一個中文字算兩個），只有該級別才免費；付費級別會為額外用量收費。這個計數只計算這部手機：兩部手機用同一個金鑰會共用同一個額度。到達上限後，直至下月 1 日（UTC）都不會再下載聲音。
+"Mostly right" = more than half of the last 5 clean tries. A word right in one language but not the other may mean the word is hard to find in that language, or that the language was weaker before the stroke.	「大多正確」＝最近 5 次不用提示的嘗試中超過一半正確。一個字詞在一種語言正確、另一種不正確，可能表示在那種語言較難找到該字詞，或那種語言在中風前已較弱。
+{}, saying: {} words on the map	{}，說出：地圖上有 {} 個字詞
+{}, understanding: {} words on the map	{}，理解：地圖上有 {} 個字詞
+Not on the map (own words or not in the word network): {}	不在地圖上（自己加入的字詞，或不在字詞網絡中）：{}
+Saying: {} words tried at least twice in both languages	說出：{} 個字詞在兩種語言都嘗試過至少兩次
+Understanding: {} words tried at least twice in both languages	理解：{} 個字詞在兩種語言都嘗試過至少兩次
+{} turns in {} conversations. Estimate by the AI partner of how much got across (0 to 3): average {}. It is a rough guide, not a measured score, and is not part of the accuracy figures.	{} 個回合，共 {} 次對話。AI 對話夥伴估計表達了多少意思（0 至 3）：平均 {}。這只是粗略參考，不是量度分數，也不計入準確率。
+Level {} → {} (best {}) over {} sessions	第 {} → {} 級（最佳 {}），共 {} 節
+Level {} → {} (best {}) over {} session	第 {} → {} 級（最佳 {}），共 {} 節
+Hints:	提示：
+
+Left hand	左手
+Right hand	右手

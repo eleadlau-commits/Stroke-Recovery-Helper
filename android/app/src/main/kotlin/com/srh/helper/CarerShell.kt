@@ -74,16 +74,16 @@ internal fun buildLine() = "Version ${BuildConfig.VERSION_NAME} (build ${BuildCo
         CarerRoute.SET_PRACTICE -> "Practice"; CarerRoute.SET_PATIENT -> "Patient screen"; CarerRoute.SET_LOCK -> "Lock and PIN"; CarerRoute.SET_DATA -> "Data"
         null -> when (tab) { CarerTab.HOME -> "Dashboard"; CarerTab.LIBRARY -> "Word library"; CarerTab.PROGRESS -> "Progress"; CarerTab.SETTINGS -> "Settings" }
     }
-    // Bottom-bar labels: one line, never broken mid-word. At large font sizes the label is held at about 1.15x so four tabs still fit 360 dp.
+    // Bottom-bar labels: one line, never broken mid-word. At large font sizes the label is held at about 1.05x so four tabs still fit 360 dp.
     val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-    val navSize = (16f * minOf(1f, 1.15f / fontScale)).sp
+    val navSize = (16f * minOf(1f, 1.05f / fontScale)).sp
     Scaffold(
         topBar = {
             TopAppBar(title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { if (sub != null) { val d = CarerText.tr("Back"); IconButton(onClick = { back() }, modifier = Modifier.semantics { contentDescription = d }) { LineIcon("‹", 28.dp, CarerInk, 2f) } } },
                 actions = {
                     if (sub == null && tab == CarerTab.LIBRARY) TextButton(onClick = { editId = null; sub = CarerRoute.ADD }) { LineIcon("➕", 20.dp, CarerInk); Spacer(Modifier.width(4.dp)); Text("Add word", maxLines = 1) }
-                    else TextButton(onClick = onExit) { Text("Patient view", maxLines = 1) }
+                    else if (sub == null) TextButton(onClick = onExit) { Text("Patient view", maxLines = 1) }
                 })
         },
         bottomBar = {
@@ -358,7 +358,7 @@ internal fun localDay(at: Long): Long = (at + java.util.TimeZone.getDefault().ge
         OutlinedTextField(cname, { cname = it; c.store.carerName = it }, label = { Text("Carer's name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Text("Handedness (for placing controls)", fontSize = 16.sp)
         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(Hand.EITHER to "Either / not sure", Hand.LEFT to "Left", Hand.RIGHT to "Right").forEach { (h, t) -> FilterChip(hand == h, { hand = h; c.store.hand = h }, { Text(t) }) }
+            listOf(Hand.EITHER to "Either / not sure", Hand.LEFT to "Left hand", Hand.RIGHT to "Right hand").forEach { (h, t) -> FilterChip(hand == h, { hand = h; c.store.hand = h }, { Text(t) }) }
         }
         Text("Languages: set the main language in Settings. Both languages are always available to the patient on the home screen.", fontSize = 16.sp)
     }

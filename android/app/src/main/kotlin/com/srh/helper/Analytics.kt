@@ -146,7 +146,9 @@ private fun Report.copyLangs(l: List<Lang>) = Shown(generalisation.filter { it.l
 /** Table row: first column left, the rest right-aligned so numbers line up. Odd rows are shaded. */
 @Composable private fun TRow(vararg cells: String, bold: Boolean = false, weights: List<Float> = cells.map { 1f }, shade: Boolean = false) = Row(
     Modifier.fillMaxWidth().then(if (shade) Modifier.background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f)) else Modifier).padding(vertical = 3.dp, horizontal = 2.dp)) {
-    cells.forEachIndexed { i, s -> Text(s, fontSize = 16.sp, fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal, color = if (bold) muted else MaterialTheme.colorScheme.onBackground, textAlign = if (i == 0) TextAlign.Start else TextAlign.End,
+    // Header labels are held at about 16 dp on screen at large font sizes so short headings such as "Cues" are not cut.
+    val hs = (16f * minOf(1f, 1f / androidx.compose.ui.platform.LocalDensity.current.fontScale)).sp
+    cells.forEachIndexed { i, s -> Text(s, fontSize = if (bold) hs else 16.sp, fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal, color = if (bold) muted else MaterialTheme.colorScheme.onBackground, textAlign = if (i == 0) TextAlign.Start else TextAlign.End,
         maxLines = if (bold) 1 else 2, softWrap = !bold, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(weights[i])) }
 }
 
@@ -227,7 +229,7 @@ private class Ser(val name: String, val color: Color, val pts: List<Pt>)
         }
     }
     androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 2.dp)) {
-        series.forEach { Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(9.dp).background(it.color, CircleShape)); Text(" " + it.name, fontSize = 16.sp, color = muted) } }
+        series.forEach { Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(9.dp).background(it.color, CircleShape)); Spacer(Modifier.width(4.dp)); Text(it.name, fontSize = 16.sp, color = muted) } }
         Text("○ few attempts", fontSize = 16.sp, color = muted)
     }
     // Week stepper: 48 dp arrows, so the week's numbers can be read without hitting a narrow column on the chart.
@@ -348,7 +350,7 @@ private fun chartWeeks(r: Report, n: Int?): List<Long> {
 }
 
 @Composable private fun TablesTab(r: Report, langs: List<Lang>) {
-    val wts = listOf(1.2f, .6f, 1.9f, .8f, .8f)
+    val wts = listOf(1.5f, .5f, 1.7f, .7f, .8f)
     Section("Week by week", "Named: named in full of all tries. * under ${Stats.MIN_N} attempts: an impression, not a measure.")
     Card {
         TRow("Week", "", "Named", "Cues", "Time", bold = true, weights = wts)
@@ -392,7 +394,12 @@ private enum class WSort(val label: String) { WORST("Needs most work"), TRIES("M
 
 @Composable private fun WordsTab(r: Report, langs: List<Lang>) {
     val w = r.words; var sort by remember { mutableStateOf(WSort.WORST) }; var all by remember { mutableStateOf(false) }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Three tiles side by side; at large font sizes they stack so "Struggling" is not broken mid-word.
+    if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.1f) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Tile("Secure", "${w.secure.count { it.lang in langs }}", "last 3 full, no cues", null, Modifier.fillMaxWidth())
+        Tile("Struggling", "${w.struggling.count { it.lang in langs }}", "≤ 2 of last 5", null, Modifier.fillMaxWidth())
+        Tile("Not tried", "${w.untried}", "in practice set", null, Modifier.fillMaxWidth())
+    } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Tile("Secure", "${w.secure.count { it.lang in langs }}", "last 3 full, no cues", null, Modifier.weight(1f))
         Tile("Struggling", "${w.struggling.count { it.lang in langs }}", "≤ 2 of last 5", null, Modifier.weight(1f))
         Tile("Not tried", "${w.untried}", "in practice set", null, Modifier.weight(1f))
@@ -403,7 +410,7 @@ private enum class WSort(val label: String) { WORST("Needs most work"), TRIES("M
         if (st.isEmpty()) Note("No struggling words flagged. A word needs at least 3 tries before it is judged.")
         st.take(12).forEach { x ->
             Text("${r.env.word(x.concept, x.lang)} · ${x.lang.display()} · ${x.recentFull} of last ${x.recent} · ${x.attempts} tries", fontSize = 16.sp, fontWeight = FontWeight.Medium)
-            Note(listOfNotNull(x.topError?.label, x.suggestion).joinToString(" · "))
+            Note(listOfNotNull(x.topError?.label, x.suggestion).joinToString(" · ") { CarerText.tr(it) })
         }
     }
     val stale = w.secure.filter { it.stale && it.lang in langs }
@@ -449,7 +456,7 @@ private enum class WSort(val label: String) { WORST("Needs most work"), TRIES("M
     Note("Check-ins use no hints and no teaching, so they are the firm measure. Probe words are never practised: a rise there is the real carry-over signal.")
     r.generalisation.forEach { g ->
         Card {
-            Text("● " + g.lang.display(), fontSize = 16.sp)
+            Text("● " + CarerText.tr(g.lang.display()), fontSize = 16.sp)
             Text(g.verdict, fontSize = 16.sp)
             for ((title, all) in listOf("Practised words" to g.practised, "Probe words (never practised)" to g.probe)) {
                 H(title)
@@ -459,12 +466,12 @@ private enum class WSort(val label: String) { WORST("Needs most work"), TRIES("M
                     if (all.any { it.listNo != no }) Note("Word list $no (${list.first().n} words) · only check-ins on the same list are compared")
                     list.forEachIndexed { i, ci ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(Dates.short(Stats.day(ci.at, r.env.tz(ci.at))), fontSize = 16.sp, modifier = Modifier.width(72.dp))
+                            Text(Dates.short(Stats.day(ci.at, r.env.tz(ci.at))), fontSize = 16.sp, maxLines = 1, softWrap = false, modifier = Modifier.widthIn(min = 72.dp).padding(end = 6.dp))
                             RateBar(Rate(ci.full, ci.n), langColor(g.lang), Modifier.weight(1f))
                             Text("  ${ci.full}/${ci.n}" + if (ci.near > 0) " +${ci.near}" else "", fontSize = 16.sp, maxLines = 1, softWrap = false, modifier = Modifier.width(104.dp))
                         }
                         if (i > 0) { val d = ci.full - list[i - 1].full; val need = Progress.changeNeeded(minOf(ci.n, list[i - 1].n))
-                            Text("      " + (if (d >= need) "More named than last time" else if (d <= -need) "Fewer named than last time (a bad day can do this)" else "About the same as last time"), fontSize = 16.sp, color = muted) }
+                            Text(if (d >= need) "More named than last time" else if (d <= -need) "Fewer named than last time (a bad day can do this)" else "About the same as last time", fontSize = 16.sp, color = muted, modifier = Modifier.padding(start = 24.dp)) }
                     }
                     if (list.size >= 2) Note("A change of ${Progress.changeNeeded(minOf(list.first().n, list.last().n))} or more words is needed before it counts as more than chance.")
                 }

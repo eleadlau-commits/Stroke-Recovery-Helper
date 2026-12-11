@@ -345,7 +345,7 @@ internal fun disabledLine(lang: Lang): String =
     SectionHeader("What was sent to Claude (latest first)")
     if (audit.isEmpty()) Para("Nothing has been sent from this phone.", Modifier.padding(horizontal = 4.dp))
     audit.take(30).forEach { e ->
-        ListItem(headlineContent = { Text("${java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale.getDefault()).format(java.util.Date(e.at))}  ${e.feature.title}", fontSize = 16.sp) },
+        ListItem(headlineContent = { Text("${java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale.getDefault()).format(java.util.Date(e.at))}  ${CarerText.tr(e.feature.title)}", fontSize = 16.sp) },
             supportingContent = { Text("${e.model}, ${e.chars} characters, ${e.outcome}\n“${e.preview}”", fontSize = 16.sp) })
         HorizontalDivider()
     }

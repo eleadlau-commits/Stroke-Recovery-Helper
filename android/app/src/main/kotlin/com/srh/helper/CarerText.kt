@@ -17,7 +17,10 @@ import srh.core.Lang
 object CarerText {
     var lang: Lang by mutableStateOf(Lang.EN)
     private var exact: Map<String, String> = emptyMap()
-    private var templates: List<Pair<Regex, String>> = emptyList()
+    /** A template, and whether its fixed text is so short ("{} of {}") that it may only fill in short values: without that limit
+     *  "{} of {}" turned any long sentence containing " of " into "…／…". */
+    private class Tmpl(val re: Regex, val zh: String, val shortOnly: Boolean)
+    private var templates: List<Tmpl> = emptyList()
     private val cache = HashMap<String, String>()
 
     /** Reads the table once. Safe to call again. */
@@ -28,7 +31,8 @@ object CarerText {
             .map { l -> l.substringBefore('\t').replace("\\n", "\n") to l.substringAfter('\t').replace("\\n", "\n") }
         exact = rows.filter { "{}" !in it.first }.toMap()
         templates = rows.filter { "{}" in it.first }.sortedByDescending { it.first.length }.map { (en, zh) ->
-            Regex("^" + en.split("{}").joinToString("(.+?)") { Regex.escape(it) } + "$", RegexOption.DOT_MATCHES_ALL) to zh
+            Tmpl(Regex("^" + en.split("{}").joinToString("(.+?)") { Regex.escape(it) } + "$", RegexOption.DOT_MATCHES_ALL), zh,
+                shortOnly = en.replace("{}", "").count { !it.isWhitespace() } < 5)
         }
     }
 
@@ -45,8 +49,10 @@ object CarerText {
         exact[s]?.let { return it }
         cache[s]?.let { return it }
         var out = s
-        for ((re, zh) in templates) {
-            val m = re.matchEntire(s) ?: continue
+        for (t in templates) {
+            val m = t.re.matchEntire(s) ?: continue
+            if (t.shortOnly && m.groupValues.drop(1).any { it.length > 24 }) continue
+            val zh = t.zh
             val parts = m.groupValues.drop(1).map { exact[it] ?: exact[it.trim()] ?: dates(it) }
             var i = 0
             out = Regex("\\{\\}").replace(zh) { parts.getOrElse(i++) { "" } }

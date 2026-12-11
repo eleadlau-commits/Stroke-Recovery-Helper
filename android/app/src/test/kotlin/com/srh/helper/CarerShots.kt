@@ -27,13 +27,13 @@ class CarerShots(v: V) : ShotTest(v, carerArea = true) {
     private fun subSetting(page: String, title: String): Boolean { if (!setting(page)) return false; scrollTo(tr(title)); return click(tr(title)) }
     /** Scrolls the first scrolling container down by about one screen. */
     private fun scrollPage() {
-        runCatching { rule.onAllNodes(hasScrollAction())[0].performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 900f) } }
+        runCatching { rule.onAllNodes(hasScrollAction() and androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange))[0].performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 900f) } }
         settle(500)
     }
     private fun missing(name: String, why: String) = Layout.note("${name}__${v.tag}\tNOT RENDERED\t$why")
 
-    @Test fun dashboardEmpty() { area(seed = false); shot("c01-dashboard-empty") }
-    @Test fun dashboard() { area(); shot("c01-dashboard"); scrollPage(); shot("c01-dashboard-2") }
+    @Test fun dashboardEmpty() { area(seed = false); logRead(); shot("c01-dashboard-empty") }
+    @Test fun dashboard() { area(); logRead(); shot("c01-dashboard"); scrollPage(); shot("c01-dashboard-2") }
 
     @Test fun library() { area(); tab("Library"); shot("c02-library"); scrollPage(); shot("c02-library-2") }
     @Test fun libraryCategory() {
@@ -51,12 +51,15 @@ class CarerShots(v: V) : ShotTest(v, carerArea = true) {
         shot("c02-library-word")
     }
 
-    @Test fun checkIn() { area(); if (click(tr("Run a check-in"))) shot("c04-check-in") else missing("c04-check-in", "row not found") }
+    @Test fun checkIn() { area(); logRead(); if (click(tr("Run a check-in"))) shot("c04-check-in") else missing("c04-check-in", "row not found") }
     @Test fun checkSession() {
         seedLog()
         show { CheckSession(c, SessionMode.BASELINE, c.bank.baseline.take(20), lang) {} }
         shot("c05-check-session")
     }
+
+    /** The dashboard and Progress read the log off the main thread: wait until "Reading the practice log…" has gone. */
+    private fun logRead() { runCatching { rule.waitUntil(20_000) { !has(tr("Reading the practice log…")) } }; settle() }
 
     private fun progress(sub: String?, name: String) {
         area(); tab("Progress")
@@ -102,7 +105,7 @@ class CarerShots(v: V) : ShotTest(v, carerArea = true) {
     /** The Azure page with a key saved (switches, Download voices now, voice choices): what the carer sees after Save key. Used for the setup guide. */
     @Test fun onlineWithKey() {
         c.online.azureRegion = "eastasia"; OnlineHub.testAzureKey = "0123456789abcdef0123456789abcdef"
-        try { route("Natural voices", "c10-online-key", pages = 5) } finally { OnlineHub.testAzureKey = null }
+        try { route("Azure speech checking", "c10-online-key", pages = 7) } finally { OnlineHub.testAzureKey = null }
     }
     @Test fun backup() { area(); if (subSetting("Data", "Backup and restore")) { shot("c11-backup"); scrollPage(); shot("c11-backup-2") } else missing("c11-backup", "row not found") }
     @Test fun help() = route("How to use", "c12-help", pages = 3)
