@@ -91,6 +91,8 @@ private sealed interface Screen {
                     Screen.Carer -> CarerArea(c, exit, pickPhoto, requestMic) { m, items, l -> screen = Screen.Check(m, items, l) }
                     is Screen.Check -> CheckSession(c, s.mode, s.items, s.lang) { screen = Screen.Carer }
                 }
+                // A natural voice is being fetched over the internet: show the online mark, as on every patient screen that uses the internet.
+                if (!inCarer && c.audio.fetching > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 12.dp)) { CloudMark(c.store.lang) }
             }
         }
     }

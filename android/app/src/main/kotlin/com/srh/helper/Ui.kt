@@ -109,18 +109,21 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
     fun jyutpingOf(id: String) = lex.lexemeFor(id, Lang.YUE)?.forms?.firstNotNullOfOrNull { it.jyutping }
     /**
      * Own recording first, then the natural voice (saved on the phone, or fetched now and saved), then the phone's own voice, then the
-     * placeholder voice bundled in the app. "Flag bad voice" on a word skips both the natural and the bundled voice for it.
+     * placeholder voice bundled in the app. The carer can flag a word's natural voice (for the chosen voice only, e.g. a wrong tone on a
+     * single character) and, separately, its placeholder voice.
      */
     fun say(id: String, lang: Lang) {
         val own = store.audioFile(id, lang)
         if (own.exists() && own.length() > 0) { audio.play(own, null, lang); return }
         val flagged = id in store.badVoice
         val text = wordOf(id, lang)
-        audio.play(null, text, lang, useNatural = !flagged) {
+        audio.play(null, text, lang, useNatural = !naturalFlagged(id, lang)) {
             if (audio.ttsHas(lang)) audio.speakPhone(text, lang)
             else { val asset = store.assetAudioPath(id, lang); if (asset == null || flagged || !audio.playAsset(asset)) audio.speakPhone(text, lang) }
         }
     }
+    fun naturalFlagged(id: String, lang: Lang) = "${online.ttsVoice(lang).id}|$id" in store.badNatural
+    fun flagNatural(id: String, lang: Lang, bad: Boolean) { val k = "${online.ttsVoice(lang).id}|$id"; store.badNatural = if (bad) store.badNatural + k else store.badNatural - k }
     fun hasVoice(id: String, lang: Lang) = store.audioFile(id, lang).let { it.exists() && it.length() > 0 } || online.cachedVoice(wordOf(id, lang), lang) != null || store.assetAudioPath(id, lang) != null || audio.ttsHas(lang)
     /** Every word and sentence in the library that the patient can hear, per language: what "Download voices" fetches. Others are fetched the first time they are played. */
     fun voiceTexts(): Map<Lang, List<String>> = Lang.values().associateWith { l ->

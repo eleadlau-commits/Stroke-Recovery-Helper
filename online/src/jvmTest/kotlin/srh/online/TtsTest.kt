@@ -39,7 +39,7 @@ class TtsTest {
 
     @Test fun synth_sends_ssml_and_counts_chars() {
         val f = Fake(200); var counted = 0
-        val out = AzureTts(f, creds, used = { c, ok -> if (ok) counted += c }).synth("橙", NeuralVoice.YUE_WANLUNG, 0)
+        val out = AzureTts(f, creds, charge = { counted += it }, refund = { counted -= it }).synth("橙", NeuralVoice.YUE_WANLUNG, 0)
         assertEquals(1000, out.size)
         assertEquals("https://eastasia.tts.speech.microsoft.com/cognitiveservices/v1", f.sent[0].first)
         assertEquals(Tts.FORMAT, f.headers["X-Microsoft-OutputFormat"]); assertEquals("application/ssml+xml", f.headers["Content-Type"])
@@ -54,6 +54,15 @@ class TtsTest {
         assertEquals(0, f.sent.size)
         val off = object : BytesTransport { override fun postBytes(url: String, headers: Map<String, String>, body: ByteArray, timeoutMs: Int): BytesReply = throw NoConnection("x") }
         assertEquals("No connection.", assertFailsWith<AzureUnavailable> { AzureTts(off, creds).synth("a", NeuralVoice.EN_RYAN, 0) }.why)
+    }
+
+    @Test fun chars_counted_before_send_refunded_only_on_4xx() {
+        var n = 0
+        fun run(t: BytesTransport) = runCatching { AzureTts(t, creds, charge = { n += it }, refund = { n -= it }).synth("ab", NeuralVoice.EN_RYAN, 0) }
+        run(Fake(401)); assertEquals(0, n)
+        run(Fake(429)); assertEquals(0, n)
+        run(Fake(500)); assertEquals(4, n)
+        run(object : BytesTransport { override fun postBytes(url: String, headers: Map<String, String>, body: ByteArray, timeoutMs: Int): BytesReply = throw NoConnection("timeout") }); assertEquals(8, n)
     }
 
     @Test fun voices_per_language() {

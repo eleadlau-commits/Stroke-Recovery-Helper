@@ -86,12 +86,13 @@ object Tts {
 
 /**
  * Turns one text into audio with the carer's Azure resource. [allowed] is asked with the billable characters before every call
- * (switch, monthly character budget); [used] is told the characters and whether Azure answered. Throws [AzureUnavailable] on any failure,
- * and the caller falls back to the phone's own voice.
+ * (switch, monthly character budget). [charge] is told the characters before anything is sent, so a reply lost to a timeout after Azure
+ * made (and billed) the audio is still counted; [refund] gives them back only when Azure clearly refused the request (a 4xx answer).
+ * Throws [AzureUnavailable] on any failure, and the caller falls back to the phone's own voice.
  */
 class AzureTts(
     private val http: BytesTransport, private val creds: AzureCreds,
-    private val allowed: (chars: Int) -> Boolean = { true }, private val used: (chars: Int, ok: Boolean) -> Unit = { _, _ -> },
+    private val allowed: (chars: Int) -> Boolean = { true }, private val charge: (chars: Int) -> Unit = {}, private val refund: (chars: Int) -> Unit = {},
 ) {
     fun synth(text: String, v: NeuralVoice, ratePct: Int, timeoutMs: Int = 15_000): ByteArray {
         if (!creds.valid()) throw AzureUnavailable("Azure key or region missing.")
@@ -99,14 +100,14 @@ class AzureTts(
         if (t.isEmpty() || t.length > Tts.MAX_TEXT) throw AzureUnavailable("Nothing to say.")
         val chars = Tts.billable(t, v, ratePct)
         if (!allowed(chars)) throw AzureUnavailable("Natural voice allowance for this month used up.")
+        charge(chars)
         val reply = try {
             http.postBytes(Tts.url(creds), mapOf("Ocp-Apim-Subscription-Key" to creds.key, "Content-Type" to "application/ssml+xml",
                 "X-Microsoft-OutputFormat" to Tts.FORMAT, "User-Agent" to "StrokeRecoveryHelper"), Tts.ssml(t, v, ratePct).encodeToByteArray(), timeoutMs)
-        } catch (e: NoConnection) { throw AzureUnavailable("No connection.") }
-        val ok = reply.status in 200..299 && reply.bytes.size > 200
-        used(chars, ok)
+        } catch (e: NoConnection) { throw AzureUnavailable("No connection.") }   // may have been made and billed: no refund
+        if (reply.status in 400..499) refund(chars)
         return when {
-            ok -> reply.bytes
+            reply.status in 200..299 && reply.bytes.size > 200 -> reply.bytes
             reply.status in 200..299 -> throw AzureUnavailable("Azure sent back no sound.")
             reply.status == 400 -> throw AzureUnavailable("Azure did not accept this voice or text.")
             reply.status == 401 || reply.status == 403 -> throw AzureUnavailable("Azure did not accept the key or region.")

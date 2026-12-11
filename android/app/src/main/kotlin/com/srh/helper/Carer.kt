@@ -81,7 +81,9 @@ import java.util.UUID
                                 }) { Text(if (rec) "Stop" else (if (l == Lang.YUE) "廣東話" else "English") + (if (own) " ✓" else " 🎙")) }
                                 TextButton(onClick = { c.say(w.id, l) }) { Text("▶ " + if (l == Lang.YUE) "粵" else "EN") }
                             }
-                            TextButton(onClick = { c.store.badVoice = if (w.id in c.store.badVoice) c.store.badVoice - w.id else c.store.badVoice + w.id; tick++ }) { Text(if (w.id in c.store.badVoice) "Voice flagged ✓" else "Flag bad voice") }
+                            TextButton(onClick = { c.store.badVoice = if (w.id in c.store.badVoice) c.store.badVoice - w.id else c.store.badVoice + w.id; tick++ }) { Text(if (w.id in c.store.badVoice) "Robot voice flagged ✓" else "Flag robot voice") }
+                            if (c.online.ttsOn) for (l in Lang.values()) { val bad = c.naturalFlagged(w.id, l)
+                                TextButton(onClick = { c.flagNatural(w.id, l, !bad); tick++ }) { Text((if (l == Lang.YUE) "粵 " else "EN ") + if (bad) "natural voice flagged ✓" else "Flag natural voice") } }
                             if (mine) { TextButton(onClick = { edit(w.id) }) { Text("Edit") }; TextButton(onClick = { confirmDelete = w.id }) { Text("Delete") } }
                         }
                     }

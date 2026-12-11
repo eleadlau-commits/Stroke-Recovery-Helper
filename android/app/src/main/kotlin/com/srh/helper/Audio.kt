@@ -8,6 +8,8 @@ import android.speech.tts.TextToSpeech
 import srh.core.Lang
 import java.io.File
 import java.util.Locale
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /** Plays a recorded voice if there is one, otherwise a natural voice (saved or fetched), otherwise the phone's own text-to-speech. Records short clips. */
 class Audio(private val ctx: Context) {
@@ -28,6 +30,9 @@ class Audio(private val ctx: Context) {
         fun fetch(text: String, l: Lang, timeoutMs: Int): File?
     }
     @Volatile var natural: Natural? = null
+    /** Natural voices being fetched right now; patient screens show the online mark while this is above 0. */
+    var fetching by androidx.compose.runtime.mutableIntStateOf(0)
+        private set
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     /** Bumped on every play or stop, so a voice that arrives late from the internet is dropped if something else was asked for meanwhile. */
     @Volatile private var seq = 0L
@@ -55,16 +60,26 @@ class Audio(private val ctx: Context) {
         if (useNatural && n != null) {
             n.cached(text, l)?.let { if (playFile(it)) return }
             if (n.canFetch(text)) {
+                // One deadline: if the natural voice is not here within 2 s, the phone voice speaks now and the fetch carries on to save the file for next time.
                 val token = seq
+                var settled = false
+                val giveUp = Runnable { if (!settled) { settled = true; if (token == seq) last() } }
+                fetching++
+                main.postDelayed(giveUp, FETCH_DEADLINE_MS)
                 Thread {
-                    val f = runCatching { n.fetch(text, l, 5_000) }.getOrNull()
-                    main.post { if (token == seq) { if (f == null || !playFile(f)) last() } }
+                    val f = runCatching { n.fetch(text, l, 15_000) }.getOrNull()
+                    main.post {
+                        fetching--
+                        if (!settled) { settled = true; main.removeCallbacks(giveUp); if (token == seq) { if (f == null || !playFile(f)) last() } }
+                    }
                 }.start()
                 return
             }
         }
         last()
     }
+
+    private companion object { const val FETCH_DEADLINE_MS = 2_000L }
 
     private fun playFile(file: File): Boolean = try {
         val p = MediaPlayer()

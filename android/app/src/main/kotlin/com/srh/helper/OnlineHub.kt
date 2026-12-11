@@ -169,8 +169,10 @@ class OnlineHub(private val app: Context, private val store: Store) {
     var ttsBudget: Int
         get() = prefs.getInt("tts_budget", 450_000).coerceIn(10_000, Tts.FREE_CHARS)
         set(v) { prefs.edit().putInt("tts_budget", v.coerceIn(10_000, Tts.FREE_CHARS)).apply() }
-    fun ttsCharsThisMonth(): Int = if (prefs.getString("tts_month", "") == monthKey()) prefs.getInt("tts_chars", 0) else 0
-    private fun addTtsChars(n: Int) = synchronized(this) { val cur = ttsCharsThisMonth(); prefs.edit().putString("tts_month", monthKey()).putInt("tts_chars", cur + n).apply() }
+    /** Azure's allowance resets by calendar month in UTC, so this counter does too. It counts this phone only: two phones on one key use it twice. */
+    private fun utcMonth(): String = java.text.SimpleDateFormat("yyyyMM", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date())
+    fun ttsCharsThisMonth(): Int = if (prefs.getString("tts_month", "") == utcMonth()) prefs.getInt("tts_chars", 0) else 0
+    private fun addTtsChars(n: Int) = synchronized(this) { val cur = ttsCharsThisMonth(); prefs.edit().putString("tts_month", utcMonth()).putInt("tts_chars", (cur + n).coerceAtLeast(0)).commit() }
     fun ttsCharsLeft(): Int = (ttsBudget - ttsCharsThisMonth()).coerceAtLeast(0)
 
     val voiceDir: File get() = File(app.filesDir, "voices").apply { mkdirs() }
@@ -186,19 +188,34 @@ class OnlineHub(private val app: Context, private val store: Store) {
      */
     fun mayVoiceOnline(text: String): Boolean {
         val t = text.lowercase()
-        val hidden = (listOf(store.patientName, store.carerName) + store.custom.flatMap { listOf(it.english, it.yue) }).map { it.trim().lowercase() }.filter { it.length >= 2 }
+        // A single Chinese character can be a whole name; a single Latin letter cannot.
+        val hidden = (listOf(store.patientName, store.carerName) + store.custom.flatMap { listOf(it.english, it.yue) }).map { it.trim().lowercase() }
+            .filter { it.length >= 2 || (it.length == 1 && it[0].code >= 0x3400) }
         return hidden.none { t.contains(it) }
     }
+    /** Carer switch: fetch a voice that is not downloaded yet when it is first played during practice (shows the online mark). Off by default: "Download voices" covers practice alone. */
+    var ttsLive: Boolean
+        get() = prefs.getBoolean("tts_live", false)
+        set(v) { prefs.edit().putBoolean("tts_live", v).apply() }
+    private val inFlight = java.util.Collections.synchronizedSet(HashSet<String>())
     /** True when a new natural voice can be fetched right now: switched on, key and region, phone online, allowance left. */
-    fun canFetchVoice(): Boolean = ttsOn && azureCreds() != null && connected() && ttsCharsLeft() > 0
+    fun canFetchVoice(): Boolean = ttsOn && ttsLive && azureCreds() != null && connected() && ttsCharsLeft() > 0
 
-    private fun tts(): AzureTts? = azureCreds()?.let { cr -> AzureTts(UrlBytesTransport, cr, allowed = { n -> n <= ttsCharsLeft() }, used = { n, ok -> if (ok) addTtsChars(n) }) }
+    private fun tts(): AzureTts? = azureCreds()?.let { cr -> AzureTts(UrlBytesTransport, cr, allowed = { n -> n <= ttsCharsLeft() }, charge = { n -> addTtsChars(n) }, refund = { n -> addTtsChars(-n) }) }
 
-    /** Fetches and saves the natural voice for [text]; returns the file, or null on any failure (the caller falls back to the phone voice). */
+    /**
+     * Fetches and saves the natural voice for [text]; returns the file, or null on any failure (the caller falls back to the phone voice).
+     * Only one fetch per text at a time: a repeat tap while one is on its way returns null at once and is never sent (or billed) twice.
+     */
     fun fetchVoice(text: String, l: Lang, timeoutMs: Int = 15_000): File? {
         if (!ttsOn || !mayVoiceOnline(text)) return null
         cachedVoice(text, l)?.let { return it }
         val t = tts() ?: return null
+        val key = Tts.cacheKey(ttsVoice(l), ttsRate, text)
+        if (!inFlight.add(key)) return null
+        try { return fetchNow(t, text, l, timeoutMs) } finally { inFlight.remove(key) }
+    }
+    private fun fetchNow(t: AzureTts, text: String, l: Lang, timeoutMs: Int): File? {
         return try {
             val bytes = t.synth(text, ttsVoice(l), ttsRate, timeoutMs)
             val f = voiceFile(text, l); val tmp = File(f.path + ".part")

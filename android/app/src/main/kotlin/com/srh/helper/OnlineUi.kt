@@ -22,7 +22,7 @@ import srh.online.Feature
 import java.util.UUID
 
 /** Small cloud mark shown on every patient screen that is using the internet, so it is always clear when something leaves the phone. */
-@Composable private fun CloudMark(lang: Lang) {
+@Composable internal fun CloudMark(lang: Lang) {
     Row(verticalAlignment = Alignment.CenterVertically) { LineIcon("☁", 18.dp, Pal.Mute); Spacer(Modifier.width(4.dp)); Text(if (lang == Lang.YUE) "網上" else "online", fontSize = 14.sp, color = Pal.Mute) }
 }
 
@@ -370,20 +370,22 @@ private fun JhApproved(d: Draft) = OnlineHub.Approved(d.lang, d.kind.name, d.tex
         Text("Replaces the robotic built-in voice with natural Hong Kong Cantonese and British English voices from your own Azure Speech resource (the same key as above). " +
             "Only the written word or sentence is sent to Microsoft, never any recording or voice, and never the names in the profile or your own added words (record those in your own voice in My words). " +
             "Each sound is saved on this phone and plays without internet from then on. Your own recordings always come first. " +
-            "When this is on, a word or sentence that has not been downloaded yet is fetched the first time it is played (if the phone is online), otherwise the phone's own voice is used.", fontSize = 13.sp)
-        if (!hub.hasAzureKey) { Text("Add the Azure key and region above first.", fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp)); return@Column }
+            "Anything not downloaded uses the phone's own voice, unless you switch on fetching during practice below.", fontSize = 16.sp)
+        if (!hub.hasAzureKey) { Text("Add the Azure key and region above first.", fontSize = 16.sp, modifier = Modifier.padding(top = 6.dp)); return@Column }
         SettingRow("🔊", "Use natural voices", if (on) "On: words are sent as text to Azure to make the voice" else "Off (nothing is sent)", trailing = { Switch(on, { on = it; hub.ttsOn = it; refresh++ }) })
+        var live by remember { mutableStateOf(hub.ttsLive) }
+        if (on) SettingRow("☁", "Fetch missing voices during practice", if (live) "On: a word not downloaded yet is fetched when first played (the online mark shows); the phone voice speaks if it takes over 2 s" else "Off: only downloaded voices are used during practice", trailing = { Switch(live, { live = it; hub.ttsLive = it }) })
         for (l in Lang.values()) {
-            Text(if (l == Lang.YUE) "Cantonese voice" else "English voice", fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
+            Text(if (l == Lang.YUE) "Cantonese voice" else "English voice", fontSize = 16.sp, modifier = Modifier.padding(top = 6.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NeuralVoice.forLang(l).forEach { v -> FilterChip(voices[l] == v, { hub.setTtsVoice(v); voices = voices + (l to v); refresh++ }, { Text(v.label) }) }
             }
         }
-        Text("Speaking speed", fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
+        Text("Speaking speed", fontSize = 16.sp, modifier = Modifier.padding(top = 6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Tts.RATES.forEach { r -> FilterChip(rate == r, { rate = r; hub.ttsRate = r; refresh++ }, { Text(when (r) { 0 -> "Normal"; -10 -> "A little slower"; -20 -> "Slower"; else -> "Slow" }) }) }
         }
-        Text("Changing the voice or speed needs a new download (the old sounds stay until you delete them).", fontSize = 12.sp)
+        Text("Changing the voice or speed needs a new download (the old sounds stay until you delete them). If a single word sounds wrong (a wrong tone is possible on characters with two readings, such as 行 or 長), flag its natural voice in My words and the phone voice is used for it.", fontSize = 16.sp)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
             for (l in Lang.values()) OutlinedButton(enabled = !busy, onClick = { busy = true; status = "Asking Azure…"
                 scope.launch { val (f, msg) = withContext(Dispatchers.IO) { hub.testVoice(l) }; busy = false; status = msg; refresh++; if (f != null) c.audio.play(f, null, l) } }) { Text(if (l == Lang.YUE) "Test Cantonese" else "Test English") }
@@ -391,19 +393,19 @@ private fun JhApproved(d: Draft) = OnlineHub.Approved(d.lang, d.kind.name, d.tex
         Spacer(Modifier.height(8.dp))
         val (now, later) = plan
         Text(if (now + later == 0) "All ${texts.values.sumOf { it.size }} library words and sentences are downloaded in these voices." else
-            "$now words and sentences to download now" + (if (later > 0) ", $later more next month (free allowance)" else "") + ".", fontSize = 14.sp)
+            "$now words and sentences to download now" + (if (later > 0) ", $later more next month (free allowance)" else "") + ".", fontSize = 16.sp)
         if (job.running) {
             LinearProgressIndicator(progress = { if (job.total == 0) 0f else (job.done + job.failed).toFloat() / job.total }, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp))
-            Text("${job.done + job.failed} of ${job.total}" + if (job.failed > 0) " (${job.failed} not answered)" else "", fontSize = 13.sp)
+            Text("${job.done + job.failed} of ${job.total}" + if (job.failed > 0) " (${job.failed} not answered)" else "", fontSize = 16.sp)
             OutlinedButton(onClick = { hub.cancelVoiceDownload() }) { Text("Stop download") }
         } else {
             Button(enabled = on && now > 0, onClick = { hub.startVoiceDownload(texts); status = null }, modifier = Modifier.padding(top = 4.dp)) { Text("Download voices") }
-            if (!on && now > 0) Text("Switch on natural voices to download.", fontSize = 12.sp)
-            job.message?.let { Text(it, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp)) }
+            if (!on && now > 0) Text("Switch on natural voices to download.", fontSize = 16.sp)
+            job.message?.let { Text(it, fontSize = 16.sp, modifier = Modifier.padding(top = 4.dp)) }
         }
-        Text("Free allowance used this month: ${"%,d".format(used)} of ${"%,d".format(hub.ttsBudget)} characters allowed here (Azure's free tier is 500,000; a Chinese character counts as two). " +
-            "At the limit no more voices are fetched until the 1st of next month; nothing is billed by this app. Saved voices: ${"%.1f".format(mb)} MB.", fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+        Text("Used this month on this phone: ${"%,d".format(used)} of ${"%,d".format(hub.ttsBudget)} characters allowed here. Azure's Free (F0) tier gives 500,000 a month (a Chinese character counts as two) and is free only on that tier; a paid tier charges for extra use. " +
+            "This counter is for this phone only: two phones using the same key share one allowance. At the limit no more voices are fetched until the 1st of next month (UTC). Saved voices: ${"%.1f".format(mb)} MB.", fontSize = 16.sp, modifier = Modifier.padding(top = 8.dp))
         if (mb > 0 && !job.running) TextButton(onClick = { hub.deleteVoices(); refresh++; c.version++ }) { Text("Delete saved voices") }
-        status?.let { Text(it, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp)) }
+        status?.let { Text(it, fontSize = 16.sp, modifier = Modifier.padding(top = 4.dp)) }
     }
 }
