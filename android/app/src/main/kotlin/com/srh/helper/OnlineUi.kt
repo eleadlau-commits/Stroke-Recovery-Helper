@@ -48,7 +48,7 @@ import java.util.UUID
             Column(Modifier.padding(14.dp)) {
                 Text("Optional. The app works fully without it.", fontSize = 16.sp)
                 Spacer(Modifier.height(4.dp))
-                Text("Online features use Claude, an AI model from Anthropic, over the internet. Nothing is sent until you switch a feature on below and add your own API key. Calls are billed to your own Anthropic account. Each feature says exactly what it sends, and every call is listed at the bottom of this page. Before sending, the app filters out the names in the profile, your own custom words, phone numbers, e-mails and addresses. That is a filter, not a guarantee: whatever the person says or types in a conversation (a relative's name, for instance) is sent as it is. Photos and voice recordings are never sent. The offline results always stay the main record.", fontSize = 13.sp)
+                Text("Online features use Claude, an AI model from Anthropic, over the internet. Nothing is sent until you switch a feature on below and add your own API key. Calls are billed to your own Anthropic account. Each feature says exactly what it sends, and every call is listed at the bottom of this page. Before sending, the app filters out the names in the profile, your own custom words, phone numbers, e-mails and addresses. That is a filter, not a guarantee: whatever the person says or types in a conversation (a relative's name, for instance) is sent as it is. Photos are never sent, and voice recordings are never sent to Claude. Voice clips go anywhere only if you switch on the separate Azure speech section below. The offline results always stay the main record.", fontSize = 13.sp)
             }
         }
         SettingRow("☁️", "Use online features", if (cfg.enabled) "On" else "Off (nothing is sent)", trailing = { Switch(cfg.enabled, { update(cfg.copy(enabled = it)) }) })
@@ -68,6 +68,7 @@ import java.util.UUID
             }
             status?.let { Text(it, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp)) }
         }
+        AzureSection(c)
         SectionHeader("Features")
         Text("Model: Haiku is fastest and cheapest, Sonnet is the best balance (recommended for conversation), Opus is the most capable.", fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
         shown.forEach { f ->
@@ -302,3 +303,44 @@ import java.util.UUID
     }
 }
 private fun JhApproved(d: Draft) = OnlineHub.Approved(d.lang, d.kind.name, d.text)
+
+/** Carer: Microsoft Azure Speech, the optional online recogniser for Say it and Read aloud (Cantonese zh-HK, English en-GB). */
+@Composable private fun AzureSection(c: Ctx) {
+    val hub = c.online
+    var on by remember { mutableStateOf(hub.azureOn) }
+    var hasKey by remember { mutableStateOf(hub.hasAzureKey) }
+    var keyText by remember { mutableStateOf("") }
+    var region by remember { mutableStateOf(hub.azureRegion.ifEmpty { "eastasia" }) }
+    var secs by remember { mutableIntStateOf(hub.azureSecondsThisMonth()) }
+    var budget by remember { mutableIntStateOf(hub.azureBudgetMin) }
+    var calls by remember { mutableStateOf(hub.azureCalls()) }
+    var status by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    SectionHeader("Azure speech recognition (voice clips are sent)")
+    Column(Modifier.padding(horizontal = 16.dp)) {
+        Text("Optional, and separate from the Claude features above. When on, each spoken answer in Say it and Read aloud is recorded as a short audio clip and sent to Microsoft Azure Speech to be turned into text, using your own Azure resource. The clip is not kept by this app, and no names or other details are attached, but the voice itself is what is sent, and it cannot be filtered. Microsoft's own data terms apply to your resource. The text then goes through the same offline check as before. With no connection, no key, or the month's free hours used up, the phone uses its own offline speech check (or the person rates their own answer).", fontSize = 13.sp)
+        Spacer(Modifier.height(6.dp))
+        if (hasKey) {
+            Text("Key saved on this phone, encrypted (${hub.azureKeyHint()}), region $region. It is not included in backups.", fontSize = 13.sp)
+            SettingRow("🎙️", "Use Azure for speech", if (on) "On: voice clips are sent to Azure" else "Off (nothing is sent)", trailing = { Switch(on, { on = it; hub.azureOn = it }) })
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+                Button(enabled = !busy, onClick = { busy = true; status = "Testing…"; scope.launch { val r = withContext(Dispatchers.IO) { hub.azureTest() }; busy = false; secs = hub.azureSecondsThisMonth(); calls = hub.azureCalls(); status = r } }) { Text("Test") }
+                OutlinedButton(onClick = { hub.clearAzureKey(); hasKey = false; on = false; status = "Key removed and Azure switched off." }) { Text("Remove key") }
+            }
+            Text("Free hours used this month: ${secs / 60} min of ${budget} min allowed here (Azure's free tier is 300 min). At the limit the phone switches to the offline check by itself; nothing is billed by this app.", fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+            Slider(budget.toFloat(), { budget = (it / 10).toInt() * 10; hub.azureBudgetMin = budget }, valueRange = 10f..300f)
+        } else {
+            OutlinedTextField(region, { region = it.trim().lowercase() }, label = { Text("Region, e.g. eastasia") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(keyText, { keyText = it }, label = { Text("Paste Azure Speech key (KEY 1)") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+            Button(enabled = keyText.trim().length >= 20 && Regex("[a-z0-9]{3,30}").matches(region), onClick = { hub.azureRegion = region; hub.saveAzureKey(keyText); keyText = ""; hasKey = hub.hasAzureKey; status = "Saved. Press Test, then switch it on." }, modifier = Modifier.padding(top = 6.dp)) { Text("Save key") }
+            Text("Make a Speech resource in the Azure portal on the Free F0 tier (region East Asia is closest for Cantonese), then copy KEY 1 and the region from its Keys and Endpoint page.", fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+        }
+        status?.let { Text(it, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp)) }
+        if (calls.isNotEmpty()) {
+            Text("Latest clips sent (time and length only):", fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+            calls.take(8).forEach { (at, s, ok) -> Text("${java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale.getDefault()).format(java.util.Date(at))}  ${s} s  ${if (ok) "ok" else "not answered"}", fontSize = 12.sp) }
+            TextButton(onClick = { hub.clearAzureCalls(); calls = emptyList() }) { Text("Clear this list") }
+        }
+    }
+}

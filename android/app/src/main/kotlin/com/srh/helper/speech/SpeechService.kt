@@ -10,6 +10,7 @@ import android.os.Looper
 import srh.core.Context as ClsContext
 import srh.core.Lexicon
 import srh.core.Task
+import srh.online.FallbackScorer
 import srh.speech.*
 import java.io.File
 import java.util.concurrent.Executors
@@ -42,10 +43,15 @@ class SpeechService(private val app: Context, private var lexicon: Lexicon) {
     private var pron: CharPron? = null
     var policy = SpeechPolicy()
 
+    private fun offlineReady() = Engine.AVAILABLE && ModelStore.find(app) != null
+    /** The cloud recogniser, only when the carer switched it on, a key is saved, the phone is online and this month's free hours are not used up. */
+    private fun cloud(): SpeechScorer? = cloudProvider?.invoke()
+
+    /** READY if either the offline engine or the cloud recogniser can listen right now. Cloud answers that fail fall back to offline (or to self-rating). */
     fun status(): SpeechStatus = when {
+        cloud() != null || offlineReady() -> SpeechStatus.READY
         !Engine.AVAILABLE -> SpeechStatus.NO_ENGINE
-        ModelStore.find(app) == null -> SpeechStatus.NO_MODEL
-        else -> SpeechStatus.READY
+        else -> SpeechStatus.NO_MODEL
     }
 
     /** The bank changed (carer added a word). */
@@ -53,14 +59,17 @@ class SpeechService(private val app: Context, private var lexicon: Lexicon) {
 
     private fun charPron(): CharPron = pron ?: CharPron.parse(app.assets.open("chars_jyutping.tsv").bufferedReader().use { it.readText() }).also { pron = it }
 
+    /** Cloud first when available, else the on-phone engine (loaded on first need). */
+    @Synchronized private fun offline(): SpeechScorer? = scorer ?: if (offlineReady()) Engine.create(ModelStore.find(app)!!).also { scorer = it } else null
+    private val combined = FallbackScorer({ cloud() }, { offline() })
+
     @Synchronized private fun judge(): SpeechJudge {
         judge?.let { return it }
-        val s = scorer ?: Engine.create(ModelStore.find(app)!!).also { scorer = it }
-        return SpeechJudge(lexicon, s, charPron(), policy).also { judge = it }
+        return SpeechJudge(lexicon, combined, charPron(), policy).also { judge = it }
     }
 
     /** Load the model in the background so the first word is not slow (a few seconds). Call when the Say screen opens. */
-    fun warmUp() { if (status() == SpeechStatus.READY) worker.execute { try { judge() } catch (_: Throwable) {} } }
+    fun warmUp() { if (status() == SpeechStatus.READY) worker.execute { try { judge(); offline() } catch (_: Throwable) {} } }
 
     fun stop() { stopNow.set(true) }
     fun cancel() { cancelled.set(true); stopNow.set(true) }
@@ -116,10 +125,7 @@ class SpeechService(private val app: Context, private var lexicon: Lexicon) {
         }
     }
 
-    @Synchronized private fun readJudge(): ReadAloudJudge {
-        val s = scorer ?: Engine.create(ModelStore.find(app)!!).also { scorer = it }
-        return ReadAloudJudge(s, charPron())
-    }
+    @Synchronized private fun readJudge(): ReadAloudJudge = ReadAloudJudge(combined, charPron())
 
     private fun failed(why: String) = SpeechOutcome(Route.SELF_RATE, "", null, 0.0, 0.0, null,
         AudioReport(0, 0, -120.0, -120.0, 0.0, 0.0, AudioIssue.SILENT, 0.0), reason = why)
@@ -128,6 +134,8 @@ class SpeechService(private val app: Context, private var lexicon: Lexicon) {
 
     companion object {
         @Volatile private var shared: SpeechService? = null
+        /** Set once by the app: returns the Azure recogniser when it may be used right now, else null. */
+        @Volatile var cloudProvider: (() -> SpeechScorer?)? = null
         /** One service per process: the model is large, so every screen shares it. */
         fun shared(app: Context, lexicon: Lexicon): SpeechService = (shared ?: synchronized(this) { shared ?: SpeechService(app.applicationContext, lexicon).also { shared = it } }).also { it.setLexicon(lexicon) }
 
