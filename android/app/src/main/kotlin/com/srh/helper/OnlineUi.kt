@@ -23,7 +23,7 @@ import java.util.UUID
 
 /** Small cloud mark shown on every patient screen that is using the internet, so it is always clear when something leaves the phone. */
 @Composable private fun CloudMark(lang: Lang) {
-    Text("☁ " + if (lang == Lang.YUE) "網上" else "online", fontSize = 14.sp, color = Pal.Ink.copy(alpha = 0.7f))
+    Row(verticalAlignment = Alignment.CenterVertically) { LineIcon("☁", 18.dp, Pal.Mute); Spacer(Modifier.width(4.dp)); Text(if (lang == Lang.YUE) "網上" else "online", fontSize = 14.sp, color = Pal.Mute) }
 }
 
 // ------------------------------------------------------------------ Carer: Settings > Online features
@@ -68,17 +68,18 @@ import java.util.UUID
             status?.let { Text(it, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp)) }
         }
         SectionHeader("Features")
+        Text("Model: Haiku is fastest and cheapest, Sonnet is the best balance (recommended for conversation), Opus is the most capable.", fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
         shown.forEach { f ->
             SettingRow(when (f) { Feature.CONVERSATION -> "💬"; Feature.DESCRIBE -> "🖼️"; Feature.JUDGE -> "⚖️"; Feature.GENERATE -> "✨"; else -> "📝" }, f.title, f.leaves,
                 trailing = { Switch(f in cfg.features, { on -> update(cfg.copy(features = if (on) cfg.features + f else cfg.features - f)) }, enabled = cfg.enabled) })
-            FlowRow(Modifier.padding(horizontal = 56.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Model.values().forEach { m -> FilterChip(cfg.model(f) == m, { update(cfg.copy(models = cfg.models + (f to m))) }, { Text(m.label, fontSize = 12.sp) }) }
+            FlowRow(Modifier.padding(start = 56.dp, end = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Model.values().forEach { m -> FilterChip(cfg.model(f) == m, { update(cfg.copy(models = cfg.models + (f to m))) }, { Text(m.short, fontSize = 13.sp) }) }
             }
         }
         SettingRow("✨", "Fresh practice sentences", "Generate sentences, stories and questions at the right level. You approve each one before it is used", { openGenerate() })
         SectionHeader("Conversation difficulty")
         FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(1 to "1 Yes/no, 8 words", 2 to "2 Simple, 14 words", 3 to "3 Open, 25 words").forEach { (v, t) -> FilterChip(level == v, { level = v; hub.talkLevel = v }, { Text(t) }) }
+            listOf(1 to "1 Short", 2 to "2 Medium", 3 to "3 Open").forEach { (v, t) -> FilterChip(level == v, { level = v; hub.talkLevel = v }, { Text(t) }) }
         }
         SectionHeader("Limit")
         SettingRow("🔢", "Calls per month: ${cfg.monthlyCallCap}", "Online features stop when this is reached", trailing = {})
@@ -247,7 +248,7 @@ import java.util.UUID
             Meaning.SAME -> "same meaning"; Meaning.CLOSE -> "close in meaning"; Meaning.RELATED -> "related word"; Meaning.UNRELATED -> "unrelated"; Meaning.UNSURE -> "unsure" } +
             (r.value.note.takeIf { it.isNotBlank() }?.let { ". $it" } ?: "") + (r.value.suggestion?.let { " Consider \"" + (if (it == Credit.FULL) "I got it" else "Nearly") + "\"." } ?: "")
     }
-    text?.let { Text("☁ $it", fontSize = 13.sp, color = CarerInk, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) }
+    text?.let { Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.Top) { LineIcon("☁", 16.dp, CarerInk); Spacer(Modifier.width(4.dp)); Text(it, fontSize = 13.sp, color = CarerInk) } }
 }
 
 // ------------------------------------------------------------------ Carer: fresh sentences, stories and questions, with approval

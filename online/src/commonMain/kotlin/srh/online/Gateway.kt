@@ -9,8 +9,8 @@ enum class Feature(val id: String, val title: String, val leaves: String, val de
     SUMMARY("summary", "Plain-language progress summary", "The weekly figures and word lists already shown on the Progress page, with names removed. No recordings or answers.", Model.HAIKU),
 }
 
-enum class Model(val id: String, val label: String) {
-    HAIKU("claude-haiku-5-5", "Haiku 5.5 (fast, cheapest)"), SONNET("claude-sonnet-5-5", "Sonnet 5.5 (best balance)"), OPUS("claude-opus-5-5", "Opus 5.5 (most capable)")
+enum class Model(val id: String, val label: String, val short: String) {
+    HAIKU("claude-haiku-5-5", "Haiku 5.5 (fast, cheapest)", "Haiku"), SONNET("claude-sonnet-5-5", "Sonnet 5.5 (best balance)", "Sonnet"), OPUS("claude-opus-5-5", "Opus 5.5 (most capable)", "Opus")
 }
 
 /** Carer-controlled switches. Everything is off until the carer turns it on and adds a key. */

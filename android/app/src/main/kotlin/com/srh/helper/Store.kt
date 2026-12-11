@@ -23,6 +23,10 @@ class Store(private val ctx: Context) {
     var lang: Lang
         get() = runCatching { Lang.valueOf(prefs.getString("lang", "YUE")!!) }.getOrDefault(Lang.YUE)
         set(v) { prefs.edit().putString("lang", v.name).apply() }
+    /** Folder the carer picked (Drive, OneDrive, local) for syncing the backup zip between phones. Empty = not set. */
+    var syncUri: String
+        get() = prefs.getString("syncuri", "") ?: ""
+        set(v) { prefs.edit().putString("syncuri", v).apply() }
     var pin: String
         get() = prefs.getString("pin", "") ?: ""
         set(v) { prefs.edit().putString("pin", v).apply() }
