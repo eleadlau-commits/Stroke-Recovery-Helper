@@ -143,7 +143,7 @@ class SessionEngine(
             Cue.CHOICE -> emptyList()
             Cue.OTHER_LANGUAGE -> listOfNotNull(content?.otherLanguage)
             Cue.CARRIER_PHRASE -> listOf(content?.carrier ?: TextBank.ui(if (cat == "food") "cue.carrier.food" else "cue.carrier.other", cl))
-            Cue.FIRST_SYLLABLE, Cue.FIRST_SOUND -> listOf(ItemCues.firstSound(word, settings.targetLang, jp))
+            Cue.FIRST_SYLLABLE, Cue.FIRST_SOUND -> listOf(ItemCues.firstSound(word, settings.targetLang, jp, carerPresent))
             Cue.WRITTEN_FORM -> listOf(word)
             Cue.TONE -> listOfNotNull(jp)
             Cue.MODEL -> listOfNotNull(word, jp)

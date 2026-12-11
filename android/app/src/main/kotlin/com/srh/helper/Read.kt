@@ -33,11 +33,12 @@ private fun readPool(c: Ctx, lang: Lang): List<ReadItem> {
 
 /**
  * In Standard Written Chinese the person reads the written form (看電視) with its own Jyutping (hon3 din6 si6); the spoken Cantonese (睇電視)
- * rides along, and reading either counts.
+ * rides along, and reading either counts. Read aloud is a reading task: under 書面語 the model voice reads the written text too
+ * (Written.readsWritten), unlike naming and repeating, which always say the spoken word.
  */
 private fun writtenItem(c: Ctx, b: BankItem): ReadItem {
     val spoken = ReadItem(b.id, Lang.YUE, b.yue, b.jyutping.ifBlank { null })
-    val f = c.shownFormOf(b.id, Lang.YUE)
+    val f = c.shownFormOf(b.id, Lang.YUE, reading = true)
     return if (f.text == b.yue) spoken else ReadItem(b.id, Lang.YUE, f.text, f.jyutping, spoken)
 }
 
@@ -89,7 +90,8 @@ private fun marked(item: ReadItem, score: ReadScore?): AnnotatedString = buildAn
     LaunchedEffect(Unit) { if (ready) speech.warmUp() }
     if (e.finished) { LaunchedEffect(Unit) { save() }; DoneScreen(c, lang, onExit); return }
     val item = remember(tick) { e.current()!! }
-    fun play() { if (item.id.startsWith("g_")) c.sayText(item.text, lang) else c.say(item.id, lang) }
+    // a reading task: under 書面語 the model reads the written text on screen (看電視 hon3 din6 si6)
+    fun play() { if (item.id.startsWith("g_")) c.sayText(item.text, lang, reading = true) else c.say(item.id, lang, reading = true) }
     fun next() { save(); outcome = null; phase = "idle"; tick++ }
     // A rating is acknowledged on the item just read (a calm check and "Thank you", about a second) before the next item comes up.
     var noted by remember { mutableStateOf(false) }
@@ -140,7 +142,7 @@ private fun marked(item: ReadItem, score: ReadScore?): AnnotatedString = buildAn
             }
             Spacer(Modifier.height(10.dp))
             if (item.id.startsWith("g_")) SpeakButton(c, lang, c.uiText("listen", lang), Modifier.fillMaxWidth(), compact = true) { play() }
-            else ListenButton(c, item.id, lang, Modifier.fillMaxWidth(), compact = true)
+            else ListenButton(c, item.id, lang, Modifier.fillMaxWidth(), compact = true, reading = true)
             Spacer(Modifier.height(10.dp))
             if (micDenied && phase == "idle") Text(c.uiText("mic.off", lang), fontSize = 16.sp, color = Pal.Mute, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp))
             if (noted) Row(Modifier.fillMaxWidth().heightIn(min = 72.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {

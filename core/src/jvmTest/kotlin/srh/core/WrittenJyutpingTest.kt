@@ -4,7 +4,8 @@ import java.io.File
 import kotlin.test.*
 
 /**
- * Under 書面語 a word is shown, given Jyutping and read aloud in its written form (站 zaam6), never with the spoken word's reading (企 kei5).
+ * Under 書面語 a written form is shown with its own Jyutping (站 zaam6), never with the spoken word's reading (企 kei5). Naming and
+ * repeating say the spoken word (企 kei5) under it; reading tasks read the written form as written (Written.speechTarget, Written.readsWritten).
  * The Jyutping of written forms comes from content/pack/written_jyutping.tsv (tools/written_forms.py).
  */
 class WrittenJyutpingTest {
@@ -43,21 +44,70 @@ class WrittenJyutpingTest {
         assertTrue(problems.isEmpty(), problems.joinToString("\n"))
     }
 
-    @Test fun standDisplaysAndSpeaksTheWrittenForm() {
-        WrittenJyutping.load(File(dir, "pack/written_jyutping.tsv").readText())
+    @AfterTest fun resetTarget() { Written.speechTarget = SpeechTarget.SPOKEN }
+
+    /**
+     * Referee (Dec 2026): naming and repeating train the spoken word in every style. Under 書面語 "eat" is shown 吃 with its own Jyutping, the
+     * spoken 食 sik6 under it, and the voice and its bundled clip (eat.yue.m4a) say 食 sik6; never 吃 hek3.
+     */
+    @Test fun underStandardNamingSaysTheSpokenWordUnderTheWrittenLabel() {
+        bank
         Written.style = WrittenStyle.STANDARD
-        Written.form("企", "kei5").let { assertEquals("站", it.text); assertEquals("zaam6", it.jyutping); assertEquals("站", it.voice); assertNull(it.spoken) }
-        assertEquals("站", Written.voiceOf("企"))
-        assertEquals("我想看電視", Written.voiceOf("我想睇電視"))
-        assertEquals("我想看電視", Written.voiceOf(Written.show("我想睇電視")))
+        val eat = bank.item("eat")
+        val f = Written.form(eat.yue, eat.jyutping, eat.written)
+        assertEquals("吃", f.text); assertEquals("hek3", f.jyutping)
+        assertEquals("食", f.spoken); assertEquals("sik6", f.spokenJyutping)
+        assertEquals("食", f.voice); assertEquals("sik6", f.voiceJyutping)
+        assertEquals("yue", Written.clipTag(f.voice != eat.yue))
+        assertTrue(File(dir, "audio/eat.yue.m4a").exists())
+        // free text (cues, games, the talk board) is said as spoken too
+        assertEquals("我想食嘢", Written.voiceOf("我想食嘢")); assertEquals("我想食嘢", Written.voiceOf(Written.show("我想食嘢")))
+        assertEquals("企", Written.voiceOf("企"))
+        Written.form("企", "kei5").let { assertEquals("站", it.text); assertEquals("zaam6", it.jyutping); assertEquals("企", it.spoken); assertEquals("kei5", it.spokenJyutping); assertEquals("企", it.voice) }
+        assertTrue(Written.showsSpokenLine()); assertFalse(Written.readsWritten())
+    }
+
+    /** A reading task (Read aloud, a story, the reading route, writing) under 書面語 reads the written text as written: 吃 hek3, 我想看電視. */
+    @Test fun underStandardAReadingTaskReadsTheWrittenForm() {
+        bank
+        Written.style = WrittenStyle.STANDARD
+        val eat = bank.item("eat")
+        val f = Written.form(eat.yue, eat.jyutping, eat.written, reading = true)
+        assertEquals("吃", f.text); assertEquals("hek3", f.jyutping); assertNull(f.spoken)
+        assertEquals("吃", f.voice); assertEquals("hek3", f.voiceJyutping)
+        assertEquals("yue-swc", Written.clipTag(f.voice != eat.yue, reading = true))
+        assertTrue(File(dir, "audio/eat.yue-swc.m4a").exists())
+        // a sentence in Read aloud or a story
+        assertEquals("我想看電視", Written.voiceOf("我想睇電視", reading = true))
+        assertEquals("我想看電視", Written.voiceOf(Written.show("我想睇電視"), reading = true))
+        assertEquals("站", Written.voiceOf("企", reading = true))
+        // scoring still accepts either reading: the lexicon holds 食 sik6 and 吃 hek3
+        val forms = bank.lexicon().lexemeFor("eat", Lang.YUE)!!.forms
+        assertTrue(forms.any { it.text == "食" && it.jyutping == "sik6" } && forms.any { it.text == "吃" && it.jyutping == "hek3" }, forms.joinToString { it.text + " " + it.jyutping })
+    }
+
+    @Test fun bothAndCantoneseAreUnchanged() {
+        bank
         Written.style = WrittenStyle.BOTH
         Written.form("企", "kei5").let { assertEquals("站", it.text); assertEquals("zaam6", it.jyutping); assertEquals("企", it.spoken); assertEquals("kei5", it.spokenJyutping); assertEquals("企", it.voice) }
-        assertEquals("企", Written.voiceOf("站".let { Written.show("企") }))
+        Written.form("企", "kei5", reading = true).let { assertEquals("企", it.voice); assertEquals("企", it.spoken) }
+        assertEquals("企", Written.voiceOf(Written.show("企"))); assertEquals("企", Written.voiceOf("企", reading = true))
         Written.style = WrittenStyle.CANTONESE
-        Written.form("企", "kei5").let { assertEquals("企", it.text); assertEquals("kei5", it.jyutping); assertEquals("企", it.voice) }
-        // a word written the same in both styles keeps its own Jyutping
+        Written.form("企", "kei5").let { assertEquals("企", it.text); assertEquals("kei5", it.jyutping); assertEquals("企", it.voice); assertNull(it.spoken) }
+        Written.form("企", "kei5", reading = true).let { assertEquals("企", it.text); assertEquals("企", it.voice) }
+        // a word written the same in both styles keeps its own Jyutping and has no second line
         Written.style = WrittenStyle.STANDARD
-        Written.form("蘋果", "ping4 gwo2").let { assertEquals("蘋果", it.text); assertEquals("ping4 gwo2", it.jyutping) }
+        Written.form("蘋果", "ping4 gwo2").let { assertEquals("蘋果", it.text); assertEquals("ping4 gwo2", it.jyutping); assertNull(it.spoken) }
+    }
+
+    /** The owner's alternative (PR 55): one line in Written switches 書面語 back to saying the written form everywhere. */
+    @Test fun theSwitchRestoresWrittenSpeechEverywhere() {
+        bank
+        Written.style = WrittenStyle.STANDARD
+        Written.speechTarget = SpeechTarget.SHOWN
+        Written.form("企", "kei5").let { assertEquals("站", it.text); assertEquals("zaam6", it.jyutping); assertEquals("站", it.voice); assertNull(it.spoken) }
+        assertEquals("站", Written.voiceOf("企")); assertEquals("我想看電視", Written.voiceOf("我想睇電視"))
+        assertEquals("yue-swc", Written.clipTag(true))
     }
 
     @Test fun aPhraseCanSetItsOwnWrittenForm() {

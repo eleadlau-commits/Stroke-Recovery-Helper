@@ -35,6 +35,44 @@ class ItemCuesTest {
         assertEquals(listOf(CueKind.GROUP, CueKind.CLUE, CueKind.FIRST_SOUND), ItemCues.selfQuestions("thursday").map { it.kind })
     }
 
+    /**
+     * Referee (Dec 2026): a one-character word's first-sound cue was its Jyutping onset ("b…"), which means nothing to most readers. On their
+     * own the person now gets a common character that sounds the same, said and shown (杯: 好似「背」); with a carer the onset stays, for the carer.
+     */
+    @Test fun aOneCharacterWordGetsASoundAlikeWhenAlone() {
+        assertEquals("好似「背」", ItemCues.firstSound("杯", Lang.YUE, "bui1", carerPresent = false))
+        assertEquals("b…", ItemCues.firstSound("杯", Lang.YUE, "bui1", carerPresent = true))
+        assertEquals("好似「珠」", ItemCues.firstSound("豬", Lang.YUE, "zyu1", carerPresent = false))
+        // no sound-alike: the onset, alone or not; longer words keep their first character
+        assertEquals("l…", ItemCues.firstSound("靚", Lang.YUE, "leng3", carerPresent = false))
+        assertEquals("星", ItemCues.firstSound("星期四", Lang.YUE, "sing1 kei4 sei3", carerPresent = false))
+        assertTrue(ItemCues.isSoundAlikeCue("好似「背」")); assertFalse(ItemCues.isSoundAlikeCue("b…"))
+        // the naming ladder: alone, the first-sound step is the sound-alike; together, the onset
+        val id = bank.words.first { it.yue == "杯" }.id
+        fun firstSoundStep(carer: Boolean): List<String> {
+            val e = SessionEngine(Classifier(lex), lex, listOf(id), Settings(Lang.YUE, Lang.YUE, Lang.YUE), skipErrorless = setOf(id), spacing = emptyList(), carerPresent = carer)
+            while (true) { val p = e.current()!!; if (p.cue == Cue.FIRST_SOUND || p.cue == Cue.FIRST_SYLLABLE) return p.lines; if (!e.canCue()) fail("no first-sound step"); e.giveCue() }
+        }
+        assertEquals(listOf("好似「背」"), firstSoundStep(false))
+        assertEquals(listOf("b…"), firstSoundStep(true))
+    }
+
+    /** Every sound-alike: the same syllable (its usual reading, chars_jyutping.tsv), not the word itself, never a one-character word of the library. */
+    @Test fun everySoundAlikeSoundsRightAndIsNotATarget() {
+        val chars: Map<Char, String> = File(dir, "chars_jyutping.tsv").readLines().filter { it.length > 2 && it[1] == '\t' }.associate { it[0] to it.substring(2).trim() }
+        val targets = bank.items.filter { it.yue.length == 1 }.map { it.yue }.toSet()
+        val one = bank.words.filter { it.yue.length == 1 && it.jyutping.isNotBlank() }
+        var n = 0
+        for (b in one) {
+            val a = ItemCues.soundAlike(b.yue, b.jyutping) ?: continue
+            n++
+            assertEquals(1, a.length, a); assertNotEquals(b.yue, a)
+            assertFalse(a in targets, "${b.yue}: $a is a word in the library")
+            assertEquals(b.jyutping.trimEnd('1', '2', '3', '4', '5', '6'), chars[a[0]]!!.trimEnd('1', '2', '3', '4', '5', '6'), "${b.yue} ${b.jyutping}: $a reads ${chars[a[0]]}")
+        }
+        assertTrue(n >= 180, "one-character words with a sound-alike: $n of ${one.size}")
+    }
+
     @Test fun anObjectHasEveryCue() {
         for (k in listOf(CueKind.GROUP, CueKind.USE, CueKind.PLACE, CueKind.CLUE, CueKind.CARRIER)) assertNotNull(ItemCues.get("cup", k), "$k")
         val cues = ladder("cup", Lang.YUE).map { it.first }
