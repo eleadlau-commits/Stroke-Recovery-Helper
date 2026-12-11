@@ -219,7 +219,7 @@ object TapGuard {
                 if (label.isNotEmpty()) Spacer(Modifier.width(if (compact) 8.dp else 12.dp))
             }
             // The label shrinks to fit on one line (never under 22 sp), then wraps between words; a word is never broken in the middle.
-            if (label.isNotEmpty()) FitText(label, if (compact) 22f else 26f, 22f, Modifier.weight(1f, fill = false), weight = FontWeight.SemiBold, color = fg, maxLines = 2, lastResortSp = 18f, oneLineFirst = true)
+            if (label.isNotEmpty()) FitText(label, if (compact) 22f else 26f, 22f, Modifier.weight(1f, fill = false), weight = FontWeight.SemiBold, color = fg, maxLines = 2, lastResortSp = 16f, oneLineFirst = true)
         }
     }
 }
@@ -232,7 +232,8 @@ class RateOption(val label: String, val primary: Boolean = false, val enabled: B
  * line at 22 sp in a button at least 110 dp wide; otherwise the first goes full width with the others in a row under it; otherwise all stacked.
  * Mirrors for left-handed users (main answer under the left thumb).
  */
-@Composable fun RatingButtons(options: List<RateOption>, modifier: Modifier = Modifier, spacing: Dp = 8.dp, minHeight: Dp = 72.dp) {
+/** [twoLines]: a label may take two lines (between words) before the buttons are stacked, where height matters more (Photo chat). */
+@Composable fun RatingButtons(options: List<RateOption>, modifier: Modifier = Modifier, spacing: Dp = 8.dp, minHeight: Dp = 72.dp, twoLines: Boolean = false) {
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val style = LocalTextStyle.current.copy(fontWeight = FontWeight.SemiBold, fontSize = 22.sp)
     val density = androidx.compose.ui.platform.LocalDensity.current
@@ -243,7 +244,10 @@ class RateOption(val label: String, val primary: Boolean = false, val enabled: B
             if (w < 110.dp) return false
             val px = with(density) { (w - 20.dp).roundToPx() }.coerceAtLeast(1)
             val r = measurer.measure(label, style, softWrap = false, maxLines = 1, constraints = androidx.compose.ui.unit.Constraints(maxWidth = px))
-            return !r.didOverflowWidth
+            if (!r.didOverflowWidth) return true
+            if (!twoLines) return false
+            val r2 = measurer.measure(label, style, softWrap = true, maxLines = 2, constraints = androidx.compose.ui.unit.Constraints(maxWidth = px))
+            return !r2.hasVisualOverflow && breaksBetweenWords(r2, label)
         }
         val n = options.size
         fun each(k: Int) = (total - spacing * (k - 1)) / k
@@ -304,7 +308,7 @@ private fun breaksBetweenWords(r: androidx.compose.ui.text.TextLayoutResult, s: 
             val sizes = generateSequence(maxSp) { it - 1f }.takeWhile { it >= minSp }.toList().ifEmpty { listOf(minSp) }
             val tries = (if (oneLineFirst && maxLines > 1) sizes.map { it to 1 } else emptyList()) + sizes.map { it to maxLines } +
                 generateSequence(minSp - 1f) { it - 1f }.takeWhile { it >= lastResortSp }.map { it to maxLines }
-            tries.firstOrNull { (sp, l) -> ok(sp, l) } ?: (minSp to maxLines)
+            tries.firstOrNull { (sp, l) -> ok(sp, l) } ?: (lastResortSp to maxLines)
         }
         androidx.compose.material3.Text(shown, fontSize = pick.first.sp, textAlign = align, fontWeight = weight, color = color, maxLines = pick.second, softWrap = pick.second > 1,
             overflow = androidx.compose.ui.text.style.TextOverflow.Clip)
@@ -398,9 +402,11 @@ val LocalExitHome = compositionLocalOf<(() -> Unit)?> { null }
     }
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         arrow("‹", page > 0, page - 1)
-        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Dots up to five pages; beyond that "3 / 9", so Back and Next always keep their full 88 dp.
+        if (pages <= 5) Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             for (i in 0 until pages) Box(Modifier.height(11.dp).width(if (i == page) 28.dp else 11.dp).clip(CircleShape).background(if (i == page) Pal.Teal else Pal.Track))
         }
+        else Text("${page + 1} / $pages", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Pal.Mute, maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = 14.dp))
         arrow("›", page < pages - 1, page + 1)
     }
 }

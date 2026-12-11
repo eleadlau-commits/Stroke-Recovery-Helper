@@ -714,16 +714,16 @@ private fun fb(key: String, lang: Lang) = TextBank.ui(key, lang).let { if (lang 
         Spacer(Modifier.height(4.dp))
         // Pages hold as many cards as fit: 2 on a short screen (or large text), so the grid and its Back/Next never clip.
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-            val cols = if (one) 1 else 2
-            val fitsOnePage = { r: Int -> entries.size <= r * cols }
-            // as many rows as fit at 88 dp or more; Back/Next (80 dp) only when there is more than one page
-            var rows = (maxHeight / 100.dp).toInt().coerceIn(1, if (one) 3 else 2)
-            if (!fitsOnePage(rows)) rows = ((maxHeight - 80.dp) / 100.dp).toInt().coerceIn(1, if (one) 3 else 2)
+            // One card per row, full width, so a phrase reads in one or two lines (two narrow columns broke "I would like something" into slivers).
+            // As many rows as fit at 80 dp or more; Back and Next (80 dp) only when there is more than one page.
+            val cols = 1
+            var rows = ((maxHeight + 12.dp) / 92.dp).toInt().coerceIn(1, 4)
+            if (entries.size > rows) rows = ((maxHeight - 80.dp + 12.dp) / 92.dp).toInt().coerceIn(1, 4)
             val per = rows * cols
             val nav = if (entries.size > per) 80.dp else 0.dp
-            val cardH = ((maxHeight - nav - 12.dp * (rows - 1)) / rows).coerceIn(72.dp, 130.dp)
+            val cardH = ((maxHeight - nav - 12.dp * (rows - 1)) / rows).coerceIn(72.dp, 120.dp)
             if (entries.isEmpty()) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(if (group == "mine") c.uiText("board.mine.empty", lang) else "", fontSize = 18.sp, color = Pal.Mute, textAlign = TextAlign.Center) }
-            else PagedGrid(entries, if (one) 1 else 2, per, Modifier.fillMaxSize(), resetKey = group to per) { b -> PhraseCard(c, b.id, c.shownWordOf(b.id, lang), b.emoji, cardH) { speak(b.id) } }
+            else PagedGrid(entries, cols, per, Modifier.fillMaxSize(), resetKey = group to per) { b -> PhraseCard(c, b.id, c.shownWordOf(b.id, lang), b.emoji, cardH) { speak(b.id) } }
         }
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -787,7 +787,7 @@ private fun fb(key: String, lang: Lang) = TextBank.ui(key, lang).let { if (lang 
         else RatingButtons(listOf(
             RateOption(c.uiText("chat.lot", lang), primary = true) { rated("lot") },
             RateOption(c.uiText("chat.few", lang)) { rated("few") },
-            RateOption(c.uiText("chat.none", lang)) { rated("none") }))
+            RateOption(c.uiText("chat.none", lang)) { rated("none") }), twoLines = true)
     }
 }
 
