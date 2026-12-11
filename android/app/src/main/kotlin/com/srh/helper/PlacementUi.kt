@@ -66,9 +66,10 @@ object PlacementLog {
         Text("It only decides where practice starts. It is not a diagnosis, and a tired day can lower every score: repeat it on a better day if it looks too low. Re-run it monthly to see change.", fontSize = 16.sp)
         Spacer(Modifier.height(12.dp))
         Text("Naming is tested in (the other parts use the language of the carer's choice, Cantonese first):", fontSize = 16.sp)
-        Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(yue, { yue = it }); Text("Cantonese"); Spacer(Modifier.width(16.dp)); Checkbox(eng, { eng = it }); Text("English") }
       }
-        Spacer(Modifier.height(12.dp))
+        // The language choice stays on screen with Start (at large text it was below the fold, so Start ran with a choice the carer never saw).
+        Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(yue, { yue = it }); Text("Cantonese"); Spacer(Modifier.width(16.dp)); Checkbox(eng, { eng = it }); Text("English") }
+        Spacer(Modifier.height(4.dp))
         Button(onClick = { start(listOfNotNull(Lang.YUE.takeIf { yue }, Lang.EN.takeIf { eng }).ifEmpty { listOf(Lang.YUE) }) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Start") }
         TextButton(onClick = onExit) { Text("Not now", fontSize = 16.sp) }
     }
