@@ -10,6 +10,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+// The carer translator (CarerUi.kt): an explicit import wins over the material3 star import, so every Text here follows the carer language.
+import com.srh.helper.Text
 
 fun speechStatusText(s: SpeechStatus) = when (s) {
     SpeechStatus.READY -> "On: spoken answers are scored"
