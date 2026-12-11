@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """Sound-alike cues for one-character Cantonese words (referee: the Jyutping onset "b…" means nothing to a person who does not read Jyutping).
-For every one-character word in the pack (content/pack/bank_ext.tsv, content/bank.tsv) pick a common character with the same syllable,
-the same tone where one exists (else the nearest common one with another tone), that is NOT a word in the bank itself, not one of the
-characters of the target, not a particle, and not offensive or unlucky. The cue is spoken and shown: 杯 -> 好似「碑」.
+For every one-character word in the pack (content/pack/bank_ext.tsv, content/bank.tsv) pick a common character with the same onset and rhyme
+but a DIFFERENT tone (杯 bui1 -> 背 bui3), that is NOT a word in the bank itself, not one of the characters of the target, not a particle, and
+not offensive or unlucky. The cue is spoken and shown: 杯 -> 好似「背」.
+Never an exact homophone (same syllable AND tone: 筆 bat1 -> 畢 bat1): said aloud it IS the answer, so repeating it would be logged as naming
+with light help (referee, Dec 2026). Never a tone that is a normal merger of the target's (2~5, 4~6, Rulings.mergedTones): the classifier
+accepts that as the word itself. A word with no such near-neighbour has no sound-alike: its first-sound cue stays the Jyutping onset.
 
 Frequency and readings come from the Hong Kong Cantonese Corpus (HKCanCor, via pycantonese: pip install pycantonese): a character is used
-only when its main reading in the corpus (at least 60% of its uses; seen at least 3 times with the same tone, 5 times with another) is the target syllable, so the voice reads it as meant.
+only when its main reading in the corpus (at least 60% of its uses; seen at least 5 times) is the cue syllable, so the voice reads it as meant.
 content/chars_jyutping.tsv is used for characters the corpus has too few times to judge (they are then skipped: common characters only).
 
-Writes content/src/sound_alike.tsv (word|jyutping|cue character|cue jyutping|same tone 1/0|corpus count) and
-core/src/commonMain/kotlin/srh/core/SoundAlikeData.kt. Hand overrides: OVERRIDE below (checked by a person; wins over the corpus pick).
+Writes content/src/sound_alike.tsv (word|jyutping|cue character|cue jyutping|same tone, always 0|corpus count) and
+core/src/commonMain/kotlin/srh/core/SoundAlikeData.kt. Hand overrides: OVERRIDE below (hand-checked by Claude, needs a native check; wins over the corpus pick).
 usage: python3 -I tools/gen_sound_alike.py
 """
 import os, re, collections
@@ -31,19 +34,34 @@ BLOCK = set(
     '零成下姐'   # spoken readings (零 leng4, 成 seng4, 下 haa5, 姐 ze1) that a voice reading the character alone says differently
     '鮓噓氈'   # odd or slangy alone (鮓 "lousy"), or a likely word in its own right (氈 blanket)
 )
+# Tone pairs the classifier accepts as the same word (Rulings.mergedTones): a cue in a merged tone is a homophone for many speakers.
+MERGED = {(2, 5), (5, 2), (4, 6), (6, 4)}
+def tone(s): return int(s[-1])
+def near_not_same(cj, syl):
+    """True when the cue differs from the target only in tone, and the tone is neither the same nor a normal merger."""
+    return toneless(cj) == toneless(syl) and tone(cj) != tone(syl) and (tone(cj), tone(syl)) not in MERGED
 # Hand overrides: word|jyutping -> cue character (a clearer everyday word than the corpus pick), or '' for no sound-alike (the onset stays).
 OVERRIDE = {
     # a clearer everyday character than the corpus pick
-    '乾|gon1': '肝', '蝦|haa1': '霞', '鞋|haai4': '孩', '蟹|haai5': '孩', '去|heoi3': '許', '揸|zaa1': '渣', '嘈|cou4': '曹',
-    '煎|zin1': '箭', '鹹|haam4': '函', '喊|haam3': '函',
+    '蝦|haa1': '霞', '蟹|haai5': '孩', '去|heoi3': '許', 
+    '煎|zin1': '箭', '喊|haam3': '函',
     # words the corpus had nothing for (readings checked against chars_jyutping.tsv)
-    '橙|caang2': '撐', '麵|min6': '免', '面|min6': '免', '碟|dip6': '蝶', '眼|ngaan5': '雁', '牙|ngaa4': '芽', '牛|ngau4': '偶',
-    '薑|goeng1': '姜', '鑊|wok6': '獲', '骨|gwat1': '掘', '廟|miu2': '苗', '沙|saa1': '紗', '拉|laai1': '賴', '跌|dit3': '秩',
-    '學|hok6': '鶴', '執|zap1': '汁', '甜|tim4': '添',
+    '橙|caang2': '撐', '麵|min6': '免', '面|min6': '免', '眼|ngaan5': '雁', '牛|ngau4': '偶',
+    '骨|gwat1': '掘', '廟|miu2': '苗', '拉|laai1': '賴', '跌|dit3': '秩',
+    '甜|tim4': '添',
+    # different-tone near-neighbours for words whose corpus pick was an exact homophone (hand-picked, readings from chars_jyutping.tsv)
+    '遮|ze1': '借', '牙|ngaa4': '雅', '腦|nou5': '怒', '山|saan1': '傘', '閂|saan1': '傘',
+    '嬲|nau1': '紐', '問|man6': '敏', '暖|nyun5': '嫩', '聽|teng1': '艇', '筆|bat1': '拔', '答|daap3': '踏', '沙|saa1': '灑',
+    '學|hok6': '殼', '滑|waat6': '挖', '壞|waai6': '歪',
+    # hand check of the different-tone list (Dec 2026): a clearer or kinder everyday character than the corpus pick
+    '苦|fu2': '富', '褲|fu3': '夫', '椅|ji2': '意', '心|sam1': '審', '深|sam1': '審', '矮|ngai2': '藝',
+    '星|sing1': '勝', '繩|sing2': '勝', '鹽|jim4': '掩', '被|pei5': '皮',
+    # the cue would be the word's own reading pronunciation (錢 cin2, read cin4: 前), or only an odd or grammar character is left
+    '錢|cin2': '', '簿|bou2': '', '袋|doi2': '', '枱|toi2': '', '糖|tong2': '', '蛋|daan2': '', '鞋|haai4': '', '魚|jyu4': '', '海|hoi2': '',
     # no good sound-alike (a colloquial reading, a unique syllable, or only rare characters): the first-sound cue stays the onset
     '嗌|aai3': '', '草|cou2': '粗', '醋|cou3': '粗',
     '釘|deng1': '', '掟|deng3': '', '石|sek6': '',
-    '靚|leng3': '', '醒|seng2': '', '遮|ze1': '', '鏡|geng3': '', '驚|geng1': '', '頸|geng2': '',
+    '靚|leng3': '', '醒|seng2': '', '鏡|geng3': '', '驚|geng1': '', '頸|geng2': '',
 }
 CHARS = dict(l.rstrip('\n').split('\t')[:2] for l in open(os.path.join(root, 'content/chars_jyutping.tsv'), encoding='utf8') if '\t' in l)
 
@@ -99,30 +117,28 @@ for w, jp in sorted(items, key=lambda x: x[1]):
         c = OVERRIDE[key]
         if c:
             cj = CHARS.get(c) or main_reading(c) or syl
-            assert toneless(cj) == toneless(syl), f'{key}: {c} reads {cj}'
+            assert near_not_same(cj, syl), f'{key}: {c} reads {cj}: not a different-tone near-neighbour'
             assert c not in bank_chars and c not in BLOCK, f'{key}: {c} is a bank word or blocked'
             rows.append((w, syl, c, cj, int(cj == syl), freq[c]))
         continue
-    cands = [x for x in by_syl.get(toneless(syl), []) if x[0] != w]
-    if not cands: continue
-    # same tone first (a character seen at least 3 times); another tone only from characters seen at least 5 times
-    same = [x for x in cands if x[1] == syl]
-    pool = same or [x for x in cands if x[2] >= 5]
+    # same onset and rhyme, another tone that is not a normal merger of the target's; seen at least 5 times in the corpus
+    pool = [x for x in by_syl.get(toneless(syl), []) if x[0] != w and near_not_same(x[1], syl) and x[2] >= 5
+            and CHARS.get(x[0], x[1]) == x[1]]   # read the same on its own (儲 cyu5, 錫 sik3): else a voice would say it differently
     if not pool: continue
     c, m, n = max(pool, key=lambda x: x[2])
-    if toneless(CHARS.get(c, m)) != toneless(syl): continue   # read differently on its own (儲 cyu5, 錫 sik3): a voice would say it wrong
     rows.append((w, syl, c, m, int(m == syl), n))
 
 with open(OUT_TSV, 'w', encoding='utf8') as f:
-    f.write('# GENERATED by tools/gen_sound_alike.py (HKCanCor frequencies). word|jyutping|cue|cue jyutping|same tone|corpus count\n')
+    f.write('# GENERATED by tools/gen_sound_alike.py (HKCanCor frequencies). word|jyutping|cue|cue jyutping|same tone (always 0)|corpus count\n')
     for r in rows: f.write('|'.join(map(str, r)) + '\n')
 with open(OUT_KT, 'w', encoding='utf8') as f:
     f.write('package srh.core\n\n')
     f.write('// GENERATED by tools/gen_sound_alike.py from the HKCanCor corpus (content/src/sound_alike.tsv). Rerun the script to change it.\n')
-    f.write('// word|its jyutping|a common character that sounds the same (same tone where one exists)|that character\'s jyutping\n')
+    f.write('// word|its jyutping|a common character with the same onset and rhyme in another tone (never an exact homophone)|that character\'s jyutping\n')
     f.write('internal object SoundAlikeData {\n    const val ROWS = """\n')
     for r in rows: f.write(f'{r[0]}|{r[1]}|{r[2]}|{r[3]}\n')
     f.write('"""\n}\n')
-print(f'{len(rows)} of {len(items)} one-character words have a sound-alike; {sum(r[4] for r in rows)} with the same tone')
+assert not any(r[4] for r in rows), 'an exact homophone slipped in'
+print(f'{len(rows)} of {len(items)} one-character words have a different-tone sound-alike; {len(items) - len(rows)} fall back to the onset')
 missing = [f'{w}{jp}' for w, jp in items if not any(r[0] == w and r[1] == jp.split()[0] for r in rows)]
 if missing: print('no sound-alike (onset only):', ' '.join(missing))

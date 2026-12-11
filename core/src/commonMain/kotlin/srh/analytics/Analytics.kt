@@ -25,8 +25,17 @@ class Att(
     val cls: ErrorClass, val credit: Credit, val cues: Int, val latencyMs: Long, val overridden: Boolean,
     /** Check-ins: the word-list version logged with the attempt ([CheckSets.version]); null in older logs and for practice. */
     val set: String? = null,
+    /** [Attempt.hint]: "SOUND_ALIKE" when a sound-alike first-sound cue (杯: 好似「背」, another tone) was heard on this try. */
+    val hint: String? = null,
 ) {
     val full get() = credit == Credit.FULL
+    /**
+     * A tone slip straight after a sound-alike cue: the cue is the same syllable in another tone, so the slip may be the cue's tone copied
+     * rather than a tone deficit. Counted on its own ([ErrorProfile.toneAfterSoundAlike]), never in the tone share or a word's top error.
+     */
+    val toneAfterSoundAlike get() = cls == ErrorClass.TONE_ERROR && hint == HINT_SOUND_ALIKE
+    /** The carer-facing error group of this try, or null when it is right or a tone slip after a sound-alike cue. */
+    val bucket: ErrorBucket? get() = if (toneAfterSoundAlike) null else ErrorBucket.of(cls)
     val isPractice get() = mode == "TRAIN" && stage != "ERRORLESS"
     val isCheck get() = mode == "BASELINE" || mode == "PROBE"
 }
@@ -44,7 +53,7 @@ object AttemptLog {
                         field(l, "at")?.toLong() ?: 0L, field(l, "stage") ?: "", field(l, "mode") ?: "TRAIN", field(l, "source") ?: "",
                         runCatching { ErrorClass.valueOf(field(l, "class") ?: "") }.getOrDefault(ErrorClass.UNRESOLVED),
                         runCatching { Credit.valueOf(field(l, "credit") ?: "") }.getOrDefault(Credit.NONE),
-                        field(l, "cues")?.toIntOrNull() ?: 0, field(l, "latencyMs")?.toLongOrNull() ?: 0L, field(l, "carerOverrode") == "true", field(l, "set"))
+                        field(l, "cues")?.toIntOrNull() ?: 0, field(l, "latencyMs")?.toLongOrNull() ?: 0L, field(l, "carerOverrode") == "true", field(l, "set"), field(l, "hint"))
                     index[a.session + "#" + a.id] = out.size; out += a
                 }
                 "override" -> {
@@ -52,7 +61,7 @@ object AttemptLog {
                     val i = index[key] ?: return@runCatching; val o = out[i]
                     out[i] = Att(o.session, o.id, o.concept, o.lang, o.at, o.stage, o.mode, o.source,
                         runCatching { ErrorClass.valueOf(field(l, "class") ?: "") }.getOrDefault(o.cls), runCatching { Credit.valueOf(field(l, "credit") ?: "") }.getOrDefault(o.credit),
-                        o.cues, o.latencyMs, true, o.set)
+                        o.cues, o.latencyMs, true, o.set, o.hint)
                 }
             }
         }
@@ -88,7 +97,8 @@ class WeekPoint(val week: Long, val n: Int, val full: Int, val near: Int, val me
 class LangStat(val lang: Lang, val all: Rate, val recent: Rate, val meanCues: Double?, val medianLatencyMs: Long?, val topError: ErrorBucket?, val trend: Trend, val cueTrend: Trend)
 class CatStat(val category: String, val yue: Rate, val en: Rate) { val total get() = yue.n + en.n }
 class ErrorRow(val bucket: ErrorBucket, val count: Int, val share: Double, val earlyShare: Double?, val lateShare: Double?)
-class ErrorProfile(val lang: Lang, val attempts: Int, val errors: Int, val rows: List<ErrorRow>)
+/** [toneAfterSoundAlike]: tone slips straight after a sound-alike cue, kept out of [errors] and [rows] (the cue's tone may have been copied). */
+class ErrorProfile(val lang: Lang, val attempts: Int, val errors: Int, val rows: List<ErrorRow>, val toneAfterSoundAlike: Int = 0)
 /**
  * One check-in session. [listNo] numbers the distinct word lists (1, 2, ...) within a mode and language; only check-ins on the same list are
  * compared, and then only on the words both used ([vs]): a list may change between versions ([set], [CheckSets]).
@@ -155,7 +165,7 @@ object Analytics {
         val recent = xs.filter { it.at >= env.nowMs - 14 * DAY_MS }
         LangStat(l, rate(xs), rate(recent), if (xs.isEmpty()) null else xs.map { it.cues.toDouble() }.average(),
             Stats.median(xs.filter { it.full && it.latencyMs in 1..LATENCY_CAP }.map { it.latencyMs }),
-            xs.mapNotNull { ErrorBucket.of(it.cls) }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key,
+            xs.mapNotNull { it.bucket }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key,
             Stats.trend(rate(a), rate(b)), Stats.meanTrend(a.map { -it.cues.toDouble() }, b.map { -it.cues.toDouble() }, 0.25))
     }
 
@@ -164,9 +174,10 @@ object Analytics {
     }.sortedByDescending { it.total }
 
     private fun errorProfiles(practice: List<Att>): List<ErrorProfile> = Lang.values().map { l ->
-        val xs = practice.filter { it.lang == l }; val errs = xs.filter { ErrorBucket.of(it.cls) != null }; val (a, b) = halves(errs)
-        fun share(v: List<Att>, k: ErrorBucket) = if (v.size >= Stats.MIN_N) v.count { ErrorBucket.of(it.cls) == k }.toDouble() / v.size else null
-        ErrorProfile(l, xs.size, errs.size, errs.groupBy { ErrorBucket.of(it.cls)!! }.map { (k, v) -> ErrorRow(k, v.size, v.size.toDouble() / errs.size, share(a, k), share(b, k)) }.sortedByDescending { it.count })
+        val xs = practice.filter { it.lang == l }; val errs = xs.filter { it.bucket != null }; val (a, b) = halves(errs)
+        fun share(v: List<Att>, k: ErrorBucket) = if (v.size >= Stats.MIN_N) v.count { it.bucket == k }.toDouble() / v.size else null
+        ErrorProfile(l, xs.size, errs.size, errs.groupBy { it.bucket!! }.map { (k, v) -> ErrorRow(k, v.size, v.size.toDouble() / errs.size, share(a, k), share(b, k)) }.sortedByDescending { it.count },
+            xs.count { it.toneAfterSoundAlike })
     }
 
     /**
@@ -270,7 +281,7 @@ object Analytics {
             val s = v.sortedBy { it.at }; val r = s.takeLast(5); val first = s.take(5)
             val last3 = s.takeLast(3)
             val rf = r.count { it.full }
-            val topErr = s.mapNotNull { ErrorBucket.of(it.cls) }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
+            val topErr = s.mapNotNull { it.bucket }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
             val status = when {
                 s.size >= 4 && last3.all { it.full && it.cues == 0 } -> WordStatus.MASTERED
                 s.size >= 3 && rf * 5 <= r.size * 2 -> WordStatus.STRUGGLING

@@ -35,8 +35,9 @@ object ItemCues {
     /**
      * The first sound of a word: Cantonese its first syllable (one character), English its first letter, or the two letters of one sound (th, sh, ch ...).
      * A one-character Cantonese word: its first character is the whole answer. With a carer at the screen ([carerPresent]) the cue is the
-     * opening sound in Jyutping (杯 bui1 -> b…), a prompt for the carer to say. On their own the person gets a word that sounds the same,
-     * said aloud and shown (杯 -> 好似「背」, [soundAlikeCue]): Jyutping letters mean nothing to most readers. No sound-alike: the onset.
+     * opening sound in Jyutping (杯 bui1 -> b…), a prompt for the carer to say. On their own the person gets a near-neighbour with the same
+     * onset and rhyme in ANOTHER tone, said aloud and shown (杯 bui1 -> 好似「背」 bui3, [soundAlikeCue]): Jyutping letters mean nothing to most
+     * readers. Never an exact homophone (筆 bat1 -> 畢 bat1 would say the answer, and repeating it would count as naming). None: the onset.
      */
     fun firstSound(word: String, lang: Lang, jyutping: String? = null, carerPresent: Boolean = true): String {
         val w = Gloss.strip(word).trim()
@@ -52,8 +53,9 @@ object ItemCues {
         SoundAlikeData.ROWS.lineSequence().filter { it.isNotBlank() }.associate { l -> l.split('|').let { "${it[0]}|${it[1]}" to it[2] } }
     }
     /**
-     * A common character that sounds like a one-character Cantonese word (same syllable, the same tone where one exists), never a word in the
-     * library itself: 杯 bui1 -> 背, 豬 zyu1 -> 珠. From the HKCanCor corpus, hand-checked (tools/gen_sound_alike.py). Null when there is none.
+     * A common character with the same onset and rhyme as a one-character Cantonese word but a different tone (never the same tone, never a
+     * normal tone merger of it: Rulings.mergedTones), and never a word in the library itself: 杯 bui1 -> 背 bui3, 豬 zyu1 -> 住 zyu6.
+     * From the HKCanCor corpus, hand-checked (tools/gen_sound_alike.py). Null when there is none (the cue is then the onset).
      */
     fun soundAlike(word: String, jyutping: String?): String? {
         val syl = jyutping?.trim()?.lowercase()?.split(' ')?.firstOrNull()?.takeIf { it.isNotEmpty() } ?: return alike.entries.firstOrNull { it.key.startsWith("$word|") }?.value
@@ -61,6 +63,14 @@ object ItemCues {
     }
     /** The spoken sound-alike cue (好似「背」), or null. Spoken Cantonese in every written style: it is said aloud. */
     fun soundAlikeCue(word: String, jyutping: String?): String? = soundAlike(word, jyutping)?.let { "好似「$it」" }
+    /** The sound-alike character's own Jyutping (背 -> bui3), or null. */
+    fun soundAlikeJyutping(word: String, jyutping: String?): String? {
+        val a = soundAlike(word, jyutping) ?: return null
+        return alikeJp[a]
+    }
+    private val alikeJp: Map<String, String> by lazy {
+        SoundAlikeData.ROWS.lineSequence().filter { it.isNotBlank() }.associate { l -> l.split('|').let { it[2] to it[3] } }
+    }
     /** True when a cue line is a sound-alike cue (it is played aloud when shown). */
     fun isSoundAlikeCue(line: String) = line.startsWith("好似「") && line.endsWith("」")
 

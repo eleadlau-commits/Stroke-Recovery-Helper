@@ -63,12 +63,27 @@ and reading; Both follows the setting; 口語 ignores it. Screenshots: `p11-say-
 
 ### First-sound cue for one-character words
 A one-character word's first sound is the whole word, so the cue used to be its Jyutping onset (杯 bui1 → "b…"), which means nothing to a person
-who does not read Jyutping. Now, on their own, the person gets a common character that sounds the same, said aloud and shown: 杯 → 好似「背」,
-豬 → 好似「珠」 (`ItemCues.firstSound(..., carerPresent)`, `ItemCues.soundAlike`). With a carer (Together, or "carer present") the onset stays, as a
-prompt for the carer to say. Table: `tools/gen_sound_alike.py` → `content/src/sound_alike.tsv` and `core/.../SoundAlikeData.kt`: the same syllable,
-the same tone where a common one exists (else another tone), from the HKCanCor corpus (pycantonese) by frequency, read the same on its own
-(`chars_jyutping.tsv`), never a one-character word of the library, no particles, nothing rude or unlucky, hand-checked (overrides in the script).
-202 of 237 one-character words have one; the rest (靚 leng3, 腳 goek3, 熱 jit6 ...) keep the onset. Test: `ItemCuesTest`.
+who does not read Jyutping. Now, on their own, the person gets a near-neighbour said aloud and shown: a common character with the same onset and
+rhyme in ANOTHER tone, 杯 bui1 → 好似「背」 bui3, 豬 zyu1 → 好似「住」 zyu6, 筆 bat1 → 好似「拔」 bat6 (`ItemCues.firstSound(..., carerPresent)`,
+`ItemCues.soundAlike`). With a carer (Together, or "carer present") the onset stays, as a prompt for the carer to say.
+
+- **Never an exact homophone.** The first version used the same tone where one existed: 106 of its 202 cues were exact homophones
+  (筆 bat1 → 畢 bat1, 茶 caa4 → 查 caa4, 菜 coi3 → 賽 coi3). Said aloud they ARE the answer, so a person repeating one was logged as naming with
+  light help, inflating progress and the hint-level data (referee, Dec 2026). Exact homophones are now dropped, not moved to the model step:
+  a word with no different-tone near-neighbour falls back to the onset. A tone that is a normal merger of the target's (2~5, 4~6,
+  `Rulings.mergedTones`) is never used either: the classifier would accept it as the word itself.
+- **Table**: `python3 -I tools/gen_sound_alike.py` → `content/src/sound_alike.tsv` and `core/.../SoundAlikeData.kt`. Corpus pick: HKCanCor
+  (pycantonese) by frequency (seen at least 5 times, main reading at least 60% of uses), read with that same tone on its own
+  (`chars_jyutping.tsv`), never a one-character word of the library, no particles, nothing rude or unlucky; hand-checked, with overrides in the
+  script (a kinder or clearer character: 星 → 勝 not 性, 矮 → 藝 not 危; none where the cue would be the word's own reading pronunciation:
+  錢 cin2 read cin4 → not 前; 簿 袋 枱 糖 蛋 likewise).
+- **Counts**: 179 of 237 one-character words have a different-tone cue; 58 fall back to the onset (靚 leng3, 腳 goek3, 熱 jit6, 門 mun4 ...).
+- **Logged and kept out of the tone estimate.** An attempt on which the sound-alike was shown carries `"hint":"SOUND_ALIKE"` (`Attempt.hint`,
+  also a `hint` column in the attempts CSV). Its tone slips may be the cue's tone copied, so the carer error profile counts them apart
+  (`ErrorProfile.toneAfterSoundAlike`, shown as a note under the error groups) and leaves them out of the tone share and a word's top error;
+  the maps never treat such a try as unaided (`WordTrial.soundAlike`), so they never reach the lesion profile.
+- Tests: `ItemCuesTest.noFirstSoundSoundAlikeIsAnExactHomophone` (no cue has the target's Jyutping or a merged tone, every cue reads as
+  listed), `ItemCuesTest.toneSlipAfterASoundAlikeIsLoggedAndCountedApart`.
 
 - **Read aloud**: the person reads the written form; reading the spoken form instead also counts (`ReadItem.spoken`, `ReadAligner.alignEither`),
   so 看 read as hon3 or as the colloquial 睇 tai2 are both right.

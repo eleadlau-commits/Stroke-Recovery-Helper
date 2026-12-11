@@ -13,11 +13,11 @@ object Export {
 
     fun attemptsCsv(r: Report): String {
         val e = r.env
-        val head = "date_time,session,concept,word,category,language,kind,stage,source,error_class,error_group,credit,cues,latency_ms,carer_corrected"
+        val head = "date_time,session,concept,word,category,language,kind,stage,source,error_class,error_group,credit,cues,latency_ms,carer_corrected,hint"
         return (listOf(head) + r.attempts.map { a ->
             listOf(Dates.isoTime(a.at, e.tz(a.at)), a.session, a.concept, e.word(a.concept, a.lang), e.category(a.concept), a.lang.name,
                 when { a.mode == "PROBE" -> "probe_checkin"; a.mode == "BASELINE" -> "practised_checkin"; a.stage == "ERRORLESS" -> "errorless"; else -> "practice" },
-                a.stage, a.source, a.cls.name, ErrorBucket.of(a.cls)?.name ?: "CORRECT", a.credit.name, a.cues.toString(), a.latencyMs.toString(), a.overridden.toString()).joinToString(",") { q(it) }
+                a.stage, a.source, a.cls.name, ErrorBucket.of(a.cls)?.name ?: "CORRECT", a.credit.name, a.cues.toString(), a.latencyMs.toString(), a.overridden.toString(), a.hint ?: "").joinToString(",") { q(it) }
         }).joinToString("\n") + "\n"
     }
 
@@ -51,7 +51,8 @@ object Export {
             for (c in g.probe) b.append("  probe list ${c.listNo}, ${Dates.short(Stats.day(c.at, e.tz(c.at)))}: ${c.full} of ${c.n}${c.set?.let { " (set $it)" } ?: ""}\n")
         }
         h("Error types")
-        for (p in r.errors) { b.append("${p.lang.display()}: ${p.errors} not-fully-correct of ${p.attempts}\n"); p.rows.forEach { b.append("  ${it.bucket.label}: ${it.count} (${(it.share * 100).toInt()}%)\n") } }
+        for (p in r.errors) { b.append("${p.lang.display()}: ${p.errors} not-fully-correct of ${p.attempts}\n"); p.rows.forEach { b.append("  ${it.bucket.label}: ${it.count} (${(it.share * 100).toInt()}%)\n") }
+            if (p.toneAfterSoundAlike > 0) b.append("  Tone slips right after a sound-alike cue (not counted above): ${p.toneAfterSoundAlike}\n") }
         h("Categories")
         r.categories.take(15).forEach { b.append("${it.category}: Cantonese ${it.yue.label()}; English ${it.en.label()}\n") }
         h("Games")
