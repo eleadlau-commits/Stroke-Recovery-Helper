@@ -40,11 +40,12 @@ object Modules {
         Simple("talk", "🗨️", "m.talk", onHome = false) { e, l, x -> TalkScreen(e.ctx, l, x) },
         Simple("describe", "🖼️", "m.describe", onHome = false) { e, l, x -> DescribeScreen(e.ctx, l, x) },
         Simple("board", "📣", "m.board") { e, l, x -> BoardScreen(e.ctx, l, x) },
+        Simple("pace", "🤝", "m.pace", onHome = false) { e, l, x -> PaceScreen(e.ctx, l, x) },
         Simple("gamestoday", "🎮", "m.games", onHome = false) { e, l, x -> GamesToday(e.ctx, l, x) },
         Simple("games", "🎮", "m.games") { e, l, x -> GamesHome(e.ctx, l, x) },
     )
     /** Groups on the patient home. Games and the talk board have their own cards. */
-    private val groups = mapOf("words" to listOf("match", "say", "repeat", "phrases", "read", "build"), "people" to listOf("together", "chat", "talk", "describe"), "together" to listOf("together", "chat", "talk", "describe", "say", "match", "readtogether", "board"))
+    private val groups = mapOf("words" to listOf("match", "say", "repeat", "phrases", "read", "build"), "people" to listOf("together", "chat", "talk", "describe"), "together" to listOf("together", "pace", "chat", "talk", "describe", "say", "match", "readtogether", "board"))
     /** Online activities and the online feature each needs; they only appear when switched on, keyed and connected, so an offline phone never sees a dead tile. */
     private val onlineNeeds = mapOf("talk" to srh.online.Feature.CONVERSATION, "describe" to srh.online.Feature.DESCRIBE)
     fun group(name: String, focus: String = "words", c: Ctx? = null): List<ActivityModule> {

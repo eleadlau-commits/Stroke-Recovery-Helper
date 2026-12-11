@@ -218,6 +218,8 @@ import java.util.UUID
         cueContent = { id -> Facets.item(id)?.takeIf { lang == Lang.EN || it.yueOk || allowYue }?.let { Facets.namingHints(id, lang) } },
         startCue = SessionEngine.startCues(c.log, lang), crossLanguage = c.store.crossLanguageCue) }
     val readRoute = remember { c.store.readingRoute }
+    // multiple exemplars: each new showing of a word in naming uses the next of its pictures (own photo, bundled picture, symbol)
+    val shown = remember { HashMap<String, Int>() }
     val net = remember { PackStore.get(c.appContext)?.network }
     var tick by remember { mutableIntStateOf(0) }
     var revealed by remember { mutableStateOf(false) }
@@ -238,6 +240,13 @@ import java.util.UUID
     BackHandler { speech.cancel(); e.stop(); save(); onExit() }
     if (e.finished) { LaunchedEffect(Unit) { save() }; DoneScreen(c, lang, onExit); return }
     val p = e.current()!!
+    val exemplarSrc = remember(e.attempts.size, p.conceptId) {
+        val ex = c.store.exemplars(p.conceptId)
+        if (p.stage == SupportStage.ERRORLESS || ex.size < 2) null else ex[shown.getOrDefault(p.conceptId, 0) % ex.size].also {
+            shown[p.conceptId] = shown.getOrDefault(p.conceptId, 0) + 1
+            c.store.append(listOf("{\"type\":\"exemplar\",\"at\":${c.now()},\"concept\":\"${p.conceptId}\",\"source\":\"$it\"}"))
+        }
+    }
     fun selfVerdict(r: SelfRating) = when (r) { SelfRating.GOT_IT -> Verdict.RIGHT; SelfRating.NEARLY -> Verdict.CLOSE; SelfRating.NOT_YET -> Verdict.NOT_YET }
     /** The person's own rating; keeps what the phone heard in the log when there is a transcript. */
     fun selfRate(r: SelfRating): String { val h = heard; heard = null; return if (h != null && h.transcript.isNotEmpty()) e.record(selfVerdict(r), h.classifier, h.transcript, h.jyutping, InputSource.SELF) else e.recordSelf(r) }
@@ -274,7 +283,7 @@ import java.util.UUID
             Spacer(Modifier.height(10.dp))
             val showWord = p.stage == SupportStage.ERRORLESS || p.modelOnly || revealed
             val showCard = !showWord && p.choices.isEmpty() && phase == "idle"
-            Pic(c, p.conceptId, if (showCard && cardStage == 0) 230.dp else 280.dp)
+            Pic(c, p.conceptId, if (showCard && cardStage == 0) 230.dp else 280.dp, source = exemplarSrc)
             Spacer(Modifier.height(12.dp))
             if (showWord && LocalAccess.current.audioOnly) {
                 Text("🔊", fontSize = 64.sp)

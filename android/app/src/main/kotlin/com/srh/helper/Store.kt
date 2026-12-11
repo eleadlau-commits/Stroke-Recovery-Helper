@@ -227,6 +227,13 @@ class Store(private val ctx: Context) {
             ?: id.takeIf { it in assetImgs }?.let { decodeScaled { ctx.assets.open("img/$it.jpg") } }).also { cache[id] = it }
     }
     fun hasRealPicture(id: String) = photoFile(id).exists() || id in assetImgs
+    /** The bundled picture only (for showing a second exemplar beside the carer's own photo). */
+    fun packPhoto(id: String): Bitmap? = synchronized(cache) {
+        val k = "pack:$id"
+        if (cache.containsKey(k)) cache[k] else id.takeIf { it in assetImgs }?.let { decodeScaled { ctx.assets.open("img/$it.jpg") } }.also { cache[k] = it }
+    }
+    /** Different pictures of the same thing (multiple exemplars): own photo, bundled picture, symbol. */
+    fun exemplars(id: String): List<String> = listOfNotNull("own".takeIf { photoFile(id).exists() }, "pack".takeIf { id in assetImgs }, "symbol".takeIf { srh.core.TextBank.picture(id) != "❓" })
     fun forgetPhoto(id: String) = synchronized(cache) { cache.remove(id) }
 
     /** Save a picked photo scaled to ~1024 px with the camera rotation applied. */
