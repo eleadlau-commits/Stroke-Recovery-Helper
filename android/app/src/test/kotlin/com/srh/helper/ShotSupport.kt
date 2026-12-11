@@ -23,6 +23,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -111,11 +112,15 @@ abstract class ShotTest(val v: V, private val carerArea: Boolean) {
         rule.waitForIdle()
     }
 
-    /** Saves the screen as <name>__<variant>.png and checks its layout. [screen]: capture every window (dialogs). */
+    /**
+     * Saves the screen as <name>__<variant>.png and checks its layout. [screen]: capture every window (a dialog over its screen).
+     * [dialog]: capture only the dialog window (for dialogs with a text field, which never let Espresso's idle check pass under Robolectric).
+     */
     @OptIn(ExperimentalRoborazziApi::class)
-    fun shot(name: String, screen: Boolean = false) {
+    fun shot(name: String, screen: Boolean = false, dialog: Boolean = false) {
         val file = "$SHOT_DIR/${name}__${v.tag}.png"
-        if (screen) captureScreenRoboImage(file) else rule.onRoot().captureRoboImage(file)
+        if (dialog) rule.onAllNodes(isDialog())[0].captureRoboImage(file)
+        else if (screen) captureScreenRoboImage(file) else rule.onRoot().captureRoboImage(file)
         Layout.check(rule, "${name}__${v.tag}", patient = !carerArea, keys = keyLabels())
     }
 
@@ -242,7 +247,8 @@ object Layout {
         }
         if (!inScroll && outside) out += "OFF SCREEN\t\"$name\" ${dp(full)} window ${(root.width / dens).toInt()}x${(root.height / dens).toInt()} dp"
         else if (!inScroll && hidden && vis.width > 0f) out += "CLIPPED\t\"$name\" ${dp(full)} visible ${dp(vis)}"
-        if (name in keys && (hidden || outside)) out += "KEY BUTTON\t\"$name\" not fully visible ${dp(full)}" + if (inScroll) " (scroll needed)" else ""
+        val inClickable = generateSequence(n.parent) { it.parent }.any { SemanticsActions.OnClick in it.config }
+        if (name in keys && (clickable || !inClickable) && (hidden || outside)) out += "KEY BUTTON\t\"$name\" not fully visible ${dp(full)}" + if (inScroll) " (scroll needed)" else ""
         if (patient && clickable && inScroll && full.bottom > root.height + slack && name !in keys) out += "NEEDS SCROLL\t\"$name\" ${dp(full)}"
     }
 }

@@ -51,6 +51,9 @@ class CarerShots(v: V) : ShotTest(v, carerArea = true) {
     private fun progress(sub: String?, name: String) {
         area(); tab("Progress")
         if (sub != null && !click(tr(sub))) { missing(name, "tab $sub not found"); return }
+        // The analytics are computed off the main thread: wait until "Reading the practice log…" has gone.
+        runCatching { rule.waitUntil(20_000) { !has(tr("Reading the practice log…")) } }
+        settle()
         shot(name); scrollPage(); shot("$name-2")
     }
     @Test fun progressOverview() = progress(null, "c06-progress-overview")
@@ -93,7 +96,7 @@ class CarerShots(v: V) : ShotTest(v, carerArea = true) {
                 confirmButton = { androidx.compose.material3.TextButton(onClick = {}) { Text("Open") } },
                 dismissButton = { androidx.compose.material3.TextButton(onClick = {}) { Text("Cancel") } })
         }
-        shot("c00-pin-dialog", screen = true)
+        shot("c00-pin-dialog", dialog = true)
     }
 
     @Test fun placement() {

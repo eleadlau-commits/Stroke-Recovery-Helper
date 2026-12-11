@@ -3,11 +3,13 @@ package com.srh.helper
 import android.app.Application
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import org.junit.Rule
 import org.junit.Test
@@ -40,11 +42,11 @@ class AppShots(private val v: V) {
             Layout.check(rule, "p00-app-start__${v.tag}", patient = true, keys = emptySet())
             val carer = srh.core.TextBank.ui("who.carer", Lang.YUE).let { if (srh.core.Written.style == srh.core.WrittenStyle.CANTONESE) it else srh.core.Written.show(it) }
             rule.onAllNodes(hasText(carer) and hasClickAction())[0].performClick()
-            // The real PIN dialog never lets Compose go idle under the test (see CarerShots.pinDialog for the same dialog on its own).
+            // A dialog with a text field never lets Espresso's idle check pass under Robolectric, so only the dialog window is captured.
             // Recorded in the layout report instead of failing the run.
             runCatching {
                 rule.mainClock.advanceTimeBy(1000); rule.waitForIdle()
-                captureScreenRoboImage("$SHOT_DIR/c00-pin-dialog-app__${v.tag}.png")
+                rule.onAllNodes(isDialog())[0].captureRoboImage("$SHOT_DIR/c00-pin-dialog-app__${v.tag}.png")
                 Layout.check(rule, "c00-pin-dialog-app__${v.tag}", patient = false, keys = emptySet())
             }.onFailure { Layout.note("c00-pin-dialog-app__${v.tag}\tNOT RENDERED\t${it.javaClass.simpleName}: ${it.message?.lineSequence()?.firstOrNull()?.take(160)}") }
         }
