@@ -715,10 +715,10 @@ private fun fb(key: String, lang: Lang) = TextBank.ui(key, lang).let { if (lang 
         // Pages hold as many cards as fit: 2 on a short screen (or large text), so the grid and its Back/Next never clip.
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             // One card per row, full width, so a phrase reads in one or two lines (two narrow columns broke "I would like something" into slivers).
-            // As many rows as fit at 80 dp or more; Back and Next (80 dp) only when there is more than one page.
+            // As many rows as fit at 72 dp or more; Back and Next (80 dp) only when there is more than one page.
             val cols = 1
-            var rows = ((maxHeight + 12.dp) / 92.dp).toInt().coerceIn(1, 4)
-            if (entries.size > rows) rows = ((maxHeight - 80.dp + 12.dp) / 92.dp).toInt().coerceIn(1, 4)
+            var rows = ((maxHeight + 12.dp) / 84.dp).toInt().coerceIn(1, 4)
+            if (entries.size > rows) rows = ((maxHeight - 80.dp + 12.dp) / 84.dp).toInt().coerceIn(1, 4)
             val per = rows * cols
             val nav = if (entries.size > per) 80.dp else 0.dp
             val cardH = ((maxHeight - nav - 12.dp * (rows - 1)) / rows).coerceIn(72.dp, 120.dp)
