@@ -2,6 +2,7 @@ plugins {
     id("com.android.application")
     kotlin("android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("io.github.takahirom.roborazzi")
 }
 // sherpa-onnx is a native library that is not on Maven Central. Drop its AAR in android/app/libs (docs/speech.md) and it is picked up here;
 // without it the app still builds and Speech check says what is missing.
@@ -23,9 +24,22 @@ val copyPack = tasks.register<Copy>("copyPack") {
 android {
     namespace = "com.srh.helper"
     compileSdk = 35
-    defaultConfig { applicationId = "com.srh.helper"; minSdk = 26; targetSdk = 35; versionCode = 1; versionName = "0.1.0"
-        // Which commit this APK was built from (set by the GitHub Actions build; "local" in Android Studio), shown in carer Settings.
-        buildConfigField("String", "BUILD_ID", "\"" + (System.getenv("GITHUB_SHA")?.take(7) ?: "local") + "\"") }
+    // Build identity, so the owner can tell which build is on the phone (shown in carer Settings and Credits).
+    // CI: versionCode = run number, versionName 0.1.<run>, BUILD_ID = short sha of the PR head (or the pushed commit) + UTC build date.
+    // Android Studio: versionName 0.1.0-local, BUILD_ID "local <date>".
+    val runNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
+    val buildSha = (System.getenv("BUILD_SHA")?.takeIf { it.isNotBlank() } ?: System.getenv("GITHUB_SHA"))?.take(7)
+    val buildDate = java.time.ZonedDateTime.now(java.time.ZoneOffset.UTC).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm 'UTC'"))
+    val buildId = if (buildSha != null) "$buildSha $buildDate" else "local ${buildDate.substring(0, 10)}"
+    defaultConfig { applicationId = "com.srh.helper"; minSdk = 26; targetSdk = 35
+        versionCode = runNumber ?: 1
+        versionName = if (runNumber != null) "0.1.$runNumber" else "0.1.0-local"
+        buildConfigField("String", "BUILD_ID", "\"" + buildId + "\"") }
+    // One fixed debug key (committed; it is a debug key, not a secret), so each new test APK installs over the old one and keeps the data.
+    signingConfigs { getByName("debug") { storeFile = file("debug.keystore"); storePassword = "android"; keyAlias = "androiddebugkey"; keyPassword = "android" } }
+    // Screenshot tests (Roborazzi + Robolectric, src/test): they read the merged assets, so the content pack is on the test asset path.
+    testOptions { unitTests { isIncludeAndroidResources = true
+        all { it.maxHeapSize = "3g"; it.systemProperty("robolectric.pixelCopyRenderMode", "hardware") } } }
     buildFeatures { compose = true; buildConfig = true }
     // Share the engine source with the KMP core module until the core is consumed as a library.
     sourceSets["main"].java.srcDir("../../core/src/commonMain/kotlin")
@@ -48,6 +62,18 @@ dependencies {
     implementation("androidx.documentfile:documentfile:1.0.1")
     implementation("org.apache.commons:commons-compress:1.27.1")   // unpacks the speech model archive on the phone
     if (sherpaAar != null) implementation(files(sherpaAar))
+
+    // Screenshot tests on the JVM: ./gradlew :app:recordRoborazziDebug (docs/screenshots.md)
+    testImplementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("androidx.test:core:1.6.1")
+    testImplementation("androidx.test.ext:junit:1.2.1")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.40.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.40.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-junit-rule:1.40.1")
 }
 
 tasks.configureEach { if (name.startsWith("merge") && name.endsWith("Assets")) dependsOn(copySpeechAssets, copyPack) }

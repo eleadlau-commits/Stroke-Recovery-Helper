@@ -1,0 +1,145 @@
+package com.srh.helper
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.unit.dp
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.ParameterizedRobolectricTestRunner
+import srh.games.Game
+
+/** Every patient screen, in Cantonese and English, at font scale 1.0 and 1.3. */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+class PatientShots(v: V) : ShotTest(v, carerArea = false) {
+    companion object {
+        @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+        fun params(): List<Array<Any>> = patientVariants.map { arrayOf<Any>(it) }
+    }
+
+    private fun module(id: String) = show { Modules.byId(id).Run(Env(c, mic), lang) {} }
+
+    @Test fun who() { show { WhoScreen(c, {}, {}, {}) }; shot("p01-who") }
+
+    @Test fun home() {
+        c.store.hintSeen = false
+        show { PatientHome(c, { _, _ -> }, { _, _ -> }, {}, {}) }
+        shot("p02-home-first-run")
+        click("OK")   // dismiss the carer hint
+        shot("p02-home")
+    }
+
+    @Test fun groups() {
+        // Separate compositions: setContent can only be called once per test, so the other groups have their own tests.
+        show { GroupScreen(c, "words", lang, { _, _ -> }, {}) }; shot("p03-group-words")
+    }
+    @Test fun groupPeople() { show { GroupScreen(c, "people", lang, { _, _ -> }, {}) }; shot("p03-group-people") }
+    @Test fun groupTogether() { show { GroupScreen(c, "together", lang, { _, _ -> }, {}) }; shot("p03-group-together") }
+    @Test fun between() { show { BetweenScreen(c, lang, true, {}, {}) }; shot("p04-between-today") }
+    @Test fun done() { show { DoneScreen(c, lang) {} }; shot("p05-done") }
+
+    @Test fun match() {
+        module("match"); shot("p10-match-1")
+        // tap the first picture choice (any clickable that is not Stop/Back)
+        val stop = setOf(ui("stop"), ui("back"), ui("tired"))
+        val nodes = rule.onAllNodes(androidx.compose.ui.test.hasClickAction())
+        val n = nodes.fetchSemanticsNodes().size
+        for (i in 0 until n) {
+            val sn = nodes[i].fetchSemanticsNode()
+            val t = sn.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString("") ?: ""
+            if (t in stop) continue
+            nodes[i].performClickSafe(); settle(300); shot("p10-match-2-after-tap"); break
+        }
+    }
+
+    @Test fun say() {
+        module("say"); shot("p11-say-1")
+        // Walk the session: errorless "say it with me" items first, then naming with hints. Capture praise and each new state once.
+        val seen = HashSet<String>()
+        var step = 0
+        while (step < 12) {
+            step++
+            when {
+                has(ui("hint")) && "hint" !in seen -> { seen += "hint"; shot("p11-say-naming"); click(ui("hint")); shot("p11-say-hint-1"); click(ui("hint")); shot("p11-say-hint-2"); click(ui("showme")); shot("p11-say-showme") }
+                has(ui("self.said")) -> { rule.onAllNodesWithTextFirst(ui("self.said")); settle(150); if ("praise" !in seen) { seen += "praise"; shot("p11-say-praise") }; settle(1500); if ("errorless2" !in seen) { seen += "errorless2"; shot("p11-say-2") } }
+                has(ui("self.got")) -> { click(ui("self.got")); settle(150) }
+                has(ui("next")) -> click(ui("next"))
+                else -> break
+            }
+            if ("hint" in seen && "showme-done" !in seen) { seen += "showme-done"; break }
+        }
+    }
+
+    @Test fun sayTogether() { module("together"); shot("p12-together-say") }
+    @Test fun yesNo() { c.store.noSpeech = true; module("say"); shot("p13-yesno") }
+    @Test fun sayCarerPresent() { c.store.carerPresent = true; module("say"); shot("p14-say-carer-present") }
+
+    @Test fun repeat() { module("repeat"); shot("p15-repeat"); if (click(ui("self.got"))) { settle(150); shot("p15-repeat-praise") } }
+    @Test fun phrases() { module("phrases"); shot("p16-phrases") }
+    @Test fun read() { module("read"); shot("p17-read-aloud") }
+    @Test fun readTogether() { module("readtogether"); shot("p17-read-together") }
+    @Test fun build() { module("build"); shot("p18-build-word") }
+    @Test fun board() { module("board"); shot("p19-talk-board") }
+    @Test fun chat() { module("chat"); shot("p20-photo-chat") }
+    @Test fun talk() { module("talk"); shot("p21-talk-online") }
+    @Test fun describe() { module("describe"); shot("p22-describe-online") }
+    @Test fun pace() { module("pace"); shot("p23-pace") }
+    @Test fun gamesToday() { module("gamestoday"); shot("p24-games-today") }
+    @Test fun gamesHub() { module("games"); shot("p25-games-hub") }
+
+    @Test fun selfCue() {
+        show { Column(Modifier.fillMaxSize().padding(16.dp)) { SelfCueCard(c, lang, 0) {}; SelfCueCard(c, lang, 1) {}; SelfCueCard(c, lang, 2) {} } }
+        shot("p26-self-cue-card-stages-0-1-2")
+    }
+
+    /** One test per game: only that game is switched on, so the hub shows one tile; tap it and capture the first question. */
+    private fun game(g: Game) {
+        val gs = GameSettings(app)
+        gs.disabled = Game.values().toSet() - g
+        gs.allowUncheckedYue = true
+        module("games")
+        if (!click(shown(g.title.of(lang)))) { Layout.note("p30-game-${g.name.lowercase()}__${v.tag}\tNOT RENDERED\tgame tile not on the hub (not playable here)"); return }
+        settle(500)
+        shot("p30-game-${g.name.lowercase()}")
+    }
+    @Test fun gameScan() = game(Game.SCAN)
+    @Test fun gameShopping() = game(Game.SHOPPING)
+    @Test fun gameSequence() = game(Game.SEQUENCE)
+    @Test fun gamePairs() = game(Game.PAIRS)
+    @Test fun gamePattern() = game(Game.PATTERN)
+    @Test fun gameOdd() = game(Game.ODD)
+    @Test fun gameCategory() = game(Game.CATEGORY)
+    @Test fun gameAnswer() = game(Game.ANSWER)
+    @Test fun gameLink() = game(Game.LINK)
+    @Test fun gameWeb() = game(Game.WEB)
+    @Test fun gameAction() = game(Game.ACTION)
+    @Test fun gameYesNo() = game(Game.YESNO)
+    @Test fun gameFollow() = game(Game.FOLLOW)
+    @Test fun gameSentence() = game(Game.SENTENCE)
+    @Test fun gameScript() = game(Game.SCRIPT)
+    @Test fun gameSteps() = game(Game.STEPS)
+    @Test fun gameWrite() = game(Game.WRITE)
+    @Test fun gameCart() = game(Game.CART)
+    @Test fun gamePca() = game(Game.PCA)
+    @Test fun gameOrient() = game(Game.ORIENT)
+    @Test fun gameCalc() = game(Game.CALC)
+    @Test fun gameStory() = game(Game.STORY)
+    @Test fun gameDescribe() = game(Game.DESCRIBE)
+    @Test fun gameClock() = game(Game.CLOCK)
+    @Test fun gameMatchClock() = game(Game.MATCHCLOCK)
+    @Test fun gameMoney() = game(Game.MONEY)
+    @Test fun gameDescribeIt() = game(Game.DESCRIBE_IT)
+    @Test fun gameFeatures() = game(Game.FEATURES)
+    @Test fun gameWordMatch() = game(Game.WORDMATCH)
+    @Test fun gameGroup() = game(Game.GROUP)
+    @Test fun gameTogether() = game(Game.TOGETHER)
+    @Test fun gameVerbs() = game(Game.VERBS)
+    @Test fun gameMissing() = game(Game.MISSING)
+
+    private fun androidx.compose.ui.test.SemanticsNodeInteraction.performClickSafe() { runCatching { performClick() } }
+    private fun androidx.compose.ui.test.junit4.ComposeTestRule.onAllNodesWithTextFirst(t: String) {
+        runCatching { onAllNodes(androidx.compose.ui.test.hasText(t) and androidx.compose.ui.test.hasClickAction())[0].performClick() }
+    }
+}

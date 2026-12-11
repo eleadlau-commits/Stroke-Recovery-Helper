@@ -18,6 +18,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Build identity shown in the app (android/app/build.gradle.kts): the PR head commit for pull requests, else the pushed commit.
+      BUILD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -53,3 +56,68 @@ jobs:
           fi
           gh release create "$TAG" StrokeRecoveryHelper-debug.apk --prerelease --target "$GITHUB_SHA" \
             --title "Latest test build" --notes "$NOTES"
+
+      # ---- Screenshots (docs/screenshots.md). Run after the APK is published, so a screenshot problem never holds back a test build.
+      - name: Screenshot tests (Roborazzi, 360x640 dp, font 1.0 and 1.3)
+        id: shots
+        continue-on-error: true
+        working-directory: android
+        run: ./gradlew --no-daemon :app:recordRoborazziDebug
+      - name: Summarise screenshots
+        if: always()
+        run: |
+          DIR=android/app/build/outputs/roborazzi
+          mkdir -p "$DIR"
+          N=$(find "$DIR" -name '*.png' | wc -l)
+          # Test results: count tests, failures and errors from the JUnit XML.
+          R=android/app/build/test-results/testDebugUnitTest
+          T=0; F=0; E=0
+          if [ -d "$R" ]; then
+            T=$(cat "$R"/*.xml 2>/dev/null | grep -o '<testsuite [^>]*' | grep -o ' tests="[0-9]*"' | grep -o '[0-9]*' | awk '{s+=$1} END {print s+0}')
+            F=$(cat "$R"/*.xml 2>/dev/null | grep -o '<testsuite [^>]*' | grep -o ' failures="[0-9]*"' | grep -o '[0-9]*' | awk '{s+=$1} END {print s+0}')
+            E=$(cat "$R"/*.xml 2>/dev/null | grep -o '<testsuite [^>]*' | grep -o ' errors="[0-9]*"' | grep -o '[0-9]*' | awk '{s+=$1} END {print s+0}')
+            # A short list of failing tests with the first line of each failure, for the summary and the zip.
+            python3 - "$R" > "$DIR/test-failures.txt" <<'PY'
+          import sys, glob, xml.etree.ElementTree as ET
+          for f in sorted(glob.glob(sys.argv[1] + "/*.xml")):
+              for tc in ET.parse(f).getroot().iter("testcase"):
+                  for k in ("failure", "error"):
+                      x = tc.find(k)
+                      if x is not None:
+                          msg = (x.get("message") or x.text or "").strip().splitlines()
+                          print(f"{tc.get('classname')}.{tc.get('name')}: {msg[0][:300] if msg else k}")
+          PY
+          fi
+          {
+            echo "## Screenshots"
+            echo ""
+            echo "Test step: **${{ steps.shots.outcome }}**. Tests: ${T:-0}, failed: ${F:-0}, errors: ${E:-0}. Images: **$N**."
+            if [ "${{ steps.shots.outcome }}" != "success" ]; then echo ""; echo "> :warning: Screenshot tests did not all pass (the APK above is not affected)."; fi
+            if [ -s "$DIR/test-failures.txt" ]; then echo ""; echo '```'; head -40 "$DIR/test-failures.txt"; echo '```'; fi
+            if [ -s "$DIR/layout-report.txt" ]; then
+              echo ""; echo "### Layout check (not blocking)"; echo ""
+              cut -f2 "$DIR/layout-report.txt" | sort | uniq -c | sort -rn
+              echo ""; echo '```'; head -60 "$DIR/layout-report.txt"; echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ steps.shots.outcome }}" != "success" ]; then echo "::warning title=Screenshot tests::Screenshot tests failed or crashed: ${F:-0} failures, ${E:-0} errors, $N images. See the run summary."; fi
+          (cd "$DIR" && zip -qr "$GITHUB_WORKSPACE/screens.zip" .)
+          ls -la screens.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: android/app/build/outputs/roborazzi
+      # Release assets can be downloaded without signing in to Actions: screens-latest for the main branch, screens-pr-<n> for each pull request.
+      - name: Publish screenshots as a release asset
+        if: always() && (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/claude/bilingual-classifier'))
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -n "$PR" ]; then TAG="screens-pr-$PR"; TITLE="Screenshots for PR #$PR"; else TAG=screens-latest; TITLE="Screenshots of the latest build"; fi
+          NOTES="Screenshots of every screen at 360x640 dp (font 1.0 and 1.3, Cantonese/English, carer English/Chinese) from commit ${BUILD_SHA::7}, $(date -u +'%Y-%m-%d %H:%M UTC'). layout-report.txt lists text that does not fit and buttons off screen. docs/screenshots.md"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release delete "$TAG" --cleanup-tag --yes
+          fi
+          gh release create "$TAG" screens.zip --prerelease --target "$BUILD_SHA" --title "$TITLE" --notes "$NOTES"
