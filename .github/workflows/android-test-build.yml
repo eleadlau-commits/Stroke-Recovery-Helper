@@ -101,8 +101,7 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "${{ steps.shots.outcome }}" != "success" ]; then echo "::warning title=Screenshot tests::Screenshot tests failed or crashed: ${F:-0} failures, ${E:-0} errors, $N images. See the run summary."; fi
-          (cd "$DIR" && zip -qr "$GITHUB_WORKSPACE/screens.zip" .)
-          ls -la screens.zip
+          (cd "$DIR" && zip -qr "$GITHUB_WORKSPACE/screens.zip" .) || echo "Nothing to zip"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -115,6 +114,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
         run: |
+          if [ ! -f screens.zip ]; then echo "No screens.zip (the screenshot step made nothing)"; exit 0; fi
           if [ -n "$PR" ]; then TAG="screens-pr-$PR"; TITLE="Screenshots for PR #$PR"; else TAG=screens-latest; TITLE="Screenshots of the latest build"; fi
           NOTES="Screenshots of every screen at 360x640 dp (font 1.0 and 1.3, Cantonese/English, carer English/Chinese) from commit ${BUILD_SHA::7}, $(date -u +'%Y-%m-%d %H:%M UTC'). layout-report.txt lists text that does not fit and buttons off screen. docs/screenshots.md"
           if gh release view "$TAG" >/dev/null 2>&1; then

@@ -1,3 +1,7 @@
+import java.time.ZoneOffset
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+
 plugins {
     id("com.android.application")
     kotlin("android")
@@ -21,16 +25,16 @@ val copyPack = tasks.register<Copy>("copyPack") {
     from("../../content/audio") { into("audio") }
     into(layout.buildDirectory.dir("generated/packAssets"))
 }
+// Build identity, so the owner can tell which build is on the phone (shown in carer Settings and Credits).
+// CI: versionCode = run number, versionName 0.1.<run>, BUILD_ID = short sha of the PR head (or the pushed commit) + UTC build date.
+// Android Studio: versionName 0.1.0-local, BUILD_ID "local <date>". (java.time is imported at the top: in this script `java` means the java extension.)
+val runNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
+val buildSha = (System.getenv("BUILD_SHA")?.takeIf { it.isNotBlank() } ?: System.getenv("GITHUB_SHA"))?.take(7)
+val buildDate = ZonedDateTime.now(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm 'UTC'"))
+val buildId = if (buildSha != null) "$buildSha $buildDate" else "local ${buildDate.substring(0, 10)}"
 android {
     namespace = "com.srh.helper"
     compileSdk = 35
-    // Build identity, so the owner can tell which build is on the phone (shown in carer Settings and Credits).
-    // CI: versionCode = run number, versionName 0.1.<run>, BUILD_ID = short sha of the PR head (or the pushed commit) + UTC build date.
-    // Android Studio: versionName 0.1.0-local, BUILD_ID "local <date>".
-    val runNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
-    val buildSha = (System.getenv("BUILD_SHA")?.takeIf { it.isNotBlank() } ?: System.getenv("GITHUB_SHA"))?.take(7)
-    val buildDate = java.time.ZonedDateTime.now(java.time.ZoneOffset.UTC).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm 'UTC'"))
-    val buildId = if (buildSha != null) "$buildSha $buildDate" else "local ${buildDate.substring(0, 10)}"
     defaultConfig { applicationId = "com.srh.helper"; minSdk = 26; targetSdk = 35
         versionCode = runNumber ?: 1
         versionName = if (runNumber != null) "0.1.$runNumber" else "0.1.0-local"
