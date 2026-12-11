@@ -62,23 +62,23 @@ private enum class Range(val label: String, val weeks: Int?) { W4("4 weeks", 4),
     Column(Modifier.fillMaxSize()) {
         FadeRow {
           Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Range.values().forEach { FilterChip(selected = range == it, onClick = { range = it }, label = { Text(it.label, fontSize = 13.sp) }) }
+            Range.values().forEach { FilterChip(selected = range == it, onClick = { range = it }, label = { Text(it.label, fontSize = 16.sp) }) }
             Text("│", color = muted)
-            FilterChip(selected = langSel == null, onClick = { langSel = null }, label = { Text("Both languages", fontSize = 13.sp) })
-            FilterChip(selected = langSel == Lang.YUE, onClick = { langSel = Lang.YUE }, label = { Text("廣東話", fontSize = 13.sp) })
-            FilterChip(selected = langSel == Lang.EN, onClick = { langSel = Lang.EN }, label = { Text("English", fontSize = 13.sp) })
+            FilterChip(selected = langSel == null, onClick = { langSel = null }, label = { Text("Both languages", fontSize = 16.sp) })
+            FilterChip(selected = langSel == Lang.YUE, onClick = { langSel = Lang.YUE }, label = { Text("廣東話", fontSize = 16.sp) })
+            FilterChip(selected = langSel == Lang.EN, onClick = { langSel = Lang.EN }, label = { Text("English", fontSize = 16.sp) })
           }
         }
         FadeRow {
           Row(Modifier.horizontalScroll(rememberScrollState())) {
-            ATab.values().forEach { t -> TextButton(onClick = { tab = t }) { Text(t.label, fontSize = 14.sp, fontWeight = if (tab == t) FontWeight.Bold else FontWeight.Normal, color = if (tab == t) MaterialTheme.colorScheme.primary else muted) } }
+            ATab.values().forEach { t -> TextButton(onClick = { tab = t }) { Text(t.label, fontSize = 16.sp, fontWeight = if (tab == t) FontWeight.Bold else FontWeight.Normal, color = if (tab == t) MaterialTheme.colorScheme.primary else muted) } }
           }
         }
         HorizontalDivider()
         Spacer(Modifier.height(6.dp))
         val r = report
-        if (r == null) { Text("Reading the practice log…", fontSize = 14.sp); return@Column }
-        if (r.attempts.isEmpty() && r.volume.activeDays == 0) { Text("Nothing in this range yet. Analytics fills in as the patient practises and as check-ins are done.", fontSize = 15.sp); return@Column }
+        if (r == null) { Text("Reading the practice log…", fontSize = 16.sp); return@Column }
+        if (r.attempts.isEmpty() && r.volume.activeDays == 0) { Text("Nothing in this range yet. Analytics fills in as the patient practises and as check-ins are done.", fontSize = 16.sp); return@Column }
         val langs = if (langSel == null) Lang.values().toList() else listOf(langSel!!)
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
             item {
@@ -112,26 +112,26 @@ private fun Report.copyLangs(l: List<Lang>) = Shown(generalisation.filter { it.l
 
 @Composable private fun Section(t: String, sub: String? = null) = Column(Modifier.padding(top = 8.dp)) {
     Text(t, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-    if (sub != null) Text(sub, fontSize = 12.sp, color = muted)
+    if (sub != null) Text(sub, fontSize = 16.sp, color = muted)
     HorizontalDivider(Modifier.padding(top = 4.dp), color = muted.copy(alpha = 0.3f))
 }
-@Composable private fun H(t: String) = Text(t.uppercase(), fontSize = 12.sp, color = muted, modifier = Modifier.padding(top = 6.dp))
-@Composable private fun Note(t: String) = Text(t, fontSize = 12.sp, color = muted)
+@Composable private fun H(t: String) = Text(t.uppercase(), fontSize = 16.sp, color = muted, modifier = Modifier.padding(top = 6.dp))
+@Composable private fun Note(t: String) = Text(t, fontSize = 16.sp, color = muted)
 @Composable private fun Card(content: @Composable ColumnScope.() -> Unit) = Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(8.dp), tonalElevation = 2.dp, modifier = Modifier.fillMaxWidth()) {
     Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
 }
 @Composable private fun Tile(label: String, value: String, sub: String? = null, color: Color? = null, modifier: Modifier = Modifier) = Surface(
     color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(8.dp), modifier = modifier) {
     Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
-        Text(label, fontSize = 11.sp, color = muted)
+        Text(label, fontSize = 16.sp, color = muted)
         Text(value, fontSize = 20.sp, color = color ?: MaterialTheme.colorScheme.onBackground)
-        if (sub != null) Text(sub, fontSize = 11.sp, color = muted)
+        if (sub != null) Text(sub, fontSize = 16.sp, color = muted)
     }
 }
 /** Table row: first column left, the rest right-aligned so numbers line up. Odd rows are shaded. */
 @Composable private fun TRow(vararg cells: String, bold: Boolean = false, weights: List<Float> = cells.map { 1f }, shade: Boolean = false) = Row(
     Modifier.fillMaxWidth().then(if (shade) Modifier.background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f)) else Modifier).padding(vertical = 3.dp, horizontal = 2.dp)) {
-    cells.forEachIndexed { i, s -> Text(s, fontSize = 13.sp, fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal, color = if (bold) muted else MaterialTheme.colorScheme.onBackground, textAlign = if (i == 0) TextAlign.Start else TextAlign.End, modifier = Modifier.weight(weights[i])) }
+    cells.forEachIndexed { i, s -> Text(s, fontSize = 16.sp, fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal, color = if (bold) muted else MaterialTheme.colorScheme.onBackground, textAlign = if (i == 0) TextAlign.Start else TextAlign.End, modifier = Modifier.weight(weights[i])) }
 }
 
 /** A rate as a bar with its 95% interval as a whisker. The count is always printed beside it. */
@@ -192,17 +192,17 @@ private class Ser(val name: String, val color: Color, val pts: List<Pt>)
         }
         // y-axis labels sit inside the plot, just above their gridline, so nothing is clipped at the edge
         val padDp = 10.dp; val phDp = height - padDp * 2
-        for (i in 0..4) Text(fmt(yMin + (yMax - yMin) * (4 - i) / 4.0), fontSize = 10.sp, color = muted, modifier = Modifier.align(Alignment.TopStart).offset(x = 2.dp, y = padDp + phDp * i / 4 + (if (i == 0) 1.dp else (-13).dp)))
+        for (i in 0..4) Text(fmt(yMin + (yMax - yMin) * (4 - i) / 4.0), fontSize = 16.sp, color = muted, modifier = Modifier.align(Alignment.TopStart).offset(x = 2.dp, y = padDp + phDp * i / 4 + (if (i == 0) 1.dp else (-13).dp)))
     }
     // x axis: about five dated ticks
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        if (n > 0) { val step = maxOf(1, (n - 1) / 4); (0 until n step step).forEach { Text(Dates.short(Stats.weekStartDay(weeks[it])), fontSize = 10.sp, color = muted) } }
+        if (n > 0) { val step = maxOf(1, (n - 1) / 4); (0 until n step step).forEach { Text(Dates.short(Stats.weekStartDay(weeks[it])), fontSize = 16.sp, color = muted) } }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 2.dp)) {
-        series.forEach { Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(9.dp).background(it.color, CircleShape)); Text(" " + it.name, fontSize = 11.sp, color = muted) } }
-        Text("○ few attempts", fontSize = 11.sp, color = muted)
+        series.forEach { Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(9.dp).background(it.color, CircleShape)); Text(" " + it.name, fontSize = 16.sp, color = muted) } }
+        Text("○ few attempts", fontSize = 16.sp, color = muted)
     }
-    Text(sel?.let { detail(it) } ?: "Tap a week for its numbers.", fontSize = 12.sp, color = if (sel == null) muted else MaterialTheme.colorScheme.onBackground)
+    Text(sel?.let { detail(it) } ?: "Tap a week for its numbers.", fontSize = 16.sp, color = if (sel == null) muted else MaterialTheme.colorScheme.onBackground)
 }
 
 @Composable private fun Spark(values: List<Double?>, color: Color, modifier: Modifier = Modifier) {
@@ -218,19 +218,19 @@ private class Ser(val name: String, val color: Color, val pts: List<Pt>)
 
 @Composable private fun KpiCard(k: Kpi, modifier: Modifier) = Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp, shape = RoundedCornerShape(8.dp), modifier = modifier) {
     Column(Modifier.padding(10.dp)) {
-        Text(k.label, fontSize = 13.sp, color = muted, maxLines = 2)
-        Row(verticalAlignment = Alignment.Bottom) { Text(k.value, fontSize = 26.sp, fontWeight = FontWeight.SemiBold); if (k.unit.isNotEmpty()) Text(" " + k.unit, fontSize = 13.sp, color = muted, modifier = Modifier.padding(bottom = 4.dp)) }
+        Text(k.label, fontSize = 16.sp, color = muted, maxLines = 2)
+        Row(verticalAlignment = Alignment.Bottom) { Text(k.value, fontSize = 26.sp, fontWeight = FontWeight.SemiBold); if (k.unit.isNotEmpty()) Text(" " + k.unit, fontSize = 16.sp, color = muted, modifier = Modifier.padding(bottom = 4.dp)) }
         Spark(k.spark, k.lang?.let { langColor(it) } ?: MaterialTheme.colorScheme.onBackground)
-        Text(k.sub, fontSize = 13.sp, color = muted)
+        Text(k.sub, fontSize = 16.sp, color = muted)
     }
 }
 
 @Composable private fun FindingRow(f: Finding) = Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-    Text(if (f.tone == Tone.WATCH) "◆" else "•", color = if (f.tone == Tone.WATCH) Amber else muted, fontSize = 14.sp, modifier = Modifier.width(14.dp))
+    Text(if (f.tone == Tone.WATCH) "◆" else "•", color = if (f.tone == Tone.WATCH) Amber else muted, fontSize = 16.sp, modifier = Modifier.width(14.dp))
     Column {
-        if (f.tone == Tone.WATCH) Text("WORTH A LOOK", fontSize = 12.sp, color = Amber, fontWeight = FontWeight.Bold)
+        if (f.tone == Tone.WATCH) Text("WORTH A LOOK", fontSize = 16.sp, color = Amber, fontWeight = FontWeight.Bold)
         Text(f.head, fontSize = 16.sp, fontWeight = FontWeight.Medium)
-        if (f.body.isNotBlank()) Text(f.body, fontSize = 14.sp, color = muted)
+        if (f.body.isNotBlank()) Text(f.body, fontSize = 16.sp, color = muted)
     }
 }
 
@@ -246,8 +246,8 @@ private class Ser(val name: String, val color: Color, val pts: List<Pt>)
     Card { Insights.findings(r).forEach { FindingRow(it) } }
     var open by remember { mutableStateOf(false) }
     Section("Weekly narrative")
-    TextButton(onClick = { open = !open }) { Text(if (open) "Hide" else "Show the full written summary", fontSize = 13.sp) }
-    if (open) Card { r.summary.forEach { Text(it, fontSize = 13.sp) } }
+    TextButton(onClick = { open = !open }) { Text(if (open) "Hide" else "Show the full written summary", fontSize = 16.sp) }
+    if (open) Card { r.summary.forEach { Text(it, fontSize = 16.sp) } }
     Note("Practice accuracy is a guide, not progress: the same words come round and the app favours weak ones. Check-ins on repeated word lists are the real measure.")
 }
 
@@ -259,7 +259,7 @@ private fun pct(p: Double) = "${(p * 100).toInt()}%"
     Section("Naming accuracy", "Share of attempts named in full, per week. Shaded band: 95% interval. Bars: attempts that week. Same 0–100% scale in each panel.")
     langs.forEach { l ->
         Card {
-            Text(l.display(), fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            Text(l.display(), fontSize = 16.sp, fontWeight = FontWeight.Medium)
             Chart(weeks, listOf(Ser(l.display(), langColor(l), weeks.map { w -> pt(l, w)?.let { p -> Pt(p.rate.p, p.rate.lo, p.rate.hi, p.n < Stats.MIN_N, p.n.toDouble()) } ?: Pt(null) })), 0.0, 1.0, ::pct) { i ->
                 val p = pt(l, weeks[i]); if (p == null) "Week of ${Dates.short(Stats.weekStartDay(weeks[i]))}: no practice" else "Week of ${Dates.short(p.startDay)}: ${p.full} of ${p.n} = ${p.rate.pct}% (95% ${pct(p.rate.lo)}–${pct(p.rate.hi)})" + (if (p.n < Stats.MIN_N) " · few attempts" else "")
             }
@@ -289,7 +289,7 @@ private fun pct(p: Double) = "${(p * 100).toInt()}%"
     val v = r.volume; val end = Stats.week(r.env.nowMs, r.env.tzOffsetMs)
     Card {
         val ink = MaterialTheme.colorScheme.onBackground
-        Row { Column { listOf("M", "T", "W", "T", "F", "S", "S").forEach { Text(it, fontSize = 9.sp, color = muted, modifier = Modifier.height(16.dp)) } }
+        Row { Column { listOf("M", "T", "W", "T", "F", "S", "S").forEach { Text(it, fontSize = 16.sp, color = muted, modifier = Modifier.height(16.dp)) } }
             Spacer(Modifier.width(4.dp))
             Canvas(Modifier.weight(1f).height(16.dp * 7)) {
                 val cell = size.width / 12; val sq = minOf(cell, 16.dp.toPx())
@@ -324,13 +324,13 @@ private fun pct(p: Double) = "${(p * 100).toInt()}%"
             y.all.clearlyAbove(e.all) -> "Practice accuracy is higher in Cantonese than English so far (the word mix differs)."
             e.all.clearlyAbove(y.all) -> "Practice accuracy is higher in English than Cantonese so far (the word mix differs)."
             else -> "No clear difference between the languages."
-        }, fontSize = 14.sp)
+        }, fontSize = 16.sp)
         Note("Different word sets and amounts of practice can create a gap on their own; check-ins on matched lists are the fair comparison.")
     }
     Section("Who rated the answers")
     Card {
         val s = r.sources
-        listOf("Carer" to s.carer, "Patient (self-rated)" to s.self, "Speech check" to s.auto, "Other" to s.other).filter { it.second > 0 }.forEach { (n, k) -> Row(verticalAlignment = Alignment.CenterVertically) { Text(n, fontSize = 13.sp, modifier = Modifier.weight(1.2f)); RateBar(Rate(k, s.total), MaterialTheme.colorScheme.primary, Modifier.weight(1f)); Text("  $k", fontSize = 13.sp, modifier = Modifier.width(48.dp)) } }
+        listOf("Carer" to s.carer, "Patient (self-rated)" to s.self, "Speech check" to s.auto, "Other" to s.other).filter { it.second > 0 }.forEach { (n, k) -> Row(verticalAlignment = Alignment.CenterVertically) { Text(n, fontSize = 16.sp, modifier = Modifier.weight(1.2f)); RateBar(Rate(k, s.total), MaterialTheme.colorScheme.primary, Modifier.weight(1f)); Text("  $k", fontSize = 16.sp, modifier = Modifier.width(48.dp)) } }
         s.caveat?.let { Note("⚠ $it") }
     }
     Section("Time on task", "From activity start/end marks: each capped at 30 minutes, under 30 seconds ignored.")
@@ -357,14 +357,14 @@ private enum class WSort(val label: String) { WORST("Needs most work"), TRIES("M
         val st = w.struggling.filter { it.lang in langs }
         if (st.isEmpty()) Note("No struggling words flagged. A word needs at least 3 tries before it is judged.")
         st.take(12).forEach { x ->
-            Text("${r.env.word(x.concept, x.lang)} · ${x.lang.display()} · ${x.recentFull} of last ${x.recent} · ${x.attempts} tries", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            Text("${r.env.word(x.concept, x.lang)} · ${x.lang.display()} · ${x.recentFull} of last ${x.recent} · ${x.attempts} tries", fontSize = 16.sp, fontWeight = FontWeight.Medium)
             Note(listOfNotNull(x.topError?.label, x.suggestion).joinToString(" · "))
         }
     }
     val stale = w.secure.filter { it.stale && it.lang in langs }
-    if (stale.isNotEmpty()) { Section("Secure but unseen for 3+ weeks", "Worth a recheck."); Card { Text(stale.joinToString(", ") { r.env.word(it.concept, it.lang) }, fontSize = 13.sp) } }
+    if (stale.isNotEmpty()) { Section("Secure but unseen for 3+ weeks", "Worth a recheck."); Card { Text(stale.joinToString(", ") { r.env.word(it.concept, it.lang) }, fontSize = 16.sp) } }
     Section("All words")
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { WSort.values().forEach { FilterChip(selected = sort == it, onClick = { sort = it }, label = { Text(it.label, fontSize = 12.sp) }) } }
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { WSort.values().forEach { FilterChip(selected = sort == it, onClick = { sort = it }, label = { Text(it.label, fontSize = 16.sp) }) } }
     val rows = w.rows.filter { it.lang in langs }.let { l -> when (sort) {
         WSort.WORST -> l.sortedWith(compareBy({ it.status.ordinal.let { o -> 3 - o } }, { it.recentFull.toDouble() / it.recent }, { -it.attempts }))
         WSort.TRIES -> l.sortedByDescending { it.attempts }
@@ -386,12 +386,12 @@ private enum class WSort(val label: String) { WORST("Needs most work"), TRIES("M
     played.forEach { g ->
         Section("${g.game.emoji} ${g.game.title.en}", g.game.domain)
         Card {
-            Text("Level ${g.firstLevel ?: 1} → ${g.lastLevel ?: 1} (best ${g.maxLevel ?: 1})" + if (g.sessions > 0) " over ${g.sessions} session${if (g.sessions == 1) "" else "s"}" else "", fontSize = 13.sp)
+            Text("Level ${g.firstLevel ?: 1} → ${g.lastLevel ?: 1} (best ${g.maxLevel ?: 1})" + if (g.sessions > 0) " over ${g.sessions} session${if (g.sessions == 1) "" else "s"}" else "", fontSize = 16.sp)
             Chart(weeks, listOf(Ser("right answers", YueColor, weeks.map { w -> g.weeks.firstOrNull { it.week == w }?.let { Pt(it.rate.p, it.rate.lo, it.rate.hi, it.n < Stats.MIN_N, it.n.toDouble()) } ?: Pt(null) })), 0.0, 1.0, ::pct, 100.dp) { i ->
                 g.weeks.firstOrNull { it.week == weeks[i] }?.let { "Week of ${Dates.short(Stats.weekStartDay(it.week))}: ${it.correct} of ${it.n} right = ${it.rate.pct}%, mean level ${(kotlin.math.round(it.meanLevel * 10) / 10.0)}" } ?: "Week of ${Dates.short(Stats.weekStartDay(weeks[i]))}: not played"
             }
             Note(g.note)
-            g.sideGapNote?.let { Text(it, fontSize = 13.sp) }
+            g.sideGapNote?.let { Text(it, fontSize = 16.sp) }
             if (g.game == Game.SCAN) {
                 val sw = g.weeks.filter { it.leftMs != null && it.rightMs != null }.takeLast(6)
                 if (sw.isNotEmpty()) { TRow("Week", "Left", "Right", bold = true); sw.forEachIndexed { i, it -> TRow(Dates.short(Stats.weekStartDay(it.week)), "${it.leftMs!! / 1000.0}s", "${it.rightMs!! / 1000.0}s", shade = i % 2 == 1) }; Note("Median seconds to clear each side. A persistent one-sided gap is worth mentioning to the therapist; one slow round is not.") }
@@ -405,7 +405,7 @@ private enum class WSort(val label: String) { WORST("Needs most work"), TRIES("M
     r.generalisation.forEach { g ->
         Card {
             Text("● " + g.lang.display(), fontSize = 16.sp)
-            Text(g.verdict, fontSize = 14.sp)
+            Text(g.verdict, fontSize = 16.sp)
             for ((title, all) in listOf("Practised words" to g.practised, "Probe words (never practised)" to g.probe)) {
                 H(title)
                 if (all.isEmpty()) Note("none yet")
@@ -414,12 +414,12 @@ private enum class WSort(val label: String) { WORST("Needs most work"), TRIES("M
                     if (all.any { it.listNo != no }) Note("Word list $no (${list.first().n} words) · only check-ins on the same list are compared")
                     list.forEachIndexed { i, ci ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(Dates.short(Stats.day(ci.at, r.env.tzOffsetMs)), fontSize = 13.sp, modifier = Modifier.width(56.dp))
+                            Text(Dates.short(Stats.day(ci.at, r.env.tzOffsetMs)), fontSize = 16.sp, modifier = Modifier.width(56.dp))
                             RateBar(Rate(ci.full, ci.n), langColor(g.lang), Modifier.weight(1f))
-                            Text("  ${ci.full}/${ci.n}" + if (ci.near > 0) " +${ci.near}" else "", fontSize = 13.sp, maxLines = 1, softWrap = false, modifier = Modifier.width(84.dp))
+                            Text("  ${ci.full}/${ci.n}" + if (ci.near > 0) " +${ci.near}" else "", fontSize = 16.sp, maxLines = 1, softWrap = false, modifier = Modifier.width(84.dp))
                         }
                         if (i > 0) { val d = ci.full - list[i - 1].full; val need = Progress.changeNeeded(minOf(ci.n, list[i - 1].n))
-                            Text("      " + (if (d >= need) "More named than last time" else if (d <= -need) "Fewer named than last time (a bad day can do this)" else "About the same as last time"), fontSize = 12.sp, color = muted) }
+                            Text("      " + (if (d >= need) "More named than last time" else if (d <= -need) "Fewer named than last time (a bad day can do this)" else "About the same as last time"), fontSize = 16.sp, color = muted) }
                     }
                     if (list.size >= 2) Note("A change of ${Progress.changeNeeded(minOf(list.first().n, list.last().n))} or more words is needed before it counts as more than chance.")
                 }
@@ -431,13 +431,13 @@ private enum class WSort(val label: String) { WORST("Needs most work"), TRIES("M
 @Composable private fun ErrorsBlock(r: Report, langs: List<Lang>) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     r.errors.filter { it.lang in langs }.forEach { p ->
         Card {
-            Text("${p.lang.display()}: ${p.errors} of ${p.attempts} attempts were not fully correct", fontSize = 14.sp)
+            Text("${p.lang.display()}: ${p.errors} of ${p.attempts} attempts were not fully correct", fontSize = 16.sp)
             if (p.errors == 0) Note("None yet.")
             p.rows.forEach { row ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(row.bucket.label, fontSize = 13.sp, modifier = Modifier.weight(1.3f))
+                    Text(row.bucket.label, fontSize = 16.sp, modifier = Modifier.weight(1.3f))
                     RateBar(Rate(row.count, p.errors), langColor(p.lang), Modifier.weight(1f))
-                    Text("  ${row.count} (${(row.share * 100).toInt()}%)", fontSize = 13.sp, modifier = Modifier.width(80.dp))
+                    Text("  ${row.count} (${(row.share * 100).toInt()}%)", fontSize = 16.sp, modifier = Modifier.width(80.dp))
                 }
                 if (row.earlyShare != null && row.lateShare != null) Note("      earlier ${(row.earlyShare!! * 100).toInt()}% → later ${(row.lateShare!! * 100).toInt()}% of errors")
             }

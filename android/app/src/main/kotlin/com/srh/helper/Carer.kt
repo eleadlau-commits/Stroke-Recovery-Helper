@@ -47,9 +47,9 @@ import java.util.UUID
     }
     if (cat != null) Row(verticalAlignment = Alignment.CenterVertically) {
         Switch(cat!! !in offCats, { on -> offCats = if (on) offCats - cat!! else offCats + cat!!; c.store.disabledCats = offCats }); Spacer(Modifier.width(8.dp))
-        Text("Practise the whole \"$cat\" group", fontSize = 15.sp)
+        Text("Practise the whole \"$cat\" group", fontSize = 16.sp)
     }
-    Text("${words.size} shown of ${all.size}. Probe words (◇) are only used in check-ins." + if (silent > 0) " $silent words have no voice in some language: record your own." else "", fontSize = 13.sp)
+    Text("${words.size} shown of ${all.size}. Probe words (◇) are only used in check-ins." + if (silent > 0) " $silent words have no voice in some language: record your own." else "", fontSize = 16.sp)
     LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         items(words, key = { it.id }) { w ->
             val probe = w.id in c.bank.probes
@@ -59,7 +59,7 @@ import java.util.UUID
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Pic(c, w.id, 48.dp); Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f).clickable { open = if (open == w.id) null else w.id }) {
-                            Text("${w.yue}  ·  ${w.english}${if (probe) "  ◇" else ""}", fontSize = 18.sp); Text(w.jyutping + "  ·  " + w.category, fontSize = 13.sp)
+                            Text("${w.yue}  ·  ${w.english}${if (probe) "  ◇" else ""}", fontSize = 18.sp); Text(w.jyutping + "  ·  " + w.category, fontSize = 16.sp)
                         }
                         TextButton(onClick = { fav = if (w.id in fav) fav - w.id else fav + w.id; c.store.favourites = fav }) { Text(if (w.id in fav) "★" else "☆", fontSize = 24.sp) }
                         if (!probe) Switch(w.id !in off, { on -> off = if (on) off - w.id else off + w.id; c.store.disabled = off })
@@ -102,14 +102,14 @@ import java.util.UUID
     val cats = remember(c.version) { (c.bank.words.map { it.category } + listOf("people", "food", "household", "places", "actions", "feelings")).distinct().sorted() }
     val bad = jp.isNotBlank() && Jyutping.parse(jp.trim()) == null
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(if (existing == null) "Add a word or name (for example a family member). Add a photo and your voice afterwards in My words." else "Edit word", fontSize = 14.sp)
+        Text(if (existing == null) "Add a word or name (for example a family member). Add a photo and your voice afterwards in My words." else "Edit word", fontSize = 16.sp)
         OutlinedTextField(eng, { eng = it }, label = { Text("English") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
         OutlinedTextField(yue, { yue = it; if (jp.isBlank()) jp = c.suggestJyutping(it) }, label = { Text("Cantonese (characters)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
         OutlinedTextField(jp, { jp = it }, label = { Text("Jyutping, e.g. maa5 lai6") }, modifier = Modifier.fillMaxWidth(), singleLine = true, isError = bad,
             supportingText = { if (bad) Text("Not valid Jyutping: use sounds with a tone number, e.g. gau2") else Text("Suggested from the characters (one reading each): please check it.") })
         TextButton(onClick = { jp = c.suggestJyutping(yue) }, enabled = yue.isNotBlank()) { Text("Suggest Jyutping again") }
         OutlinedTextField(emoji, { emoji = it }, label = { Text("Picture (emoji, until you add a photo)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        Text("Group", fontSize = 14.sp)
+        Text("Group", fontSize = 16.sp)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { cats.forEach { k -> FilterChip(cat == k, { cat = k }, { Text(k) }) } }
         Button(enabled = eng.isNotBlank() && yue.isNotBlank() && !bad, onClick = {
             val id = existing?.id ?: ("c_" + UUID.randomUUID().toString().take(8))
@@ -134,12 +134,12 @@ import java.util.UUID
         if (uri != null) { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION); folder = uri.toString(); c.store.syncUri = folder }
     }
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Backup saves your own words, photos, recordings, settings and the practice log in one file. Keep it somewhere safe (a cloud drive, email to yourself). Restoring on a new phone puts everything back.", fontSize = 15.sp)
+        Text("Backup saves your own words, photos, recordings, settings and the practice log in one file. Keep it somewhere safe (a cloud drive, email to yourself). Restoring on a new phone puts everything back.", fontSize = 16.sp)
         Button(onClick = { export.launch("stroke-helper-backup.zip") }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Save backup", fontSize = 18.sp) }
         OutlinedButton(onClick = { import.launch(arrayOf("application/zip", "application/octet-stream")) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Restore from backup", fontSize = 18.sp) }
         HorizontalDivider()
         Text("Sync between two phones", fontSize = 18.sp)
-        Text("Pick a folder in Google Drive, OneDrive or on the phone. \"Save to folder\" writes one file there; on the other phone pick the same folder and press \"Restore from folder\". No account with us and no server: the file stays in your own storage. Practice logs from both phones are merged without duplicates; words, photos, voices and settings come from the file.", fontSize = 14.sp)
+        Text("Pick a folder in Google Drive, OneDrive or on the phone. \"Save to folder\" writes one file there; on the other phone pick the same folder and press \"Restore from folder\". No account with us and no server: the file stays in your own storage. Practice logs from both phones are merged without duplicates; words, photos, voices and settings come from the file.", fontSize = 16.sp)
         OutlinedButton(onClick = { pickFolder.launch(null) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { LineIcon("📁", 22.dp, CarerInk); Spacer(Modifier.width(8.dp)); Text(if (folder.isEmpty()) "Choose sync folder" else "Folder: " + (android.net.Uri.parse(folder).lastPathSegment ?: folder).substringAfterLast(':'), fontSize = 16.sp) }
         if (folder.isNotEmpty()) {
             Button(onClick = { msg = runCatching { syncSave(ctx, c.store, folder) }.getOrElse { "Save failed: ${it.message}" } }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Save to folder", fontSize = 17.sp) }
@@ -173,7 +173,7 @@ private fun syncRestore(ctx: android.content.Context, c: Ctx, folder: String): S
     var lang by remember { mutableStateOf(c.store.lang) }
     val base = c.bank.baseline; val probes = c.bank.probes
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Show each picture, wait about ten seconds, and tap what happened. No hints, no teaching, no second tries.", fontSize = 15.sp)
+        Text("Show each picture, wait about ten seconds, and tap what happened. No hints, no teaching, no second tries.", fontSize = 16.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(lang == Lang.YUE, { lang = Lang.YUE }, { Text("廣東話") }); FilterChip(lang == Lang.EN, { lang = Lang.EN }, { Text("English") })
         }
@@ -193,17 +193,17 @@ private fun syncRestore(ctx: android.content.Context, c: Ctx, folder: String): S
     LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         item { Text("Days practised: ${days.size}", fontSize = 18.sp); Text("Picture matching: $mr of $mt right", fontSize = 18.sp) }
         item { Text("Check-ins", fontSize = 20.sp) }
-        if (checks.isEmpty()) item { Text("None yet. Do a check-in for a starting point.", fontSize = 14.sp) }
+        if (checks.isEmpty()) item { Text("None yet. Do a check-in for a starting point.", fontSize = 16.sp) }
         for ((k, grp) in checks.groupBy { it.mode to it.lang }) {
             item { Text("${if (k.first == "BASELINE") "Practised words" else "Probe words"} · ${if (k.second == Lang.YUE) "Cantonese" else "English"}", fontSize = 16.sp) }
             items(grp.withIndex().toList()) { (i, ci) ->
-                Text("  ${java.text.SimpleDateFormat("d MMM", java.util.Locale.getDefault()).format(java.util.Date(ci.at))}: ${ci.full} of ${ci.n} named, ${ci.near} nearly" + (if (i > 0) "  —  " + Progress.change(grp[i - 1], ci) else ""), fontSize = 14.sp)
+                Text("  ${java.text.SimpleDateFormat("d MMM", java.util.Locale.getDefault()).format(java.util.Date(ci.at))}: ${ci.full} of ${ci.n} named, ${ci.near} nearly" + (if (i > 0) "  —  " + Progress.change(grp[i - 1], ci) else ""), fontSize = 16.sp)
             }
         }
         item { Spacer(Modifier.height(6.dp)); Text("Words to practise more", fontSize = 20.sp) }
         val weak = words.filter { it.needsPractice }
-        if (weak.isEmpty()) item { Text("None flagged.", fontSize = 14.sp) }
-        items(weak) { w -> Text("${c.wordOf(w.conceptId, w.lang)} (${if (w.lang == Lang.YUE) "Cantonese" else "English"}): ${w.recentFull} of last ${w.recent}", fontSize = 15.sp) }
+        if (weak.isEmpty()) item { Text("None flagged.", fontSize = 16.sp) }
+        items(weak) { w -> Text("${c.wordOf(w.conceptId, w.lang)} (${if (w.lang == Lang.YUE) "Cantonese" else "English"}): ${w.recentFull} of last ${w.recent}", fontSize = 16.sp) }
     }
 }
 
