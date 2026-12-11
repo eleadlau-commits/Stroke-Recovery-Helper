@@ -228,6 +228,8 @@ import java.util.UUID
     var level by remember { mutableDoubleStateOf(-90.0) }
     var heard by remember { mutableStateOf<SpeechOutcome?>(null) }   // what the phone heard; kept for the carer's line and for the self-rating log
     var retryNote by remember { mutableStateOf(false) }
+    // self-cueing card: fades as the person names words with it and no app hint (full card, icons, then hidden)
+    val cardStage = remember { SessionEngine.selfCueStage(SessionEngine.selfCuedWins(c.log, lang)) }
     LaunchedEffect(Unit) { if (speechReady) speech.warmUp() }
     fun save() = c.store.append(e.drainLog())
     BackHandler { speech.cancel(); e.stop(); save(); onExit() }
@@ -261,9 +263,10 @@ import java.util.UUID
             Dots(e.attempts.size, items.size * 2)
             Text(praise ?: p.title, fontSize = 28.sp, textAlign = TextAlign.Center)
             Spacer(Modifier.height(10.dp))
-            Pic(c, p.conceptId, 280.dp)
-            Spacer(Modifier.height(12.dp))
             val showWord = p.stage == SupportStage.ERRORLESS || p.modelOnly || revealed
+            val showCard = !showWord && p.choices.isEmpty() && phase == "idle"
+            Pic(c, p.conceptId, if (showCard && cardStage == 0) 230.dp else 280.dp)
+            Spacer(Modifier.height(12.dp))
             if (showWord && LocalAccess.current.audioOnly) {
                 Text("🔊", fontSize = 64.sp)
                 BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.say(p.conceptId, lang) }
@@ -277,6 +280,7 @@ import java.util.UUID
                 if (p.choices.isNotEmpty() && phase == "idle") HandRow(8.dp) {
                     p.choices.forEach { w -> BigButton(w, modifier = Modifier.weight(1f), soft = true) { praise = fb(e.choose(w), lang); save(); revealed = false; tick++ } }
                 }
+                if (showCard) { Spacer(Modifier.height(8.dp)); SelfCueCard(c, lang, cardStage) { e.selfCue() } }
             }
             Spacer(Modifier.weight(1f))
             if (together && p.stage != SupportStage.ERRORLESS && !p.modelOnly) {

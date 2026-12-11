@@ -388,8 +388,14 @@ class GamesTest {
         val e = DescribeEngine(Lang.EN, 1, total = 4, seed = 3)
         repeat(4) { assertTrue(e.scenes.isNotEmpty()); e.rate(DescribeEngine.Rating.NOT_YET) }
         assertTrue(e.finished); assertEquals(0, e.correct)
-        val e2 = DescribeEngine(Lang.EN, 1, total = 3, seed = 3); repeat(3) { e2.hint(); e2.rate(DescribeEngine.Rating.GOT_IT) }
+        val e2 = DescribeEngine(Lang.EN, 1, total = 3, seed = 3); repeat(3) { e2.rate(DescribeEngine.Rating.GOT_IT) }
         assertEquals(3, e2.correct); assertTrue(e2.level >= 2)
+        // feature prompts first (questions only), then the words, then the model; help keeps the level where it is
+        val e3 = DescribeEngine(Lang.EN, 1, total = 3, seed = 3)
+        assertEquals("Who is it?", e3.prompts.first().en); assertEquals(0, e3.reveals)
+        repeat(e3.prompts.size + 1) { e3.hint() }; assertEquals(1, e3.reveals)
+        repeat(3) { e3.hint(); e3.rate(DescribeEngine.Rating.GOT_IT) }
+        assertEquals(3, e3.correct); assertEquals(1, e3.level)
     }
 
     @Test fun higherLevelsGetGenuinelyHarder() {

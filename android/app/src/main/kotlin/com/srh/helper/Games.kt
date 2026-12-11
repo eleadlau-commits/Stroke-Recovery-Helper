@@ -576,13 +576,22 @@ private fun coachFor(h: Hint): String = "wait 10 to 15 seconds first. Next hint:
             Dots(e.asked, e.total)
             Text(if (lang == Lang.YUE) "講吓發生咩事" else "Tell me what is happening", fontSize = 28.sp, textAlign = TextAlign.Center)
             sc.forEach { s -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { s.strip.forEach { CellTile(it, lang, 88.dp, false) } } }
+            // feature prompts first (questions only), then the words, then the model sentence
             val h = e.hints
-            if (h >= 1) Text("${sc[0].who.glyph} " + (if (lang == Lang.YUE) sc[0].who.yue else "the ${sc[0].who.en}"), fontSize = 28.sp)
-            if (h >= 2) Text(sc.joinToString("  ") { s -> s.obj.glyph + " " + s.obj.label(lang) }, fontSize = 26.sp)
-            if (h >= 3) Text(sc.joinToString("  ") { s -> s.place.glyph + " " + s.place.label(lang) }, fontSize = 26.sp)
-            if (h >= 4) Text(e.sentence.of(lang), fontSize = 28.sp, textAlign = TextAlign.Center)
-            if (h >= 4) BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.audio.play(null, e.sentence.of(lang), lang) }
-            BigButton(c.uiText("hint", lang), "💡", soft = true, modifier = Modifier.fillMaxWidth()) { e.hint(); tick++ }
+            e.prompts.take(h).lastOrNull()?.let { q ->
+                Text(q.of(lang), fontSize = 30.sp, textAlign = TextAlign.Center, color = Pal.Ink)
+                LaunchedEffect(h) { c.audio.play(null, q.of(lang), lang) }
+            }
+            if (e.reveals >= 1) {
+                Text("${sc[0].who.glyph} " + (if (lang == Lang.YUE) sc[0].who.yue else "the ${sc[0].who.en}"), fontSize = 26.sp)
+                Text(sc.joinToString("  ") { s -> s.obj.glyph + " " + s.obj.label(lang) + "  " + s.place.glyph + " " + s.place.label(lang) }, fontSize = 24.sp, textAlign = TextAlign.Center)
+            }
+            if (e.reveals >= 2) {
+                Text(e.sentence.of(lang), fontSize = 28.sp, textAlign = TextAlign.Center)
+                BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.audio.play(null, e.sentence.of(lang), lang) }
+            }
+            if (c.store.carerPresent && h < e.maxHints) Text("Carer: wait 10 to 15 seconds, then tap Hint for the next question. Questions first, words only after.", fontSize = 15.sp, color = CarerInk, textAlign = TextAlign.Center)
+            if (h < e.maxHints) BigButton(c.uiText("hint", lang), "💡", soft = true, modifier = Modifier.fillMaxWidth()) { e.hint(); tick++ }
             HandRow(8.dp) {
                 BigButton(c.uiText("self.got", lang), modifier = Modifier.weight(1f)) { e.rate(DescribeEngine.Rating.GOT_IT); save(); tick++ }
                 BigButton(c.uiText("self.near", lang), modifier = Modifier.weight(1f), soft = true) { e.rate(DescribeEngine.Rating.NEARLY); save(); tick++ }

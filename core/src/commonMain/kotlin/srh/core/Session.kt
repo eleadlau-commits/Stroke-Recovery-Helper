@@ -28,6 +28,8 @@ class Attempt(
     val classifierSuggested: ErrorClass?, var carerOverrode: Boolean = false, val mode: SessionMode = SessionMode.TRAIN,
     /** The step of the cue ladder in force when answered, and the strongest help given (schema v2). */
     val cueLevel: Cue = Cue.NONE, val assist: Assist = Assist.NONE, val carerPresent: Boolean = false,
+    /** Steps of the self-cueing card the person used on this word (their own strategy, not an app cue). */
+    val selfCues: Int = 0,
 )
 
 /** What the patient sees. Lines only; the UI decides the layout. Never contains a "wrong" message. */
@@ -63,6 +65,9 @@ class SessionEngine(
     private var shownAt = clock()
     private val startedAt = clock()
     private var cues = 0
+    private var selfCues = 0
+    /** The person used a step of their self-cueing card (what group, what for, where, first sound). Not an app cue: no effect on the ladder. */
+    fun selfCue() { if (queue.isNotEmpty()) selfCues++ }
     private var tired = false
     private var stopped = false
     private var nextId = 1
@@ -186,7 +191,7 @@ class SessionEngine(
         val rating = if (e.stage == SupportStage.ERRORLESS || mode != SessionMode.TRAIN) null else Policy.rating(res, idx(e.conceptId), latency, e.stage)
         log += Attempt(nextId++, e.conceptId, settings.targetLang, clock(), e.stage, source, text, jyutping, verdict, cls, credit, idx(e.conceptId), latency, rating,
             suggestion?.primary, carerOverrode = suggestion != null && suggestion.credit != credit, mode = mode,
-            cueLevel = cueLevel, assist = assist, carerPresent = carerPresent || source == InputSource.CARER)
+            cueLevel = cueLevel, assist = assist, carerPresent = carerPresent || source == InputSource.CARER, selfCues = selfCues)
         events += attemptLine(log.last())
         if (e.stage != SupportStage.ERRORLESS && mode == SessionMode.TRAIN) {
             if (credit == Credit.NONE) {
@@ -206,7 +211,7 @@ class SessionEngine(
                 }
             }
         }
-        cues = 0; shownAt = clock()
+        cues = 0; selfCues = 0; shownAt = clock()
         return when {
             e.stage == SupportStage.ERRORLESS -> "praise"
             credit == Credit.FULL -> "praise"
@@ -251,6 +256,14 @@ class SessionEngine(
          * Start step per word for a language, from the log: one step below the cue the word needed at its last cued naming attempt
          * (training only; baseline and probe attempts never count). Help fades over sessions; a word that needed nothing starts clean.
          */
+        /** Words named right with the self-cueing card and no app cue: drives the card's fading (full card, then icons, then hidden). */
+        fun selfCuedWins(lines: List<String>, lang: Lang): Int = lines.count { l ->
+            l.contains("\"type\":\"attempt\"") && l.contains("\"lang\":\"${lang.name}\"") && l.contains("\"credit\":\"FULL\"") && l.contains("\"cues\":0,") &&
+                Regex("\"selfCues\":(\\d+)").find(l)?.groupValues?.get(1)?.toIntOrNull()?.let { it > 0 } == true
+        }
+        /** 0 full card (icons and words), 1 icons only, 2 hidden behind a small button. */
+        fun selfCueStage(wins: Int) = when { wins < 5 -> 0; wins < 15 -> 1; else -> 2 }
+
         fun startCues(lines: List<String>, lang: Lang): Map<String, Int> {
             fun f(l: String, k: String) = Regex("\"$k\":\"?([^\",}]*)").find(l)?.groupValues?.get(1)
             val out = HashMap<String, Int>()
@@ -267,7 +280,7 @@ class SessionEngine(
         fun q(s: String?) = if (s == null) "null" else "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
         return "{\"type\":\"attempt\",\"session\":${q(sessionId)},\"id\":${a.id},\"concept\":${q(a.conceptId)},\"lang\":\"${a.lang}\",\"at\":${a.at},\"stage\":\"${a.stage}\",\"mode\":\"${a.mode}\",\"source\":\"${a.source}\"," +
             "\"text\":${q(a.text)},\"jyutping\":${q(a.jyutping)},\"verdict\":${q(a.verdict?.name)},\"class\":\"${a.errorClass}\",\"credit\":\"${a.credit}\"," +
-            "\"cues\":${a.cuesUsed},\"latencyMs\":${a.latencyMs},\"rating\":${q(a.rating?.name)},\"classifierSuggested\":${q(a.classifierSuggested?.name)},\"carerOverrode\":${a.carerOverrode}," + TrialLog.common(a.cueLevel.name, a.assist, a.carerPresent) + "}"
+            "\"cues\":${a.cuesUsed},\"selfCues\":${a.selfCues},\"latencyMs\":${a.latencyMs},\"rating\":${q(a.rating?.name)},\"classifierSuggested\":${q(a.classifierSuggested?.name)},\"carerOverrode\":${a.carerOverrode}," + TrialLog.common(a.cueLevel.name, a.assist, a.carerPresent) + "}"
     }
 
     /** This session's attempts as JSON lines with their current labels, for sharing with the SLT. */

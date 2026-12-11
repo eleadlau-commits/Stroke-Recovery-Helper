@@ -33,3 +33,9 @@ Personal photos with carer-written features (top priority next), spaced retrieva
 - **Spaced retrieval.** In Say it practice, a new word named right with no help comes back after 3 more items, then after 6, before it is left for another day.
 - **Carer coach.** With "Carer present" on, picture-choice activities show one quiet line telling the carer to wait 10 to 15 seconds and what the next hint will do.
 - **Scripts.** From level 3, half the script questions ask the patient to say the reply out loud (self or carer rating, never scored as accuracy). Picked replies get staged hints: first words, fewer choices, highlight, answer.
+
+## Phase C (verbs, scene description, self-cueing card)
+
+- **Verb webs end with a sentence (VNeST).** After who, to what, with what and where, the person builds a sentence from one set ("A chef cooks rice."). Wrong choices are a verified-wrong object or agent and, from level 2, the roles swapped round ("Rice cooks a chef."). From level 3 they say the sentence (rated). Three verbs added (wash the dishes, cut, watch a film), 11 in all.
+- **Scene description scaffolded by features.** Say what is happening now gives questions before words: who is it, what are they doing, what do they (verb), where are they, then "now say it all in one sentence". Only after those come the words, then the model sentence. Got it with no hint moves the level up; words or the model count as heavy help.
+- **Self-cueing card.** In Say it, a card of four questions the person asks themselves (what group, what is it for, where is it, first sound). Tapping a step reads it aloud and is logged as `selfCues` on the attempt; it is not an app cue, so it never moves the cue ladder. The card fades: full card with words, then icons only after 5 words named with it and no app hint, then hidden behind a small "My card" link after 15.

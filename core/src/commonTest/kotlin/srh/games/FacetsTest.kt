@@ -205,4 +205,25 @@ class FacetsTest {
         assertEquals(mapOf("kettle" to 3), SessionEngine.startCues(lines, Lang.YUE))
         assertEquals(Cue.CHOICE.name, "CHOICE")
     }
+
+    @Test fun verbWebsEndWithASentenceFromOneSet() {
+        val cook = Facets.items.first { it.id == "cook_v" }
+        val q = Facets.sentenceStep(cook, 2, Random(1))!!
+        assertTrue(q.options.map { it.en }.contains("A chef cooks rice."), q.options.map { it.en }.toString())
+        assertTrue(q.options.any { it.en == "Rice cooks a chef." })
+        assertEquals("A chef cooks rice.", q.options[q.answer[0]].en)
+        val sleep = Facets.items.first { it.id == "sleep" }
+        assertEquals("A person sleeps in the bedroom.", Facets.sentenceStep(sleep, 3, Random(1))!!.spoken!!.en)
+        // a whole verb web reaches the sentence step, then moves on to a new verb
+        val ctx = FacetCtx(Lang.EN, allowUnchecked = true); val rng = Random(4)
+        val seen = (1..40).mapNotNull { Facets.sfa(2, rng, ctx, verbs = true)?.prompt?.en }
+        assertTrue(seen.count { it.startsWith("Put it in one sentence") } >= 3, seen.toString())
+    }
+
+    @Test fun selfCueCardFadesAfterSelfCuedWins() {
+        fun line(selfCues: Int, cues: Int) = "{\"type\":\"attempt\",\"lang\":\"EN\",\"credit\":\"FULL\",\"cues\":$cues,\"selfCues\":$selfCues,\"x\":1}"
+        val lines = List(5) { line(1, 0) } + List(3) { line(0, 0) } + List(3) { line(2, 1) }
+        assertEquals(5, SessionEngine.selfCuedWins(lines, Lang.EN))
+        assertEquals(0, SessionEngine.selfCueStage(4)); assertEquals(1, SessionEngine.selfCueStage(5)); assertEquals(2, SessionEngine.selfCueStage(15))
+    }
 }

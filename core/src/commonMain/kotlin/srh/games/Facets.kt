@@ -226,6 +226,43 @@ object Facets {
         return PickQ(Game.FEATURES, level, T("邊啲字同呢幅圖有關？", "Which words go with the picture?"), Stim.Big(it.cell()), opts, ans, ordered = false,
             notes = notes, item = it.id, hints = multi(ans.size))
     }
+    // ------------------------------------------------------------------ VNeST: a sentence from one set of roles
+
+    private val mass = setOf("rice", "noodles", "soup", "tea", "water", "teeth", "dishes", "shoes", "paper")
+    private fun withArticle(s: String) = if (Regex("^(a|an|the) ").containsMatchIn(s) || s in mass) s else (if (s.first() in "aeiou") "an " else "a ") + s
+    private fun third(v: String) = when { Regex("(sh|ch|s|x)$").containsMatchIn(v) -> v + "es"; Regex("[^aeiou]y$").containsMatchIn(v) -> v.dropLast(1) + "ies"; else -> v + "s" }
+    private fun sentence(it: FItem, who: T, what: T?, where: T?): T {
+        val v = it.bare
+        val en = withArticle(who.en) + " " + third(v.en) + (what?.let { " " + withArticle(it.en) } ?: "") + (if (what == null && where != null) " in the ${where.en}" else "") + "."
+        val yue = who.yue + (if (what == null && where != null) "喺${where.yue}${it.name.yue}" else v.yue + (what?.yue ?: ""))
+        return T(yue, en.replaceFirstChar { c -> c.uppercase() })
+    }
+    /** Who, what and where for the sentence step: the first true agent, plus a true object (or, with none, a true place). */
+    private fun sentenceParts(it: FItem): Triple<String, String?, String?>? {
+        val who = yesDirect(it.id, Facet.WHO).firstOrNull() ?: return null
+        val what = yesDirect(it.id, Facet.WHAT).firstOrNull()
+        val where = if (what == null) yesDirect(it.id, Facet.WHERE).firstOrNull() ?: return null else null
+        return Triple(who, what, where)
+    }
+    /** Build a sentence from one set. Wrong choices: a verified-wrong object (or agent), and at level 2 the roles swapped round. Level 3+: say it. */
+    internal fun sentenceStep(x: FItem, level: Int, rng: Random): PickQ? {
+        val (w, o, p) = sentenceParts(x) ?: return null
+        val who = term(Facet.WHO, w).text; val what = o?.let { k -> term(Facet.WHAT, k).text }; val where = p?.let { k -> term(Facet.WHERE, k).text }
+        val right = sentence(x, who, what, where)
+        val prompt = T("用一句講出嚟：邊個做乜嘢", "Put it in one sentence: who does what")
+        if (level >= 3) return PickQ(Game.VERBS, level, prompt, Stim.Photo(x.cell()), emptyList(), emptyList(), item = x.id, spoken = right)
+        val wrong = buildList {
+            if (what != null) no(x.id, Facet.WHAT).randomOrNull(rng)?.let { k -> add(sentence(x, who, term(Facet.WHAT, k).text, null)) }
+            else no(x.id, Facet.WHERE).randomOrNull(rng)?.let { k -> add(sentence(x, who, null, term(Facet.WHERE, k).text)) }
+            no(x.id, Facet.WHO).randomOrNull(rng)?.let { k -> add(sentence(x, term(Facet.WHO, k).text, what, where)) }
+        }.shuffled(rng)
+        // roles swapped round (the object doing the action): always wrong, and the classic VNeST check
+        val swapped = what?.let { t -> sentence(x, t, T(who.yue, who.en.removePrefix("a ").removePrefix("an ")), null) }
+        val opts = (listOf(right) + (if (level >= 2 && swapped != null) listOf(swapped) + wrong.take(1) else wrong.take(1))).distinctBy { t -> t.en }.shuffled(rng)
+        if (opts.size < 2) return null
+        return PickQ(Game.VERBS, level, prompt, Stim.Photo(x.cell()), opts.map { t -> Cell("", t.en, t.yue, "") }, listOf(opts.indexOf(right)), item = x.id, hints = single(null))
+    }
+
     private fun reason1(it: FItem, f: Facet, k: String, ok: Boolean): T { val t = term(f, k).text; val n = it.name
         return if (ok) when (f) {
             Facet.TYPE -> T("${n.yue}係${t.yue}。", "${n.en}: group \u201c${t.en}\u201d."); else -> T("${n.yue}：${f.label.yue}「${t.yue}」。", "${n.en}: ${f.label.en} \u201c${t.en}\u201d.") }
@@ -237,7 +274,8 @@ object Facets {
         val st = ctx.sfa
         val pool = if (verbs) verbs(ctx) else nouns(ctx)
         val order = if (verbs) listOf(Facet.WHO, Facet.WHAT, Facet.TOOL, Facet.WHERE) else SEM
-        if (st.item == null || st.step > st.steps.size || (st.item!!.isVerb != verbs)) {
+        // verbs end with a sentence built from one set of roles (VNeST); nouns end with the name
+        if (st.item == null || st.step > st.steps.size + (if (st.item!!.isVerb && verbs && sentenceParts(st.item!!) != null) 1 else 0) || (st.item!!.isVerb != verbs)) {
             // recognition levels need two verified wrong options per step; spoken levels only need the true values
             fun ok(i: FItem, f: Facet) = yesDirect(i.id, f).isNotEmpty() && (level >= 3 || no(i.id, f).size >= 2)
             val it = prefer(pool, rng).firstOrNull { i -> order.count { ok(i, it) } >= 3 } ?: return null
@@ -247,6 +285,7 @@ object Facets {
         val it = st.item!!; val g = if (verbs) Game.VERBS else Game.DESCRIBE_IT
         val stepNo = st.step++
         val web = Stim.Web(it.cell(), emptyList())
+        if (verbs && stepNo == st.steps.size + 1) return sentenceStep(it, level, rng)
         if (stepNo == st.steps.size) {
             // the name (or for verbs: the action) last
             val prompt = if (verbs) T("呢個動作叫乜嘢？", "What is the action called?") else T("你講唔講到佢個名？", "Can you name it?")
