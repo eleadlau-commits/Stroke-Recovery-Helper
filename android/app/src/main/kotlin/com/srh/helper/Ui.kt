@@ -36,7 +36,7 @@ import srh.core.*
 
 /** Calm palette: soft cream and blue, no red or green anywhere, so nothing reads as right or wrong. */
 val Cream = Pal.Paper; val Ink = Pal.Ink; val Blue = Pal.Teal; val BlueSoft = Pal.TealSoft
-val Sand = Color(0xFFE8E0D0); val Gold = Color(0xFFEBCB8B); val CarerBg = Color(0xFFE9ECEF); val CarerInk = Color(0xFF3B4650)
+val Sand = Color(0xFFE8E9EE); val Gold = Color(0xFFEBCB8B); val CarerBg = Color(0xFFE9ECEF); val CarerInk = Color(0xFF3B4650)
 
 private val PatientType = Typography().let { t ->
     fun st(x: androidx.compose.ui.text.TextStyle) = x.copy(fontFamily = AtkinsonFamily)
@@ -259,4 +259,13 @@ object TapGuard {
 @Composable fun PicTap(c: Ctx, id: String, size: Dp, enabled: Boolean = true, onClick: () -> Unit) {
     val haptic = LocalHapticFeedback.current
     Box(Modifier.padding(4.dp).graphicsLayer { alpha = if (enabled) 1f else 0.35f }.clip(RoundedCornerShape(26.dp)).clickable(enabled = enabled, role = Role.Button) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }) { Pic(c, id, size) }
+}
+
+
+/** A 3 dp accent outline that appears the moment a control is touched and stays about 300 ms (visible even for a brief tap). */
+@Composable fun Modifier.pressOutline(src: MutableInteractionSource, shape: androidx.compose.ui.graphics.Shape): Modifier {
+    val pressed by src.collectIsPressedAsState()
+    var show by remember { mutableStateOf(false) }
+    LaunchedEffect(pressed) { if (pressed) show = true else if (show) { kotlinx.coroutines.delay(300); show = false } }
+    return if (show) this.border(3.dp, Pal.Teal, shape) else this
 }

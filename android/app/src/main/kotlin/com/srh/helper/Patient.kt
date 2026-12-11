@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -46,6 +48,24 @@ import java.util.UUID
     val ctxt = androidx.compose.ui.platform.LocalContext.current
     val hour = remember { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) }
     val greeting = if (lang == Lang.YUE) (if (hour < 12) "早晨" else if (hour < 18) "午安" else "晚安") else (if (hour < 12) "Good morning" else if (hour < 18) "Good afternoon" else "Good evening")
+    // Drift and cue: both stop at the first touch (drift also stays paused for 60 s). Both are off under the phone's reduce-motion setting; drift is also off when the carer chose a still background.
+    val calm = reduceMotion()
+    var touchedAt by remember { mutableLongStateOf(0L) }
+    var tick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(touchedAt) { if (touchedAt != 0L) { delay(60_000); tick++ } }
+    val driftOff = calm || !c.store.driftOn
+    val driftPaused = driftOff || (touchedAt != 0L && c.now() - touchedAt < 60_000 && tick >= 0)
+    val phase = rememberDriftPhase(driftPaused)
+    var cueState by remember { mutableFloatStateOf(0f) }   // 0 = not yet, animates 0..1 once
+    var cueDone by remember { mutableStateOf(false) }
+    val ring = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay(10_000)
+        if (touchedAt == 0L) { if (calm) cueState = 1f else { ring.animateTo(1f, tween(1400)) }; cueDone = true }
+    }
+    val dateLine = remember(lang) { java.text.SimpleDateFormat(if (lang == Lang.YUE) "yyyy年M月d日 EEEE" else "EEEE d MMMM", if (lang == Lang.YUE) java.util.Locale("zh", "HK") else java.util.Locale.ENGLISH).format(java.util.Date()) }
+    Box(Modifier.fillMaxSize().background(Pal.Paper).then(if (driftOff) Modifier else Modifier.driftBackground(phase))
+        .pointerInput(Unit) { awaitPointerEventScope { while (true) { val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial); if (e.changes.any { it.pressed }) { touchedAt = c.now(); cueState = 0f } } } }) {
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             // Language switch: one pill with two halves.
@@ -66,20 +86,29 @@ import java.util.UUID
         var hint by remember { mutableStateOf(!c.store.hintSeen) }
         if (hint) Surface(color = Pal.ClaySoft, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
             Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Carer: press and hold the lock to set up words, photos and voices.", fontSize = 15.sp, color = CarerInk, modifier = Modifier.weight(1f))
+                Text("Carer: press and hold the lock to set up words, photos and voices.", fontSize = 16.sp, color = CarerInk, modifier = Modifier.weight(1f))
                 TextButton(onClick = { hint = false; c.store.hintSeen = true }) { Text("OK") }
             }
         }
-        Text(greeting, fontSize = 34.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp))
-        BigButton(c.uiText("m.today", lang), "▶️", Modifier.fillMaxWidth().heightIn(min = 124.dp)) { onToday(lang) }
+        Column(Modifier.padding(start = 4.dp)) {
+            Text(greeting, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+            Text(dateLine, fontSize = 17.sp, color = Pal.Mute)
+        }
+        // Gentle cue: one soft ring after 10 s with no touch (a static outline under reduce-motion). Never repeats, cancelled by any touch.
+        BigButton(c.uiText("m.today", lang), "▶️", Modifier.fillMaxWidth().heightIn(min = 124.dp).drawBehind {
+            val t = ring.value
+            if (touchedAt != 0L) return@drawBehind
+            if (cueState == 1f) drawRoundRect(Pal.Teal, topLeft = androidx.compose.ui.geometry.Offset(-3.dp.toPx(), -3.dp.toPx()), size = androidx.compose.ui.geometry.Size(size.width + 6.dp.toPx(), size.height + 6.dp.toPx()), cornerRadius = androidx.compose.ui.geometry.CornerRadius(25.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx()))
+            else if (t > 0f && t < 1f) { val e = 14.dp.toPx() * t; drawRoundRect(Pal.Teal.copy(alpha = 0.45f * (1f - t)), topLeft = androidx.compose.ui.geometry.Offset(-e, -e), size = androidx.compose.ui.geometry.Size(size.width + 2 * e, size.height + 2 * e), cornerRadius = androidx.compose.ui.geometry.CornerRadius(22.dp.toPx() + e), style = androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx())) }
+        }) { onToday(lang) }
         val doneToday = remember { todayDone(c) }
         TodayRoute(doneToday, Modules.today.size)
         // The placement assessment suggests the order: Talk board first for people who mainly need to communicate, otherwise Words first.
         val tiles = listOf<Triple<String, @Composable (Modifier) -> Unit, Int>>(
-            Triple("words", { m -> CategoryCard(c.uiText("g.words", lang), "🔤", m, Pal.TealSoft, Pal.TealDeep) { onGroup("words", lang) } }, 0),
-            Triple("games", { m -> CategoryCard(c.uiText("g.games", lang), "🧩", m, Pal.ClaySoft, Pal.Clay) { onStart("games", lang) } }, 1),
-            Triple("people", { m -> CategoryCard(c.uiText("g.people", lang), "👪", m, Pal.Sage, Pal.SageDeep) { onGroup("people", lang) } }, 2),
-            Triple("board", { m -> CategoryCard(c.uiText("m.board", lang), "📣", m, Pal.Plum, Pal.PlumDeep) { onStart("board", lang) } }, 3),
+            Triple("words", { m -> CategoryCard(c.uiText("g.words", lang), "🔤", m) { onGroup("words", lang) } }, 0),
+            Triple("games", { m -> CategoryCard(c.uiText("g.games", lang), "🧩", m) { onStart("games", lang) } }, 1),
+            Triple("people", { m -> CategoryCard(c.uiText("g.people", lang), "👪", m) { onGroup("people", lang) } }, 2),
+            Triple("board", { m -> CategoryCard(c.uiText("m.board", lang), "📣", m) { onStart("board", lang) } }, 3),
         )
         val focus = remember { c.store.homeFocus }
         val ordered = when (focus) { "board" -> listOf("board", "people", "words", "games"); "stories" -> listOf("words", "games", "board", "people"); else -> listOf("words", "games", "people", "board") }
@@ -87,20 +116,24 @@ import java.util.UUID
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) { row.forEach { it.second(Modifier.weight(1f).fillMaxHeight()) } }
         }
     }
+    }
 }
 
-/** A home tile: warm card, hairline border, a tinted square holding one line icon, the label below. */
-@Composable private fun CategoryCard(label: String, icon: String, modifier: Modifier, tint: Color, tintInk: Color, onClick: () -> Unit) {
+/** A home tile as an index card: white, hairline border, an ink top edge; icon and label left-aligned. Equal weight for every tile. */
+@Composable private fun CategoryCard(label: String, icon: String, modifier: Modifier, onClick: () -> Unit) {
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.97f else 1f, tween(90), label = "press")
+    val scale by animateFloatAsState(if (pressed && !reduceMotion()) 0.985f else 1f, tween(90), label = "press")
     val haptic = LocalHapticFeedback.current
-    Column(modifier.graphicsLayer { scaleX = scale; scaleY = scale }.clip(RoundedCornerShape(28.dp)).background(Pal.Card).border(1.5.dp, Pal.Line, RoundedCornerShape(28.dp))
-        .clickable(interactionSource = src, indication = null, role = androidx.compose.ui.semantics.Role.Button) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }.padding(12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Box(Modifier.size(76.dp).clip(RoundedCornerShape(24.dp)).background(tint), contentAlignment = Alignment.Center) { LineIcon(icon, 40.dp, tintInk, 1.7f) }
-        Spacer(Modifier.height(12.dp))
-        Text(label, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+    val shape = RoundedCornerShape(12.dp)
+    Column(modifier.graphicsLayer { scaleX = scale; scaleY = scale }.clip(shape).background(Pal.Card).border(1.5.dp, Pal.Line, shape)
+        .drawBehind { drawRect(Pal.Teal, size = androidx.compose.ui.geometry.Size(size.width, 6.dp.toPx())) }
+        .pressOutline(src, shape)
+        .clickable(interactionSource = src, indication = null, role = androidx.compose.ui.semantics.Role.Button) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }.padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 16.dp),
+        horizontalAlignment = Alignment.Start, verticalArrangement = Arrangement.Bottom) {
+        LineIcon(icon, 44.dp, Pal.Ink, 1.5f)
+        Spacer(Modifier.height(10.dp))
+        Text(label, fontSize = 26.sp, fontWeight = FontWeight.Bold)
     }
 }
 

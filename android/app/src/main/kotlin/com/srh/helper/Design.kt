@@ -3,8 +3,10 @@ package com.srh.helper
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -24,10 +26,11 @@ import androidx.compose.ui.unit.dp
  * Latin text uses Atkinson Hyperlegible Next (res/font, SIL OFL); Cantonese falls back to the phone's Noto Sans CJK.
  */
 object Pal {
-    val Paper = Color(0xFFF5F0E6); val Card = Color(0xFFFFFDF8); val Line = Color(0xFFE3DACB); val Ink = Color(0xFF1E2A32); val Mute = Color(0xFF5E6A72)
-    val Teal = Color(0xFF2B6E73); val TealSoft = Color(0xFFD6E6E4); val TealDeep = Color(0xFF1F5256)
+    val Paper = Color(0xFFF8F7F3); val Card = Color(0xFFFFFFFF); val Line = Color(0xFFCBD3E6); val Ink = Color(0xFF1B2B5B); val Mute = Color(0xFF46517A)
+    // "Teal" names are historical: the accent is now ink navy (Notebook Ink). Do not add colours; see docs/design.md.
+    val Teal = Color(0xFF1B2B5B); val TealSoft = Color(0xFFE6EAF5); val TealDeep = Color(0xFF1B2B5B)
     val Clay = Color(0xFFB9693F); val ClaySoft = Color(0xFFF1DFD1); val Sage = Color(0xFFDCE5D3); val SageDeep = Color(0xFF4C6B45)
-    val Plum = Color(0xFFE6E0EE); val PlumDeep = Color(0xFF5B4A7A); val Track = Color(0xFFE2D9C8)
+    val Plum = Color(0xFFE6E0EE); val PlumDeep = Color(0xFF5B4A7A); val Track = Color(0xFFDDE2EE)
 }
 
 val AtkinsonFamily = FontFamily(
@@ -87,6 +90,7 @@ private val iconPaths: Map<String, String> = mapOf(
     "🏠" to "M4 11l8-7 8 7 M6 10v10h12V10 M10 20v-5h4v5",
     "★" to "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
     "👎" to "M17 11V4h3v7z M17 11l-4 7c-2 0-2.5-1.5-2-4H5l1.5-7A2 2 0 0 1 8.5 5H17",
+    "🌫" to "M3 9c3-3 6 3 9 0s6 3 9 0 M3 15c3-3 6 3 9 0s6 3 9 0",
     "‹" to "M15 5l-7 7 7 7",
     "›" to "M9 5l7 7-7 7",
 )
@@ -105,4 +109,31 @@ fun hasLineIcon(glyph: String) = key(glyph) in iconPaths
             if (filled) drawPath(p, tint)
         }
     }
+}
+
+
+/** Phase 0..1 of the home background drift. One full cycle takes [CYCLE_SECONDS] (referee cap: at least 120 s). Pauses while [paused]. Read it only in a draw lambda so nothing recomposes. */
+const val DRIFT_CYCLE_SECONDS = 150f
+@Composable fun rememberDriftPhase(paused: Boolean): State<Float> {
+    val phase = remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(paused) {
+        if (paused) return@LaunchedEffect
+        var last = withFrameNanos { it }
+        while (true) {
+            val now = withFrameNanos { it }
+            phase.floatValue = (phase.floatValue + (now - last) / 1e9f / DRIFT_CYCLE_SECONDS) % 1f
+            last = now
+        }
+    }
+    return phase
+}
+
+/** Very pale paper tints; lightness stays within about 3 points so text on the solid cards never changes contrast. The gradient is 150% of the screen and travels at most a few px per second. */
+fun Modifier.driftBackground(phase: State<Float>): Modifier = this.drawBehind {
+    val t = kotlin.math.sin(phase.value * 2f * Math.PI.toFloat()) * 0.5f + 0.5f
+    val w = size.width * 1.5f; val h = size.height * 1.5f
+    val ox = -(w - size.width) * t; val oy = -(h - size.height) * (1f - t)
+    drawRect(androidx.compose.ui.graphics.Brush.linearGradient(
+        listOf(Color(0xFFF8F7F3), Color(0xFFEEF0F8), Color(0xFFF8F5EE), Color(0xFFF1F2F9)),
+        start = androidx.compose.ui.geometry.Offset(ox, oy), end = androidx.compose.ui.geometry.Offset(ox + w, oy + h)))
 }
