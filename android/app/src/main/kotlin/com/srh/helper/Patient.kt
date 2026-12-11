@@ -74,13 +74,17 @@ import java.util.UUID
         BigButton(c.uiText("m.today", lang), "▶️", Modifier.fillMaxWidth().heightIn(min = 124.dp)) { onToday(lang) }
         val doneToday = remember { todayDone(c) }
         TodayRoute(doneToday, Modules.today.size)
-        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            CategoryCard(c.uiText("g.words", lang), "🔤", Modifier.weight(1f).fillMaxHeight(), Pal.TealSoft, Pal.TealDeep) { onGroup("words", lang) }
-            CategoryCard(c.uiText("g.games", lang), "🧩", Modifier.weight(1f).fillMaxHeight(), Pal.ClaySoft, Pal.Clay) { onStart("games", lang) }
-        }
-        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            CategoryCard(c.uiText("g.people", lang), "👪", Modifier.weight(1f).fillMaxHeight(), Pal.Sage, Pal.SageDeep) { onGroup("people", lang) }
-            CategoryCard(c.uiText("m.board", lang), "📣", Modifier.weight(1f).fillMaxHeight(), Pal.Plum, Pal.PlumDeep) { onStart("board", lang) }
+        // The placement assessment suggests the order: Talk board first for people who mainly need to communicate, otherwise Words first.
+        val tiles = listOf<Triple<String, @Composable (Modifier) -> Unit, Int>>(
+            Triple("words", { m -> CategoryCard(c.uiText("g.words", lang), "🔤", m, Pal.TealSoft, Pal.TealDeep) { onGroup("words", lang) } }, 0),
+            Triple("games", { m -> CategoryCard(c.uiText("g.games", lang), "🧩", m, Pal.ClaySoft, Pal.Clay) { onStart("games", lang) } }, 1),
+            Triple("people", { m -> CategoryCard(c.uiText("g.people", lang), "👪", m, Pal.Sage, Pal.SageDeep) { onGroup("people", lang) } }, 2),
+            Triple("board", { m -> CategoryCard(c.uiText("m.board", lang), "📣", m, Pal.Plum, Pal.PlumDeep) { onStart("board", lang) } }, 3),
+        )
+        val focus = remember { c.store.homeFocus }
+        val ordered = when (focus) { "board" -> listOf("board", "people", "words", "games"); "stories" -> listOf("words", "games", "board", "people"); else -> listOf("words", "games", "people", "board") }
+        ordered.map { k -> tiles.first { it.first == k } }.chunked(2).forEach { row ->
+            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) { row.forEach { it.second(Modifier.weight(1f).fillMaxHeight()) } }
         }
     }
 }
@@ -105,7 +109,7 @@ import java.util.UUID
     BackHandler { onBack() }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         TopBar(c.uiText("back", lang), onBack)
-        PagedGrid(Modules.group(group), 1, 4, Modifier.weight(1f)) { m -> BigButton(c.uiText(m.titleKey, lang), m.icon, Modifier.fillMaxWidth().heightIn(min = 92.dp)) { onStart(m.id, lang) } }
+        PagedGrid(Modules.group(group, c.store.homeFocus), 1, 4, Modifier.weight(1f)) { m -> BigButton(c.uiText(m.titleKey, lang), m.icon, Modifier.fillMaxWidth().heightIn(min = 92.dp)) { onStart(m.id, lang) } }
     }
 }
 
@@ -402,7 +406,7 @@ private fun fb(key: String, lang: Lang) = TextBank.ui(key, lang)
         }
         Spacer(Modifier.height(8.dp))
         if (entries.isEmpty()) Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { Text(if (group == "mine") "Stars and words you add appear here." else "", fontSize = 18.sp, color = Pal.Mute) }
-        else PagedGrid(entries, if (one) 1 else 2, if (one) 3 else 4, Modifier.weight(1f), resetKey = group) { b -> PhraseCard(c, b.id, c.wordOf(b.id, lang)) { speak(b.id) } }
+        else PagedGrid(entries, if (one) 1 else 2, if (one) 3 else 4, Modifier.weight(1f), resetKey = group) { b -> PhraseCard(c, b.id, c.wordOf(b.id, lang), b.emoji) { speak(b.id) } }
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             ph["p_yes"]?.let { y -> BigButton(c.wordOf(y.id, lang), "👍", Modifier.weight(1f).heightIn(min = 100.dp)) { speak(y.id) } }
@@ -524,12 +528,14 @@ private fun todayDone(c: Ctx): Int {
 
 
 /** One word on the talk board: the picture on its standard tile, the word beside it. */
-@Composable private fun PhraseCard(c: Ctx, id: String, word: String, onClick: () -> Unit) {
+@Composable private fun PhraseCard(c: Ctx, id: String, word: String, emoji: String, onClick: () -> Unit) {
+    // Phrases like p_toilet use the pack picture "toilet" when there is a reliable one, otherwise the phrase's own emoji (never a blank question mark).
+    val picId = id.removePrefix("p_").takeIf { id.startsWith("p_") && c.store.hasRealPicture(it) && c.hasGoodPicture(it) } ?: id
     val haptic = LocalHapticFeedback.current
     Row(Modifier.fillMaxWidth().heightIn(min = 96.dp).clip(RoundedCornerShape(24.dp)).background(Pal.Card).border(1.5.dp, Pal.Line, RoundedCornerShape(24.dp))
         .clickable(role = androidx.compose.ui.semantics.Role.Button) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }.padding(10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Pic(c, id, 64.dp)
+        Pic(c, picId, 64.dp, fallback = emoji)
         Text(word, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
     }
 }

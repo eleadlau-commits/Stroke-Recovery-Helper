@@ -43,7 +43,14 @@ object Modules {
     )
     /** Groups on the patient home. Games and the talk board have their own cards. */
     private val groups = mapOf("words" to listOf("match", "say", "repeat", "phrases", "read", "build"), "people" to listOf("together", "chat"), "together" to listOf("together", "chat", "say", "match", "readtogether", "board"))
-    fun group(name: String): List<ActivityModule> = (groups[name] ?: emptyList()).map { byId(it) }
+    fun group(name: String, focus: String = "words"): List<ActivityModule> {
+        // Placement focus reorders the Words page: "stories" leads with reading, phrases and building; "board" with the simplest picture and naming tasks.
+        val ids = (groups[name] ?: emptyList()).let { g -> if (name != "words") g else when (focus) {
+            "stories" -> listOf("read", "phrases", "build", "say", "repeat", "match").filter { it in g }
+            "board" -> listOf("match", "say", "repeat", "phrases", "build", "read").filter { it in g }
+            else -> g } }
+        return ids.map { byId(it) }
+    }
     /** Today: a short mixed plan, run one after another. */
     val today = listOf("match", "say", "gamestoday", "repeat")
     fun byId(id: String) = all.first { it.id == id }
