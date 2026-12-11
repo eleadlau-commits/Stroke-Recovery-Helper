@@ -134,7 +134,7 @@ import java.util.UUID
         .drawBehind { drawRect(Pal.Teal, size = androidx.compose.ui.geometry.Size(size.width, 6.dp.toPx())) }
         .pressOutline(src, shape)
         .clickable(interactionSource = src, indication = null, role = androidx.compose.ui.semantics.Role.Button) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }.padding(start = 14.dp, end = 10.dp, top = 12.dp, bottom = 10.dp),
-        horizontalAlignment = Alignment.Start, verticalArrangement = Arrangement.Bottom) {
+        horizontalAlignment = Alignment.Start, verticalArrangement = Arrangement.Center) {
         LineIcon(icon, 32.dp, Pal.Ink, 1.6f)
         Spacer(Modifier.height(6.dp))
         Text(label, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 2, lineHeight = 26.sp)

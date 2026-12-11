@@ -299,7 +299,7 @@ internal fun localDay(at: Long): Long = (at + java.util.TimeZone.getDefault().ge
             Button(onClick = { setPin = true }, modifier = Modifier.heightIn(min = 52.dp)) { Text(if (hasPin) "Change PIN" else "Set PIN", fontSize = 16.sp) }
             if (hasPin) OutlinedButton(onClick = { askRemove = true }, modifier = Modifier.heightIn(min = 52.dp)) { Text("Remove PIN", fontSize = 16.sp) }
         }
-        Text("Forgot the PIN? On the PIN screen, tap Forgot PIN? and hold the button for 10 seconds. That removes the PIN and the lock; nothing else is deleted.", fontSize = 16.sp, modifier = Modifier.padding(horizontal = 16.dp))
+        Text("Forgot the PIN? On the PIN screen, tap Forgot PIN? and hold the button for 10 seconds. That removes the PIN and the lock, deletes the saved Azure and Claude keys and switches online features off; enter the keys again afterwards.", fontSize = 16.sp, modifier = Modifier.padding(horizontal = 16.dp))
         if (locked && !hasPin) Text("With the lock on and no PIN, one long press opens the carer area, and the online settings stay closed. Set a PIN to protect them.", fontSize = 16.sp, modifier = Modifier.padding(16.dp))
     }
     if (setPin) SetPinDialog({ setPin = false }) { p -> c.store.pin = p; hasPin = true }
@@ -377,7 +377,7 @@ internal fun localDay(at: Long): Long = (at + java.util.TimeZone.getDefault().ge
     Text("Patient activities: Today (a short mixed session); Words (Match, Say it, Repeat and Phrases, then Read aloud and Build on the next page); Games; People (Together, Photo chat, and Conversation and Describe when Claude features are on); and Say something (the talk board).", fontSize = 16.sp)
     Text("Library: tap a word to add a photo, record your own voice, flag a voice or edit it. Use Group to show one category, starred priority words, your own words, switched-off words, or words with your photo or voice. Each word shows where its voice comes from (Your voice, Natural voice, Phone voice, Robot voice). Your recording is played first.", fontSize = 16.sp)
     Text("Natural voices: Settings > Natural voices. Paste the Azure key and region, press Test, then Download voices now. A word in the Library marked Natural voice plays the downloaded voice.", fontSize = 16.sp)
-    Text("PIN: Settings > Lock and PIN. If the PIN is forgotten, tap Forgot PIN? on the PIN screen and hold the button for 10 seconds: the PIN and the lock are removed, nothing else.", fontSize = 16.sp)
+    Text("PIN: Settings > Lock and PIN. If the PIN is forgotten, tap Forgot PIN? on the PIN screen and hold the button for 10 seconds: the PIN, the lock and the saved online keys are removed, and online features switch off.", fontSize = 16.sp)
     Text("Check-in: 20 words with no hints and no teaching. Repeat every couple of weeks. Probe words are never practised, so a rise there shows real carry-over.", fontSize = 16.sp)
     Text("Everything stays on this phone unless you switch on Azure or Claude features. Back up regularly in Settings > Data.", fontSize = 16.sp)
 }

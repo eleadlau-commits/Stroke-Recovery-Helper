@@ -169,7 +169,7 @@ private sealed interface Screen {
 
 /**
  * Asks for the carer PIN. A wrong PIN keeps the dialog open and says so. "Forgot PIN?" offers a reset: hold the button for 10 seconds, which removes
- * the PIN and the lock (nothing else). Only someone who knows this (it is in How to use) and can hold the phone that long gets in.
+ * the PIN and the lock, deletes the saved API keys and switches online features off. Only someone who knows this (it is in How to use) and can hold the phone that long gets in.
  */
 @Composable private fun PinAskDialog(c: Ctx, onClose: () -> Unit, onOpen: () -> Unit) {
     var pin by remember { mutableStateOf("") }
@@ -186,7 +186,7 @@ private sealed interface Screen {
                     if (wrong) Text("Wrong PIN. Try again.", fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                     TextButton(onClick = { forgot = true }) { Text("Forgot PIN?", fontSize = 16.sp) }
                 } else {
-                    Text("Hold the button below for 10 seconds. This removes the PIN and turns off Lock to Patient mode. Words, photos and the practice log are kept.", fontSize = 16.sp)
+                    Text("Hold the button below for 10 seconds. This removes the PIN, turns off Lock to Patient mode, deletes the saved Azure and Claude keys and switches online features off. Enter the keys again afterwards. Words, photos, saved voices and the practice log are kept.", fontSize = 16.sp)
                     LinearProgressIndicator(progress = { held }, modifier = Modifier.fillMaxWidth())
                     Box(Modifier.fillMaxWidth().heightIn(min = 56.dp).background(MaterialTheme.colorScheme.secondaryContainer, androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
                         .pointerInput(Unit) { detectTapGestures(onPress = { pressing = true; tryAwaitRelease(); pressing = false }) }, contentAlignment = Alignment.Center) { Text("Hold to reset", fontSize = 18.sp) }
@@ -196,7 +196,7 @@ private sealed interface Screen {
                         val t0 = System.currentTimeMillis()
                         while (held < 1f) { held = ((System.currentTimeMillis() - t0) / 10_000f).coerceAtMost(1f); kotlinx.coroutines.delay(50) }
                     }
-                    if (held >= 1f) LaunchedEffect(Unit) { c.store.pin = ""; c.store.lockPatient = false; onOpen() }
+                    if (held >= 1f) LaunchedEffect(Unit) { c.store.pin = ""; c.store.lockPatient = false; c.online.forgetKeysAndSwitchOff(); onOpen() }
                 }
             }
         },

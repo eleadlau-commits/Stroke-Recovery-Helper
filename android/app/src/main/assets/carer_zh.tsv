@@ -261,7 +261,7 @@ Follow instructions	按指示做
 For someone who reads better than they name: they read the word aloud first (no voice), and can choose Read it when stuck	適合閱讀比命名好的人：先把字讀出來（不播聲音），卡住時可選「讀出來」
 For tremor or spasticity: a second tap within this time is ignored	適合手震或痙攣：在這段時間內的第二下會被忽略
 Forgot PIN?	忘記密碼？
-Forgot the PIN? On the PIN screen, tap Forgot PIN? and hold the button for 10 seconds. That removes the PIN and the lock; nothing else is deleted.	忘記密碼？在輸入密碼的畫面按「忘記密碼？」，然後按住按鈕 10 秒。這會移除密碼和鎖定；其他資料不會刪除。
+Forgot the PIN? On the PIN screen, tap Forgot PIN? and hold the button for 10 seconds. That removes the PIN and the lock, deletes the saved Azure and Claude keys and switches online features off; enter the keys again afterwards.	忘記密碼？在輸入密碼的畫面按「忘記密碼？」，然後按住按鈕 10 秒。這會移除密碼和鎖定，刪除已儲存的 Azure 和 Claude 金鑰，並關閉網上功能；之後請重新輸入金鑰。
 Free hours used this month: {} min of {} min allowed here (Azure's free tier is 300 min). At the limit the phone switches to the offline check by itself; nothing is billed by this app.	本月已用免費時數：{} 分鐘，此處上限 {} 分鐘（Azure 免費級別為 300 分鐘）。到達上限時，手機會自動改用離線檢查；本應用程式不會收費。
 Fresh practice sentences	新的練習句子
 Fresh sentences	新句子
@@ -290,7 +290,7 @@ Hide the experimental model strengths	隱藏實驗性的模型能力圖
 Hides written words in Match and Say it; the word is heard instead (reading difficulty or low vision)	在「配對」和「說出來」中隱藏文字，改為播放字詞（適合閱讀困難或視力弱）
 High contrast	高對比
 Hold here to see the word	按住這裏看字詞
-Hold the button below for 10 seconds. This removes the PIN and turns off Lock to Patient mode. Words, photos and the practice log are kept.	按住下面的按鈕 10 秒。這會移除密碼並關閉「鎖定病人模式」。字詞、相片和練習紀錄都會保留。
+Hold the button below for 10 seconds. This removes the PIN, turns off Lock to Patient mode, deletes the saved Azure and Claude keys and switches online features off. Enter the keys again afterwards. Words, photos, saved voices and the practice log are kept.	按住下面的按鈕 10 秒。這會移除密碼、關閉「鎖定病人模式」、刪除已儲存的 Azure 和 Claude 金鑰，並關閉網上功能。之後請重新輸入金鑰。字詞、相片、已儲存的聲音和練習紀錄都會保留。
 Hold to reset	按住以重設
 Home	主頁
 How Cantonese is written on the patient's screens. Speech, sound and naming stay spoken Cantonese	病人畫面上中文的書寫方式。說話、聲音和命名仍然是廣東話口語
@@ -520,7 +520,7 @@ Overlap needs at least {} words tried in both languages (has {}).	比較重疊�
 Overview	概覽
 PIN is on	已設定密碼
 PIN is on: asked before the carer area opens	密碼已開啟：打開照顧者區前會要求輸入
-PIN: Settings > Lock and PIN. If the PIN is forgotten, tap Forgot PIN? on the PIN screen and hold the button for 10 seconds: the PIN and the lock are removed, nothing else.	密碼：「設定 > 鎖定和密碼」。如忘記密碼，在輸入密碼的畫面按「忘記密碼？」並按住按鈕 10 秒：只會移除密碼和鎖定，其他不變。
+PIN: Settings > Lock and PIN. If the PIN is forgotten, tap Forgot PIN? on the PIN screen and hold the button for 10 seconds: the PIN, the lock and the saved online keys are removed, and online features switch off.	密碼：「設定 > 鎖定和密碼」。如忘記密碼，在輸入密碼的畫面按「忘記密碼？」並按住按鈕 10 秒：密碼、鎖定和已儲存的網上金鑰會被移除，網上功能亦會關閉。
 PROBE	測試字
 Passphrase missing	未有通行句
 Paste Azure Speech key (KEY 1)	貼上 Azure Speech 金鑰（KEY 1）

@@ -58,6 +58,8 @@ class OnlineHub(private val app: Context, private val store: Store) {
     fun keyHint(): String = key()?.takeLast(4)?.let { "…$it" } ?: ""
     fun saveKey(k: String) { val t = k.trim(); if (t.isNotEmpty()) prefs.edit().putString("key", encrypt(t)).apply() }
     fun clearKey() { prefs.edit().remove("key").apply() }
+    /** Used by the "Forgot PIN" reset: removes both saved keys and switches every online feature off, so a reset can't open the paid features. */
+    fun forgetKeysAndSwitchOff() { prefs.edit().remove("key").remove("az_key").putBoolean("enabled", false).putBoolean("az_on", false).putBoolean("tts_on", false).apply() }
     private fun key(): String? = prefs.getString("key", null)?.let { runCatching { decrypt(it) }.getOrNull() }
 
     private fun secret(): SecretKey {
