@@ -35,6 +35,7 @@ import androidx.activity.compose.BackHandler
 import kotlinx.coroutines.delay
 import com.srh.helper.speech.SpeechService
 import com.srh.helper.speech.SpeechStatus
+import srh.games.Facets
 import srh.core.*
 import srh.speech.Route
 import srh.speech.SpeechOutcome
@@ -210,7 +211,11 @@ import java.util.UUID
 /** Say it: picture first with the word shown (errorless), then naming. On their own they tap Show me and rate themselves; with a carer the carer taps. */
 @Composable fun SayScreen(c: Ctx, lang: Lang, onExit: () -> Unit, together: Boolean = false, requestMic: (((Boolean) -> Unit) -> Unit)? = null) {
     val items = remember { c.pick(10, lang) }
-    val e = remember { SessionEngine(c.clf, c.lex, items, Settings(lang, lang, lang, Hand.EITHER, c.store.minutes), { c.now() }, UUID.randomUUID().toString(), SessionMode.TRAIN, Progress.secure(c.log, lang).intersect(items.toSet()), together || c.store.carerPresent) }
+    // Feature and choice cues come from the checked feature set; Cantonese ones only when the carer allows unchecked wording (Games settings).
+    val allowYue = remember { GameSettings(c.appContext).allowUncheckedYue }
+    val e = remember { SessionEngine(c.clf, c.lex, items, Settings(lang, lang, lang, Hand.EITHER, c.store.minutes), { c.now() }, UUID.randomUUID().toString(), SessionMode.TRAIN, Progress.secure(c.log, lang).intersect(items.toSet()), together || c.store.carerPresent,
+        cueContent = { id -> Facets.item(id)?.takeIf { lang == Lang.EN || it.yueOk || allowYue }?.let { Facets.namingHints(id, lang) } },
+        startCue = SessionEngine.startCues(c.log, lang)) }
     var tick by remember { mutableIntStateOf(0) }
     var revealed by remember { mutableStateOf(false) }
     var praise by remember { mutableStateOf<String?>(null) }
@@ -266,7 +271,13 @@ import java.util.UUID
                 Text(c.wordOf(p.conceptId, lang), fontSize = 52.sp, textAlign = TextAlign.Center)
                 if (lang == Lang.YUE) c.jyutpingOf(p.conceptId)?.let { Text(it, fontSize = 22.sp) }
                 BigButton(c.uiText("listen", lang), "🔊", soft = true) { c.say(p.conceptId, lang) }
-            } else p.lines.forEach { Text(it, fontSize = 34.sp, textAlign = TextAlign.Center) }
+            } else {
+                p.lines.forEach { Text(it, fontSize = 34.sp, textAlign = TextAlign.Center) }
+                // word choice cue: picking the right word counts as recognition, not naming (logged with cue CHOICE)
+                if (p.choices.isNotEmpty() && phase == "idle") HandRow(8.dp) {
+                    p.choices.forEach { w -> BigButton(w, modifier = Modifier.weight(1f), soft = true) { praise = fb(e.choose(w), lang); save(); revealed = false; tick++ } }
+                }
+            }
             Spacer(Modifier.weight(1f))
             if (together && p.stage != SupportStage.ERRORLESS && !p.modelOnly) {
                 // Discreet prompt for the carer only: wait, then the next cue.
@@ -304,6 +315,8 @@ import java.util.UUID
                 }
                 else -> Column {
                     heard?.let { h -> AdvisoryLine(c, p.conceptId, lang, h.transcript, h.classifier) }
+                    // a close word gets the exact difference ("kitchen is where you find a wok"), from the feature set only
+                    heard?.let { h -> Facets.explainSlip(p.conceptId, h.transcript, h.classifier?.matchedConceptId) }?.let { Text(it.of(lang), fontSize = 20.sp, textAlign = TextAlign.Center) }
                     HandRow(8.dp) {
                         BigButton(c.uiText("self.got", lang), modifier = Modifier.weight(1f)) { praise = fb(selfRate(SelfRating.GOT_IT), lang); save(); revealed = false; tick++ }
                         BigButton(c.uiText("self.near", lang), modifier = Modifier.weight(1f), soft = true) { praise = fb(selfRate(SelfRating.NEARLY), lang); save(); revealed = false; tick++ }
@@ -491,6 +504,9 @@ private fun coach(cue: Cue, word: String) = when (cue) {
     Cue.TONE -> "Say the word slowly with the tone shown, then wait."
     Cue.WRITTEN_FORM -> "Point to the written word and read it with them."
     Cue.MODEL -> "Say the whole word together, slowly. Praise the effort."
+    Cue.FEATURE_USE -> "Ask what it is used for (shown on screen), then wait."
+    Cue.FEATURE_PLACE -> "Ask where you find it (shown on screen), then wait."
+    Cue.CHOICE -> "Read out the three words on screen and let them pick. Picking is recognition, not naming; then ask them to say it."
 }
 
 /** Start screen: who is using the app now? Three big choices. The carer can lock the app to Patient in Settings, which skips this screen. */

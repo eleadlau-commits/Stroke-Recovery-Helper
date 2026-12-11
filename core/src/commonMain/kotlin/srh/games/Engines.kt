@@ -20,12 +20,26 @@ abstract class GameBase(val game: Game, val lang: Lang, startLevel: Int, protect
     var correct = 0; protected set
     open val finished get() = stopped
     fun stop() { stopped = true }
-    /** Record one result and adapt: three in a row goes up a level, two misses in a row goes down one. */
-    protected fun result(ok: Boolean, latencyMs: Long, extra: String = "") {
-        events += "{\"type\":\"game\",\"session\":\"${esc(sessionId)}\",\"at\":${clock()},\"concept\":\"${game.name}\",\"lang\":\"$lang\",\"game\":\"${game.name}\",\"level\":$level,\"correct\":$ok,\"latencyMs\":$latencyMs$extra}"
+    /**
+     * Record one result and adapt: three unaided successes in a row go up a level; two misses (or two answers that needed one of the
+     * last two hint steps) in a row go down one. A success with an early hint neither raises nor lowers the level.
+     */
+    protected fun result(ok: Boolean, latencyMs: Long, extra: String = "", hints: Int = 0, heavyHelp: Boolean = false) {
+        events += "{\"type\":\"game\",\"session\":\"${esc(sessionId)}\",\"at\":${clock()},\"concept\":\"${game.name}\",\"lang\":\"$lang\",\"game\":\"${game.name}\",\"level\":$level,\"correct\":$ok,\"latencyMs\":$latencyMs,\"hints\":$hints$extra}"
         asked++; if (ok) correct++
-        if (ok) { right++; miss = 0; if (right >= 3 && level < game.maxLevel) { level++; right = 0 } }
-        else { miss++; right = 0; if (miss >= 2 && level > 1) { level--; miss = 0 } }
+        when {
+            ok && hints == 0 -> { right++; miss = 0; if (right >= 3 && level < game.maxLevel) { level++; right = 0 } }
+            ok && !heavyHelp -> {}
+            else -> { miss++; right = 0; if (miss >= 2 && level > 1) { level--; miss = 0 } }
+        }
+    }
+    /** A spoken answer rated by the person or the carer. Logged as a rating, never as accuracy, and never moves the level. */
+    fun rated(rating: String, rater: String, what: String) {
+        events += "{\"type\":\"gamerated\",\"session\":\"${esc(sessionId)}\",\"at\":${clock()},\"concept\":\"${game.name}\",\"lang\":\"$lang\",\"game\":\"${game.name}\",\"level\":$level,\"what\":\"${esc(what)}\",\"rating\":\"${esc(rating)}\",\"rater\":\"${esc(rater)}\"}"
+    }
+    /** Generative naming: how many more the person named (counted by taps). */
+    fun named(count: Int, rater: String) {
+        events += "{\"type\":\"gamerated\",\"session\":\"${esc(sessionId)}\",\"at\":${clock()},\"concept\":\"${game.name}\",\"lang\":\"$lang\",\"game\":\"${game.name}\",\"level\":$level,\"what\":\"more\",\"count\":$count,\"rater\":\"${esc(rater)}\"}"
     }
     /** Called when leaving: records the level to resume from. Safe to call twice. */
     fun close() {
@@ -39,6 +53,9 @@ abstract class GameBase(val game: Game, val lang: Lang, startLevel: Int, protect
 class PickEngine(
     game: Game, lang: Lang, startLevel: Int, val total: Int = 10, seed: Int = 1, clock: () -> Long = { 0L }, sessionId: String = "pick",
     private val currency: Currency = Currency.HKD, private val people: List<Cell> = emptyList(), private val today: Today = Today.DEFAULT, private val gentle: Boolean = false, private val pack: PackContent? = null,
+    private val fx: FacetCtx? = null,
+    /** Most-to-least: each question starts fully helped and the help fades as answers come right (errorless; default for memory games). */
+    val mostToLeast: Boolean = false,
 ) : GameBase(game, lang, startLevel, clock, sessionId) {
     init { require(game.family == Family.PICK) }
     private val rng = Random(seed)
@@ -56,12 +73,50 @@ class PickEngine(
     fun current(): PickQ? {
         if (finished) return null
         cur?.let { return it }
-        var q = Gen.make(game, level, rng, currency, web, people, today, pack).let { if (gentle) Gen.gentle(it, rng) else it }; var tries = 0
-        while (tries++ < 6 && sig(q) in recent) q = Gen.make(game, level, rng, currency, web, people, today, pack).let { if (gentle) Gen.gentle(it, rng) else it }
+        var q = Gen.make(game, level, rng, currency, web, people, today, pack, fx).let { if (gentle) Gen.gentle(it, rng) else it }; var tries = 0
+        // multi-step describing keeps one item across several questions, so it is never re-drawn for variety
+        while (game != Game.DESCRIBE_IT && game != Game.VERBS && tries++ < 6 && sig(q) in recent) q = Gen.make(game, level, rng, currency, web, people, today, pack, fx).let { if (gentle) Gen.gentle(it, rng) else it }
         recent.addLast(sig(q)); if (recent.size > 4) recent.removeFirst()
-        cur = q; step = 0; done.clear(); shownAt = clock()
+        cur = q; step = 0; done.clear(); shownAt = clock(); hidden.clear(); lit.clear(); clue = null; hintStep = 0
+        if (mostToLeast) repeat(fadeFrom.coerceAtMost(ladder.size - 1)) { hint() }
         return q
     }
+
+    // ---- hints
+    /** The ladder for the current question (the game's own, or the default). Cognitive games keep three steps. */
+    val ladder: List<Hint> get() = cur?.let { q ->
+        q.hints.ifEmpty {
+            if (q.answer.size > 1) listOf(Hint(HintKind.FEWER), Hint(HintKind.SHOW_ONE), Hint(HintKind.ANSWER))
+            else if (q.options.size <= 2) listOf(Hint(HintKind.REPLAY), Hint(HintKind.ANSWER))
+            else listOf(Hint(HintKind.FEWER), Hint(HintKind.HIGHLIGHT), Hint(HintKind.ANSWER))
+        }
+    } ?: emptyList()
+    var hintStep = 0; private set
+    /** Options taken away by a "fewer" hint (logged: fewer choices raise the chance of a lucky tap). */
+    val hidden = mutableSetOf<Int>()
+    /** Options lit by a hint. */
+    val lit = mutableSetOf<Int>()
+    /** Text of the last clue or count hint, to show. */
+    var clue: T? = null; private set
+    private var fadeFrom = if (mostToLeast) 2 else 0
+    /** Next step of the ladder; returns it so the screen can replay audio etc. ANSWER reveals (logged as helped, not as a success). */
+    fun hint(): Hint? {
+        val q = current() ?: return null
+        if (reveal != null || hintStep >= ladder.size) return null
+        val h = ladder[hintStep++]
+        val wrong = q.options.indices.filter { it !in q.answer && it !in hidden }
+        when (h.kind) {
+            HintKind.CLUE, HintKind.COUNT -> clue = h.text
+            HintKind.FEWER -> hidden += wrong.shuffled(rng).take(wrong.size / 2)
+            HintKind.SHOW_ONE -> q.answer.firstOrNull { it !in done && it !in lit }?.let { lit += it }
+            HintKind.HIGHLIGHT -> lit += q.answer.filter { it !in done }
+            HintKind.ANSWER -> { result(false, clock() - shownAt, ",\"steps\":${q.answer.size},\"fewer\":${hidden.size}", hints = hintStep, heavyHelp = true); reveal = q.answer; fadeFrom = (fadeFrom + 1).coerceAtMost(ladder.size - 1) }
+            HintKind.REPLAY -> {}
+        }
+        return h
+    }
+    /** Help counts as heavy when one of the last two steps was used. */
+    private fun heavy() = hintStep >= ladder.size - 2 && hintStep > 0
     private fun sig(q: PickQ) = q.prompt.en + "|" + q.options.joinToString("") { it.glyph + it.en }
 
     fun answer(i: Int): Tap {
@@ -70,15 +125,31 @@ class PickEngine(
         val hit = if (q.ordered) i == q.answer[step] else i in q.answer
         if (hit) {
             done += i; step++
-            if (step == q.answer.size) { result(true, clock() - shownAt, ",\"steps\":${q.answer.size}"); return Tap.RIGHT }
+            if (step == q.answer.size) {
+                result(true, clock() - shownAt, ",\"steps\":${q.answer.size},\"fewer\":${hidden.size}" + (if (q.item.isNotEmpty()) ",\"item\":\"${esc(q.item)}\"" else ""), hints = hintStep, heavyHelp = heavy())
+                if (mostToLeast && fadeFrom > 0 && hintStep <= fadeFrom) fadeFrom--
+                return Tap.RIGHT
+            }
             return Tap.STEP
         }
-        result(false, clock() - shownAt, ",\"steps\":${q.answer.size}")
+        lastWrong = i
+        result(false, clock() - shownAt, ",\"steps\":${q.answer.size},\"fewer\":${hidden.size}" + (if (q.item.isNotEmpty()) ",\"item\":\"${esc(q.item)}\"" else ""), hints = hintStep)
+        if (mostToLeast) fadeFrom = (fadeFrom + 1).coerceAtMost(ladder.size - 1)
         reveal = q.answer; return Tap.MISS
     }
+    /** The option tapped by mistake, for its explanation. */
+    var lastWrong: Int? = null; private set
+    /** Production tier: the person said it; [rating] is GOT, NEAR or NOT. Counts toward the session length only. */
+    fun rate(rating: String, rater: String) {
+        val q = current() ?: return
+        rated(rating, rater, if (q.spoken != null) "say" else "why"); asked++
+        cur = null; reveal = null; step = 0; done.clear(); lastWrong = null
+    }
+    /** After a question with a "say why" or "name more" step, the screen calls this instead of [next] (the result is already logged). */
+    fun finishRated(rating: String, rater: String) { rated(rating, rater, "why"); next() }
     /** True when the question was answered correctly and the screen can move on. */
     val answeredRight get() = cur != null && done.size == cur!!.answer.size
-    fun next() { cur = null; reveal = null; step = 0; done.clear() }
+    fun next() { cur = null; reveal = null; step = 0; done.clear(); lastWrong = null }
 }
 
 class OrderQ(val title: T, val hero: String, val tokens: List<Cell>, val say: T = title)

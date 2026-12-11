@@ -49,3 +49,6 @@ Data: `android/app/src/main/assets/strokes.txt`, built by `tools/gen_strokes.py`
 
 ## Content pack 1.1 in the games
 `PackContent` (core/srh/games/Pack.kt) reads `pack.json` with a small JSON reader (no library) and feeds: **What goes with it** (220 links, each with a prompt for its relation; distractors are never linked to the cue and never share the answer's group, so a spoon is not offered against a knife for a fork), **Answer questions** (yes/no, then who/what/where/why/how/when as a choice of answers; personal questions are left out), **Everyday talk** (reply choices from the 55 role-play scripts), **Read and answer** (the 16 passages with their questions, mixed with generated stories) and **Build a sentence** (130 sentences; Cantonese by character, English by word). Own generated content is the fallback when the pack is missing. Carer page: level start per game (+/-), writing script (patient's language, Chinese or English), gentle mode, currency and the left bar.
+
+## Semantic therapy activities and hint ladders
+Seven feature-based activities (Tell me about it, Which words fit, Which word, What belongs, Which go together, Who does what, Missing letter), feature questions in Odd one out, a hint ladder on every pick game and a longer naming cue ladder: see [semantic-therapy.md](semantic-therapy.md).
