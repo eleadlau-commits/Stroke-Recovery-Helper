@@ -15,10 +15,25 @@ import androidx.compose.runtime.setValue
 class Audio(private val ctx: Context) {
     private var player: MediaPlayer? = null
     private var tts: TextToSpeech? = null
-    private var ttsReady = false
+    // A Compose state, so screens that show "no voice" redraw once the phone's voice has started (it starts a moment after the app).
+    private var ttsReady by androidx.compose.runtime.mutableStateOf(false)
     private var rec: MediaRecorder? = null
+    /** True while something is being played or fetched to be played. Screens disable the microphone meanwhile, so the app never hears its own voice. */
+    var playing by androidx.compose.runtime.mutableStateOf(false)
+        private set
+    private var ttsUtterance: String? = null
 
-    init { tts = TextToSpeech(ctx) { ttsReady = it == TextToSpeech.SUCCESS } }
+    init {
+        tts = TextToSpeech(ctx) { st ->
+            ttsReady = st == TextToSpeech.SUCCESS
+            tts?.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
+                override fun onStart(id: String?) {}
+                override fun onDone(id: String?) { android.os.Handler(android.os.Looper.getMainLooper()).post { if (id == ttsUtterance) { ttsUtterance = null; playing = player != null } } }
+                @Deprecated("Deprecated in Java") override fun onError(id: String?) { onDone(id) }
+                override fun onStop(id: String?, interrupted: Boolean) { onDone(id) }
+            })
+        }
+    }
 
     private fun locale(l: Lang) = if (l == Lang.YUE) Locale("zh", "HK") else Locale.UK
     fun ttsHas(l: Lang): Boolean = ttsReady && (tts?.isLanguageAvailable(locale(l)) ?: TextToSpeech.LANG_NOT_SUPPORTED) >= TextToSpeech.LANG_AVAILABLE
@@ -39,13 +54,17 @@ class Audio(private val ctx: Context) {
     /** Bumped on every play or stop, so a voice that arrives late from the internet is dropped if something else was asked for meanwhile. */
     @Volatile private var seq = 0L
 
-    fun stop() { seq++; stopPlayer(); try { tts?.stop() } catch (_: Exception) {} }
+    /** Stops whatever is playing, and drops any voice still on its way from the internet (it will not play later, on another screen). */
+    fun stop() { seq++; stopPlayer(); ttsUtterance = null; try { tts?.stop() } catch (_: Exception) {}; playing = false }
 
     /** The phone's own text-to-speech, if it has this language. */
     fun speakPhone(text: String?, l: Lang) {
         if (text != null && text.isNotBlank() && ttsHas(l)) {
             val r = tts?.setLanguage(locale(l))
-            if (r != null && r >= TextToSpeech.LANG_AVAILABLE) tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "u" + System.nanoTime())
+            if (r != null && r >= TextToSpeech.LANG_AVAILABLE) {
+                val u = "u" + System.nanoTime(); ttsUtterance = u; playing = true
+                if (tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, u) != TextToSpeech.SUCCESS) { ttsUtterance = null; playing = player != null }
+            }
         }
     }
 
@@ -66,14 +85,14 @@ class Audio(private val ctx: Context) {
                 // One deadline: if the natural voice is not here within 2 s, the phone voice speaks now and the fetch carries on to save the file for next time.
                 val token = seq
                 var settled = false
-                val giveUp = Runnable { if (!settled) { settled = true; if (token == seq) last() } }
-                fetching++
+                val giveUp = Runnable { if (!settled) { settled = true; if (token == seq) { playing = false; last() } } }
+                fetching++; playing = true
                 main.postDelayed(giveUp, FETCH_DEADLINE_MS)
                 Thread {
                     val f = runCatching { n.fetch(text, l, 15_000) }.getOrNull()
                     main.post {
                         fetching--
-                        if (!settled) { settled = true; main.removeCallbacks(giveUp); if (token == seq) { if (f == null || !playFile(f, n.speed())) last() } }
+                        if (!settled) { settled = true; main.removeCallbacks(giveUp); if (token == seq) { playing = false; if (f == null || !playFile(f, n.speed())) last() } }
                     }
                 }.start()
                 return
@@ -92,8 +111,8 @@ class Audio(private val ctx: Context) {
         player = p
         p.setDataSource(file.path); p.prepare()
         if (speed != 1f) try { p.playbackParams = p.playbackParams.setSpeed(speed.coerceIn(0.5f, 1.5f)) } catch (_: Exception) {}
-        p.setOnCompletionListener { try { it.release() } catch (_: Exception) {}; if (player === it) player = null }
-        p.start(); true
+        p.setOnCompletionListener { try { it.release() } catch (_: Exception) {}; if (player === it) { player = null; playing = ttsUtterance != null } }
+        p.start(); playing = true; true
     } catch (e: Exception) { stopPlayer(); false }
     /** Play a voice bundled inside the app (assets). Returns false if it could not be played. */
     fun playAsset(path: String): Boolean {
@@ -102,14 +121,14 @@ class Audio(private val ctx: Context) {
             val afd = ctx.assets.openFd(path)
             val p = MediaPlayer(); player = p
             p.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length); afd.close(); p.prepare()
-            p.setOnCompletionListener { try { it.release() } catch (_: Exception) {}; if (player === it) player = null }
-            p.start(); true
+            p.setOnCompletionListener { try { it.release() } catch (_: Exception) {}; if (player === it) { player = null; playing = ttsUtterance != null } }
+            p.start(); playing = true; true
         } catch (e: Exception) { stopPlayer(); false }
     }
     /** True if something will be heard for this word. */
     fun canSpeak(file: File, l: Lang) = (file.exists() && file.length() > 0) || ttsHas(l)
 
-    private fun stopPlayer() { try { player?.release() } catch (_: Exception) {}; player = null }
+    private fun stopPlayer() { try { player?.release() } catch (_: Exception) {}; player = null; playing = ttsUtterance != null }
 
     fun startRecord(file: File): Boolean = try {
         file.parentFile?.mkdirs()

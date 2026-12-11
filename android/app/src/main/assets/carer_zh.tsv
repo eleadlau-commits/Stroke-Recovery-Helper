@@ -806,3 +806,6 @@ Written Chinese (書面語)	書面語
 Written Cantonese (口語)	口語（廣東話字）
 Both	兩者並列
 English	英文
+Hold here to see the word	按住這裏看字詞
+On: spoken answers are scored	開啟：口頭答案會自動評分
+Off: needs the speech model (about 150 MB download, one time)	關閉：需要語音模型（下載約 150 MB，只需一次）

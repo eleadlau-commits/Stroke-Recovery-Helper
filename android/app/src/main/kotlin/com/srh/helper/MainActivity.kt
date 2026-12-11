@@ -48,13 +48,16 @@ class MainActivity : ComponentActivity() {
         super.onConfigurationChanged(newConfig)
         carerLangFromSystem()?.let { CarerText.lang = it }
     }
+    // Leaving the app (home button, phone call, screen off): nothing keeps playing or recording in the background.
+    override fun onStop() { audio.stop(); audio.stopRecord(); com.srh.helper.speech.SpeechService.cancelShared(); super.onStop() }
     override fun onDestroy() { audio.release(); super.onDestroy() }
 }
 
 private sealed interface Screen {
     data object Who : Screen
     data object Home : Screen
-    data class Play(val module: String, val lang: Lang, val rest: List<String> = emptyList()) : Screen
+    /** [from]: the group it was started from (back there when it ends), null for Home and Today. */
+    data class Play(val module: String, val lang: Lang, val rest: List<String> = emptyList(), val from: String? = null) : Screen
     data class Group(val name: String, val lang: Lang) : Screen
     data class Between(val rest: List<String>, val lang: Lang) : Screen
     data object Carer : Screen
@@ -102,15 +105,24 @@ private sealed interface Screen {
                 when (s) {
                     Screen.Who -> WhoScreen(c, { screen = Screen.Home }, { screen = Screen.Group("together", c.store.lang) }, { if (c.store.pin.length == 4) pinAsk = true else screen = Screen.Carer })
                     Screen.Home -> PatientHome(c, { k, l -> screen = Screen.Play(k, l) }, { g, l -> screen = Screen.Group(g, l) },
-                        { l -> screen = Screen.Play(Modules.today.first(), l, Modules.today.drop(1)) }, { if (c.store.pin.length == 4) pinAsk = true else confirm = true })
-                    is Screen.Group -> GroupScreen(c, s.name, s.lang, { k, l -> screen = Screen.Play(k, l, emptyList()) }, exit)
+                        // Today starts at the first activity not finished yet today (all finished: from the start again).
+                        { l -> val left = todayLeft(c); screen = Screen.Play(left.first(), l, left.drop(1)) }, { if (c.store.pin.length == 4) pinAsk = true else confirm = true },
+                        onBack = if (c.store.lockPatient) null else ({ screen = Screen.Who }))
+                    is Screen.Group -> GroupScreen(c, s.name, s.lang, { k, l -> screen = Screen.Play(k, l, emptyList(), from = s.name) }, { screen = if (s.name == "together") Screen.Who else Screen.Home })
                     is Screen.Between -> BetweenScreen(c, s.lang, s.rest.isNotEmpty(), { screen = Screen.Play(s.rest.first(), s.lang, s.rest.drop(1)) }, exit)
-                    is Screen.Play -> { SessionMark(c, s.module, s.lang); Modules.byId(s.module).Run(Env(c, requestMic), s.lang) { screen = if (s.rest.isNotEmpty()) Screen.Between(s.rest, s.lang) else if (s.module in listOf("match", "say", "repeat", "phrases", "build")) Screen.Group("words", s.lang) else Screen.Home } }
+                    is Screen.Play -> key(s) {
+                        SessionMark(c, s.module, s.lang) {
+                            // "I'm tired" (and any module that wants to leave the whole plan) goes straight Home, also from inside Today.
+                            CompositionLocalProvider(LocalExitHome provides { screen = Screen.Home }) {
+                                Modules.byId(s.module).Run(Env(c, requestMic, together = s.from == "together"), s.lang) { screen = if (s.rest.isNotEmpty()) Screen.Between(s.rest, s.lang) else if (s.from != null) Screen.Group(s.from, s.lang) else Screen.Home }
+                            }
+                        }
+                    }
                     Screen.Carer -> CarerArea(c, exit, pickPhoto, requestMic) { m, items, l -> screen = Screen.Check(m, items, l) }
                     is Screen.Check -> CheckSession(c, s.mode, s.items, s.lang) { screen = Screen.Carer }
                 }
                 // A natural voice is being fetched over the internet: show the online mark, as on every patient screen that uses the internet.
-                if (!inCarer && c.audio.fetching > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 12.dp)) { CloudMark(c.store.lang) }
+                if (!inCarer && (c.audio.fetching > 0 || com.srh.helper.speech.SpeechService.cloudListening)) Box(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 12.dp)) { CloudMark(c.store.lang) }
             }
         }
     }
@@ -128,11 +140,19 @@ private sealed interface Screen {
     }
 }
 
-/** Writes a start and an end line to the log around every activity, so time on task can be shown. Format: {"type":"sessionmark","event":"start|end","id":..,"module":..,"lang":..,"at":..,"durationMs":..} */
-@Composable private fun SessionMark(c: Ctx, module: String, lang: Lang) {
+/**
+ * Writes a start and an end line to the log around every activity, so time on task can be shown. Format:
+ * {"type":"sessionmark","event":"start|end","id":..,"module":..,"lang":..,"at":..,"durationMs":..,"completed":true|false}.
+ * "completed" is true only when the activity reached its finish screen (DoneScreen): opening it and pressing Stop does not fill a Today stop.
+ */
+@Composable private fun SessionMark(c: Ctx, module: String, lang: Lang, content: @Composable () -> Unit) {
+    val done = remember(module) { booleanArrayOf(false) }
     DisposableEffect(module) {
         val id = java.util.UUID.randomUUID().toString().take(8); val t0 = c.now()
         c.store.append(listOf("{\"type\":\"sessionmark\",\"event\":\"start\",\"id\":\"$id\",\"module\":\"$module\",\"lang\":\"$lang\",\"at\":$t0}"))
-        onDispose { val t1 = c.now(); c.store.append(listOf("{\"type\":\"sessionmark\",\"event\":\"end\",\"id\":\"$id\",\"module\":\"$module\",\"lang\":\"$lang\",\"at\":$t1,\"durationMs\":${t1 - t0}}")) }
+        onDispose { val t1 = c.now(); c.store.append(listOf("{\"type\":\"sessionmark\",\"event\":\"end\",\"id\":\"$id\",\"module\":\"$module\",\"lang\":\"$lang\",\"at\":$t1,\"durationMs\":${t1 - t0},\"completed\":${done[0]}}"))
+            // Whatever the activity was playing, recording or listening to stops with it (a late voice must not play on the next screen).
+            c.audio.stop(); c.audio.stopRecord(); com.srh.helper.speech.SpeechService.cancelShared() }
     }
+    CompositionLocalProvider(LocalSessionDone provides { done[0] = true }, content = content)
 }
