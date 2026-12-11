@@ -38,7 +38,7 @@ internal fun onlineBlocked(c: Ctx) = c.store.lockPatient && c.store.pin.length !
 
 /** Pushed (detail) screens inside the carer area. */
 enum class CarerRoute { ADD, CHECKIN, GAMES, BACKUP, CREDITS, HELP, PROFILE, PLACEMENT, ONLINE, GENERATE, SET_PRACTICE, SET_PATIENT, SET_LOCK, SET_DATA }
-private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠"), LIBRARY("Library", "📚"), PROGRESS("Progress", "📈"), SETTINGS("Settings", "⚙") }
+private enum class CarerTab(val label: String, val icon: String) { HOME("Home", "🏠"), LIBRARY("Library", "📚"), PROGRESS("Progress", "📈"), SETTINGS("Settings", "⚙") }
 
 /** Where the carer area opens next time: after a check-in it comes back to Progress > Check-ins, not the Dashboard. */
 internal object CarerResume { var afterCheckIn = false }
@@ -53,7 +53,7 @@ internal fun buildLine() = "Version ${BuildConfig.VERSION_NAME} (build ${BuildCo
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun CarerArea(c: Ctx, onExit: () -> Unit, pickPhoto: (String, Boolean, () -> Unit) -> Unit, requestMic: ((Boolean) -> Unit) -> Unit, startCheck: (SessionMode, List<String>, Lang) -> Unit) {
     val resume = remember { CarerResume.afterCheckIn.also { CarerResume.afterCheckIn = false } }
-    var tab by rememberSaveable { mutableStateOf(if (resume) Tab.PROGRESS else Tab.HOME) }
+    var tab by rememberSaveable { mutableStateOf(if (resume) CarerTab.PROGRESS else CarerTab.HOME) }
     var sub by rememberSaveable { mutableStateOf<CarerRoute?>(null) }
     var editId by rememberSaveable { mutableStateOf<String?>(null) }
     var onlineFocus by rememberSaveable { mutableStateOf<String?>(null) }
@@ -64,7 +64,7 @@ internal fun buildLine() = "Version ${BuildConfig.VERSION_NAME} (build ${BuildCo
     fun back() {
         val s = sub
         if (s == CarerRoute.ADD && addDirty) { askLeaveAdd = true; return }
-        if (s != null) { sub = parentOf(s); editId = null; addDirty = false } else if (tab != Tab.HOME) tab = Tab.HOME else onExit()
+        if (s != null) { sub = parentOf(s); editId = null; addDirty = false } else if (tab != CarerTab.HOME) tab = CarerTab.HOME else onExit()
     }
     BackHandler { back() }
     val startCheckAndReturn = { m: SessionMode, items: List<String>, l: Lang -> CarerResume.afterCheckIn = true; startCheck(m, items, l) }
@@ -72,7 +72,7 @@ internal fun buildLine() = "Version ${BuildConfig.VERSION_NAME} (build ${BuildCo
         CarerRoute.ADD -> if (editId == null) "Add a word" else "Edit word"; CarerRoute.CHECKIN -> "Check-in"; CarerRoute.GAMES -> "Games"; CarerRoute.BACKUP -> "Backup"
         CarerRoute.CREDITS -> "Credits"; CarerRoute.HELP -> "How to use"; CarerRoute.PROFILE -> "Profile"; CarerRoute.PLACEMENT -> "Placement"; CarerRoute.ONLINE -> "Azure and Claude"; CarerRoute.GENERATE -> "Fresh sentences"
         CarerRoute.SET_PRACTICE -> "Practice"; CarerRoute.SET_PATIENT -> "Patient screen"; CarerRoute.SET_LOCK -> "Lock and PIN"; CarerRoute.SET_DATA -> "Data"
-        null -> when (tab) { Tab.HOME -> "Dashboard"; Tab.LIBRARY -> "Word library"; Tab.PROGRESS -> "Progress"; Tab.SETTINGS -> "Settings" }
+        null -> when (tab) { CarerTab.HOME -> "Dashboard"; CarerTab.LIBRARY -> "Word library"; CarerTab.PROGRESS -> "Progress"; CarerTab.SETTINGS -> "Settings" }
     }
     // Bottom-bar labels: one line, never broken mid-word. At large font sizes the label is held at about 1.15x so four tabs still fit 360 dp.
     val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
@@ -82,13 +82,13 @@ internal fun buildLine() = "Version ${BuildConfig.VERSION_NAME} (build ${BuildCo
             TopAppBar(title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { if (sub != null) { val d = CarerText.tr("Back"); IconButton(onClick = { back() }, modifier = Modifier.semantics { contentDescription = d }) { LineIcon("‹", 28.dp, CarerInk, 2f) } } },
                 actions = {
-                    if (sub == null && tab == Tab.LIBRARY) TextButton(onClick = { editId = null; sub = CarerRoute.ADD }) { LineIcon("➕", 20.dp, CarerInk); Spacer(Modifier.width(4.dp)); Text("Add word", maxLines = 1) }
+                    if (sub == null && tab == CarerTab.LIBRARY) TextButton(onClick = { editId = null; sub = CarerRoute.ADD }) { LineIcon("➕", 20.dp, CarerInk); Spacer(Modifier.width(4.dp)); Text("Add word", maxLines = 1) }
                     else TextButton(onClick = onExit) { Text("Patient view", maxLines = 1) }
                 })
         },
         bottomBar = {
             if (sub == null) NavigationBar(containerColor = Color(0xFFDDE1E6)) {
-                Tab.values().forEach { t ->
+                CarerTab.values().forEach { t ->
                     NavigationBarItem(selected = tab == t, onClick = { tab = t },
                         icon = { LineIcon(t.icon, 26.dp, if (tab == t) CarerInk else Color(0xFF55616C), 1.9f) },
                         label = { Text(t.label, fontSize = navSize, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, fontWeight = if (tab == t) FontWeight.SemiBold else FontWeight.Normal) },
@@ -99,7 +99,7 @@ internal fun buildLine() = "Version ${BuildConfig.VERSION_NAME} (build ${BuildCo
     ) { pad ->
         Column(Modifier.padding(pad).padding(horizontal = 12.dp).fillMaxSize()) {
             when (sub) {
-                CarerRoute.ADD -> AddPane(c, editId, { addDirty = it }) { savedId -> addDirty = false; editId = null; sub = null; if (savedId != null) { tab = Tab.LIBRARY; showWord = savedId } }
+                CarerRoute.ADD -> AddPane(c, editId, { addDirty = it }) { savedId -> addDirty = false; editId = null; sub = null; if (savedId != null) { tab = CarerTab.LIBRARY; showWord = savedId } }
                 CarerRoute.CHECKIN -> Column(Modifier.fillMaxSize()) { CheckInPane(c, startCheckAndReturn) }
                 CarerRoute.GAMES -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { GamesCarerPane(c) }
                 CarerRoute.BACKUP -> BackupPane(c)
@@ -114,11 +114,11 @@ internal fun buildLine() = "Version ${BuildConfig.VERSION_NAME} (build ${BuildCo
                 CarerRoute.SET_LOCK -> LockSettings(c)
                 CarerRoute.SET_DATA -> DataSettings(c) { sub = it }
                 null -> when (tab) {
-                    Tab.HOME -> DashboardPane(c, { sub = CarerRoute.PLACEMENT }, { sub = CarerRoute.CHECKIN }, { editId = null; sub = CarerRoute.ADD }, { tab = Tab.PROGRESS }, onExit,
-                        openWord = { id -> showWord = id; tab = Tab.LIBRARY }, openOnline = { onlineFocus = "voices"; sub = CarerRoute.ONLINE })
-                    Tab.LIBRARY -> WordsPane(c, pickPhoto, requestMic, showWord, { showWord = null }) { editId = it; sub = CarerRoute.ADD }
-                    Tab.PROGRESS -> AnalyticsHome(c, { sub = CarerRoute.CHECKIN }, startTab = if (resume) "checkins" else null)
-                    Tab.SETTINGS -> SettingsHome(c) { r, focus -> onlineFocus = focus; sub = r }
+                    CarerTab.HOME -> DashboardPane(c, { sub = CarerRoute.PLACEMENT }, { sub = CarerRoute.CHECKIN }, { editId = null; sub = CarerRoute.ADD }, { tab = CarerTab.PROGRESS }, onExit,
+                        openWord = { id -> showWord = id; tab = CarerTab.LIBRARY }, openOnline = { onlineFocus = "voices"; sub = CarerRoute.ONLINE })
+                    CarerTab.LIBRARY -> WordsPane(c, pickPhoto, requestMic, showWord, { showWord = null }) { editId = it; sub = CarerRoute.ADD }
+                    CarerTab.PROGRESS -> AnalyticsHome(c, { sub = CarerRoute.CHECKIN }, startTab = if (resume) "checkins" else null)
+                    CarerTab.SETTINGS -> SettingsHome(c) { r, focus -> onlineFocus = focus; sub = r }
                 }
             }
         }

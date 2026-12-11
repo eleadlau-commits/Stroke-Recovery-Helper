@@ -177,7 +177,7 @@ private sealed interface Screen {
     var forgot by remember { mutableStateOf(false) }
     var held by remember { mutableFloatStateOf(0f) }
     var pressing by remember { mutableStateOf(false) }
-    val tryOpen = { if (pin == c.store.pin) onOpen() else { wrong = true; pin = "" } }
+    val tryOpen: () -> Unit = { if (pin == c.store.pin) onOpen() else { wrong = true; pin = "" } }
     AlertDialog(onDismissRequest = onClose, title = { Text(if (forgot) "Reset the PIN" else "Carer PIN") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -333,7 +333,7 @@ internal fun disabledLine(lang: Lang): String =
         val why = hub.notReadyReason(Feature.SUMMARY)
         Button(enabled = !busy && why == null, onClick = { busy = true; summary = "Writing…"; scope.launch {
             val lines = withContext(Dispatchers.Default) { val tz = java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis()).toLong()
-                Summary.weekly(Analytics.build(c.log, AnalyticsEnv(c.now(), tz, { id -> c.bank.find(id)?.category ?: "other" }, { id, l -> c.wordOf(id, l) }, c.bank.probes.toSet(), c.practiceIds()))) }
+                Summary.weekly(Analytics.build(c.log, AnalyticsEnv(c.now(), tz, { id -> c.bank.find(id)?.category ?: "other" }, { id, l -> c.wordOf(id, l) }, c.bank.probes.toSet(), c.practiceIds(), tzAt = { java.util.TimeZone.getDefault().getOffset(it).toLong() }))) }
             val r = withContext(Dispatchers.IO) { SummaryWriter(hub.gateway()).rewrite(lines) }; busy = false; audit = hub.audit(); callsUsed = hub.callsThisMonth()
             summary = when (r) { is Online.Ok -> r.value; is Online.Offline -> "No internet connection."; is Online.Failed -> r.message; is Online.Disabled -> r.why } } }) { Text("Write summary", fontSize = 16.sp) }
         if (why != null) Para(why)

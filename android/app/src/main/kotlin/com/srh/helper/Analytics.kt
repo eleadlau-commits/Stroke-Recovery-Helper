@@ -65,7 +65,7 @@ private enum class Range(val label: String, val weeks: Int?) { W4("4 weeks", 4),
         value = withContext(Dispatchers.IO) {
             val lines = c.log; val now = c.now()
             val tz = java.util.TimeZone.getDefault().getOffset(now).toLong()
-            val env = AnalyticsEnv(now, tz, { id -> c.bank.find(id)?.category ?: "other" }, { id, l -> c.wordOf(id, l) }, c.bank.probes.toSet(), c.practiceIds())
+            val env = AnalyticsEnv(now, tz, { id -> c.bank.find(id)?.category ?: "other" }, { id, l -> c.wordOf(id, l) }, c.bank.probes.toSet(), c.practiceIds(), tzAt = { java.util.TimeZone.getDefault().getOffset(it).toLong() })
             val from = range.weeks?.let { w -> (Stats.weekStartDay(Stats.week(now, tz) - w + 1) * DAY_MS) - tz } ?: 0L
             val full = Analytics.build(lines, env)
             (if (range.weeks == null) full else Analytics.build(Insights.since(lines, from), env)) to full
@@ -289,7 +289,7 @@ private fun pct(p: Double) = "${(p * 100).toInt()}%"
 
 /** Weeks shown on the charts: the range chosen (4 or 12), or for "All" every week since the first practice (at most two years). */
 private fun chartWeeks(r: Report, n: Int?): List<Long> {
-    val end = Stats.week(r.env.nowMs, r.env.tzOffsetMs)
+    val end = Stats.week(r.env.nowMs, r.env.tz(r.env.nowMs))
     val first = r.weekly.values.flatten().minOfOrNull { it.week } ?: end
     val count = n ?: (end - first + 1).toInt().coerceIn(1, 104)
     return Insights.weeks(r.env, count).let { w -> w.filter { it >= first }.ifEmpty { w } }
@@ -328,7 +328,7 @@ private fun chartWeeks(r: Report, n: Int?): List<Long> {
 }
 
 @Composable private fun Heatmap(r: Report) {
-    val v = r.volume; val end = Stats.week(r.env.nowMs, r.env.tzOffsetMs)
+    val v = r.volume; val end = Stats.week(r.env.nowMs, r.env.tz(r.env.nowMs))
     Card {
         val ink = MaterialTheme.colorScheme.onBackground
         // Row height follows the label's font size (16 sp at the phone's text size), so the day letters are never clipped.
@@ -380,7 +380,7 @@ private fun chartWeeks(r: Report, n: Int?): List<Long> {
     }
     Section("Time on task", "From activity start/end marks: each capped at 30 minutes, under 30 seconds ignored.")
     Card {
-        val v = r.volume; val end = Stats.week(r.env.nowMs, r.env.tzOffsetMs)
+        val v = r.volume; val end = Stats.week(r.env.nowMs, r.env.tz(r.env.nowMs))
         TRow("Week", "Sessions", "Days", "Events", "Time", bold = true, weights = listOf(1.2f, 1.1f, .8f, 1f, 1f))
         (end downTo maxOf(end - 11, v.sessionsByWeek.keys.minOrNull() ?: end)).forEachIndexed { i, w -> TRow(Dates.short(Stats.weekStartDay(w)), "${v.sessionsByWeek[w] ?: 0}", "${v.daysByWeek[w] ?: 0}", "${v.eventsByWeek[w] ?: 0}", v.timeByWeek[w]?.let { fmtMinutes(it) } ?: "–", weights = listOf(1.2f, 1.1f, .8f, 1f, 1f), shade = i % 2 == 1) }
         if (v.unfinishedStarts > 0) Note("${v.unfinishedStarts} activities have no end recorded and are not counted.")
@@ -459,7 +459,7 @@ private enum class WSort(val label: String) { WORST("Needs most work"), TRIES("M
                     if (all.any { it.listNo != no }) Note("Word list $no (${list.first().n} words) · only check-ins on the same list are compared")
                     list.forEachIndexed { i, ci ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(Dates.short(Stats.day(ci.at, r.env.tzOffsetMs)), fontSize = 16.sp, modifier = Modifier.width(72.dp))
+                            Text(Dates.short(Stats.day(ci.at, r.env.tz(ci.at))), fontSize = 16.sp, modifier = Modifier.width(72.dp))
                             RateBar(Rate(ci.full, ci.n), langColor(g.lang), Modifier.weight(1f))
                             Text("  ${ci.full}/${ci.n}" + if (ci.near > 0) " +${ci.near}" else "", fontSize = 16.sp, maxLines = 1, softWrap = false, modifier = Modifier.width(104.dp))
                         }
@@ -494,7 +494,7 @@ private enum class WSort(val label: String) { WORST("Needs most work"), TRIES("M
 
 @Composable private fun ExportTab(c: Ctx, r: Report) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     Note("Files are made on this phone and shared only through the share sheet you choose. They contain names of words and dates, not audio or photos.")
-    val stamp = Dates.iso(Stats.day(r.env.nowMs, r.env.tzOffsetMs))
+    val stamp = Dates.iso(Stats.day(r.env.nowMs, r.env.tz(r.env.nowMs)))
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var msg by remember { mutableStateOf<String?>(null) }

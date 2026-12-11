@@ -12,7 +12,7 @@ class Finding(val tone: Tone, val head: String, val body: String)
 
 object Insights {
     /** Weeks shown in sparklines and charts: the last [n] ending with this week. */
-    fun weeks(env: AnalyticsEnv, n: Int = 12): List<Long> = Stats.week(env.nowMs, env.tzOffsetMs).let { end -> ((end - n + 1)..end).toList() }
+    fun weeks(env: AnalyticsEnv, n: Int = 12): List<Long> = Stats.week(env.nowMs, env.tz(env.nowMs)).let { end -> ((end - n + 1)..end).toList() }
 
     /** Only lines at or after [fromMs] (carer corrections are always kept, they refer to earlier attempts). */
     fun since(lines: List<String>, fromMs: Long): List<String> {
@@ -38,7 +38,7 @@ object Insights {
             ws.map { w -> allPts[w]?.let { v -> v.sumOf { it.meanCues?.times(it.n) ?: 0.0 } / v.sumOf { it.n }.coerceAtLeast(1) } })
         val lat = r.practice.filter { it.full && it.latencyMs in 1..Analytics.LATENCY_CAP }.map { it.latencyMs }
         out += Kpi("latency", "Median time to a full answer", Stats.median(lat)?.let { r1(it / 1000.0) } ?: "–", "s", "includes carer rating time when carer-rated",
-            ws.map { w -> Stats.median(r.practice.filter { Stats.week(it.at, r.env.tzOffsetMs) == w && it.full && it.latencyMs in 1..Analytics.LATENCY_CAP }.map { it.latencyMs })?.let { it / 1000.0 } })
+            ws.map { w -> Stats.median(r.practice.filter { Stats.week(it.at, r.env.tz(it.at)) == w && it.full && it.latencyMs in 1..Analytics.LATENCY_CAP }.map { it.latencyMs })?.let { it / 1000.0 } })
         val v = r.volume
         out += Kpi("days", "Days practised", "${v.activeDays}", "", "${v.daysByWeek[ws.lastOrNull() ?: 0L] ?: 0} days this week", ws.map { (v.daysByWeek[it] ?: 0).toDouble() })
         if (v.timedActivities > 0) out += Kpi("time", "Time on task", fmtMinutes(v.totalTimeMs), "", "${v.timedActivities} activities", ws.map { (v.timeByWeek[it] ?: 0L) / 60_000.0 })
@@ -47,7 +47,7 @@ object Insights {
 
     /** Short, scannable findings. Reads the same data as the weekly prose; every claim carries its count. */
     fun findings(r: Report): List<Finding> {
-        val e = r.env; val out = ArrayList<Finding>(); val thisW = Stats.week(e.nowMs, e.tzOffsetMs); val v = r.volume
+        val e = r.env; val out = ArrayList<Finding>(); val thisW = Stats.week(e.nowMs, e.tz(e.nowMs)); val v = r.volume
         if (r.attempts.isEmpty() && v.activeDays == 0) return listOf(Finding(Tone.INFO, "No practice yet", "Findings appear once there is practice to read."))
         val d = v.daysByWeek[thisW] ?: 0
         out += if (d == 0) Finding(Tone.WATCH, "No practice this week", "Last week: ${v.daysByWeek[thisW - 1] ?: 0} days.") else Finding(Tone.INFO, "Practised $d day${if (d == 1) "" else "s"} this week", "")
