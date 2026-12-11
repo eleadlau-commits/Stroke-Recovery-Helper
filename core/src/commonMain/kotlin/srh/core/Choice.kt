@@ -72,13 +72,14 @@ class ChoiceEngine(
         val same = pool.filter { lex.concept(it).category == cat }
         val diff = pool.filter { lex.concept(it).category != cat }
         val alike = pool.sortedByDescending { soundSim(lex, target, it, lang) }.take(4)
-        repeat(n - 1) { i ->
+        // A small pool (few words switched on) cannot fill every option: show fewer options rather than crash.
+        repeat((n - 1).coerceAtMost(pool.size)) { i ->
             val src = when {
                 level >= 2 && i == 0 && alike.any { it !in picked } -> alike.filter { it !in picked }
                 level >= 1 && same.any { it !in picked } && i <= 1 -> same.filter { it !in picked }
                 else -> diff.filter { it !in picked }
             }.ifEmpty { pool.filter { it !in picked } }
-            picked += src[rng.nextInt(src.size)]
+            if (src.isNotEmpty()) picked += src[rng.nextInt(src.size)]
         }
         return (picked + target).shuffled(rng)
     }

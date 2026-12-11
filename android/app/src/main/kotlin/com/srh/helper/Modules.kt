@@ -4,7 +4,8 @@ import androidx.compose.runtime.Composable
 import srh.core.Lang
 
 /** What a module needs from the shell: storage, audio, bank, engines, mic permission. */
-class Env(val ctx: Ctx, val requestMic: ((Boolean) -> Unit) -> Unit)
+/** [together]: started from the Together group (carer sitting with the patient): attempts are logged with carerPresent = true. */
+class Env(val ctx: Ctx, val requestMic: ((Boolean) -> Unit) -> Unit, val together: Boolean = false)
 
 /**
  * One self-contained activity (game or exercise). To add one: implement this, add it to [Modules.all]; the home screen,
@@ -28,13 +29,13 @@ private class Simple(override val id: String, override val icon: String, overrid
 object Modules {
     /** Order here is the order of tiles on the patient home screen. */
     val all: List<ActivityModule> = listOf(
-        Simple("match", "🖼️", "m.match") { e, l, x -> MatchScreen(e.ctx, l, x) },
-        Simple("say", "🗣️", "m.say") { e, l, x -> if (e.ctx.store.noSpeech) YesNoScreen(e.ctx, l, x) else SayScreen(e.ctx, l, x, requestMic = e.requestMic) },
-        Simple("repeat", "🔁", "m.repeat") { e, l, x -> RepeatScreen(e.ctx, l, false, x, e.requestMic) },
-        Simple("read", "📖", "m.read") { e, l, x -> ReadScreen(e.ctx, l, false, x, e.requestMic) },
+        Simple("match", "🖼️", "m.match") { e, l, x -> MatchScreen(e.ctx, l, x, together = e.together) },
+        Simple("say", "🗣️", "m.say") { e, l, x -> if (e.ctx.store.noSpeech) YesNoScreen(e.ctx, l, x) else SayScreen(e.ctx, l, x, together = e.together, requestMic = e.requestMic) },
+        Simple("repeat", "🔁", "m.repeat") { e, l, x -> RepeatScreen(e.ctx, l, false, x, e.requestMic, together = e.together) },
+        Simple("read", "📖", "m.read") { e, l, x -> ReadScreen(e.ctx, l, e.together, x, e.requestMic) },
         Simple("readtogether", "📖", "m.read", onHome = false) { e, l, x -> ReadScreen(e.ctx, l, true, x, e.requestMic) },
-        Simple("build", "🔤", "m.build") { e, l, x -> BuildScreen(e.ctx, l, x) },
-        Simple("phrases", "💬", "m.phrases") { e, l, x -> RepeatScreen(e.ctx, l, true, x, e.requestMic) },
+        Simple("build", "🔤", "m.build") { e, l, x -> BuildScreen(e.ctx, l, x, together = e.together) },
+        Simple("phrases", "💬", "m.phrases") { e, l, x -> RepeatScreen(e.ctx, l, true, x, e.requestMic, together = e.together) },
         Simple("together", "🤝", "m.together") { e, l, x -> SayScreen(e.ctx, l, x, together = true, requestMic = e.requestMic) },
         Simple("chat", "📷", "m.chat") { e, l, x -> ChatScreen(e.ctx, l, x) },
         Simple("talk", "🗨️", "m.talk", onHome = false) { e, l, x -> TalkScreen(e.ctx, l, x) },
@@ -45,7 +46,7 @@ object Modules {
         Simple("games", "🎮", "m.games") { e, l, x -> GamesHome(e.ctx, l, x) },
     )
     /** Groups on the patient home. Games and the talk board have their own cards. */
-    private val groups = mapOf("words" to listOf("match", "say", "repeat", "phrases", "read", "build"), "people" to listOf("together", "chat", "talk", "describe"), "together" to listOf("together", "pace", "chat", "talk", "describe", "say", "match", "readtogether", "board"))
+    private val groups = mapOf("words" to listOf("match", "say", "repeat", "phrases", "read", "build"), "people" to listOf("together", "chat", "talk", "describe"), "together" to listOf("together", "pace", "chat", "talk", "describe", "match", "readtogether", "board"))
     /** Online activities and the online feature each needs; they only appear when switched on, keyed and connected, so an offline phone never sees a dead tile. */
     private val onlineNeeds = mapOf("talk" to srh.online.Feature.CONVERSATION, "describe" to srh.online.Feature.DESCRIBE)
     fun group(name: String, focus: String = "words", c: Ctx? = null): List<ActivityModule> {

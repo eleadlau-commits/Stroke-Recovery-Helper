@@ -334,7 +334,7 @@ private fun JhApproved(d: Draft) = OnlineHub.Approved(d.lang, d.kind.name, d.tex
         } else {
             OutlinedTextField(region, { region = it.trim().lowercase() }, label = { Text("Region, e.g. eastasia") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(keyText, { keyText = it }, label = { Text("Paste Azure Speech key (KEY 1)") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
-            Button(enabled = keyText.trim().length >= 20 && Regex("[a-z0-9]{3,30}").matches(region), onClick = { hub.azureRegion = region; hub.saveAzureKey(keyText); keyText = ""; hasKey = hub.hasAzureKey; status = "Saved. Press Test, then switch it on." }, modifier = Modifier.padding(top = 6.dp)) { Text("Save key") }
+            Button(enabled = keyText.trim().length >= 20 && Regex("[a-z0-9]{3,30}").matches(region), onClick = { hub.azureRegion = region; hub.saveAzureKey(keyText); keyText = ""; hasKey = hub.hasAzureKey; status = "Saved. Natural voices are downloading in the background; switch on speech checking below if you want it."; hub.autoDownload { c.voiceTexts() } }, modifier = Modifier.padding(top = 6.dp)) { Text("Save key") }
             Text("Make a Speech resource in the Azure portal on the Free F0 tier (region East Asia is closest for Cantonese), then copy KEY 1 and the region from its Keys and Endpoint page.", fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
         }
         status?.let { Text(it, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp)) }
@@ -372,9 +372,11 @@ private fun JhApproved(d: Draft) = OnlineHub.Approved(d.lang, d.kind.name, d.tex
             "Each sound is saved on this phone and plays without internet from then on. Your own recordings always come first. " +
             "Anything not downloaded uses the phone's own voice, unless you switch on fetching during practice below.", fontSize = 16.sp)
         if (!hub.hasAzureKey) { Text("Add the Azure key and region above first.", fontSize = 16.sp, modifier = Modifier.padding(top = 6.dp)); return@Column }
-        SettingRow("🔊", "Use natural voices", if (on) "On: words are sent as text to Azure to make the voice" else "Off (nothing is sent)", trailing = { Switch(on, { on = it; hub.ttsOn = it; refresh++ }) })
+        SettingRow("🔊", "Use natural voices", if (on) "On: words are sent as text to Azure to make the voice" else "Off (nothing is sent)", trailing = { Switch(on, { on = it; hub.ttsOn = it; refresh++; if (it) hub.autoDownload { texts } }) })
         var live by remember { mutableStateOf(hub.ttsLive) }
-        if (on) SettingRow("☁", "Fetch missing voices during practice", if (live) "On: a word not downloaded yet is fetched when first played (the online mark shows); the phone voice speaks if it takes over 2 s" else "Off: only downloaded voices are used during practice", trailing = { Switch(live, { live = it; hub.ttsLive = it }) })
+        var wifi by remember { mutableStateOf(hub.ttsWifiOnly) }
+        if (on) SettingRow("☁", "Download automatically on Wi-Fi only", if (wifi) "On: the library downloads by itself only on Wi-Fi (about 5 KB a word)" else "Off: it may also use mobile data", trailing = { Switch(wifi, { wifi = it; hub.ttsWifiOnly = it }) })
+        if (on) SettingRow("☁", "Fetch missing voices during practice", if (live) "On: a word not downloaded yet is fetched when first played (the online mark shows); the phone voice speaks if it takes over 2 s" else "Off: only downloaded voices are used during practice (others use the phone or built-in voice)", trailing = { Switch(live, { live = it; hub.ttsLive = it }) })
         for (l in Lang.values()) {
             Text(if (l == Lang.YUE) "Cantonese voice" else "English voice", fontSize = 16.sp, modifier = Modifier.padding(top = 6.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -385,18 +387,19 @@ private fun JhApproved(d: Draft) = OnlineHub.Approved(d.lang, d.kind.name, d.tex
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Tts.RATES.forEach { r -> FilterChip(rate == r, { rate = r; hub.ttsRate = r; refresh++ }, { Text(when (r) { 0 -> "Normal"; -10 -> "A little slower"; -20 -> "Slower"; else -> "Slow" }) }) }
         }
-        Text("Changing the voice or speed needs a new download (the old sounds stay until you delete them). If a single word sounds wrong (a wrong tone is possible on characters with two readings, such as 行 or 長), flag its natural voice in My words and the phone voice is used for it.", fontSize = 16.sp)
+        Text("Speed is applied on the phone, so changing it needs no new download. Changing the voice does (the old sounds stay until you delete them). If a single word sounds wrong (a wrong tone is possible on characters with two readings, such as 行 or 長), flag its natural voice in My words and the phone voice is used for it.", fontSize = 16.sp)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
             for (l in Lang.values()) OutlinedButton(enabled = !busy, onClick = { busy = true; status = "Asking Azure…"
-                scope.launch { val (f, msg) = withContext(Dispatchers.IO) { hub.testVoice(l) }; busy = false; status = msg; refresh++; if (f != null) c.audio.play(f, null, l) } }) { Text(if (l == Lang.YUE) "Test Cantonese" else "Test English") }
+                scope.launch { val (f, msg) = withContext(Dispatchers.IO) { hub.testVoice(l) }; busy = false; status = msg; refresh++; if (f != null) c.audio.playAt(f, hub.playbackSpeed()) } }) { Text(if (l == Lang.YUE) "Test Cantonese" else "Test English") }
         }
         Spacer(Modifier.height(8.dp))
         val (now, later) = plan
         Text(if (now + later == 0) "All ${texts.values.sumOf { it.size }} library words and sentences are downloaded in these voices." else
-            "$now words and sentences to download now" + (if (later > 0) ", $later more next month (free allowance)" else "") + ".", fontSize = 16.sp)
+            "$now clips to download now (both languages), about ${"%.1f".format(now * 5 / 1000.0)} MB and ${OnlineHub.minutesFor(now)} min" + (if (later > 0) ", $later more next month (free allowance)" else "") + ". " +
+            (if (hub.metered()) "The phone is on mobile data now." else "The phone is on Wi-Fi now."), fontSize = 16.sp)
         if (job.running) {
             LinearProgressIndicator(progress = { if (job.total == 0) 0f else (job.done + job.failed).toFloat() / job.total }, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp))
-            Text("${job.done + job.failed} of ${job.total}" + if (job.failed > 0) " (${job.failed} not answered)" else "", fontSize = 16.sp)
+            Text("${job.done + job.failed} of ${job.total}, about ${OnlineHub.minutesFor(job.total - job.done - job.failed)} min left" + if (job.failed > 0) " (${job.failed} not answered)" else "", fontSize = 16.sp)
             OutlinedButton(onClick = { hub.cancelVoiceDownload() }) { Text("Stop download") }
         } else {
             Button(enabled = on && now > 0, onClick = { hub.startVoiceDownload(texts); status = null }, modifier = Modifier.padding(top = 4.dp)) { Text("Download voices") }

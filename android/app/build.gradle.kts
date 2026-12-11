@@ -22,7 +22,8 @@ val copyPack = tasks.register<Copy>("copyPack") {
     from("../../content/pack/pack.json")
     from("../../content/pack/network.tsv")
     from("../../content/img") { into("img") }
-    from("../../content/audio") { into("audio") }
+    // audio/t/ holds sentence clips that no screen plays (about 11 MB), so they stay out of the APK
+    from("../../content/audio") { into("audio"); exclude("t/**") }
     into(layout.buildDirectory.dir("generated/packAssets"))
 }
 // Build identity, so the owner can tell which build is on the phone (shown in carer Settings and Credits).

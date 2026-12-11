@@ -129,6 +129,8 @@ class WritingEngine(
     private val recent = ArrayDeque<String>()
     override val finished get() = stopped || (asked >= total && q == null) || (q == null && usable().isEmpty())
 
+    /** No word in the list can be written in this script (for example no words chosen yet): the screen says so kindly. */
+    val noWords get() = asked == 0 && q == null && usable().isEmpty()
     val mode get() = if (cart) (if (cartStep < 3) WriteMode.COPY else WriteMode.RECALL) else when (level) { 1, 2 -> WriteMode.TRACE; 3, 4 -> WriteMode.COPY; else -> WriteMode.RECALL }
     private val tol get() = when (mode) { WriteMode.TRACE -> 0.16; WriteMode.COPY -> 0.15; WriteMode.RECALL -> 0.19 }
     private val budget get() = if (lang == Lang.YUE) listOf(8, 14, 20, 28, 36, 60)[level - 1] else listOf(3, 4, 5, 6, 7, 9)[level - 1]
@@ -156,7 +158,7 @@ class WritingEngine(
     fun submit(points: List<Pt>): Write {
         val g = glyph ?: return Write.IGNORED
         val order = g.medians.indices.filter { it !in drawn }
-        val expected = order.first()
+        val expected = order.firstOrNull() ?: return Write.IGNORED   // a tap after the word is done (the screen also stops listening then)
         val v = StrokeMatcher.judge(points, g.medians[expected], tol)
         if (v == StrokeVerdict.TOO_SHORT) return Write.IGNORED
         var accepted = if (v == StrokeVerdict.OK) expected else order.drop(1).firstOrNull { StrokeMatcher.judge(points, g.medians[it], tol) == StrokeVerdict.OK }

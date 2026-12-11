@@ -41,7 +41,7 @@ object Tts {
     /** Text tidied for speaking: trimmed, whitespace collapsed, control characters removed. */
     fun clean(text: String): String = text.filter { it >= ' ' || it == '\n' }.replace(Regex("\\s+"), " ").trim()
 
-    private fun esc(s: String) = buildString { for (ch in s) append(when (ch) { '&' -> "&amp;"; '<' -> "&lt;"; '>' -> "&gt;"; '"' -> "&quot;"; '\'' -> "&apos;"; else -> ch }) }
+    internal fun esc(s: String) = buildString { for (ch in s) append(when (ch) { '&' -> "&amp;"; '<' -> "&lt;"; '>' -> "&gt;"; '"' -> "&quot;"; '\'' -> "&apos;"; else -> ch }) }
 
     /** The SSML body. Only the speak and voice tags are free; the prosody tag (used for slower speech) is billed like text. */
     fun ssml(text: String, v: NeuralVoice, ratePct: Int): String {
@@ -58,8 +58,10 @@ object Tts {
      * (text, spaces, punctuation and any markup such as prosody), with each Chinese character counted twice. Rounded up a little to stay safe.
      */
     fun billable(text: String, v: NeuralVoice, ratePct: Int): Int {
-        return inner(text, ratePct).sumOf { if (isHan(it)) 2L else 1L }.toInt() + 2
+        return weight(inner(text, ratePct)) + 2
     }
+    /** Billable weight of SSML inner text: one per character, two per Chinese character. */
+    fun weight(s: String): Int = s.sumOf { if (isHan(it)) 2L else 1L }.toInt()
 
     /** Stable file name for one (voice, speed, text): the same word always maps to the same cached file. 64-bit FNV-1a, plus length, in hex. */
     fun cacheKey(v: NeuralVoice, ratePct: Int, text: String): String {
@@ -95,15 +97,22 @@ class AzureTts(
     private val allowed: (chars: Int) -> Boolean = { true }, private val charge: (chars: Int) -> Unit = {}, private val refund: (chars: Int) -> Unit = {},
 ) {
     fun synth(text: String, v: NeuralVoice, ratePct: Int, timeoutMs: Int = 15_000): ByteArray {
-        if (!creds.valid()) throw AzureUnavailable("Azure key or region missing.")
         val t = Tts.clean(text)
         if (t.isEmpty() || t.length > Tts.MAX_TEXT) throw AzureUnavailable("Nothing to say.")
-        val chars = Tts.billable(t, v, ratePct)
+        return send(Tts.ssml(t, v, ratePct), Tts.billable(t, v, ratePct), timeoutMs)
+    }
+    /** Several texts in one request, separated by long pauses (see [TtsBatch]). Counts as one request against the 20-a-minute limit. */
+    fun synthBatch(texts: List<String>, v: NeuralVoice, timeoutMs: Int = 30_000): ByteArray {
+        if (texts.isEmpty()) throw AzureUnavailable("Nothing to say.")
+        return send(TtsBatch.ssml(texts, v), TtsBatch.billable(texts), timeoutMs)
+    }
+    private fun send(ssml: String, chars: Int, timeoutMs: Int): ByteArray {
+        if (!creds.valid()) throw AzureUnavailable("Azure key or region missing.")
         if (!allowed(chars)) throw AzureUnavailable("Natural voice allowance for this month used up.")
         charge(chars)
         val reply = try {
             http.postBytes(Tts.url(creds), mapOf("Ocp-Apim-Subscription-Key" to creds.key, "Content-Type" to "application/ssml+xml",
-                "X-Microsoft-OutputFormat" to Tts.FORMAT, "User-Agent" to "StrokeRecoveryHelper"), Tts.ssml(t, v, ratePct).encodeToByteArray(), timeoutMs)
+                "X-Microsoft-OutputFormat" to Tts.FORMAT, "User-Agent" to "StrokeRecoveryHelper"), ssml.encodeToByteArray(), timeoutMs)
         } catch (e: NoConnection) { throw AzureUnavailable("No connection.") }   // may have been made and billed: no refund
         if (reply.status in 400..499) refund(chars)
         return when {

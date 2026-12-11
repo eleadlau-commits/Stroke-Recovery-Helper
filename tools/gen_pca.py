@@ -19,7 +19,7 @@ pack = json.load(open(root / 'content/pack/pack.json', encoding='utf8'))
 rows = []
 for it in pack['items']:
     if it.get('cat') == 'phrase': continue
-    en = (it.get('en') or '').strip().lower()
+    en = re.sub(r'\(.*\)', '', it.get('en') or '').strip().lower()   # a gloss in brackets is not spoken
     ph = ' '.join(cmu[en]) if re.fullmatch(r'[a-z]+', en) and en in cmu else ''
     jp = (it.get('jp') or '').strip().lower()
     if not re.fullmatch(r'([a-z]+[1-6] ?)+', jp): jp = ''

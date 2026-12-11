@@ -2,8 +2,6 @@ package com.srh.helper
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -59,27 +57,41 @@ private fun marked(item: ReadItem, score: ReadScore?): AnnotatedString = buildAn
 
 /**
  * Read aloud: a word, phrase or short sentence is shown; the person reads it; the phone listens (offline) and shades the words read well.
- * Never marks anything wrong: the unshaded words are just played back. If the phone cannot judge (no speech model yet, or unsure), the person or
- * carer says how it went. [together]: carer-led, ratings logged as carer-rated, and a detail panel (accuracy, speed, pauses) is shown.
+ * Never marks anything wrong: the unshaded words are just played back. If the phone cannot judge (no speech model yet, unsure, or the
+ * microphone is off), the person or carer says how it went. The model voice is not played first (that would turn reading into repeating):
+ * only on Listen, or after a weak reading.
+ * [together]: carer-led; the phone's judgement is still logged as ASR (with carerPresent), ratings as carer-rated, and a detail panel is shown.
  */
 @Composable fun ReadScreen(c: Ctx, lang: Lang, together: Boolean, onExit: () -> Unit, requestMic: ((Boolean) -> Unit) -> Unit) {
     val prefs = remember { c.appContext.getSharedPreferences("read", 0) }
     val speech = remember { SpeechService.shared(c.appContext, c.lex) }
     val ready = remember { speech.status() == SpeechStatus.READY }
-    val e = remember { ReadEngine(readPool(c, lang), lang, prefs.getInt("level_$lang", 0), 8, (System.nanoTime() % 100000).toInt(), { c.now() }, UUID.randomUUID().toString()) }
+    var micDenied by remember { mutableStateOf(false) }
+    val e = remember { ReadEngine(readPool(c, lang), lang, prefs.getInt("level_$lang", 0), 8, (System.nanoTime() % 100000).toInt(), { c.now() }, UUID.randomUUID().toString(), carerPresent = together || c.store.carerPresent) }
     var tick by remember { mutableIntStateOf(0) }
     var phase by remember { mutableStateOf("idle") }          // idle, listening, thinking, scored, rate, retry
     var outcome by remember { mutableStateOf<ReadOutcome?>(null) }
     var level by remember { mutableDoubleStateOf(-90.0) }
+    QuietOnExit(c)
     fun save() { c.store.append(e.drainLog()); prefs.edit().putInt("level_$lang", e.level).apply() }
-    BackHandler { speech.cancel(); e.stop(); save(); onExit() }
-    LaunchedEffect(Unit) { speech.warmUp() }
+    /** Leaving: a reading that was already measured is kept (not thrown away because Stop came before Next). */
+    fun stop() {
+        speech.cancel(); c.audio.stop()
+        val o = outcome
+        if (phase == "scored" && o != null) e.record(o, InputSource.ASR)
+        e.stop(); save(); onExit()
+    }
+    BackHandler { stop() }
+    LaunchedEffect(Unit) { if (ready) speech.warmUp() }
     if (e.finished) { LaunchedEffect(Unit) { save() }; DoneScreen(c, lang, onExit); return }
     val item = remember(tick) { e.current()!! }
-    fun play() = if (item.id.startsWith("g_")) c.audio.play(null, item.text, lang) else c.say(item.id, lang)
+    fun play() { if (item.id.startsWith("g_")) c.sayText(item.text, lang) else c.say(item.id, lang) }
     fun next() { save(); outcome = null; phase = "idle"; tick++ }
+    val rater = if (together) InputSource.CARER else InputSource.SELF
     fun listen() = requestMic { ok ->
-        if (ok) {
+        if (!ok) { micDenied = true }
+        else {
+            c.audio.stop()
             phase = "listening"; level = -90.0
             speech.read(item, object : SpeechService.ReadCallback {
                 override fun onLevel(db: Double) { level = db }
@@ -91,79 +103,103 @@ private fun marked(item: ReadItem, score: ReadScore?): AnnotatedString = buildAn
             })
         }
     }
+    val canListen = ready && !micDenied
+    val micBusy = c.audio.playing
     key(tick) {
-        LaunchedEffect(tick) { play() }
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            TopBar(c.uiText("stop", lang), { speech.cancel(); e.stop(); save(); onExit() })
+        Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            TopBar(c.uiText("stop", lang), { stop() })
             Dots(e.done, e.total)
-            Spacer(Modifier.height(18.dp))
-            val len = item.text.length
-            Text(marked(item, outcome?.score.takeIf { phase == "scored" }), fontSize = when { len <= 3 -> 64.sp; len <= 8 -> 44.sp; else -> 32.sp }, textAlign = TextAlign.Center, lineHeight = 1.3.em)
-            if (lang == Lang.YUE) item.jyutping?.let { Text(it, fontSize = 20.sp, textAlign = TextAlign.Center) }
-            // Both: the spoken Cantonese under the written line, with its Jyutping
-            if (lang == Lang.YUE && Written.style == WrittenStyle.BOTH) item.spoken?.let { sp ->
-                Text(sp.text, fontSize = 24.sp, textAlign = TextAlign.Center, color = Pal.Mute)
-                sp.jyutping?.let { Text(it, fontSize = 18.sp, textAlign = TextAlign.Center, color = Pal.Mute) }
-            }
-            Spacer(Modifier.height(14.dp))
-            BigButton(c.uiText("listen", lang), "🔊", soft = true, modifier = Modifier.fillMaxWidth()) { play() }
             Spacer(Modifier.height(12.dp))
+            // The text takes the room left and sizes itself to fit (no hidden scrolling): long sentences get smaller type, never under 26 sp.
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                val len = item.text.length
+                val roomy = maxHeight > 260.dp
+                val big = when { len <= 3 -> 64; len <= 8 -> 44; len <= 16 -> 34; else -> 28 }.let { if (roomy) it else (it * 0.8f).toInt().coerceAtLeast(26) }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(marked(item, outcome?.score.takeIf { phase == "scored" }), fontSize = big.sp, textAlign = TextAlign.Center, lineHeight = 1.3.em, maxLines = 5)
+                    if (lang == Lang.YUE) item.jyutping?.let { Text(it, fontSize = 20.sp, textAlign = TextAlign.Center, color = Pal.Mute, maxLines = 2) }
+                    // Both: the spoken Cantonese under the written line, with its Jyutping
+                    if (lang == Lang.YUE && Written.style == WrittenStyle.BOTH) item.spoken?.let { sp ->
+                        Text(sp.text, fontSize = 22.sp, textAlign = TextAlign.Center, color = Pal.Mute, maxLines = 2)
+                        sp.jyutping?.let { Text(it, fontSize = 18.sp, textAlign = TextAlign.Center, color = Pal.Mute, maxLines = 2) }
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            if (item.id.startsWith("g_")) BigButton(c.uiText("listen", lang), "🔊", soft = true, modifier = Modifier.fillMaxWidth(), compact = true) { play() }
+            else ListenButton(c, item.id, lang, Modifier.fillMaxWidth(), compact = true)
+            Spacer(Modifier.height(10.dp))
+            if (micDenied && phase == "idle") Text(c.uiText("mic.off", lang), fontSize = 16.sp, color = Pal.Mute, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp))
             when (phase) {
-                "idle" -> if (ready) BigButton(c.uiText("read.go", lang), "🎙️", modifier = Modifier.fillMaxWidth()) { listen() }
+                "idle" -> if (canListen) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                              BigButton(c.uiText("read.go", lang), "🎙️", modifier = Modifier.fillMaxWidth(), enabled = !micBusy) { listen() }
+                              BigButton(c.uiText("skip", lang), soft = true, compact = true, modifier = Modifier.fillMaxWidth()) { e.skip(); next() }
+                          }
                           else {
-                              // no speech model on this phone yet: read, then say how it went
-                              Text(c.uiText("read.how", lang), fontSize = 24.sp)
-                              Spacer(Modifier.height(8.dp)); Rating(c, lang) { r -> e.recordRated(null, r, if (together) InputSource.CARER else InputSource.SELF); next() }
+                              // no speech model on this phone, or the microphone is off: read, then say how it went
+                              Text(c.uiText("read.how", lang), fontSize = 22.sp)
+                              Spacer(Modifier.height(6.dp)); Rating(c, lang) { r -> e.recordRated(null, r, rater); next() }
                           }
                 "listening" -> {
                     LinearProgressIndicator(progress = { ((level + 70) / 60).toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(10.dp))
                     Spacer(Modifier.height(12.dp))
                     BigButton(c.uiText("read.done", lang), "⏹", modifier = Modifier.fillMaxWidth()) { speech.stop(); phase = "thinking" }
                 }
-                "thinking" -> Text("…", fontSize = 40.sp)
+                "thinking" -> ReadThinking(c, lang) { speech.cancel(); outcome = null; phase = "rate" }
                 "scored" -> {
                     val s = outcome!!.score!!
-                    Text(c.uiText(if (s.accuracy >= 0.9) "praise" else "encourage", lang), fontSize = 34.sp, textAlign = TextAlign.Center)
-                    if (together) CarerDetail(outcome!!)
-                    Spacer(Modifier.height(12.dp))
+                    Text(c.uiText(if (s.accuracy >= 0.9) "praise" else "encourage", lang), fontSize = 30.sp, textAlign = TextAlign.Center)
+                    if (together) CarerDetail(outcome!!, lang)
+                    Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        if (s.accuracy < 0.9) BigButton(c.uiText("read.again", lang), "🎙️", Modifier.weight(1f), soft = true) { outcome = null; phase = "idle" }  // the last reading is the one that counts
-                        BigButton(c.uiText("next", lang), modifier = Modifier.weight(1f)) { e.record(outcome!!, if (together) InputSource.CARER else InputSource.ASR); next() }
+                        if (s.accuracy < 0.9) BigButton(c.uiText("read.again", lang), "🎙️", Modifier.weight(1f), soft = true, compact = true, enabled = !micBusy) { outcome = null; phase = "idle" }  // the last reading is the one that counts
+                        BigButton(c.uiText("next", lang), modifier = Modifier.weight(1f)) { e.record(outcome!!, InputSource.ASR); next() }
                     }
                 }
                 "rate" -> {
-                    Text(c.uiText("read.how", lang), fontSize = 24.sp)
-                    if (together && outcome != null) CarerDetail(outcome!!)
-                    Spacer(Modifier.height(8.dp))
-                    Rating(c, lang) { r -> e.recordRated(outcome, r, if (together) InputSource.CARER else InputSource.SELF); next() }
+                    Text(c.uiText("read.how", lang), fontSize = 22.sp)
+                    if (together && outcome != null) CarerDetail(outcome!!, lang)
+                    Spacer(Modifier.height(6.dp))
+                    Rating(c, lang) { r -> e.recordRated(outcome, r, rater); next() }
                 }
-                "retry" -> {
-                    Text(c.uiText("read.again", lang), fontSize = 28.sp)
-                    Spacer(Modifier.height(8.dp))
-                    BigButton(c.uiText("read.go", lang), "🎙️", modifier = Modifier.fillMaxWidth()) { listen() }
-                    Spacer(Modifier.height(8.dp))
-                    BigButton(c.uiText("skip", lang), soft = true, modifier = Modifier.fillMaxWidth()) { e.skip(); next() }
+                "retry" -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(c.uiText("read.again", lang), fontSize = 26.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                    BigButton(c.uiText("read.go", lang), "🎙️", modifier = Modifier.fillMaxWidth(), enabled = !micBusy) { listen() }
+                    BigButton(c.uiText("skip", lang), soft = true, compact = true, modifier = Modifier.fillMaxWidth()) { e.skip(); next() }
                 }
             }
         }
     }
 }
 
-@Composable private fun Rating(c: Ctx, lang: Lang, pick: (ReadRating) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        BigButton(c.uiText("self.got", lang), "😀", Modifier.fillMaxWidth(), soft = true) { pick(ReadRating.EASY) }
-        BigButton(c.uiText("self.near", lang), "🙂", Modifier.fillMaxWidth(), soft = true) { pick(ReadRating.OK) }
-        BigButton(c.uiText("self.not", lang), "😐", Modifier.fillMaxWidth(), soft = true) { pick(ReadRating.HARD) }
+/** "Checking…" after 4 s, with a way out to rating it yourself. */
+@Composable private fun ReadThinking(c: Ctx, lang: Lang, onSkip: () -> Unit) {
+    var long by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(4000); long = true }
+    if (!long) Text("…", fontSize = 40.sp)
+    else Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(c.uiText("say.checking", lang), fontSize = 24.sp)
+        BigButton(c.uiText("skip", lang), modifier = Modifier.fillMaxWidth(), soft = true, compact = true, onClick = onSkip)
     }
 }
 
-/** Carer's panel: numbers and per-character detail. Only shown in the together version. */
-@Composable private fun CarerDetail(o: ReadOutcome) {
+@Composable private fun Rating(c: Ctx, lang: Lang, pick: (ReadRating) -> Unit) {
+    HandRow(8.dp) {
+        BigButton(c.uiText("self.got", lang), "😀", Modifier.weight(1f), soft = true, compact = true) { pick(ReadRating.EASY) }
+        BigButton(c.uiText("self.near", lang), "🙂", Modifier.weight(1f), soft = true, compact = true) { pick(ReadRating.OK) }
+        BigButton(c.uiText("self.not", lang), "😐", Modifier.weight(1f), soft = true, compact = true) { pick(ReadRating.HARD) }
+    }
+}
+
+/** Carer's panel: numbers and per-character detail, in the patient's language (it sits on the patient screen). Only shown in the together version. */
+@Composable private fun CarerDetail(o: ReadOutcome, lang: Lang) {
     val s = o.score; val f = o.fluency
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-        if (s != null) Text("Accuracy ${(s.accuracy * 100).toInt()}%  (read ${s.ok}, slip ${s.slip}, other ${s.sub}, missed ${s.omitted}, extra ${s.insertions})", fontSize = 16.sp)
-        o.unitsPerMin?.let { Text("Speed ${it.toInt()} per minute", fontSize = 16.sp) }
-        Text("Pauses ${f.pauses} (longest ${f.longestPauseMs / 100 / 10.0} s), started after ${f.onsetMs / 100 / 10.0} s", fontSize = 16.sp)
-        Text("Heard: ${o.transcript}  (confidence ${(o.confidence * 100).toInt()}%)", fontSize = 16.sp)
+    val yue = lang == Lang.YUE
+    Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+        if (s != null) Text(if (yue) "準確 ${(s.accuracy * 100).toInt()}%（讀啱 ${s.ok}，差少少 ${s.slip}，讀錯字 ${s.sub}，漏咗 ${s.omitted}，多咗 ${s.insertions}）"
+            else "Accuracy ${(s.accuracy * 100).toInt()}%  (read ${s.ok}, slip ${s.slip}, other ${s.sub}, missed ${s.omitted}, extra ${s.insertions})", fontSize = 16.sp, maxLines = 2)
+        o.unitsPerMin?.let { Text(if (yue) "速度：每分鐘 ${it.toInt()} 個" else "Speed ${it.toInt()} per minute", fontSize = 16.sp) }
+        Text(if (yue) "停頓 ${f.pauses} 次（最長 ${f.longestPauseMs / 100 / 10.0} 秒），${f.onsetMs / 100 / 10.0} 秒後開始" else "Pauses ${f.pauses} (longest ${f.longestPauseMs / 100 / 10.0} s), started after ${f.onsetMs / 100 / 10.0} s", fontSize = 16.sp, maxLines = 2)
+        Text((if (yue) "聽到：" else "Heard: ") + o.transcript, fontSize = 16.sp, maxLines = 2)
     }
 }

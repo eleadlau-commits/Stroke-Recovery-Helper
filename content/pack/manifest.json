@@ -1,10 +1,10 @@
 {
- "pack_version": "1.1.0",
+ "pack_version": "1.1.1",
  "schema_version": 1,
  "items": 740,
- "with_picture": 637,
+ "with_picture": 624,
  "sentences": 130,
- "questions": 120,
+ "questions": 119,
  "scripts": 55,
  "script_turns": 322,
  "passages": 16,
@@ -15,5 +15,5 @@
   "probe_a": 40,
   "probe_b": 40
  },
- "jp_manual_check": 59
+ "jp_manual_check": 37
 }
