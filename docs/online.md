@@ -35,6 +35,17 @@ Settings > Online features > "Azure speech recognition". The carer's own Azure S
 - Test button sends 1 s of silence.
 - Code: `online/.../Azure.kt` (tested: `AzureTest`), `OnlineHub` (key, counter), `SpeechService` (cloud first, then offline).
 
+## Natural voices (Azure neural text-to-speech, optional, separate switch)
+
+Replaces the robotic espeak placeholder voice. Uses the same Azure Speech key and region as speech checking (carer types them in Online settings, behind the carer PIN).
+
+- **What is sent:** only the written word or sentence, as SSML, to `https://<region>.tts.speech.microsoft.com/cognitiveservices/v1`. Never any recording or voice. Texts containing the profile names or one of the carer's own added words are never sent (the carer records those).
+- **Voices:** Cantonese `zh-HK-HiuMaanNeural` (default), `zh-HK-WanLungNeural`, `zh-HK-HiuGaaiNeural`; English `en-GB-SoniaNeural` (default), `en-GB-RyanNeural`, `en-GB-LibbyNeural`. Speed 0, -10 (default), -20 or -30 % via a prosody tag.
+- **Saved once, played offline:** each sound is stored as a 16 kHz MP3 in `filesDir/voices/`, named by a hash of voice, speed and text (`Tts.cacheKey`). "Download voices" fetches every library word and phrase, carer-approved sentences, and the fixed game texts, with a progress bar; anything else (composed game prompts) uses the phone voice, unless the carer switches on **Fetch missing voices during practice** (off by default). Then it is fetched when first played: one deadline of 2 s, after which the phone voice speaks and the fetch carries on in the background to save the file. Only one fetch per text at a time, so repeat taps are never sent or billed twice. While a fetch is running, patient screens show the online mark (`CloudMark`), as design.md requires.
+- **Playback order:** carer's own recording > saved natural voice > natural voice fetched now (if switched on) > phone's own voice > bundled espeak placeholder. In My words the carer can flag a word's natural voice per voice (a single character with two readings, such as 行 or 長, may get the wrong tone) and, separately, its robot placeholder voice.
+- **Free tier:** F0 gives 500,000 billable characters a month; a Chinese character counts as two, and markup other than `speak`/`voice` (the prosody tag) counts too. Characters are counted **before** each request is sent and refunded only on a clear 4xx refusal, so a timeout after Azure made the audio is still counted. The app stops at 450,000 per calendar month in UTC (Azure resets on UTC) and plans downloads to fit. It is free only on the F0 tier: a paid tier charges for extra use, and the counter is per phone, so two phones on one key share one allowance (the Settings text says both); the whole download is roughly 90,000 characters per voice and speed (most of it the speed tag; "Normal" speed is about a third of that), so it fits in one month with room to try other voices.
+- **Not in backups:** saved voices can be downloaded again; the key never leaves the phone.
+
 ## Calls
 Plain HTTPS POST to `/v1/messages` (`anthropic-version: 2023-06-01`), low effort, no sampling parameters, refusals reported as a failure. No SDK so the app stays small and the transport can be faked in tests (`:online:jvmTest`).
 

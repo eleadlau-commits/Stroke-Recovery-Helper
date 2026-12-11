@@ -27,6 +27,8 @@ enum class Game(val emoji: String, val title: T, val domain: String, val family:
     STEPS("📋", T("排步驟", "Put in order"), "Daily-life sequencing", Family.ORDER, "Put the steps of a daily routine in order (tea, bus, phone call)."),
     WRITE("✍️", T("寫字", "Writing"), "Writing", Family.WRITE, "Write words with a finger: trace, copy, then write from memory. Traditional Chinese (stroke by stroke) and English letters."),
     CART("📝", T("抄寫再默寫", "Copy and recall"), "Writing", Family.WRITE, "Copy a word three times from the model, write it from memory, then say it. Joins writing to naming, and gives a pen-and-paper self-cue."),
+    PCA("👄", T("聲音拆解", "Sounds of the word"), "Semantic links", Family.PICK, "Phonological components analysis: which starts the same, which rhymes, how many beats, and (Cantonese) which has the same tone. Choose at levels 1-2, some said aloud from 3."),
+    PACE("🤝", T("輪流估", "Get it across"), "Reading and conversation", Family.RATE, "Together only (PACE): take turns to get a hidden picture across by any means (say, gesture, draw, write, point); the other guesses. Rates whether the message got across, not the word."),
     ORIENT("📅", T("今日幾號", "Day and date"), "Orientation", Family.PICK, "Today's day, month, season and date, then calendar questions (yesterday, next Friday, in 10 days)."),
     CALC("🔢", T("數數", "Numbers"), "Number, money, time", Family.PICK, "Counting, adding and taking away, times tables and everyday number problems, generated without end."),
     STORY("📰", T("短故仔", "Read and answer"), "Reading and conversation", Family.PICK, "Short generated stories (one sentence up to a few) with who, what, where and what-came-first questions."),
@@ -153,6 +155,7 @@ object Gen {
         Game.GROUP -> retry { fx?.let { Facets.group(level, rng, it) } }
         Game.TOGETHER -> retry { fx?.let { Facets.together(level, rng, it) } }
         Game.MISSING -> retry { fx?.let { Facets.missing(level, rng, it) } }
+        Game.PCA -> retry { pack?.let { p -> Pca.question(level, rng, fx?.lang ?: srh.core.Lang.EN, p.cells) } }
         Game.ODD -> (if (fx != null && level >= 2 && rng.nextBoolean()) Facets.odd(level, rng, fx) else null) ?: odd(level, rng)
         Game.PATTERN -> {
             val p = pattern(level, rng)

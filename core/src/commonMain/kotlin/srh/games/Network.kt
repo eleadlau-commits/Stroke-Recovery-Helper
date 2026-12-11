@@ -15,7 +15,7 @@ class NetLink(val a: Int, val b: Int, val type: String, val strength: Double, va
     val humanMade get() = 'h' in src
 }
 
-class WordNetwork(val concepts: List<NetConcept>, val links: List<NetLink>, private val clusterSim: List<IntArray> = emptyList()) {
+class WordNetwork(val concepts: List<NetConcept>, val links: List<NetLink>, /** Word-vector cluster similarity 0..99 (from the embeddings). */ val clusterSim: List<IntArray> = emptyList()) {
     /** How close in meaning two words' clusters are, 0..1 (1 = the same cluster). Unknown clusters count as far apart. */
     fun clusterSimilarity(a: Int, b: Int): Double {
         val x = concepts[a].cluster; val y = concepts[b].cluster

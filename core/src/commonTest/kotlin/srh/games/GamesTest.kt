@@ -5,7 +5,7 @@ import kotlin.random.Random
 import kotlin.test.*
 
 class GamesTest {
-    private val pickGames = Game.values().filter { it.family == Family.PICK }
+    private val pickGames = Game.values().filter { it.family == Family.PICK && it != Game.PCA }   // PCA needs the pack: PackGamesTest
     private val people = listOf("mum" to "媽媽", "dad" to "爸爸", "son" to "仔", "anna" to "Anna", "sam" to "Sam").map { (e, y) -> Cell("🙂", e, y, "c_$e") }
 
     @Test fun contentIsConsistent() {
