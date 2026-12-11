@@ -72,6 +72,8 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
     var bank: Bank = store.bank(); private set
     var lex: Lexicon = bank.lexicon(); private set
     var clf: Classifier = Classifier(lex); private set
+    /** Optional online layer (module `online`). Inert until the carer switches it on and adds a key. */
+    val online by lazy { OnlineHub(appContext, store) }
     fun reload() { bank = store.bank(); lex = bank.lexicon(); clf = Classifier(lex); version++ }
     /** Words in practice: switched on, category on, and with a real picture or emoji (no blank pictures in picture exercises). */
     /** Items whose picture is misleading or near-identical to another item's: never used as Match targets or options until a better picture is added. */

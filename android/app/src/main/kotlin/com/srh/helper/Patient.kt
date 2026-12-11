@@ -105,7 +105,7 @@ import java.util.UUID
     BackHandler { onBack() }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         TopBar(c.uiText("back", lang), onBack)
-        PagedGrid(Modules.group(group), 1, 4, Modifier.weight(1f)) { m -> BigButton(c.uiText(m.titleKey, lang), m.icon, Modifier.fillMaxWidth().heightIn(min = 92.dp)) { onStart(m.id, lang) } }
+        PagedGrid(Modules.group(group, c), 1, 4, Modifier.weight(1f)) { m -> BigButton(c.uiText(m.titleKey, lang), m.icon, Modifier.fillMaxWidth().heightIn(min = 92.dp)) { onStart(m.id, lang) } }
     }
 }
 
@@ -264,10 +264,13 @@ import java.util.UUID
                         BigButton(c.uiText("showme", lang), "👁️", modifier = Modifier.weight(1f), soft = true) { revealed = true; c.say(p.conceptId, lang); tick++ }
                     }
                 }
-                else -> HandRow(8.dp) {
-                    BigButton(c.uiText("self.got", lang), modifier = Modifier.weight(1f)) { praise = fb(selfRate(SelfRating.GOT_IT), lang); save(); revealed = false; tick++ }
-                    BigButton(c.uiText("self.near", lang), modifier = Modifier.weight(1f), soft = true) { praise = fb(selfRate(SelfRating.NEARLY), lang); save(); revealed = false; tick++ }
-                    BigButton(c.uiText("self.not", lang), modifier = Modifier.weight(1f), soft = true) { praise = fb(selfRate(SelfRating.NOT_YET), lang); save(); revealed = false; tick++ }
+                else -> Column {
+                    heard?.let { h -> AdvisoryLine(c, p.conceptId, lang, h.transcript, h.classifier) }
+                    HandRow(8.dp) {
+                        BigButton(c.uiText("self.got", lang), modifier = Modifier.weight(1f)) { praise = fb(selfRate(SelfRating.GOT_IT), lang); save(); revealed = false; tick++ }
+                        BigButton(c.uiText("self.near", lang), modifier = Modifier.weight(1f), soft = true) { praise = fb(selfRate(SelfRating.NEARLY), lang); save(); revealed = false; tick++ }
+                        BigButton(c.uiText("self.not", lang), modifier = Modifier.weight(1f), soft = true) { praise = fb(selfRate(SelfRating.NOT_YET), lang); save(); revealed = false; tick++ }
+                    }
                 }
             }
         }

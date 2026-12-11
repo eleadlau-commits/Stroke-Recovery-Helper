@@ -37,13 +37,17 @@ object Modules {
         Simple("phrases", "💬", "m.phrases") { e, l, x -> RepeatScreen(e.ctx, l, true, x, e.requestMic) },
         Simple("together", "🤝", "m.together") { e, l, x -> SayScreen(e.ctx, l, x, together = true, requestMic = e.requestMic) },
         Simple("chat", "📷", "m.chat") { e, l, x -> ChatScreen(e.ctx, l, x) },
+        Simple("talk", "🗨️", "m.talk", onHome = false) { e, l, x -> TalkScreen(e.ctx, l, x) },
+        Simple("describe", "🖼️", "m.describe", onHome = false) { e, l, x -> DescribeScreen(e.ctx, l, x) },
         Simple("board", "📣", "m.board") { e, l, x -> BoardScreen(e.ctx, l, x) },
         Simple("gamestoday", "🎮", "m.games", onHome = false) { e, l, x -> GamesToday(e.ctx, l, x) },
         Simple("games", "🎮", "m.games") { e, l, x -> GamesHome(e.ctx, l, x) },
     )
     /** Groups on the patient home. Games and the talk board have their own cards. */
-    private val groups = mapOf("words" to listOf("match", "say", "repeat", "phrases", "read", "build"), "people" to listOf("together", "chat"), "together" to listOf("together", "chat", "say", "match", "readtogether", "board"))
-    fun group(name: String): List<ActivityModule> = (groups[name] ?: emptyList()).map { byId(it) }
+    private val groups = mapOf("words" to listOf("match", "say", "repeat", "phrases", "read", "build"), "people" to listOf("together", "chat", "talk", "describe"), "together" to listOf("together", "chat", "talk", "describe", "say", "match", "readtogether", "board"))
+    /** Online activities and the online feature each needs; they only appear when switched on, keyed and connected, so an offline phone never sees a dead tile. */
+    private val onlineNeeds = mapOf("talk" to srh.online.Feature.CONVERSATION, "describe" to srh.online.Feature.DESCRIBE)
+    fun group(name: String, c: Ctx? = null): List<ActivityModule> = (groups[name] ?: emptyList()).filter { id -> onlineNeeds[id]?.let { f -> c != null && c.online.ready(f) } ?: true }.map { byId(it) }
     /** Today: a short mixed plan, run one after another. */
     val today = listOf("match", "say", "gamestoday", "repeat")
     fun byId(id: String) = all.first { it.id == id }
