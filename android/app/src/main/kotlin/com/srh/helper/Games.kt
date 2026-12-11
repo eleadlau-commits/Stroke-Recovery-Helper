@@ -283,6 +283,12 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
             } else {
             e.clue?.let { Text(it.of(lang), fontSize = 24.sp, textAlign = TextAlign.Center) }
             OptionGrid(c, photos, q, lang, e, !locked) { i -> e.answer(i); save(); tick++ }
+            // Together mode: a quiet line telling the carer what the next hint does and to wait first
+            if (!locked && c.store.carerPresent) e.ladder.getOrNull(e.hintStep)?.let { h ->
+                Surface(color = Pal.ClaySoft, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                    Text("Carer: " + coachFor(h), fontSize = 15.sp, color = CarerInk, modifier = Modifier.padding(10.dp))
+                }
+            }
             if (!locked && e.hintStep < e.ladder.size) BigButton(c.uiText("hint", lang), "💡", soft = !nudge, modifier = Modifier.fillMaxWidth()) {
                 if (e.hint()?.kind == HintKind.REPLAY) c.audio.play(null, q.say.of(lang), lang); save(); tick++ }
             when {
@@ -318,6 +324,17 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
             }
         }
     }
+}
+
+/** Coaching for the carer: what the next hint step does. Wait about 10 to 15 seconds before giving any. */
+private fun coachFor(h: Hint): String = "wait 10 to 15 seconds first. Next hint: " + when (h.kind) {
+    HintKind.REPLAY -> "read the question again, slowly."
+    HintKind.CLUE -> "give the clue on screen (\"" + (h.text?.en ?: "") + "\")."
+    HintKind.COUNT -> "say how many to find."
+    HintKind.FEWER -> "take away some wrong choices."
+    HintKind.SHOW_ONE -> "point to one right answer."
+    HintKind.HIGHLIGHT -> "point to the right area; this nearly gives it away."
+    HintKind.ANSWER -> "show the answer and say it together (counts as helped)."
 }
 
 /** Self or carer rating of something said out loud. Logged as a rating, never as accuracy. */

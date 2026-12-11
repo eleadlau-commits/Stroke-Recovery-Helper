@@ -53,7 +53,10 @@ class SessionEngine(
     private val cueContent: (String) -> CueContent? = { null },
     /** Where each word starts on its ladder: one step below the strongest cue it needed last time, so help fades over sessions. */
     private val startCue: Map<String, Int> = emptyMap(),
+    /** Spaced retrieval: a new word named right is asked again after this many other items, then after the next gap (expanding). Empty turns it off. */
+    private val spacing: List<Int> = listOf(3, 6),
 ) {
+    private val spaced = HashMap<String, Int>()
     private class Entry(val conceptId: String, val stage: SupportStage)
     private val queue = ArrayDeque<Entry>()
     private val log = mutableListOf<Attempt>()
@@ -193,7 +196,15 @@ class SessionEngine(
                 if (rating == Rating.AGAIN && reasked.add(e.conceptId)) queue.add(minOf(3, queue.size), Entry(e.conceptId, SupportStage.CUED))
                 if (missesInRow == 2) log.lastOrNull { it.stage == SupportStage.CUED && it.credit == Credit.FULL && it.conceptId != e.conceptId }?.let { queue.addFirst(Entry(it.conceptId, SupportStage.CUED)) } // finish on an easy win
                 if (missesInRow >= 3) ended = true
-            } else missesInRow = 0
+            } else {
+                missesInRow = 0
+                // expanding re-asks for words still being learnt (not for words already secure), one per gap, never after the session ended
+                val n = spaced[e.conceptId] ?: 0
+                if (credit == Credit.FULL && e.conceptId !in skipErrorless && n < spacing.size && !ended) {
+                    spaced[e.conceptId] = n + 1
+                    queue.add(minOf(spacing[n], queue.size), Entry(e.conceptId, SupportStage.CUED))
+                }
+            }
         }
         cues = 0; shownAt = clock()
         return when {

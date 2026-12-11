@@ -152,6 +152,36 @@ class FacetsTest {
         assertTrue(e.hintStep < first || e.hintStep == 0)
     }
 
+    @Test fun personalItemsInheritOnlyVerifiedWrongOptions() {
+        val picks = mapOf(Facet.TYPE to setOf("dishes"), Facet.USE to setOf("drinkfrom"), Facet.PLACE to setOf("kitchen"))
+        val line = Facets.personalLine("c_mug", 5L, picks)
+        val list = Facets.personalFromLog(listOf("{\"type\":\"attempt\"}", line), { id -> if (id == "c_mug") T("我個杯", "my mug") to "" else null })
+        assertEquals(1, list.size); assertEquals(picks, list[0].picks)
+        Facets.setPersonal(list)
+        try {
+            assertTrue(Facets.isPersonal("c_mug"))
+            assertTrue("dishes" in Facets.yes("c_mug", Facet.TYPE) && "kitchenware" in Facets.yes("c_mug", Facet.TYPE))
+            // wrong uses are only those verified false for every built-in crockery item (bowl, plate, cup)
+            val noUse = Facets.no("c_mug", Facet.USE)
+            assertTrue("wear" in noUse && "drinkfrom" !in noUse)
+            for (k in noUse) for (b in listOf("bowl", "plate", "cup")) assertTrue(k in Facets.no(b, Facet.USE), "$k for $b")
+            // the carer's items come up often, and in Cantonese too (the carer approved them)
+            val ids = (1..40).mapNotNull { Facets.sfa(3, Random(it), FacetCtx(Lang.YUE))?.item }
+            assertTrue(ids.count { it == "c_mug" } >= 10, "$ids")
+            assertTrue(Facets.suggestions(Facet.USE, setOf("dishes")).any { it.key == "holdfood" })
+        } finally { Facets.setPersonal(emptyList()) }
+    }
+
+    @Test fun scriptRepliesGetStagedCuesAndASpokenMode() {
+        var spoken = 0; var cued = 0
+        for (seed in 1..60) {
+            val q = Gen.make(Game.SCRIPT, 3, Random(seed), Currency.HKD, Gen.WebState())
+            if (q.spoken != null) spoken++ else { cued++; assertEquals(HintKind.CLUE, q.hints.first().kind) }
+        }
+        assertTrue(spoken > 10 && cued > 10)
+        repeat(30) { assertNull(Gen.make(Game.SCRIPT, 1, Random(it), Currency.HKD, Gen.WebState()).spoken) }
+    }
+
     @Test fun namingSlipsAreExplained() {
         assertEquals("\u201ckitchen\u201d is where you find it. Its name is \u201cwok\u201d.", Facets.explainSlip("wok", "kitchen", null)!!.en)
         assertTrue(Facets.explainSlip("wok", "pot", null)!!.en.contains("same group"))

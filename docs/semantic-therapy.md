@@ -26,3 +26,10 @@ One engine (`PickEngine.hint()`): each tap gives the next, stronger step; the st
 
 ## Not built yet (referee build order B to E)
 Personal photos with carer-written features (top priority next), spaced retrieval within a session, cue coach for every activity, script cues, self-cueing card, scene description with feature prompts, copy-and-recall writing, reading as a self-cue, network-based nuance (needs 100+ links above confidence 0.75 hand-checked first), cross-language cues (log intrusions), phonological components analysis (needs speech scoring), barrier game, multiple exemplars, untrained probe sets and a timed fluency probe. Category priming before naming is deliberately not built (cumulative semantic interference); naming sets stay mixed.
+
+## Phase B (personal items, spaced retrieval, carer coach, scripts)
+
+- **Personal items as feature targets.** In Carer > Words, a word that is the carer's own or has their own photo gets a **Features** button. The carer taps what is true (group first, then use, place, looks, goes with, parts), with both languages shown, so that choice counts as the check. Stored as `facets` log lines (last one per word wins). Wrong options are inherited only where every built-in item of the chosen group has them hand-verified false, so a personal item never gets a guessed distractor. Personal items are picked first half of the time in Tell me about it, Which words fit and Which word, and they feed the naming hints.
+- **Spaced retrieval.** In Say it practice, a new word named right with no help comes back after 3 more items, then after 6, before it is left for another day.
+- **Carer coach.** With "Carer present" on, picture-choice activities show one quiet line telling the carer to wait 10 to 15 seconds and what the next hint will do.
+- **Scripts.** From level 3, half the script questions ask the patient to say the reply out loud (self or carer rating, never scored as accuracy). Picked replies get staged hints: first words, fewer choices, highlight, answer.

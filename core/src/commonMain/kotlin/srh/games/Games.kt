@@ -298,9 +298,14 @@ object Gen {
         val e = exs.pick(rng)
         val far = exs.filter { it !== e && it.ok.en != e.ok.en }.map { it.ok }.shuffled(rng)
         val wrong = when (level) { 1 -> far.take(1); 2 -> listOf(e.near); 3 -> listOf(e.near) + far.take(1); else -> listOf(e.near) + far.take(2) }
+        // script training: from level 3 the reply is often said, not chosen (rated by the person or carer, model on request)
+        if (level >= 3 && rng.nextBoolean()) return PickQ(Game.SCRIPT, level, T("你點樣答佢？講出嚟。", "What would you say back? Say it."), Stim.Bubble(e.hero, e.they), emptyList(), emptyList(), say = e.they, spoken = e.ok, item = e.ok.en)
         val all = (listOf(e.ok) + wrong).map { Cell("", it.en, it.yue) }
         val order = all.indices.shuffled(rng)
-        return PickQ(Game.SCRIPT, level, T("你點樣答佢？", "What would you say back?"), Stim.Bubble(e.hero, e.they), order.map { all[it] }, listOf(order.indexOf(0)), say = e.they)
+        // staged cues: the first word of the reply, fewer choices, the reply lit, then shown
+        val firstWords = T(e.ok.yue.take(2) + "…", e.ok.en.split(" ").first() + " …")
+        return PickQ(Game.SCRIPT, level, T("你點樣答佢？", "What would you say back?"), Stim.Bubble(e.hero, e.they), order.map { all[it] }, listOf(order.indexOf(0)), say = e.they, item = e.ok.en,
+            hints = listOf(Hint(HintKind.CLUE, firstWords), Hint(HintKind.FEWER), Hint(HintKind.HIGHLIGHT), Hint(HintKind.ANSWER)))
     }
 
     private fun fmtTime(h: Int, m: Int) = "$h:${m.toString().padStart(2, '0')}"
