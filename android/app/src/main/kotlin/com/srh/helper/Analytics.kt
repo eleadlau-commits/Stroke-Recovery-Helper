@@ -227,7 +227,7 @@ private class Ser(val name: String, val color: Color, val pts: List<Pt>)
 }
 
 @Composable private fun FindingRow(f: Finding) = Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-    Text(if (f.tone == Tone.WATCH) "◆" else "•", color = if (f.tone == Tone.WATCH) Amber else muted, fontSize = 16.sp, modifier = Modifier.width(14.dp))
+    Text(if (f.tone == Tone.WATCH) "◆" else "•", color = if (f.tone == Tone.WATCH) Amber else muted, fontSize = 16.sp, modifier = Modifier.width(18.dp))
     Column {
         if (f.tone == Tone.WATCH) Text("WORTH A LOOK", fontSize = 16.sp, color = Amber, fontWeight = FontWeight.Bold)
         Text(f.head, fontSize = 16.sp, fontWeight = FontWeight.Medium)
@@ -415,9 +415,9 @@ private enum class WSort(val label: String) { WORST("Needs most work"), TRIES("M
                     if (all.any { it.listNo != no }) Note("Word list $no (${list.first().n} words) · only check-ins on the same list are compared")
                     list.forEachIndexed { i, ci ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(Dates.short(Stats.day(ci.at, r.env.tzOffsetMs)), fontSize = 16.sp, modifier = Modifier.width(56.dp))
+                            Text(Dates.short(Stats.day(ci.at, r.env.tzOffsetMs)), fontSize = 16.sp, modifier = Modifier.width(72.dp))
                             RateBar(Rate(ci.full, ci.n), langColor(g.lang), Modifier.weight(1f))
-                            Text("  ${ci.full}/${ci.n}" + if (ci.near > 0) " +${ci.near}" else "", fontSize = 16.sp, maxLines = 1, softWrap = false, modifier = Modifier.width(84.dp))
+                            Text("  ${ci.full}/${ci.n}" + if (ci.near > 0) " +${ci.near}" else "", fontSize = 16.sp, maxLines = 1, softWrap = false, modifier = Modifier.width(104.dp))
                         }
                         if (i > 0) { val d = ci.full - list[i - 1].full; val need = Progress.changeNeeded(minOf(ci.n, list[i - 1].n))
                             Text("      " + (if (d >= need) "More named than last time" else if (d <= -need) "Fewer named than last time (a bad day can do this)" else "About the same as last time"), fontSize = 16.sp, color = muted) }
@@ -438,7 +438,7 @@ private enum class WSort(val label: String) { WORST("Needs most work"), TRIES("M
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(row.bucket.label, fontSize = 16.sp, modifier = Modifier.weight(1.3f))
                     RateBar(Rate(row.count, p.errors), langColor(p.lang), Modifier.weight(1f))
-                    Text("  ${row.count} (${(row.share * 100).toInt()}%)", fontSize = 16.sp, modifier = Modifier.width(80.dp))
+                    Text("  ${row.count} (${(row.share * 100).toInt()}%)", fontSize = 16.sp, modifier = Modifier.width(104.dp))
                 }
                 if (row.earlyShare != null && row.lateShare != null) Note("      earlier ${(row.earlyShare!! * 100).toInt()}% → later ${(row.lateShare!! * 100).toInt()}% of errors")
             }
