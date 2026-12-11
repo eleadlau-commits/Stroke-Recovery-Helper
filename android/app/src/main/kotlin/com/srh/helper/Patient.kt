@@ -384,7 +384,7 @@ import java.util.UUID
                         val used = i in e.placedTiles
                         Button(onClick = { if (e.tap(i)) { hint = null; if (e.complete) { c.say(id, lang) }; tick++ } else hint = null }, enabled = !used && !e.complete,
                             shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp), modifier = Modifier.size(74.dp), contentPadding = PaddingValues(0.dp),
-                            colors = if (hint == i) ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink) else ButtonDefaults.buttonColors()) { Text(t, fontSize = 34.sp) }
+                            colors = if (hint == i) ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink) else ButtonDefaults.buttonColors()) { Text(t, fontSize = 34.sp, color = if (hint == i) Ink else Color.White) }
                     }
                 }
             }
