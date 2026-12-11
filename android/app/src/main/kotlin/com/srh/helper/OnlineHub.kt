@@ -187,11 +187,12 @@ class OnlineHub(private val app: Context, private val store: Store) {
      * The carer records those in their own voice instead.
      */
     fun mayVoiceOnline(text: String): Boolean {
-        val t = text.lowercase()
-        // A single Chinese character can be a whole name; a single Latin letter cannot.
-        val hidden = (listOf(store.patientName, store.carerName) + store.custom.flatMap { listOf(it.english, it.yue) }).map { it.trim().lowercase() }
-            .filter { it.length >= 2 || (it.length == 1 && it[0].code >= 0x3400) }
-        return hidden.none { t.contains(it) }
+        val t = text.lowercase().trim()
+        // Profile names: a single Chinese character can be a whole name, so it blocks any text containing it. A single Latin letter cannot.
+        val names = listOf(store.patientName, store.carerName).map { it.trim().lowercase() }.filter { it.length >= 2 || (it.length == 1 && it[0].code >= 0x3400) }
+        // Carer's own words: blocked wherever they appear, except a one-character word (such as 水), which blocks only itself so it does not silence the whole library.
+        val own = store.custom.flatMap { listOf(it.english, it.yue) }.map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+        return names.none { t.contains(it) } && own.none { if (it.length >= 2) t.contains(it) else t == it }
     }
     /** Carer switch: fetch a voice that is not downloaded yet when it is first played during practice (shows the online mark). Off by default: "Download voices" covers practice alone. */
     var ttsLive: Boolean
