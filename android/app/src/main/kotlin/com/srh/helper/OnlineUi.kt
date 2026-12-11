@@ -51,8 +51,9 @@ import java.util.UUID
                 Text("Online features use Claude, an AI model from Anthropic, over the internet. Nothing is sent until you switch a feature on below and add your own API key. Calls are billed to your own Anthropic account. Each feature says exactly what it sends, and every call is listed at the bottom of this page. Before sending, the app filters out the names in the profile, your own custom words, phone numbers, e-mails and addresses. That is a filter, not a guarantee: whatever the person says or types in a conversation (a relative's name, for instance) is sent as it is. Photos are never sent, and voice recordings are never sent to Claude. Voice clips go anywhere only if you switch on the separate Azure speech section below. The offline results always stay the main record.", fontSize = 13.sp)
             }
         }
+        AzureSection(c)
         SettingRow("☁️", "Use online features", if (cfg.enabled) "On" else "Off (nothing is sent)", trailing = { Switch(cfg.enabled, { update(cfg.copy(enabled = it)) }) })
-        SectionHeader("Anthropic API key")
+        SectionHeader("Claude features: Anthropic API key")
         Column(Modifier.padding(horizontal = 16.dp)) {
             if (hasKey) {
                 Text("Key saved on this phone, encrypted (${hub.keyHint()}). It is not included in backups.", fontSize = 13.sp)
@@ -68,7 +69,6 @@ import java.util.UUID
             }
             status?.let { Text(it, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp)) }
         }
-        AzureSection(c)
         SectionHeader("Features")
         Text("Model: Haiku is fastest and cheapest, Sonnet is the best balance (recommended for conversation), Opus is the most capable.", fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
         shown.forEach { f ->
@@ -317,7 +317,7 @@ private fun JhApproved(d: Draft) = OnlineHub.Approved(d.lang, d.kind.name, d.tex
     var status by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    SectionHeader("Azure speech recognition (voice clips are sent)")
+    SectionHeader("Azure speech checking: Microsoft key (voice clips are sent)")
     Column(Modifier.padding(horizontal = 16.dp)) {
         Text("Optional, and separate from the Claude features above. When on, each spoken answer in Say it and Read aloud is recorded as a short audio clip and sent to Microsoft Azure Speech to be turned into text, using your own Azure resource. The clip is not kept by this app, and no names or other details are attached, but the voice itself is what is sent, and it cannot be filtered. Microsoft's own data terms apply to your resource. The text then goes through the same offline check as before. With no connection, no key, or the month's free hours used up, the phone uses its own offline speech check (or the person rates their own answer).", fontSize = 13.sp)
         Spacer(Modifier.height(6.dp))

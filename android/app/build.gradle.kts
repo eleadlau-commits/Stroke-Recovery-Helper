@@ -23,8 +23,10 @@ val copyPack = tasks.register<Copy>("copyPack") {
 android {
     namespace = "com.srh.helper"
     compileSdk = 35
-    defaultConfig { applicationId = "com.srh.helper"; minSdk = 26; targetSdk = 35; versionCode = 1; versionName = "0.1.0" }
-    buildFeatures { compose = true }
+    defaultConfig { applicationId = "com.srh.helper"; minSdk = 26; targetSdk = 35; versionCode = 1; versionName = "0.1.0"
+        // Which commit this APK was built from (set by the GitHub Actions build; "local" in Android Studio), shown in carer Settings.
+        buildConfigField("String", "BUILD_ID", "\"" + (System.getenv("GITHUB_SHA")?.take(7) ?: "local") + "\"") }
+    buildFeatures { compose = true; buildConfig = true }
     // Share the engine source with the KMP core module until the core is consumed as a library.
     sourceSets["main"].java.srcDir("../../core/src/commonMain/kotlin")
     // Optional online layer: a separate module that depends on core, never the other way round.
