@@ -227,7 +227,7 @@ private enum class Tab(val label: String, val icon: String) { HOME("Home", "🏠
         var speechDlg by remember { mutableStateOf(false) }
         SettingRow("🎙️", "Speech recognition", com.srh.helper.speech.speechStatusText(com.srh.helper.speech.SpeechService.shared(c.appContext, c.lex).status()), { speechDlg = true })
         if (speechDlg) com.srh.helper.speech.SpeechSetupDialog(c.appContext, c.lex) { speechDlg = false }
-        SettingRow("ℹ️", "Credits and licences", null, { open(CarerRoute.CREDITS) })
+        SettingRow("ℹ️", "Credits and licences", "App build ${BuildConfig.BUILD_ID}", { open(CarerRoute.CREDITS) })
         Spacer(Modifier.height(24.dp))
     }
 }
