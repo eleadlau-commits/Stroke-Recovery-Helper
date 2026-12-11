@@ -76,6 +76,31 @@ class PatientShots(v: V) : ShotTest(v, carerArea = false) {
         }
     }
 
+    /**
+     * Say it hint states for two words: Thursday (no "what is it for" or "where": group, the day before, a sentence to finish, first sound)
+     * and cup (every cue). Each Hint tap is captured, so every line the ladder can show is seen at font 1.3.
+     */
+    @Test fun sayHintsPerItem() {
+        show { SayScreen(c, lang, {}, only = listOf("thursday", "cup")) }
+        var step = 0; var word = 0
+        while (step++ < 40 && word < 2) {
+            when {
+                has(ui("hint")) -> {
+                    val w = if (word == 0) "thursday" else "cup"
+                    shot("p11-say-$w-0-naming")
+                    var n = 1
+                    while (n <= 8 && hintEnabled()) { click(ui("hint")); shot("p11-say-$w-$n"); n++ }
+                    click(ui("showme")); click(ui("self.got")); settle(1500); word++
+                }
+                has(ui("self.said")) -> { clickNow(ui("self.said")); settle(1500) }
+                has(ui("self.got")) -> click(ui("self.got"))
+                has(ui("next")) -> click(ui("next"))
+                else -> break
+            }
+        }
+    }
+    private fun hintEnabled(): Boolean = rule.onAllNodes(hasText(ui("hint")) and androidx.compose.ui.test.isEnabled()).fetchSemanticsNodes().isNotEmpty()
+
     @Test fun sayTogether() { module("together"); shot("p12-together-say") }
     @Test fun yesNo() { c.store.noSpeech = true; module("say"); shot("p13-yesno") }
     @Test fun sayCarerPresent() { c.store.carerPresent = true; module("say"); shot("p14-say-carer-present") }
@@ -101,7 +126,8 @@ class PatientShots(v: V) : ShotTest(v, carerArea = false) {
     }
 
     @Test fun selfCue() {
-        show { Column(Modifier.fillMaxSize().padding(16.dp)) { SelfCueCard(c, lang, 0) {}; SelfCueCard(c, lang, 1) {}; SelfCueCard(c, lang, 2) {} } }
+        // item-specific: Thursday has three questions (group, what comes before, first sound), cup four; then the icon-only and hidden stages
+        show { Column(Modifier.fillMaxSize().padding(16.dp)) { SelfCueCard(c, lang, 0, "thursday") {}; SelfCueCard(c, lang, 0, "cup") {}; SelfCueCard(c, lang, 0, "angry") {}; SelfCueCard(c, lang, 1, "cup") {}; SelfCueCard(c, lang, 2, "cup") {} } }
         shot("p26-self-cue-card-stages-0-1-2")
     }
 

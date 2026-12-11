@@ -130,6 +130,19 @@ object Facets {
     fun yes(id: String, f: Facet): Set<String> = fact(id, f)?.let { closure(f, it.yes) } ?: emptySet()
     /** Listed true values only (the specific ones, for questions). */
     fun yesDirect(id: String, f: Facet): Set<String> = fact(id, f)?.yes ?: emptySet()
+    /**
+     * True values that can be asked or shown as a cue for this item: a value whose words contain the item's own name gives the answer
+     * away (phone: "phone people", 打電話), so it is never a question, a clue or a right option before the naming step.
+     */
+    fun cueable(id: String, f: Facet): Set<String> { val it = item(id) ?: return emptySet(); return yesDirect(id, f).filterTo(LinkedHashSet()) { k -> !leaks(it, term(f, k).text) } }
+    /** True when [t] contains the item's name in either language (whole English word, plural and -ing forms too). */
+    fun leaks(it: FItem, t: T): Boolean {
+        val y = it.name.yue; val e = srh.core.Gloss.strip(it.name.en).lowercase()
+        if (y.isNotEmpty() && (y in t.yue || y in t.en)) return true
+        if (e.isEmpty()) return false
+        val rx = Regex("(?<![a-z])" + Regex.escape(e.removeSuffix("s")) + "(s|es|ing|ed)?(?![a-z])")
+        return rx.containsMatchIn(t.en.lowercase()) || rx.containsMatchIn(t.yue.lowercase())
+    }
     /** Hand-verified false values: the only source of distractors. */
     fun no(id: String, f: Facet): Set<String> = fact(id, f)?.let { ff -> ff.no - closure(f, ff.yes) - closure(f, ff.maybe) } ?: emptySet()
     fun maybe(id: String, f: Facet): Set<String> = fact(id, f)?.let { closure(f, it.maybe) } ?: emptySet()
@@ -226,17 +239,17 @@ object Facets {
 
     /** Feature matching. Level 1: is it ...? (yes/no feature check). Level 2+: which words go with the picture (several right). */
     fun featureMatch(level: Int, rng: Random, ctx: FacetCtx): PickQ? {
-        val it = prefer(nouns(ctx), rng).firstOrNull { i -> SEM.count { yesDirect(i.id, it).isNotEmpty() } >= 2 && SEM.count { no(i.id, it).isNotEmpty() } >= 2 } ?: return null
+        val it = prefer(nouns(ctx), rng).firstOrNull { i -> SEM.count { cueable(i.id, it).isNotEmpty() } >= 2 && SEM.count { no(i.id, it).isNotEmpty() } >= 2 } ?: return null
         if (level == 1) {
             val x = it
-            val f = SEM.filter { ff -> yesDirect(x.id, ff).isNotEmpty() && no(x.id, ff).isNotEmpty() }.ifEmpty { return null }.pick(rng)
+            val f = SEM.filter { ff -> cueable(x.id, ff).isNotEmpty() && no(x.id, ff).isNotEmpty() }.ifEmpty { return null }.pick(rng)
             val truth = rng.nextBoolean()
-            val k = (if (truth) yesDirect(it.id, f) else no(it.id, f)).toList().pick(rng)
+            val k = (if (truth) cueable(it.id, f) else no(it.id, f)).toList().pick(rng)
             return PickQ(Game.FEATURES, level, question(f, k), Stim.Big(it.cell()), listOf(Gen.YES, Gen.NO), listOf(if (truth) 0 else 1), item = it.id,
                 why = if (truth) reason1(it, f, k, true) else reason1(it, f, k, false), hints = listOf(Hint(HintKind.REPLAY), Hint(HintKind.ANSWER)))
         }
         val (nTrue, nFalse) = when (level) { 2 -> 2 to 2; 3 -> 3 to 3; else -> 3 to 5 }
-        val trues = SEM.flatMap { f -> yesDirect(it.id, f).map { f to it } }.shuffled(rng).distinctBy { it.first }.take(nTrue)
+        val trues = SEM.flatMap { f -> cueable(it.id, f).map { f to it } }.shuffled(rng).distinctBy { it.first }.take(nTrue)
         // false items: at level 4 from the same facets as the true ones (the near, confusable kind), otherwise from any facet
         val falsePool = SEM.flatMap { f -> no(it.id, f).map { f to it } }.shuffled(rng)
         val near = falsePool.filter { p -> trues.any { it.first == p.first } }
@@ -300,7 +313,8 @@ object Facets {
         // verbs end with a sentence built from one set of roles (VNeST); nouns end with the name
         if (st.item == null || st.step > st.steps.size + (if (st.item!!.isVerb && verbs && sentenceParts(st.item!!) != null) 1 else 0) || (st.item!!.isVerb != verbs)) {
             // recognition levels need two verified wrong options per step; spoken levels only need the true values
-            fun ok(i: FItem, f: Facet) = yesDirect(i.id, f).isNotEmpty() && (level >= 3 || no(i.id, f).size >= 2)
+            // a step is asked only when the item has an answer for it that does not give its name away
+            fun ok(i: FItem, f: Facet) = cueable(i.id, f).isNotEmpty() && (level >= 3 || no(i.id, f).size >= 2)
             val it = prefer(pool, rng).firstOrNull { i -> order.count { ok(i, it) } >= 3 } ?: return null
             st.item = it; st.step = 0
             st.steps = order.filter { f -> ok(it, f) }.let { fs -> if (level <= 1) fs.take(3) else fs }
@@ -323,7 +337,7 @@ object Facets {
         }
         val f = st.steps[stepNo]
         val prompt = sfaPrompt(f, it)
-        val trues = yesDirect(it.id, f)
+        val trues = cueable(it.id, f).ifEmpty { return null }
         if (level >= 3) return PickQ(g, level, prompt, web, emptyList(), emptyList(), item = it.id, spoken = list(f, trues))
         val right = trues.toList().pick(rng)
         val wrong = no(it.id, f).shuffled(rng).take(if (level == 1) 1 else 2)
@@ -410,7 +424,7 @@ object Facets {
         val it = prefer(pool, rng).firstOrNull { i -> listOf(Facet.PLACE, Facet.USE, Facet.WITH, Facet.TYPE, Facet.PART).count { yesDirect(i.id, it).isNotEmpty() } >= 2 } ?: return null
         // related words: true features of the target whose text is not another item's name
         val names = pool.map { it.name.en.lowercase() }.toSet()
-        val related = listOf(Facet.PLACE, Facet.USE, Facet.WITH, Facet.PART, Facet.TYPE).flatMap { f -> yesDirect(it.id, f).map { f to it } }
+        val related = listOf(Facet.PLACE, Facet.USE, Facet.WITH, Facet.PART, Facet.TYPE).flatMap { f -> cueable(it.id, f).map { f to it } }
             .filter { (f, k) -> term(f, k).text.en.lowercase() !in names }.shuffled(rng).distinctBy { it.first }
         val sibs = pool.filter { o -> o !== it && (yesDirect(o.id, Facet.TYPE) intersect yesDirect(it.id, Facet.TYPE)).isNotEmpty() }.shuffled(rng)
         val far = pool.filter { o -> o !== it && o !in sibs && shared(it, o).isEmpty() }.shuffled(rng)
@@ -423,7 +437,7 @@ object Facets {
         if (wrong.size < need) return null
         val right = O(nameCell(it), null)
         val opts = (wrong + right).shuffled(rng)
-        val clue = yesDirect(it.id, Facet.USE).firstOrNull()?.let { k -> T("提示：用嚟${term(Facet.USE, k).text.yue}", "Clue: used to ${term(Facet.USE, k).text.en}") }
+        val clue = cueable(it.id, Facet.USE).firstOrNull()?.let { k -> term(Facet.USE, k).text.let { u -> T("提示：" + (if (u.yue.startsWith("用嚟")) u.yue else "用嚟${u.yue}"), "Clue: used to ${u.en}") } }
         return PickQ(Game.WORDMATCH, level, T("呢個叫乜嘢？", "What is this called?"), Stim.Photo(it.cell()), opts.map { it.cell }, listOf(opts.indexOf(right)), item = it.id,
             notes = opts.map { it.note }, hints = single(clue))
     }
@@ -470,10 +484,11 @@ object Facets {
     /** Hints for naming (Say it): a use and a place line, and two close words to choose from with the target. Null if the word is not in the set. */
     fun namingHints(conceptId: String, lang: Lang, rng: Random = Random(conceptId.hashCode())): srh.core.CueContent? {
         val it = item(conceptId) ?: return null
-        fun pick(f: Facet) = yesDirect(it.id, f).firstOrNull()?.let { k -> if (f == Facet.PLACE && lang == Lang.EN) placeEn(k, term(f, k).text.en) else term(f, k).text.of(lang) }
+        fun pick(f: Facet) = cueable(it.id, f).firstOrNull()?.let { k -> if (f == Facet.PLACE && lang == Lang.EN) placeEn(k, term(f, k).text.en) else term(f, k).text.of(lang) }
         val sibs = items.filter { o -> o !== it && !o.isVerb && (yes(o.id, Facet.TYPE) intersect yesDirect(it.id, Facet.TYPE)).isNotEmpty() }.shuffled(rng)
         val near = sibs.take(1) + items.filter { o -> o !== it && !o.isVerb && o !in sibs }.shuffled(rng).take(1)
-        return srh.core.CueContent(pick(Facet.USE)?.let { if (lang == Lang.YUE) "用嚟$it" else "used to $it" },
+        // some use terms already start with 用嚟 (用嚟飲嘢): never "用嚟用嚟飲嘢"
+        return srh.core.CueContent(pick(Facet.USE)?.let { if (lang == Lang.YUE) (if (it.startsWith("用嚟")) it else "用嚟$it") else "used to $it" },
             pick(Facet.PLACE)?.let { if (lang == Lang.YUE) "喺${it}搵到" else "found $it" },
             (near.map { it.name.of(lang) } + it.name.of(lang)).shuffled(rng))
     }

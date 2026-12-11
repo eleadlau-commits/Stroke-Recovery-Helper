@@ -21,7 +21,7 @@ To replace illustrations with photos, run `python3 -I tools/fetch_photos.py` (ne
 - **Jyutping:** cross-checked against the ToJyutping library. 18 items differ (`jp_check = manual`), mostly colloquial readings the library does not use (媽媽 maa1 maa1, 袋 doi2). Needs a native speaker's look. All entries are my judgement, not a clinician's.
 - **Difficulty and frequency are heuristics**: syllable count, English Zipf frequency (wordfreq) and token count in the HKCanCor spoken corpus (CC BY 4.0, small). Cantonese picture norms (Zhong et al. 2024) were not available offline, so no imageability scores. Replace `difficulty` with norms when obtained.
 - **Distractors are computed**: semantic = same group first, then same category; phonological = Jyutping syllable overlap (Cantonese) or CMUdict onset/rhyme (English); visual pairs are 30 hand-picked; unrelated = seeded random from another category. Spot-check before relying on them.
-- **SFA cues are English only** for now; Cantonese cue wording is a follow-up.
+- **Naming cues** (Say it hints and the self-cueing card) come from `src/cues.tsv`, one hand-written row per item in both languages (group, use, place, an item-specific clue, a carrier sentence); a cue an item has no sensible answer for is `-` and is never shown. `tools/gen_cues.py` checks it (no cue may contain the word) and writes `core/.../CueData.kt`. Drafted by Claude: the Cantonese needs a native speaker's look.
 - **Sets:** `baseline`, `probe_a`, `probe_b` (40 each, disjoint, concrete picturable nouns spread over categories and difficulty, same ids for both languages). Probes must never be trained or shown with feedback.
 
 ## Added in 1.1.0 (schema additive, `schema_version` still 1)

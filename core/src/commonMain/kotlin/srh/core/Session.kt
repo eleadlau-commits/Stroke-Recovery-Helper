@@ -32,6 +32,8 @@ class Attempt(
     val matched: String? = null, val realWord: Boolean? = null,
     /** Steps of the self-cueing card the person used on this word (their own strategy, not an app cue). */
     val selfCues: Int = 0,
+    /** Which questions of the self-cueing card they used (CueKind names, a CLUE with its key: "CLUE:order"), in order. */
+    val selfCueKinds: List<String> = emptyList(),
 )
 
 /** What the patient sees. Lines only; the UI decides the layout. Never contains a "wrong" message. */
@@ -72,8 +74,9 @@ class SessionEngine(
     private val startedAt = clock()
     private var cues = 0
     private var selfCues = 0
+    private val selfCueKinds = mutableListOf<String>()
     /** The person used a step of their self-cueing card (what group, what for, where, first sound). Not an app cue: no effect on the ladder. */
-    fun selfCue() { if (queue.isNotEmpty()) selfCues++ }
+    fun selfCue(kind: String? = null) { if (queue.isNotEmpty()) { selfCues++; kind?.let { selfCueKinds += it } } }
     private var tired = false
     private var stopped = false
     private var nextId = 1
@@ -133,13 +136,14 @@ class SessionEngine(
         val cat = lex.concept(e.conceptId).category
         val lines = when (cue) {
             Cue.NONE -> emptyList()
-            Cue.SEMANTIC -> listOf(TextBank.category(cat, cl))
+            Cue.SEMANTIC -> listOf(content?.group ?: TextBank.category(cat, cl))
             Cue.FEATURE_USE -> listOfNotNull(content?.use)
             Cue.FEATURE_PLACE -> listOfNotNull(content?.use, content?.place)
+            Cue.FEATURE_CLUE -> listOfNotNull(content?.clue)
             Cue.CHOICE -> emptyList()
             Cue.OTHER_LANGUAGE -> listOfNotNull(content?.otherLanguage)
-            Cue.CARRIER_PHRASE -> listOf(TextBank.ui(if (cat == "food") "cue.carrier.food" else "cue.carrier.other", cl))
-            Cue.FIRST_SYLLABLE, Cue.FIRST_SOUND -> listOf(if (settings.targetLang == Lang.YUE) word.take(1) else word.take(1).uppercase() + "…")
+            Cue.CARRIER_PHRASE -> listOf(content?.carrier ?: TextBank.ui(if (cat == "food") "cue.carrier.food" else "cue.carrier.other", cl))
+            Cue.FIRST_SYLLABLE, Cue.FIRST_SOUND -> listOf(ItemCues.firstSound(word, settings.targetLang))
             Cue.WRITTEN_FORM -> listOf(word)
             Cue.TONE -> listOfNotNull(jp)
             Cue.MODEL -> listOfNotNull(word, jp)
@@ -148,14 +152,24 @@ class SessionEngine(
             choices = if (cue == Cue.CHOICE) content?.choices ?: emptyList() else emptyList())
     }
 
-    /** Feature cues: the feature set first, else the word's own use and location features in the cue language. */
+    /**
+     * Cue content for a word. Pack words: the checked item cues ([ItemCues]), with the word choices from [cueContent]; a cue with no
+     * answer for the word stays null and its step is skipped. Other words (carer-added): the feature set, else the word's own features.
+     */
     private fun contentFor(id: String): CueContent? {
         val other = if (crossLanguage) lex.lexemeFor(id, if (settings.targetLang == Lang.YUE) Lang.EN else Lang.YUE)?.canonical else null
         val base = baseContent(id) ?: if (other != null) CueContent(null, null, emptyList()) else null
-        return if (other == null || base == null) base else CueContent(base.use, base.place, base.choices, other)
+        return if (other == null || base == null) base else CueContent(base.use, base.place, base.choices, other, base.group, base.clue, base.carrier, base.checked)
     }
-    private fun baseContent(id: String): CueContent? {
+    private val contentCache = HashMap<String, CueContent?>()
+    private fun baseContent(id: String): CueContent? = contentCache.getOrPut(id) { computeContent(id) }
+    private fun computeContent(id: String): CueContent? {
         val fromSet = cueContent(id)
+        if (ItemCues.known(id)) {
+            val cl = settings.cueLang
+            fun c(k: CueKind) = ItemCues.get(id, k)?.of(cl)
+            return CueContent(c(CueKind.USE), c(CueKind.PLACE), fromSet?.choices ?: emptyList(), group = c(CueKind.GROUP), clue = c(CueKind.CLUE), carrier = c(CueKind.CARRIER), checked = true)
+        }
         if (fromSet != null) return fromSet
         val fs = runCatching { lex.concept(id).features }.getOrDefault(emptyList())
         fun f(k: FeatureKind) = fs.firstOrNull { it.kind == k }?.cues?.get(settings.cueLang)?.firstOrNull()
@@ -221,7 +235,7 @@ class SessionEngine(
         log += Attempt(nextId++, e.conceptId, settings.targetLang, clock(), e.stage, source, text, jyutping, verdict, cls, credit, idx(e.conceptId), latency, rating,
             suggestion?.primary, carerOverrode = suggestion != null && suggestion.credit != credit, mode = mode,
             cueLevel = cueLevel, assist = assist, carerPresent = carerPresent || source == InputSource.CARER, selfCues = selfCues,
-            matched = suggestion?.matchedConceptId?.takeIf { it != e.conceptId }, realWord = suggestion?.flags?.realWord)
+            matched = suggestion?.matchedConceptId?.takeIf { it != e.conceptId }, realWord = suggestion?.flags?.realWord, selfCueKinds = selfCueKinds.toList())
         events += attemptLine(log.last())
         if (e.stage != SupportStage.ERRORLESS && mode == SessionMode.TRAIN) {
             if (credit == Credit.NONE) {
@@ -241,7 +255,7 @@ class SessionEngine(
                 }
             }
         }
-        cues = 0; selfCues = 0; shownAt = clock()
+        cues = 0; selfCues = 0; selfCueKinds.clear(); shownAt = clock()
         return when {
             e.stage == SupportStage.ERRORLESS -> "praise"
             credit == Credit.FULL -> "praise"
@@ -310,7 +324,7 @@ class SessionEngine(
         fun q(s: String?) = if (s == null) "null" else "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
         return "{\"type\":\"attempt\",\"session\":${q(sessionId)},\"id\":${a.id},\"concept\":${q(a.conceptId)},\"lang\":\"${a.lang}\",\"at\":${a.at},\"stage\":\"${a.stage}\",\"mode\":\"${a.mode}\",\"source\":\"${a.source}\"," +
             "\"text\":${q(a.text)},\"jyutping\":${q(a.jyutping)},\"verdict\":${q(a.verdict?.name)},\"class\":\"${a.errorClass}\",\"credit\":\"${a.credit}\"," +
-            "\"cues\":${a.cuesUsed},\"selfCues\":${a.selfCues},\"intrusion\":${a.errorClass == ErrorClass.TRANSLATION_EQUIVALENT || a.classifierSuggested == ErrorClass.TRANSLATION_EQUIVALENT},\"latencyMs\":${a.latencyMs},\"rating\":${q(a.rating?.name)},\"classifierSuggested\":${q(a.classifierSuggested?.name)},\"carerOverrode\":${a.carerOverrode}," + TrialLog.common(a.cueLevel.name, a.assist, a.carerPresent) +
+            "\"cues\":${a.cuesUsed},\"selfCues\":${a.selfCues},${if (a.selfCueKinds.isEmpty()) "" else "\"selfCueKinds\":[" + a.selfCueKinds.joinToString(",") { q(it) } + "],"}\"intrusion\":${a.errorClass == ErrorClass.TRANSLATION_EQUIVALENT || a.classifierSuggested == ErrorClass.TRANSLATION_EQUIVALENT},\"latencyMs\":${a.latencyMs},\"rating\":${q(a.rating?.name)},\"classifierSuggested\":${q(a.classifierSuggested?.name)},\"carerOverrode\":${a.carerOverrode}," + TrialLog.common(a.cueLevel.name, a.assist, a.carerPresent) +
             (a.matched?.let { ",\"matched\":${q(it)}" } ?: "") + (a.realWord?.let { ",\"realWord\":$it" } ?: "") + (checkSet?.let { ",\"set\":${q(it)}" } ?: "") + "}"
     }
 

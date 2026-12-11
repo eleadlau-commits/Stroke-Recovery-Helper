@@ -74,6 +74,27 @@ object Written {
 // Phrases: matched longest first in one pass. Colloquial on the left, written on the right. An entry mapping to itself protects a word from shorter rules.
 private const val PHRASE_TABLE = """
 # words and fixed phrases
+# item cues (content/src/cues.tsv): colloquial words with a plain written form
+親戚|親戚
+搽|塗
+黐|黏
+好嘈|很吵
+好痕|很癢
+痕痕|癢癢
+喉嚨痕|喉嚨癢
+跌親|跌傷
+滑親|滑倒
+激親|惹怒
+好傷心|很傷心
+好開心|很開心
+好光|很亮
+好稠|很稠
+杰身|濃稠
+好核突|很難看
+好眼瞓|很睏
+好需要|很需要
+著好|穿好
+個轆|個輪子
 # already written words that hold a colloquial character: kept as they are (返回 must not become 回回)
 返回|返回
 往返|往返
@@ -304,6 +325,7 @@ BB|嬰兒
 噉|這樣
 邊度|哪裏
 呢度|這裏
+嗰日|那天
 嗰度|那裏
 喺度|在這裏
 呢排|最近
@@ -434,7 +456,11 @@ private const val RULE_TABLE = """
 呢(?=[個度些啲條隻間本次種一類件位樣排邊張對份杯碗架幅句袋盒包碟瓶支枝套段頁格首]) => 這
 (?<![左右旁身兩一這那海天])邊(?=[個位間一日樣隻條本種類度張幅句啲些三兩四五幾]) => 哪
 # 好 + adjective → 很
-(?<![你最])好(?=[痛甜靜凍熱多大細開耐差悶遠近冷暖口肚高矮快慢忙辛重輕靚舒難易乾濕濃淡鹹酸苦香臭累餓飽好新心清靜接漂喜驚怕])(?![吃食味聽睇看玩用]) => 很
+(?<![你最])好(?=[痛甜靜凍熱多大細開耐差悶遠近冷暖口肚高矮快慢忙辛重輕靚舒難易乾濕濃淡鹹酸苦香臭累餓飽好新心清靜接漂喜驚怕脆硬軟黏利幼厚爽滑貼皺辣聰吸油入貴平黑老粗綿])(?![吃食味聽睇看玩用]) => 很
+# 好 before the gap of a sentence to finish (item cues: 大象好＿＿) → 很
+好(?=＿＿) => 很
+# reduplicated adjective + 哋: 甜甜哋 → 甜甜的
+([一-鿿])\1哋 => $1$1的
 # 食 → 吃, 飲 → 喝 (not in compounds)
 (?<![糧零素飲肉主美即厭煮熟暴節餵])食(?![物品堂譜材糧指糊]) => 吃
 (?<![餐冷熱凍啜])飲(?![食品料]) => 喝
@@ -479,4 +505,6 @@ private const val FIX_TABLE = """
 驚|怕
 仔|兒子
 冰凍過啱煲滾嘅茶，係咪？|冰比剛燒開的茶冷，是不是？
+跌親，隻腳好＿＿|跌傷了，腳很＿＿
+好幼好短，木造，兩頭尖|又細又短，木造，兩頭尖
 """
