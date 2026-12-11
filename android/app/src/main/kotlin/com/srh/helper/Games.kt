@@ -145,7 +145,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
             else if (photos && c != null && cell.key.isNotEmpty()) Pic(c, Content.pictureId(cell.key), size - 12.dp)
             else if (cell.glyph.isNotEmpty()) Text(cell.glyph, fontSize = (if (isText) size.value * 0.3f else size.value * 0.5f).sp, textAlign = TextAlign.Center)
             val l = cell.label(lang)
-            if (label && l.isNotEmpty() && l != cell.glyph) Text(l, fontSize = 18.sp, textAlign = TextAlign.Center)
+            if (label && l.isNotEmpty() && l != cell.glyph) Text(l, fontSize = if (cell.glyph.isEmpty()) 28.sp else 18.sp, textAlign = TextAlign.Center)   // a word with no picture is the whole tile: 28 sp at least (design rule is 16 sp)
         }
     }
     if (onClick != null) Surface(onClick = { if (TapGuard.ok()) onClick() }, enabled = enabled, shape = shape, color = bg, border = androidx.compose.foundation.BorderStroke(1.5.dp, Pal.Line), modifier = mod) { Box(contentAlignment = Alignment.Center) { body() } }
@@ -189,7 +189,7 @@ private fun peopleCells(c: Ctx): List<Cell> = c.bank.items.filter { (it.category
                 }
             }
         }
-        is Stim.Big -> CellTile(s.cell, lang, 150.dp, true, c = c, photos = photos)
+        is Stim.Big -> CellTile(s.cell, lang, if (s.cell.glyph.isEmpty()) 260.dp else 150.dp, true, c = c, photos = photos)
         is Stim.Photo -> CellTile(s.cell, lang, 220.dp, false, c = c, photos = true)
         is Stim.Clock -> ClockFace(s.h, s.m, 230.dp)
         is Stim.Web -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {

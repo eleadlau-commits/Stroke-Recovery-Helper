@@ -33,7 +33,7 @@ enum class Game(val emoji: String, val title: T, val domain: String, val family:
     CLOCK("🕒", T("睇鐘", "Read the clock"), "Number, money, time", Family.PICK, "Read an analogue clock."),
     MATCHCLOCK("⏰", T("邊個鐘", "Which clock"), "Number, money, time", Family.PICK, "Given a time in numbers, pick the clock that shows it."),
     MONEY("💰", T("數銀紙", "Count money"), "Number, money, time", Family.PICK, "Add up coins and notes (HKD or GBP, set by the carer).");
-    val maxLevel get() = when (this) { WRITE, ORIENT, CALC, STORY, PATTERN, ODD, CATEGORY, FOLLOW, CLOCK, MONEY, SCAN, PAIRS, SEQUENCE -> 6; else -> 4 }
+    val maxLevel get() = when (this) { WRITE, ORIENT, CALC, STORY, PATTERN, ODD, CATEGORY, FOLLOW, CLOCK, MONEY, SCAN, PAIRS, SEQUENCE, LINK -> 6; else -> 4 }
     /** Section on the patient's games screen. */
     val section: Section get() = when (domain) {
         "Attention" -> Section.ATTENTION

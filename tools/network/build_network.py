@@ -338,12 +338,44 @@ for r, k in enumerate(order):
     links[k][6] = 1 + int(round(4 * (0.6 * (1 - pct) + 0.4 * (links[k][6] - 1) / 4)))
 print("links", len(links))
 
+# ---------------- 5b. domain, concreteness and clusters (used by the games to pick distractors that cannot also be right) ----------------
+dom = {}
+for i, c in enumerate(concepts):
+    if c["syn"]:
+        ln = wn.synset(c["syn"]).lexname(); dom[i] = ln.split(".")[1] if ln.startswith("noun.") else ("adj" if ln.startswith("adj") else "verb")
+syn_idx = np.array([i for i in dom if have[i]])
+for i, c in enumerate(concepts):     # words with no WordNet sense (Hong Kong words, some pack words) take the most common domain among their nearest neighbours
+    if i in dom: continue
+    if have[i]:
+        sims = M[syn_idx] @ M[i]; top = syn_idx[np.argsort(-sims)[:7]]
+        dom[i] = collections.Counter(dom[j] for j in top).most_common(1)[0][0]
+    else: dom[i] = "?"
+PACK_CONCRETE = {"food", "drink", "kitchen", "household", "clothes", "body", "people", "place", "nature", "animal", "transport", "hobby", "health"}
+CONC_DOMS = {"food", "animal", "plant", "artifact", "body", "object", "substance", "person", "location"}
+pack_cat = {it["id"]: it["cat"] for it in pack["items"]}
+for i, c in enumerate(concepts):
+    if c["id"] in pack_cat: c["conc"] = int(pack_cat[c["id"]] in PACK_CONCRETE)
+    else: c["conc"] = int(c["pos"] == "n" and dom[i] in CONC_DOMS and c["reg"] != "W" and c["zipf"] >= 3.3 and " " not in c["en"] or (c["reg"] == "H" and c["pos"] == "n" and dom[i] in CONC_DOMS))
+    c["dom"] = dom[i]
+K_CL = 96
+rngk = np.random.default_rng(3)
+Xh = M[have]; cent = Xh[rngk.choice(len(Xh), K_CL, replace=False)].copy()
+for _ in range(25):
+    asg = np.argmax(Xh @ cent.T, axis=1)
+    for k in range(K_CL):
+        m_ = Xh[asg == k]
+        if len(m_): v = m_.mean(0); cent[k] = v / (np.linalg.norm(v) + 1e-9)
+asg_all = np.argmax(M @ cent.T, axis=1)
+for i, c in enumerate(concepts): c["cl"] = int(asg_all[i]) if have[i] else -1
+CSIM = np.clip(cent @ cent.T, 0, 1)
 # ---------------- 6. write ----------------
 out = ROOT / "content/pack/network.tsv"
 with open(out, "w", encoding="utf8") as f:
-    f.write("# network v1: concepts then links. strength/conf are 0-99 (model scores, not human norms), grade 1-5 (5 hardest); src letters: h=hand-made, l=Claude hand-written (Hong Kong), c=ConceptNet, w=WordNet, e=embedding (Numberbatch)\n@concepts\n# id|en|yue|jyutping|pos|grade|zipf*10|register(P pack-checked, H Claude-written HK, S spoken-attested, s rare in speech corpus, W written only)|picture(0/1)\n")
+    f.write("# network v1: concepts then links. strength/conf are 0-99 (model scores, not human norms), grade 1-5 (5 hardest); src letters: h=hand-made, l=Claude hand-written (Hong Kong), c=ConceptNet, w=WordNet, e=embedding (Numberbatch)\n@concepts\n# id|en|yue|jyutping|pos|grade|zipf*10|register(P pack-checked, H Claude-written HK, S spoken-attested, s rare in speech corpus, W written only)|picture(0/1)|domain|cluster|concrete(0/1: an everyday thing you can picture)\n")
     for c in concepts:
-        f.write(f"{c['id']}|{c['en']}|{c['yue']}|{c['jp']}|{c['pos']}|{c['grade']}|{int(round(c['zipf'] * 10))}|{c['reg']}|{c['pic']}\n")
+        f.write(f"{c['id']}|{c['en']}|{c['yue']}|{c['jp']}|{c['pos']}|{c['grade']}|{int(round(c['zipf'] * 10))}|{c['reg']}|{c['pic']}|{c['dom']}|{c['cl']}|{c['conc']}\n")
+    f.write("@clusters\n# cosine x 100 between cluster centres (96 clusters of the word vectors), row per cluster; two words in clusters with a high value are close in meaning\n")
+    for r in CSIM: f.write(",".join(str(int(round(x * 99))) for x in r) + "\n")
     f.write("@links\n# a|b|type|strength|conf|src|grade   (a, b are line numbers in @concepts, from 0; directed types read 'a type b')\n")
     for a, b, t, s, c_, src, g in sorted(links, key=lambda l: (l[0], l[1])):
         f.write(f"{a}|{b}|{t}|{int(round(s * 99))}|{int(round(c_ * 99))}|{src}|{g}\n")
