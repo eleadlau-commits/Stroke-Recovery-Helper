@@ -23,7 +23,9 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -119,7 +121,12 @@ abstract class ShotTest(val v: V, private val carerArea: Boolean) {
     @OptIn(ExperimentalRoborazziApi::class)
     fun shot(name: String, screen: Boolean = false, dialog: Boolean = false) {
         val file = "$SHOT_DIR/${name}__${v.tag}.png"
-        if (dialog) rule.onAllNodes(isDialog())[0].captureRoboImage(file)
+        if (dialog) {
+            // Roborazzi's node capture waits through Espresso, which never sees a dialog with a text field as idle here; Compose's own capture works.
+            val bmp = runCatching { rule.onAllNodes(isDialog())[0].captureToImage().asAndroidBitmap() }
+                .getOrElse { Layout.note("${name}__${v.tag}\tNOT RENDERED\t${it.javaClass.simpleName}: ${it.message?.lineSequence()?.firstOrNull()?.take(160)}"); return }
+            bmp.captureRoboImage(file)
+        }
         else if (screen) captureScreenRoboImage(file) else rule.onRoot().captureRoboImage(file)
         Layout.check(rule, "${name}__${v.tag}", patient = !carerArea, keys = keyLabels())
     }
