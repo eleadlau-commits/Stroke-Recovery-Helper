@@ -33,6 +33,10 @@ class Store(private val ctx: Context) {
     var lockPatient: Boolean
         get() = prefs.getBoolean("lockpatient", false)
         set(v) { prefs.edit().putBoolean("lockpatient", v).apply() }
+    /** Slow gradient drift on the patient home. On by default; the carer can choose "Still background" (also always off under reduce-motion). */
+    var driftOn: Boolean
+        get() = prefs.getBoolean("driftOn", true)
+        set(v) { prefs.edit().putBoolean("driftOn", v).apply() }
     var patientName: String
         get() = prefs.getString("pname", "") ?: ""
         set(v) { prefs.edit().putString("pname", v).apply() }
