@@ -387,19 +387,19 @@ private fun JhApproved(d: Draft) = OnlineHub.Approved(d.lang, d.kind.name, d.tex
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Tts.RATES.forEach { r -> FilterChip(rate == r, { rate = r; hub.ttsRate = r; refresh++ }, { Text(when (r) { 0 -> "Normal"; -10 -> "A little slower"; -20 -> "Slower"; else -> "Slow" }) }) }
         }
-        Text("Changing the voice or speed needs a new download (the old sounds stay until you delete them). If a single word sounds wrong (a wrong tone is possible on characters with two readings, such as 行 or 長), flag its natural voice in My words and the phone voice is used for it.", fontSize = 16.sp)
+        Text("Speed is applied on the phone, so changing it needs no new download. Changing the voice does (the old sounds stay until you delete them). If a single word sounds wrong (a wrong tone is possible on characters with two readings, such as 行 or 長), flag its natural voice in My words and the phone voice is used for it.", fontSize = 16.sp)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
             for (l in Lang.values()) OutlinedButton(enabled = !busy, onClick = { busy = true; status = "Asking Azure…"
-                scope.launch { val (f, msg) = withContext(Dispatchers.IO) { hub.testVoice(l) }; busy = false; status = msg; refresh++; if (f != null) c.audio.play(f, null, l) } }) { Text(if (l == Lang.YUE) "Test Cantonese" else "Test English") }
+                scope.launch { val (f, msg) = withContext(Dispatchers.IO) { hub.testVoice(l) }; busy = false; status = msg; refresh++; if (f != null) c.audio.playAt(f, hub.playbackSpeed()) } }) { Text(if (l == Lang.YUE) "Test Cantonese" else "Test English") }
         }
         Spacer(Modifier.height(8.dp))
         val (now, later) = plan
         Text(if (now + later == 0) "All ${texts.values.sumOf { it.size }} library words and sentences are downloaded in these voices." else
-            "$now words and sentences to download now, about ${"%.1f".format(now * 5 / 1000.0)} MB" + (if (later > 0) ", $later more next month (free allowance)" else "") + ". " +
+            "$now clips to download now (both languages), about ${"%.1f".format(now * 5 / 1000.0)} MB and ${OnlineHub.minutesFor(now)} min" + (if (later > 0) ", $later more next month (free allowance)" else "") + ". " +
             (if (hub.metered()) "The phone is on mobile data now." else "The phone is on Wi-Fi now."), fontSize = 16.sp)
         if (job.running) {
             LinearProgressIndicator(progress = { if (job.total == 0) 0f else (job.done + job.failed).toFloat() / job.total }, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp))
-            Text("${job.done + job.failed} of ${job.total}" + if (job.failed > 0) " (${job.failed} not answered)" else "", fontSize = 16.sp)
+            Text("${job.done + job.failed} of ${job.total}, about ${OnlineHub.minutesFor(job.total - job.done - job.failed)} min left" + if (job.failed > 0) " (${job.failed} not answered)" else "", fontSize = 16.sp)
             OutlinedButton(onClick = { hub.cancelVoiceDownload() }) { Text("Stop download") }
         } else {
             Button(enabled = on && now > 0, onClick = { hub.startVoiceDownload(texts); status = null }, modifier = Modifier.padding(top = 4.dp)) { Text("Download voices") }

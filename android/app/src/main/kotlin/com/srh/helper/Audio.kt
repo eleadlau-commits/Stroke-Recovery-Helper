@@ -28,6 +28,8 @@ class Audio(private val ctx: Context) {
         fun cached(text: String, l: Lang): File?
         fun canFetch(text: String): Boolean
         fun fetch(text: String, l: Lang, timeoutMs: Int): File?
+        /** Playback speed (1.0 normal, below 1 slower, pitch kept). */
+        fun speed(): Float
     }
     @Volatile var natural: Natural? = null
     /** Natural voices being fetched right now; patient screens show the online mark while this is above 0. */
@@ -58,7 +60,7 @@ class Audio(private val ctx: Context) {
         val last = otherwise ?: { speakPhone(text, l) }
         val n = natural
         if (useNatural && n != null) {
-            n.cached(text, l)?.let { if (playFile(it)) return }
+            n.cached(text, l)?.let { if (playFile(it, n.speed())) return }
             if (n.canFetch(text)) {
                 // One deadline: if the natural voice is not here within 2 s, the phone voice speaks now and the fetch carries on to save the file for next time.
                 val token = seq
@@ -70,7 +72,7 @@ class Audio(private val ctx: Context) {
                     val f = runCatching { n.fetch(text, l, 15_000) }.getOrNull()
                     main.post {
                         fetching--
-                        if (!settled) { settled = true; main.removeCallbacks(giveUp); if (token == seq) { if (f == null || !playFile(f)) last() } }
+                        if (!settled) { settled = true; main.removeCallbacks(giveUp); if (token == seq) { if (f == null || !playFile(f, n.speed())) last() } }
                     }
                 }.start()
                 return
@@ -81,10 +83,14 @@ class Audio(private val ctx: Context) {
 
     private companion object { const val FETCH_DEADLINE_MS = 2_000L }
 
-    private fun playFile(file: File): Boolean = try {
+    /** Plays a natural-voice file at the carer's chosen speed (Settings "Test" button). */
+    fun playAt(file: File, speed: Float) { stop(); playFile(file, speed) }
+
+    private fun playFile(file: File, speed: Float = 1f): Boolean = try {
         val p = MediaPlayer()
         player = p
         p.setDataSource(file.path); p.prepare()
+        if (speed != 1f) try { p.playbackParams = p.playbackParams.setSpeed(speed.coerceIn(0.5f, 1.5f)) } catch (_: Exception) {}
         p.setOnCompletionListener { try { it.release() } catch (_: Exception) {}; if (player === it) player = null }
         p.start(); true
     } catch (e: Exception) { stopPlayer(); false }

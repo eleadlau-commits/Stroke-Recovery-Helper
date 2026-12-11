@@ -87,6 +87,7 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
             override fun cached(text: String, l: Lang) = online.cachedVoice(text, l)
             override fun canFetch(text: String) = online.canFetchVoice() && online.mayVoiceOnline(text)
             override fun fetch(text: String, l: Lang, timeoutMs: Int) = online.fetchVoice(text, l, timeoutMs)
+            override fun speed() = online.playbackSpeed()
         }
         runCatching { online.autoDownload { voiceTexts() } }   // natural voices for the library, in the background, if switched on and online
     }

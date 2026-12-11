@@ -161,7 +161,10 @@ class OnlineHub(private val app: Context, private val store: Store) {
         set(v) { prefs.edit().putBoolean("tts_on", v).apply() }
     fun ttsVoice(l: Lang): NeuralVoice = NeuralVoice.byId(prefs.getString("tts_voice_${l.name}", null))?.takeIf { it.lang == l } ?: NeuralVoice.default(l)
     fun setTtsVoice(v: NeuralVoice) { prefs.edit().putString("tts_voice_${v.lang.name}", v.id).apply() }
-    /** Speaking speed as an Azure percentage (0, -10, -20, -30). Default a little slower than normal. */
+    /**
+     * Speaking speed as a percentage (0, -10, -20, -30). Default a little slower than normal. Applied on the phone when playing
+     * (pitch kept), not by Azure: the voices are made once at normal speed, so changing speed costs nothing and needs no new download.
+     */
     var ttsRate: Int
         get() = prefs.getInt("tts_rate", -10).let { r -> if (r in Tts.RATES) r else -10 }
         set(v) { prefs.edit().putInt("tts_rate", if (v in Tts.RATES) v else -10).apply() }
@@ -176,7 +179,7 @@ class OnlineHub(private val app: Context, private val store: Store) {
     fun ttsCharsLeft(): Int = (ttsBudget - ttsCharsThisMonth()).coerceAtLeast(0)
 
     val voiceDir: File get() = File(app.filesDir, "voices").apply { mkdirs() }
-    private fun voiceFile(text: String, l: Lang): File = File(voiceDir, Tts.cacheKey(ttsVoice(l), ttsRate, text) + ".mp3")
+    private fun voiceFile(text: String, l: Lang): File = File(voiceDir, Tts.cacheKey(ttsVoice(l), 0, text) + ".mp3")
     /** The saved natural voice for this text in the carer's chosen voice and speed, or null. Works offline. */
     fun cachedVoice(text: String, l: Lang): File? = voiceFile(text, l).takeIf { it.exists() && it.length() > 200 }
     fun voiceStorageBytes(): Long = voiceDir.listFiles()?.sumOf { it.length() } ?: 0L
@@ -212,25 +215,26 @@ class OnlineHub(private val app: Context, private val store: Store) {
         if (!ttsOn || !mayVoiceOnline(text)) return null
         cachedVoice(text, l)?.let { return it }
         val t = tts() ?: return null
-        val key = Tts.cacheKey(ttsVoice(l), ttsRate, text)
+        val key = Tts.cacheKey(ttsVoice(l), 0, text)
         if (!inFlight.add(key)) return null
         try { return fetchNow(t, text, l, timeoutMs) } finally { inFlight.remove(key) }
     }
     private fun fetchNow(t: AzureTts, text: String, l: Lang, timeoutMs: Int): File? {
         return try {
-            val bytes = t.synth(text, ttsVoice(l), ttsRate, timeoutMs)
+            val bytes = t.synth(text, ttsVoice(l), 0, timeoutMs)
             val f = voiceFile(text, l); val tmp = File(f.path + ".part")
             tmp.writeBytes(bytes); if (!tmp.renameTo(f)) { tmp.delete(); return null }; f
-        } catch (e: AzureUnavailable) { lastVoiceError = e.why; null } catch (e: Exception) { lastVoiceError = e.message; null }
+        } catch (e: AzureUnavailable) { lastVoiceError = e.why; lastBusy = e.why.startsWith("Azure is busy"); null } catch (e: Exception) { lastVoiceError = e.message; lastBusy = false; null }
     }
     @Volatile var lastVoiceError: String? = null
+    @Volatile private var lastBusy = false
 
     /** Carer's "Test voice": one short sample, not saved. Returns the audio file to play, or the reason it failed. */
     fun testVoice(l: Lang): Pair<File?, String> {
         val t = tts() ?: return null to "Add the Azure key and region first (above)."
         val sample = if (l == Lang.YUE) "你好，我哋一齊練習講嘢。" else "Hello. Let's practise some words together."
         return try {
-            val f = File(app.cacheDir, "voice_test.mp3"); f.writeBytes(t.synth(sample, ttsVoice(l), ttsRate)); f to "Azure answered. This is how the voice sounds."
+            val f = File(app.cacheDir, "voice_test.mp3"); f.writeBytes(t.synth(sample, ttsVoice(l), 0)); f to "Azure answered. This is how the voice sounds."
         } catch (e: AzureUnavailable) { null to e.why }
     }
 
@@ -245,8 +249,8 @@ class OnlineHub(private val app: Context, private val store: Store) {
     fun voicePlan(texts: Map<Lang, List<String>>): Pair<Int, Int> {
         var left = ttsCharsLeft(); var now = 0; var later = 0
         for ((l, list) in texts) {
-            val (n, w) = Tts.plan(list.filter { mayVoiceOnline(it) }, ttsVoice(l), ttsRate, { cachedVoice(it, l) != null }, left)
-            now += n.size; later += w; left -= n.sumOf { Tts.billable(it, ttsVoice(l), ttsRate) }
+            val (n, w) = Tts.plan(list.filter { mayVoiceOnline(it) }, ttsVoice(l), 0, { cachedVoice(it, l) != null }, left)
+            now += n.size; later += w; left -= n.sumOf { Tts.billable(it, ttsVoice(l), 0) }
         }
         return now to later
     }
@@ -257,23 +261,56 @@ class OnlineHub(private val app: Context, private val store: Store) {
             var left = ttsCharsLeft()
             val work = ArrayList<Pair<Lang, String>>(); var waiting = 0
             for ((l, list) in texts) {
-                val (n, w) = Tts.plan(list.filter { mayVoiceOnline(it) }, ttsVoice(l), ttsRate, { cachedVoice(it, l) != null }, left)
-                work += n.map { l to it }; waiting += w; left -= n.sumOf { Tts.billable(it, ttsVoice(l), ttsRate) }
+                val (n, w) = Tts.plan(list.filter { mayVoiceOnline(it) }, ttsVoice(l), 0, { cachedVoice(it, l) != null }, left)
+                work += n.map { l to it }; waiting += w; left -= n.sumOf { Tts.billable(it, ttsVoice(l), 0) }
             }
             voiceJob = VoiceJob(true, 0, work.size, 0, waiting)
             var done = 0; var failed = 0; var streak = 0
-            for ((l, text) in work) {
+            // Cantonese first (the patient starts in Cantonese), ~25 words per request (the free tier allows 20 requests a minute).
+            val batches = work.groupBy { it.first }.entries.sortedBy { if (it.key == Lang.YUE) 0 else 1 }
+                .flatMap { (l, items) -> TtsBatch.groups(items.map { it.second }).map { l to it } }
+            for ((l, group) in batches) {
                 if (!isActive) break
-                if (!connected()) { voiceJob = voiceJob.copy(running = false, message = "Stopped: the phone went offline. Press Download again later; finished ones are kept."); return@launch }
-                val f = fetchVoice(text, l)
-                if (f == null) { failed++; streak++ } else { done++; streak = 0 }
+                if (!connected()) { voiceJob = voiceJob.copy(running = false, message = "Stopped: the phone went offline. It carries on by itself next time on Wi-Fi; finished ones are kept."); return@launch }
+                var r = fetchGroup(group, l); var tries = 0
+                // On "busy" (429) wait a minute and try the same batch again.
+                while (r < 0 && lastBusy && tries < 3 && isActive) { tries++; kotlinx.coroutines.delay(61_000); r = fetchGroup(group, l) }
+                if (r < 0) {
+                    // The batch could not be split cleanly (or failed): fetch these words one by one, at the same gentle pace.
+                    for (t in group) { if (!isActive) break; kotlinx.coroutines.delay(PACE_MS); if (fetchVoice(t, l) != null) { done++; streak = 0 } else { failed++; streak++ }
+                        voiceJob = voiceJob.copy(done = done, failed = failed)
+                        if (streak >= 5) { voiceJob = voiceJob.copy(running = false, message = "Stopped after repeated errors: ${lastVoiceError ?: "Azure did not answer"}."); return@launch } }
+                } else { done += r; failed += group.size - r; streak = 0 }
                 voiceJob = voiceJob.copy(done = done, failed = failed)
-                if (streak >= 5) { voiceJob = voiceJob.copy(running = false, message = "Stopped after repeated errors: ${lastVoiceError ?: "Azure did not answer"}."); return@launch }
-                kotlinx.coroutines.delay(120)   // gentle pace: well under the free tier's request limit
+                kotlinx.coroutines.delay(PACE_MS)   // 15 requests a minute: under the free tier's 20, leaving room for words played during practice
             }
             voiceJob = voiceJob.copy(running = false, message = if (waiting > 0) "Done for this month. $waiting more will fit after the free allowance resets on the 1st." else "Done. These voices now play without internet.")
         }
     }
+    /**
+     * One request for a whole group: the audio is decoded on the phone, split at the long pauses and cut into one file per word.
+     * Returns how many were saved, or -1 if the request failed or the pieces did not match the words (the caller then goes word by word).
+     */
+    private fun fetchGroup(group: List<String>, l: Lang): Int {
+        if (group.size == 1) return if (fetchVoice(group[0], l) != null) 1 else -1
+        val t = tts() ?: return -1
+        val bytes = try { t.synthBatch(group, ttsVoice(l)) } catch (e: AzureUnavailable) { lastVoiceError = e.why; lastBusy = e.why.startsWith("Azure is busy"); return -1 }
+        lastBusy = false
+        return try {
+            val tmp = File(app.cacheDir, "voice_batch.mp3").apply { writeBytes(bytes) }
+            val (pcm, rate) = Mp3Decode.decode(tmp) ?: return -1
+            tmp.delete()
+            val parts = TtsBatch.split(pcm, rate, group.size) ?: return -1
+            val frames = Mp3.frames(bytes)
+            var saved = 0
+            group.forEachIndexed { i, text ->
+                val piece = Mp3.cut(bytes, frames, parts[i].first, parts[i].second)
+                if (piece.size > 200) { val f = voiceFile(text, l); val p = File(f.path + ".part"); p.writeBytes(piece); if (p.renameTo(f)) saved++ else p.delete() }
+            }
+            saved
+        } catch (e: Exception) { lastVoiceError = e.message; -1 }
+    }
+
     /** Downloads missing library voices in the background (app start, key saved, switch turned on), so practice uses natural voices without the carer having to tap Download. */
     fun autoDownload(texts: () -> Map<Lang, List<String>>) {
         if (job?.isActive == true || !ttsOn || azureCreds() == null || !connected() || ttsCharsLeft() <= 0) return
@@ -285,6 +322,8 @@ class OnlineHub(private val app: Context, private val store: Store) {
         get() = prefs.getBoolean("tts_wifi", true)
         set(v) { prefs.edit().putBoolean("tts_wifi", v).apply() }
     fun metered(): Boolean = (app.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager)?.isActiveNetworkMetered ?: true
+    /** Playback speed for natural voices (1.0 = normal). */
+    fun playbackSpeed(): Float = 1f + ttsRate / 100f
     fun cancelVoiceDownload() { job?.cancel(); voiceJob = voiceJob.copy(running = false, message = "Stopped. Finished voices are kept.") }
 
     // ---- sync passphrase: kept Keystore-encrypted on this phone (same protection as the API key), never in backups ----
@@ -293,7 +332,10 @@ class OnlineHub(private val app: Context, private val store: Store) {
     fun saveSyncPass(p: String) { if (p.isNotEmpty()) prefs.edit().putString("syncpass", encrypt(p)).apply() }
     fun clearSyncPass() { prefs.edit().remove("syncpass").apply() }
 
-    private companion object { const val ALIAS = "srh_online_key" }
+    companion object { private const val ALIAS = "srh_online_key"; const val PACE_MS = 4_000L
+        /** Minutes a download of [clips] takes at the free tier's pace. */
+        fun minutesFor(clips: Int): Int = (((clips + 24) / 25) * PACE_MS / 60_000L).toInt() + 1 }
+
 }
 
 object UrlBinaryTransport : BinaryTransport {
