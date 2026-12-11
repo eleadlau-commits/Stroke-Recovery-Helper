@@ -86,7 +86,6 @@ abstract class ShotTest(val v: V, private val carerArea: Boolean) {
         store.hintSeen = true
         Written.style = store.writtenStyle
         c = Ctx(store, Audio(app), app)
-        rule.mainClock.autoAdvance = false
     }
 
     /** Renders [content] the way the app shell does (MainActivity.App): theme, access settings, carer translation, safe-area padding. */
@@ -106,7 +105,7 @@ abstract class ShotTest(val v: V, private val carerArea: Boolean) {
         settle()
     }
 
-    /** Lets time pass on the test clock (effects, one-shot animations, delays). */
+    /** Lets time pass on the test clock (effects, one-shot animations, delays). The clock also advances by itself while the UI is busy. */
     fun settle(ms: Long = 1500) {
         rule.mainClock.advanceTimeBy(ms)
         rule.waitForIdle()

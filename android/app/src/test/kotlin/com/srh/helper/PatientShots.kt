@@ -67,8 +67,8 @@ class PatientShots(v: V) : ShotTest(v, carerArea = false) {
             step++
             when {
                 has(ui("hint")) && "hint" !in seen -> { seen += "hint"; shot("p11-say-naming"); click(ui("hint")); shot("p11-say-hint-1"); click(ui("hint")); shot("p11-say-hint-2"); click(ui("showme")); shot("p11-say-showme") }
-                has(ui("self.said")) -> { clickNow(ui("self.said")); settle(150); if ("praise" !in seen) { seen += "praise"; shot("p11-say-praise") }; settle(1500); if ("errorless2" !in seen) { seen += "errorless2"; shot("p11-say-2") } }
-                has(ui("self.got")) -> { click(ui("self.got")); settle(150) }
+                has(ui("self.said")) -> { clickNow(ui("self.said")); if ("praise" !in seen) { seen += "praise"; shot("p11-say-praise") }; settle(1500); if ("errorless2" !in seen) { seen += "errorless2"; shot("p11-say-2") } }
+                has(ui("self.got")) -> { click(ui("self.got")) }
                 has(ui("next")) -> click(ui("next"))
                 else -> break
             }
@@ -80,7 +80,7 @@ class PatientShots(v: V) : ShotTest(v, carerArea = false) {
     @Test fun yesNo() { c.store.noSpeech = true; module("say"); shot("p13-yesno") }
     @Test fun sayCarerPresent() { c.store.carerPresent = true; module("say"); shot("p14-say-carer-present") }
 
-    @Test fun repeat() { module("repeat"); shot("p15-repeat"); if (click(ui("self.got"))) { settle(150); shot("p15-repeat-praise") } }
+    @Test fun repeat() { module("repeat"); shot("p15-repeat"); clickNow(ui("self.got")); shot("p15-repeat-after-got-it") }
     @Test fun phrases() { module("phrases"); shot("p16-phrases") }
     @Test fun read() { module("read"); shot("p17-read-aloud") }
     @Test fun readTogether() { module("readtogether"); shot("p17-read-together") }

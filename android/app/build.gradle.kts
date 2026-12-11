@@ -1,6 +1,7 @@
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.time.Duration
 
 plugins {
     id("com.android.application")
@@ -43,7 +44,10 @@ android {
     signingConfigs { getByName("debug") { storeFile = file("debug.keystore"); storePassword = "android"; keyAlias = "androiddebugkey"; keyPassword = "android" } }
     // Screenshot tests (Roborazzi + Robolectric, src/test): they read the merged assets, so the content pack is on the test asset path.
     testOptions { unitTests { isIncludeAndroidResources = true
-        all { it.maxHeapSize = "3g"; it.systemProperty("robolectric.pixelCopyRenderMode", "hardware") } } }
+        all { it.maxHeapSize = "3g"; it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+            // Show each test as it starts, so a test that hangs is visible in the CI log; and never let the run hang the build for hours.
+            it.testLogging { events("started", "passed", "skipped", "failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.SHORT }
+            it.timeout.set(Duration.ofMinutes(40)) } } }
     buildFeatures { compose = true; buildConfig = true }
     // Share the engine source with the KMP core module until the core is consumed as a library.
     sourceSets["main"].java.srcDir("../../core/src/commonMain/kotlin")

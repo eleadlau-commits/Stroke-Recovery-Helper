@@ -35,7 +35,6 @@ class AppShots(private val v: V) {
         Store(app).apply { pin = "1234"; lang = Lang.YUE; carerLang = v.lang; driftOn = false; hintSeen = true }
         RuntimeEnvironment.setFontScale(v.font)
         ActivityScenario.launch(MainActivity::class.java).use {
-            rule.mainClock.autoAdvance = false
             rule.mainClock.advanceTimeBy(1500); rule.waitForIdle()
             captureScreenRoboImage("$SHOT_DIR/p00-app-start__${v.tag}.png")
             Layout.check(rule, "p00-app-start__${v.tag}", patient = true, keys = emptySet())
