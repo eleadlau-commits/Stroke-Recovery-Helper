@@ -458,11 +458,12 @@ private fun sayAnswer(c: Ctx, q: PickQ, lang: Lang) {
             }
             // pictures and choices share what is left; tiles shrink to fit, nothing scrolls
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                val bw = maxWidth; val bh = maxHeight
                 val hasStim = q.stim !is Stim.None
-                val stimH = if (!hasStim) 0.dp else if (q.spoken != null || q.options.isEmpty()) maxHeight else maxHeight * (if (q.options.size > 4) 0.36f else 0.42f)
+                val stimH = if (!hasStim) 0.dp else if (q.spoken != null || q.options.isEmpty()) bh else bh * (if (q.options.size > 4) 0.36f else 0.42f)
                 Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)) {
-                    if (hasStim) Box(Modifier.heightIn(max = stimH), contentAlignment = Alignment.Center) { StimView(q.stim, lang, c, photos, maxWidth, stimH, g) }
-                    if (q.spoken == null) OptionGrid(c, photos, q, lang, e, !locked, maxWidth, (maxHeight - stimH - (if (hasStim) 10.dp else 0.dp)).coerceAtLeast(60.dp)) { i ->
+                    if (hasStim) Box(Modifier.heightIn(max = stimH), contentAlignment = Alignment.Center) { StimView(q.stim, lang, c, photos, bw, stimH, g) }
+                    if (q.spoken == null) OptionGrid(c, photos, q, lang, e, !locked, bw, (bh - stimH - (if (hasStim) 10.dp else 0.dp)).coerceAtLeast(60.dp)) { i ->
                         if (e.answer(i) == Tap.MISS) sayAnswer(c, q, lang); save(); tick++ }
                 }
             }
@@ -562,7 +563,7 @@ private fun coachFor(h: Hint, lang: Lang): String = if (lang == Lang.YUE) "ç…§é¡
     if (q.options.all { it.glyph.isEmpty() }) {
         // word chips: one column up to four, two columns beyond (or when one column would not fit), so nothing scrolls sideways
         val min = 60.dp
-        val perRow = if (shown.size > 4 || (shown.size * (min + 10.dp)) > maxH) 2 else 1
+        val perRow = if (shown.size > 4 || (min + 10.dp) * shown.size > maxH) 2 else 1
         val rows = shown.chunked(perRow)
         val h = ((maxH - 10.dp * (rows.size - 1)) / rows.size).coerceIn(min, (76f * acc.tileScale).dp.coerceAtLeast(min) * 1.3f)
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
