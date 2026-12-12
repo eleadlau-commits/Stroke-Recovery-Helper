@@ -31,7 +31,39 @@ class SpeechPolicy(
     val agreeFactor: Double = 1.0, val singleFactor: Double = 0.85, val disagreeFactor: Double = 0.55,
     /** Retry on a bad recording at most this often before falling back to self-rating (the UI counts). */
     val maxRetries: Int = 1,
+    /** Quiet or noisy (but not silent or too short) recordings: ask again (true), or still recognise them, with lower confidence (false). */
+    val retryOnPoorAudio: Boolean = true,
+    /** Once the recogniser returned words, the recording counts as at least this good (a soft voice that was understood is not a bad clip). */
+    val qualityFloor: Double = 0.0,
+    /** A non-exact answer at least this similar to the target (and not exactly another word) is CLOSE. Null: only the classifier's NEAR counts. */
+    val nearSim: Double? = null,
 )
+
+/**
+ * How strict the speech check is: a carer setting. GENTLE is the default: people with aphasia often speak softly, slowly and with sound slips,
+ * and phone microphones record them quietly, so a clear-enough word that the recogniser understood is taken as right, and a near miss as close.
+ * STANDARD sits in between; STRICT is the original setting (clean audio, exact word, high confidence).
+ */
+enum class SpeechStrictness(val label: String) {
+    GENTLE("Gentle"), STANDARD("Standard"), STRICT("Strict");
+
+    fun policy(): SpeechPolicy = when (this) {
+        GENTLE -> SpeechPolicy(acceptMin = 0.45, missMin = 0.75, closeMin = 0.3, singleFactor = 1.0, disagreeFactor = 0.7, retryOnPoorAudio = false, qualityFloor = 0.6, nearSim = 0.5)
+        STANDARD -> SpeechPolicy(acceptMin = 0.55, missMin = 0.8, closeMin = 0.45, singleFactor = 0.95, retryOnPoorAudio = false, qualityFloor = 0.45, nearSim = 0.6)
+        STRICT -> SpeechPolicy()
+    }
+    fun limits(): AudioLimits = when (this) {
+        GENTLE -> AudioLimits(tooQuietDb = -52.0, minSnrDb = 6.0, speechAboveNoiseDb = 5.0, absoluteFloorDb = -66.0)
+        STANDARD -> AudioLimits(tooQuietDb = -46.0, minSnrDb = 9.0)
+        STRICT -> AudioLimits()
+    }
+    /** Silence before giving up when nothing is said: people with aphasia can take a long time to start. */
+    val noSpeechTimeoutMs: Int get() = if (this == STRICT) 8000 else 15000
+    /** Pause that ends the answer: long, because pauses mid-word are common. */
+    val endSilenceMs: Int get() = if (this == GENTLE) 2500 else 2000
+
+    companion object { fun of(name: String?) = values().firstOrNull { it.name.equals(name, true) } ?: GENTLE }
+}
 
 class SpeechOutcome(
     val route: Route,
@@ -87,7 +119,8 @@ class SpeechJudge(
         when (report.issue) {
             AudioIssue.SILENT -> return early(Route.NO_SPEECH, "no speech in the recording")
             AudioIssue.TOO_SHORT -> return early(Route.RETRY, "too short")
-            AudioIssue.TOO_QUIET, AudioIssue.CLIPPED, AudioIssue.NOISY -> return early(Route.RETRY, report.issue.name.lowercase())
+            AudioIssue.CLIPPED -> return early(Route.RETRY, "clipped")
+            AudioIssue.TOO_QUIET, AudioIssue.NOISY -> if (policy.retryOnPoorAudio) return early(Route.RETRY, report.issue.name.lowercase())
             AudioIssue.NONE -> {}
         }
         val trimmed = AudioAnalyzer.trim(audio, lim = limits)
@@ -110,7 +143,7 @@ class SpeechJudge(
             else -> Agreement.DISAGREE
         }
         val factor = when (agreement) { Agreement.AGREE -> policy.agreeFactor; Agreement.SINGLE -> policy.singleFactor; Agreement.DISAGREE -> policy.disagreeFactor }
-        val confidence = (report.quality * factor * (hyp.confidence?.let { 0.5 + 0.5 * it } ?: 1.0)).coerceIn(0.0, 1.0)
+        val confidence = (maxOf(report.quality, policy.qualityFloor) * factor * (hyp.confidence?.let { 0.5 + 0.5 * it } ?: 1.0)).coerceIn(0.0, 1.0)
 
         val heardOther = v.bestOther?.takeIf { it.exact }?.conceptId
         fun out(route: Route, why: String) = SpeechOutcome(route, transcript, jp.takeIf { task.lang == Lang.YUE }, confidence, v.targetSim, result, report, v.syllables, heardOther, agreement, why)
@@ -120,6 +153,8 @@ class SpeechJudge(
             v.exact && result.credit == Credit.FULL -> out(Route.SELF_RATE, "matches the target but confidence ${fmt(confidence)} is low")
             result.credit == Credit.NEAR && (v.targetSim >= rulings.phonologicalMin || result.primary == ErrorClass.PARTIAL_WORD) && agreement != Agreement.DISAGREE && confidence >= policy.closeMin ->
                 out(Route.CLOSE, "close to the target (${result.primary})")
+            policy.nearSim != null && !v.exact && heardOther == null && v.targetSim >= policy.nearSim && agreement != Agreement.DISAGREE && confidence >= policy.closeMin ->
+                out(Route.CLOSE, "near the target (similarity ${fmt(v.targetSim)})")
             heardOther != null && result.credit == Credit.NONE && !result.ambiguous && confidence >= policy.missMin ->
                 out(Route.MISS, "clearly a different word")
             v.targetSim < policy.clearMissBelow && agreement == Agreement.AGREE && confidence >= policy.missMin && v.bestOther?.sim?.let { it < 0.8 } != false ->

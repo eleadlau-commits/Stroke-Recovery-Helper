@@ -89,3 +89,38 @@ class SpeechJudgeTest {
         assertEquals(setOf("蘋果", "橙"), seen.toSet())
     }
 }
+
+/** The carer's strictness setting: Gentle (default) must pass a soft, understood word and treat near misses as close, never as wrong. */
+class SpeechStrictnessTest {
+    private val lex = Seed.lexicon()
+    private val pron = CharPron.parse(File("../content/chars_jyutping.tsv").readText())
+    private fun judge(level: SpeechStrictness, scorer: SpeechScorer) = SpeechJudge(lex, scorer, pron, level.policy(), limits = level.limits())
+    private fun azure(text: String, conf: Double = 0.75) = FakeSpeechScorer { _, _, _ -> SpeechHypothesis(text, confidence = conf) }
+    private fun yue(id: String) = Task(id, Lang.YUE)
+    /** A soft voice on a phone microphone: about -44 dBFS with a little room noise. */
+    private val soft = clip(tone(900, amp = 0.012f, noise = 0.0004f))
+    private val clean = clip(tone(900))
+
+    @Test fun defaultIsGentle() = assertEquals(SpeechStrictness.GENTLE, SpeechStrictness.of(null))
+    @Test fun softUnderstoodWordIsRightWhenGentle() {
+        assertEquals(Route.RETRY, judge(SpeechStrictness.STRICT, azure("蘋果")).judge(soft, yue("apple")).route)   // the old behaviour
+        assertEquals(Route.ACCEPT, judge(SpeechStrictness.GENTLE, azure("蘋果")).judge(soft, yue("apple")).route)
+    }
+    @Test fun singlePassWithOrdinaryCloudConfidenceIsRight() {
+        // The cloud recogniser gives one reading with a confidence near 0.6-0.8; strict needed near-perfect audio on top of that.
+        assertEquals(Route.ACCEPT, judge(SpeechStrictness.GENTLE, azure("蘋果", 0.6)).judge(clean, yue("apple")).route)
+        assertEquals(Route.ACCEPT, judge(SpeechStrictness.STANDARD, azure("蘋果", 0.6)).judge(clean, yue("apple")).route)
+    }
+    @Test fun toneSlipIsCloseNotWrong() {
+        // 蘋過 ping4 gwo3: the second syllable is one tone off (gwo2).
+        val o = judge(SpeechStrictness.GENTLE, azure("蘋過")).judge(clean, yue("apple"))
+        assertEquals(Route.CLOSE, o.route, o.reason); assertEquals(Verdict.CLOSE, o.verdict)
+    }
+    @Test fun aDifferentWordIsStillAMiss() = assertEquals(Route.MISS, judge(SpeechStrictness.GENTLE, azure("橙", 0.9)).judge(clean, yue("apple")).route)
+    @Test fun silenceIsStillNoSpeech() = assertEquals(Route.NO_SPEECH, judge(SpeechStrictness.GENTLE, azure("蘋果")).judge(Audio(room(2000)), yue("apple")).route)
+    @Test fun gentleEndpointerWaitsLongerToStart() {
+        val e = Endpointer(endSilenceMs = SpeechStrictness.GENTLE.endSilenceMs, noSpeechTimeoutMs = SpeechStrictness.GENTLE.noSpeechTimeoutMs, maxMs = 20000, lim = SpeechStrictness.GENTLE.limits())
+        var s = e.state; repeat(10_000 / 20) { s = e.onLevel(-65.0) }
+        assertEquals(Endpointer.State.WAITING, s)   // 10 s of silence: still waiting for the answer
+    }
+}

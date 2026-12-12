@@ -74,3 +74,21 @@ Module `read` (patient) and `readtogether` (carer-led, with a detail panel). The
 The patient only ever sees the words read well shaded, then the model played for the rest, and "Try again" or "Next". No marks for errors, no numbers. The carer panel shows accuracy, speed, pauses and what was heard. Tone slips are only detectable when the recogniser writes a different-tone character, so a tone error that the engine silently repairs shows as correct.
 
 Logging (`type:"read"` lines in `attempts.jsonl`): `concept, lang, text, units, ok, slip, sub, omit, ins, accuracy (measured by the phone only; null when rated or skipped), credit, source (ASR|SELF|CARER), rating, skipped, confidence, unitsPerMin, pauses, pauseMs, longestPauseMs, onsetMs, level, latencyMs`. `Progress.reading(lines)` gives one `ReadStat` per session: mean accuracy over measured readings only, counts of measured, rated and skipped readings, median speed and pauses per item. Ratings are never averaged with measured accuracy; a skipped (unusable) recording logs nothing but the skip. Difficulty steps up after two good readings in a row (0.8 or better) and down after two weak ones (under 0.5); the level is remembered per language.
+
+## How strict the check is (carer setting, 2026-12-12)
+
+Carer Settings > Data > "How strict is the speech check" (pref `speechstrict`, `SpeechStrictness` in core). The first real-phone test showed that the
+original thresholds almost never accepted a right word: a single cloud reading with ordinary confidence (0.6 to 0.8) on phone-microphone
+audio scored under the 0.7 accept line, and soft speech (under -38 dBFS) or a 12 dB SNR was asked again instead of being judged.
+
+| | Gentle (default) | Standard | Strict (original) |
+|---|---|---|---|
+| Quiet or noisy clip | still recognised | still recognised | asked again |
+| Too quiet below | -52 dBFS | -46 dBFS | -38 dBFS |
+| Quality once words were recognised | at least 0.6 | at least 0.45 | as measured |
+| Accept at confidence | 0.45 | 0.55 | 0.7 |
+| Near miss (similarity, not another word) | 0.5 and up = close | 0.6 and up = close | classifier NEAR only |
+| Wait for the first sound | 15 s | 15 s | 8 s |
+| Pause that ends the answer | 2.5 s | 2 s | 2 s |
+
+A different word heard exactly is still a miss, silence is still "no answer", and passes that disagree still go to self-rating.
