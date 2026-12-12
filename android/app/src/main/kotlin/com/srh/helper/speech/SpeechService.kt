@@ -42,7 +42,9 @@ class SpeechService(private val app: Context, private var lexicon: Lexicon) {
     private var judge: SpeechJudge? = null
     private var scorer: SpeechScorer? = null
     private var pron: CharPron? = null
-    var policy = SpeechPolicy()
+    /** How strict the check is (carer setting "How strict is the speech check", pref "speechstrict"; default Gentle). */
+    val strictness: SpeechStrictness get() = SpeechStrictness.of(app.getSharedPreferences("srh", Context.MODE_PRIVATE).getString("speechstrict", null))
+    private var judgeLevel: SpeechStrictness? = null
 
     private fun offlineReady() = Engine.AVAILABLE && ModelStore.find(app) != null
     /** True when the speech model is on the phone (scoring works offline). */
@@ -67,8 +69,10 @@ class SpeechService(private val app: Context, private var lexicon: Lexicon) {
     private val combined = FallbackScorer({ cloud() }, { offline() })
 
     @Synchronized private fun judge(): SpeechJudge {
-        judge?.let { return it }
-        return SpeechJudge(lexicon, combined, charPron(), policy).also { judge = it }
+        val level = strictness
+        judge?.let { if (judgeLevel == level) return it }
+        judgeLevel = level
+        return SpeechJudge(lexicon, combined, charPron(), level.policy(), limits = level.limits()).also { judge = it }
     }
 
     /** Load the model in the background so the first word is not slow (a few seconds). Call when the Say screen opens. */
@@ -108,7 +112,8 @@ class SpeechService(private val app: Context, private var lexicon: Lexicon) {
                 else {
                     val all = ArrayList<Short>(rate * 6)
                     val buf = ShortArray(frame)
-                    val ep = Endpointer(maxMs = maxMs)
+                    val level = strictness
+                    val ep = Endpointer(endSilenceMs = level.endSilenceMs, noSpeechTimeoutMs = level.noSpeechTimeoutMs, maxMs = maxMs, lim = level.limits())
                     try {
                         rec.startRecording(); post(j) { cb.onListening() }
                         while (!j.stopNow.get()) {
@@ -131,7 +136,7 @@ class SpeechService(private val app: Context, private var lexicon: Lexicon) {
     }
 
     /** Listen for one word and score it against [task]. */
-    fun listen(task: Task, ctx: ClsContext = ClsContext(), scope: Set<String>? = null, cb: Callback) = capture(12000, cb) { j, clip ->
+    fun listen(task: Task, ctx: ClsContext = ClsContext(), scope: Set<String>? = null, cb: Callback) = capture(if (strictness == SpeechStrictness.STRICT) 12000 else 20000, cb) { j, clip ->
         if (clip == null) post(j) { cloudListening = false; cb.onOutcome(failed("microphone not available"), Audio(FloatArray(0))) }
         else {
             val outcome = try { judge().judge(clip, task, ctx, scope) } catch (t: Throwable) { failed("speech engine error: ${t.message}") }
@@ -151,7 +156,7 @@ class SpeechService(private val app: Context, private var lexicon: Lexicon) {
         }
     }
 
-    @Synchronized private fun readJudge(): ReadAloudJudge = ReadAloudJudge(combined, charPron())
+    @Synchronized private fun readJudge(): ReadAloudJudge = ReadAloudJudge(combined, charPron(), limits = strictness.limits())
 
     private fun failed(why: String) = SpeechOutcome(Route.SELF_RATE, "", null, 0.0, 0.0, null,
         AudioReport(0, 0, -120.0, -120.0, 0.0, 0.0, AudioIssue.SILENT, 0.0), reason = why)

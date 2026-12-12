@@ -297,6 +297,36 @@ internal fun localDay(at: Long): Long = (at + java.util.TimeZone.getDefault().ge
         })
 }
 
+/**
+ * "How strict is the speech check" (pref "speechstrict", srh.speech.SpeechStrictness). Gentle is the default: a soft or slow word that the
+ * recogniser understood counts as right, and a near miss (a sound or tone off) as close, never as wrong.
+ */
+@Composable private fun SpeechStrictSetting(c: Ctx) {
+    val prefs = remember { c.appContext.getSharedPreferences("srh", android.content.Context.MODE_PRIVATE) }
+    var level by remember { mutableStateOf(srh.speech.SpeechStrictness.of(prefs.getString("speechstrict", null))) }
+    val options = listOf(
+        srh.speech.SpeechStrictness.GENTLE to "Soft or slow speech is accepted; a sound or tone off counts as close. Waits up to 15 s to start",
+        srh.speech.SpeechStrictness.STANDARD to "Needs a clearer recording; near misses still count as close",
+        srh.speech.SpeechStrictness.STRICT to "Clean recording and the exact word only; anything unsure is rated by hand",
+    )
+    SettingRow("🎙", "How strict is the speech check", "How closely a spoken answer must match to count as right",
+        below = {
+            Column(Modifier.fillMaxWidth()) {
+                options.forEach { (v, t) ->
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = level == v, role = androidx.compose.ui.semantics.Role.RadioButton) { level = v; prefs.edit().putString("speechstrict", v.name).apply() }
+                        .padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = level == v, onClick = null)
+                        Spacer(Modifier.width(8.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(v.label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                            Text(t, fontSize = 16.sp)
+                        }
+                    }
+                }
+            }
+        })
+}
+
 /** Settings > Patient screen (accessibility). */
 @Composable private fun PatientScreenSettings(c: Ctx) {
     var ts by remember { mutableStateOf(c.store.textScale) }; var tl by remember { mutableStateOf(c.store.tileScale) }
@@ -369,6 +399,7 @@ internal fun localDay(at: Long): Long = (at + java.util.TimeZone.getDefault().ge
         msg?.let { Text(it, fontSize = 16.sp, modifier = Modifier.padding(16.dp)) }
         SettingRow("🎙", "Speech recognition", com.srh.helper.speech.speechStatusText(com.srh.helper.speech.SpeechService.shared(c.appContext, c.lex).status()), { speechDlg = true })
         if (speechDlg) com.srh.helper.speech.SpeechSetupDialog(c.appContext, c.lex) { speechDlg = false }
+        SpeechStrictSetting(c)
     }
 }
 

@@ -34,6 +34,7 @@ object TextBank {
         "read.done" to ("讀完" to "Finished"),
         "read.again" to ("再讀一次" to "Try again"),
         "say.again" to ("再講一次" to "Try again"),
+        "heard.like" to ("聽落似「{}」。聽多次，再試吓" to "That sounded like \"{}\". Listen and try again"),
         "say.done" to ("講完" to "Finished"),
         "say.checking" to ("聽緊…" to "Checking…"),
         "listen.again" to ("再聽一次" to "Listen again"),

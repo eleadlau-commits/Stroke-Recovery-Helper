@@ -305,7 +305,7 @@ fun decodeScaled(max: Int, open: () -> InputStream?): Bitmap? {
 
 /** Settings copied into a backup (and restored from one): profile, accessibility, practice options (the PIN and lock are left out, so a backup file never holds the PIN; restore with the lock off), flagged voices. Never API keys. */
 private val BACKUP_KEYS = listOf("pname", "cname", "hand", "textscale", "tilescale", "hicontrast", "tapguard", "audioonly", "anchorbar", "nospeech", "matchmax", "driftOn", "dingOn", "spokenPraise",
-    "readroute", "crosslang", "badvoice", "badnatural", "homefocus", "writtenstyle", "speechtarget", "carerlang", "hintseen", "match_YUE", "match_EN")
+    "readroute", "crosslang", "badvoice", "badnatural", "homefocus", "writtenstyle", "speechtarget", "speechstrict", "carerlang", "hintseen", "match_YUE", "match_EN")
 /** From the online settings file: approved generated sentences, interests and conversation level. The keys themselves stay out. */
 private val ONLINE_BACKUP_KEYS = listOf("approved", "interests", "talklevel")
 
