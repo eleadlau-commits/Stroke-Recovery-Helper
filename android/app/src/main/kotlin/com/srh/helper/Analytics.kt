@@ -61,8 +61,8 @@ private enum class Range(val label: String, val weeks: Int?) { W4("4 weeks", 4),
     var tab by rememberSaveable { mutableStateOf(if (startTab == "checkins") ATab.CHECKINS else ATab.OVERVIEW) }
     var filters by remember { mutableStateOf(false) }
     // Read and analysed off the main thread. Two reports: one for the chosen range, one unfiltered (the practice calendar always shows real days).
-    val reports by produceState<Pair<Report, Report>?>(null, c.version, range) {
-        value = withContext(Dispatchers.IO) {
+    val reports by rememberLogReport<Pair<Report, Report>>(c, "analytics", range) {
+        withContext(Dispatchers.IO) {
             val lines = c.log; val now = c.now()
             val tz = java.util.TimeZone.getDefault().getOffset(now).toLong()
             val env = AnalyticsEnv(now, tz, { id -> c.bank.find(id)?.category ?: "other" }, { id, l -> c.wordOf(id, l) }, c.bank.probes.toSet(), c.practiceIds(), tzAt = { java.util.TimeZone.getDefault().getOffset(it).toLong() })
