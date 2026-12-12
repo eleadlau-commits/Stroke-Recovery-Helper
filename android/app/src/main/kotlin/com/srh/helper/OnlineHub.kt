@@ -227,7 +227,13 @@ class OnlineHub(private val app: Context, private val store: Store) {
         cachedVoice(text, l)?.let { return it }
         val t = tts() ?: return null
         val key = Tts.cacheKey(ttsVoice(l), 0, text)
-        if (!inFlight.add(key)) return null
+        if (!inFlight.add(key)) {
+            // Already being fetched (the session's pre-fetch, or the library download): wait for that one instead of giving up at once,
+            // which used to send the play straight to the phone's voice.
+            val until = System.currentTimeMillis() + timeoutMs
+            while (key in inFlight && System.currentTimeMillis() < until) Thread.sleep(100)
+            return cachedVoice(text, l)
+        }
         try { return fetchNow(t, text, l, timeoutMs) } finally { inFlight.remove(key) }
     }
     private fun fetchNow(t: AzureTts, text: String, l: Lang, timeoutMs: Int): File? {

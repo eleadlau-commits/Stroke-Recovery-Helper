@@ -115,7 +115,7 @@ class Audio(private val ctx: Context) {
         if (useNatural && n != null) {
             n.cached(text, l)?.let { if (playFile(it, n.speed())) return }
             if (n.canFetch(text)) {
-                // One deadline: if the natural voice is not here within 2 s, the phone voice speaks now and the fetch carries on to save the file for next time.
+                // One deadline: if the natural voice is not here within 6 s, the phone voice speaks now and the fetch carries on to save the file for next time.
                 val token = seq
                 var settled = false
                 val giveUp = Runnable { if (!settled) { settled = true; if (token == seq) { playing = false; last() } } }
@@ -135,7 +135,9 @@ class Audio(private val ctx: Context) {
     }
 
     companion object {
-        private const val FETCH_DEADLINE_MS = 2_000L
+        /** How long a word may wait for its natural voice (the Listen button shows its playing state meanwhile) before the phone's voice
+         *  speaks instead. Long enough that one word is heard in one voice: at 2 s the phone voice often spoke first on a slow connection. */
+        private const val FETCH_DEADLINE_MS = 6_000L
         /** How long the microphone stays shut after playback ends. */
         const val MIC_TAIL_MS = 300L
     }

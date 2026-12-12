@@ -139,7 +139,21 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
 
     /** Words for one session, by spaced review: missed lately first, then due, then never seen, then the rest. Shuffled so the order is not predictable. */
     fun pick(n: Int, lang: Lang, ids: List<String> = practiceIds()): List<String> =
-        Progress.order(ids.shuffled(), lang, log, now(), store.favourites).take(n).shuffled()
+        Progress.order(ids.shuffled(), lang, log, now(), store.favourites).take(n).shuffled().also { prefetchVoices(it, lang) }
+    /**
+     * Fetches, in the background and in order, the natural voice of each word of a session that is not saved yet, so the word plays at
+     * once in one voice instead of waiting (or falling back to the phone's voice) when it comes up. Words with the carer's own recording,
+     * or whose natural voice the carer flagged, are skipped. Nothing is sent when online voices are off (Natural.canFetch).
+     */
+    fun prefetchVoices(ids: List<String>, lang: Lang) {
+        val n = audio.natural ?: return
+        val texts = runCatching {
+            ids.filter { id -> !store.audioFile(id, lang).let { it.exists() && it.length() > 0 } && !naturalFlagged(id, lang) }
+                .map { shownFormOf(it, lang).voice }.distinct().filter { t -> t.isNotBlank() && n.cached(t, lang) == null && n.canFetch(t) }
+        }.getOrDefault(emptyList())
+        if (texts.isEmpty()) return
+        Thread { texts.forEach { t -> runCatching { if (n.cached(t, lang) == null) n.fetch(t, lang, 15_000) } } }.apply { isDaemon = true }.start()
+    }
     fun uiText(key: String, lang: Lang) = TextBank.ui(key, lang).let { if (lang == Lang.YUE) Written.show(it) else it }
     fun wordOf(id: String, lang: Lang) = lex.lexemeFor(id, lang)?.canonical ?: id
     /** A word as shown to the patient (Chinese in the current written style). */
