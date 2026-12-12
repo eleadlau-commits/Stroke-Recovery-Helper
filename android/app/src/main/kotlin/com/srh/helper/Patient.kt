@@ -355,6 +355,8 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
     var level by remember { mutableDoubleStateOf(-90.0) }
     var heard by remember { mutableStateOf<SpeechOutcome?>(null) }   // what the phone heard; kept for the carer's line and for the self-rating log
     var retryNote by remember { mutableStateOf(false) }
+    // After a miss where a different word was heard: (target, heard word), shown as "That sounded like …" while the word is modelled.
+    var heardLike by remember { mutableStateOf<Pair<String, String>?>(null) }
     // self-cueing card: fades as the person names words with it and no app hint (full card, icons, then hidden)
     val cardStage = remember { SessionEngine.selfCueStage(SessionEngine.selfCuedWins(c.log, lang)) }
     val lock = remember { AnswerLock() }
@@ -399,7 +401,7 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
         if (!ok) { micDenied = true } else {
         // never listen while the app's own voice is still playing (it would hear itself)
         c.audio.stop()
-        phase = "listening"; level = -90.0; retryNote = false; heard = null
+        phase = "listening"; level = -90.0; retryNote = false; heard = null; heardLike = null
         speech.listen(Task(p.conceptId, lang), srh.core.Context(), null, object : SpeechService.Callback {
             override fun onLevel(db: Double) { level = db }
             override fun onOutcome(o: SpeechOutcome, clip: srh.speech.Audio) {
@@ -413,7 +415,7 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
                     // Saying along with the model: a miss is not scored, the word is played again and they try again (or skip).
                     modelling && o.route == Route.MISS -> { retryNote = true; c.say(p.conceptId, lang); tick++ }
                     else -> when (o.route) {
-                        Route.ACCEPT, Route.CLOSE, Route.MISS -> { cheer(e.record(o.verdict!!, o.classifier, o.transcript, o.jyutping, InputSource.ASR)); save(); revealed = false; heard = null; retryNote = false; tick++ }
+                        Route.ACCEPT, Route.CLOSE, Route.MISS -> { heardLike = o.heardConceptId?.takeIf { o.route == Route.MISS }?.let { p.conceptId to c.uiWord(it, lang) }; cheer(e.record(o.verdict!!, o.classifier, o.transcript, o.jyutping, InputSource.ASR)); save(); revealed = false; heard = null; retryNote = false; tick++ }
                         Route.SELF_RATE -> { heard = o; if (!revealed) c.say(p.conceptId, lang); revealed = true; e.reveal(); tick++ }
                         Route.RETRY, Route.NO_SPEECH -> { retryNote = true; tick++ }
                     }
@@ -429,6 +431,7 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
             Dots(e.attempts.size, e.attempts.size + e.remaining)
             val title = when {
                 retryNote -> c.uiText("say.again", lang)
+                heardLike?.first == p.conceptId && p.modelOnly -> c.uiText("heard.like", lang).replace("{}", heardLike!!.second)
                 readRoute && p.stage == SupportStage.ERRORLESS -> if (lang == Lang.YUE) "讀出嚟" else "Read it out loud"
                 else -> p.title
             }
@@ -652,7 +655,7 @@ private class AnswerLock { var until = 0L; fun run(now: Long, f: () -> Unit) { i
                     Route.ACCEPT -> { e.record(Verdict.RIGHT, o.classifier, o.transcript, o.jyutping, InputSource.ASR); finish("praise") }
                     Route.CLOSE -> { e.record(Verdict.CLOSE, o.classifier, o.transcript, o.jyutping, InputSource.ASR); finish("encourage") }
                     // A miss is not logged straight away: the word plays again and they can try again, or rate it themselves.
-                    Route.MISS -> { note = c.uiText("say.again", lang); unsure = o; c.say(p.conceptId, lang); tick++ }
+                    Route.MISS -> { note = o.heardConceptId?.let { c.uiText("heard.like", lang).replace("{}", c.uiWord(it, lang)) } ?: c.uiText("say.again", lang); unsure = o; c.say(p.conceptId, lang); tick++ }
                     Route.SELF_RATE -> { unsure = o; note = null; c.say(p.conceptId, lang); tick++ }
                     Route.RETRY, Route.NO_SPEECH -> { note = c.uiText("say.again", lang); tick++ }
                 }

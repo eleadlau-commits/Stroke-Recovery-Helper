@@ -117,6 +117,17 @@ class SpeechStrictnessTest {
         assertEquals(Route.CLOSE, o.route, o.reason); assertEquals(Verdict.CLOSE, o.verdict)
     }
     @Test fun aDifferentWordIsStillAMiss() = assertEquals(Route.MISS, judge(SpeechStrictness.GENTLE, azure("橙", 0.9)).judge(clean, yue("apple")).route)
+    @Test fun aDifferentWordWithOrdinaryConfidenceIsASoftMissNotSelfRating() {
+        val o = judge(SpeechStrictness.GENTLE, azure("橙", 0.2)).judge(clean, yue("apple"))
+        assertEquals(Route.MISS, o.route, o.reason); assertEquals("orange", o.heardConceptId); assertEquals("橙", o.transcript)
+    }
+    @Test fun oneSyllableNearMissNeedsTheRhymePlusInitialOrTone() {
+        fun r(t: String) = judge(SpeechStrictness.GENTLE, azure(t)).judge(clean, yue("orange")).route   // 橙 caang2
+        assertEquals(Route.CLOSE, r("撐"))       // caang3: rhyme and initial, tone off
+        assertNotEquals(Route.CLOSE, r("彭"))    // paang4: rhyme only
+        assertNotEquals(Route.CLOSE, r("冷"))    // laang5: rhyme only
+        assertNotEquals(Route.CLOSE, r("生"))    // sang1: neither rhyme nor initial
+    }
     @Test fun silenceIsStillNoSpeech() = assertEquals(Route.NO_SPEECH, judge(SpeechStrictness.GENTLE, azure("蘋果")).judge(Audio(room(2000)), yue("apple")).route)
     @Test fun gentleEndpointerWaitsLongerToStart() {
         val e = Endpointer(endSilenceMs = SpeechStrictness.GENTLE.endSilenceMs, noSpeechTimeoutMs = SpeechStrictness.GENTLE.noSpeechTimeoutMs, maxMs = 20000, lim = SpeechStrictness.GENTLE.limits())

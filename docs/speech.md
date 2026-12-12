@@ -87,7 +87,8 @@ audio scored under the 0.7 accept line, and soft speech (under -38 dBFS) or a 12
 | Too quiet below | -52 dBFS | -46 dBFS | -38 dBFS |
 | Quality once words were recognised | at least 0.6 | at least 0.45 | as measured |
 | Accept at confidence | 0.45 | 0.55 | 0.7 |
-| Near miss (similarity, not another word) | 0.5 and up = close | 0.6 and up = close | classifier NEAR only |
+| Near miss, not another word (one syllable: same rhyme plus initial or tone; longer: similarity and one syllable exact) | similarity 0.5 and up = close | 0.6 and up = close | classifier NEAR only |
+| Another bank word heard exactly | miss from confidence 0.3: "That sounded like 碗. Listen and try again" | miss from 0.45 | miss from 0.8, else self-rating |
 | Wait for the first sound | 15 s | 15 s | 8 s |
 | Pause that ends the answer | 2.5 s | 2 s | 2 s |
 

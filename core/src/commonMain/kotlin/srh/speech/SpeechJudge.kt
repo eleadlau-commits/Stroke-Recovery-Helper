@@ -37,6 +37,8 @@ class SpeechPolicy(
     val qualityFloor: Double = 0.0,
     /** A non-exact answer at least this similar to the target (and not exactly another word) is CLOSE. Null: only the classifier's NEAR counts. */
     val nearSim: Double? = null,
+    /** A different bank word heard exactly is a (soft) miss from [closeMin] confidence up, instead of self-rating: an unaware semantic error must not be tapped through as "I said it". */
+    val softMiss: Boolean = false,
 )
 
 /**
@@ -48,8 +50,8 @@ enum class SpeechStrictness(val label: String) {
     GENTLE("Gentle"), STANDARD("Standard"), STRICT("Strict");
 
     fun policy(): SpeechPolicy = when (this) {
-        GENTLE -> SpeechPolicy(acceptMin = 0.45, missMin = 0.75, closeMin = 0.3, singleFactor = 1.0, disagreeFactor = 0.7, retryOnPoorAudio = false, qualityFloor = 0.6, nearSim = 0.5)
-        STANDARD -> SpeechPolicy(acceptMin = 0.55, missMin = 0.8, closeMin = 0.45, singleFactor = 0.95, retryOnPoorAudio = false, qualityFloor = 0.45, nearSim = 0.6)
+        GENTLE -> SpeechPolicy(acceptMin = 0.45, missMin = 0.75, closeMin = 0.3, singleFactor = 1.0, disagreeFactor = 0.7, retryOnPoorAudio = false, qualityFloor = 0.6, nearSim = 0.5, softMiss = true)
+        STANDARD -> SpeechPolicy(acceptMin = 0.55, missMin = 0.8, closeMin = 0.45, singleFactor = 0.95, retryOnPoorAudio = false, qualityFloor = 0.45, nearSim = 0.6, softMiss = true)
         STRICT -> SpeechPolicy()
     }
     fun limits(): AudioLimits = when (this) {
@@ -153,13 +155,31 @@ class SpeechJudge(
             v.exact && result.credit == Credit.FULL -> out(Route.SELF_RATE, "matches the target but confidence ${fmt(confidence)} is low")
             result.credit == Credit.NEAR && (v.targetSim >= rulings.phonologicalMin || result.primary == ErrorClass.PARTIAL_WORD) && agreement != Agreement.DISAGREE && confidence >= policy.closeMin ->
                 out(Route.CLOSE, "close to the target (${result.primary})")
-            policy.nearSim != null && !v.exact && heardOther == null && v.targetSim >= policy.nearSim && agreement != Agreement.DISAGREE && confidence >= policy.closeMin ->
-                out(Route.CLOSE, "near the target (similarity ${fmt(v.targetSim)})")
             heardOther != null && result.credit == Credit.NONE && !result.ambiguous && confidence >= policy.missMin ->
                 out(Route.MISS, "clearly a different word")
+            policy.softMiss && heardOther != null && result.credit == Credit.NONE && agreement != Agreement.DISAGREE && confidence >= policy.closeMin ->
+                out(Route.MISS, "sounded like a different word")
+            policy.nearSim != null && !v.exact && heardOther == null && agreement != Agreement.DISAGREE && confidence >= policy.closeMin && nearEnough(v, task, policy.nearSim) ->
+                out(Route.CLOSE, "near the target (similarity ${fmt(v.targetSim)})")
             v.targetSim < policy.clearMissBelow && agreement == Agreement.AGREE && confidence >= policy.missMin && v.bestOther?.sim?.let { it < 0.8 } != false ->
                 out(Route.MISS, "unlike the target")
             else -> out(Route.SELF_RATE, "not sure")
+        }
+    }
+
+    /**
+     * A near miss that may count as close (referee, 2026-12-12). One syllable: same rhyme (nucleus and coda) plus the same initial or tone,
+     * so 杯 bui1 / 冰 bing1 (initial and tone only) or 杯 / 會 wui6 (rhyme only) are not close. Longer words: [min] similarity and at least one
+     * syllable exactly right. English: spelling similarity [min].
+     */
+    private fun nearEnough(v: Verification, task: Task, min: Double): Boolean {
+        if (v.targetSim < min) return false
+        if (task.lang != Lang.YUE) return true
+        val heard = v.heard ?: return false
+        val targets = lex.lexemeFor(task.conceptId, task.lang)?.forms?.mapNotNull { f -> f.jyutping?.let { Jyutping.parse(it) } }.orEmpty()
+        return targets.any { t ->
+            if (t.size == 1) heard.size == 1 && heard[0].nucleus == t[0].nucleus && heard[0].coda == t[0].coda && (heard[0].initial == t[0].initial || heard[0].tone == t[0].tone)
+            else Jyutping.sim(heard, t) >= min && heard.any { h -> t.any { it == h } }
         }
     }
 
