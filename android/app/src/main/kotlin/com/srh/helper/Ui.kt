@@ -123,7 +123,19 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
     /** Jyutping suggestion for Cantonese characters, one reading per character: the carer should check it. */
     fun suggestJyutping(text: String): String = charPron?.pronounce(text.filter { isHan(it) })?.joinToString(" ") { it.sound + it.tone } ?: ""
     fun now() = System.currentTimeMillis()
-    val log get() = store.readLog()
+    /** The practice log, read again only when the file changed (length or time), so carer tabs do not re-read it on every visit. */
+    val log: List<String> get() {
+        val f = store.logFile(); val len = if (f.exists()) f.length() else -1L; val mod = f.lastModified()
+        logCache?.let { if (it.first == len && it.second == mod) return it.third }
+        return store.readLog().also { logCache = Triple(len, mod, it) }
+    }
+    @Volatile private var logCache: Triple<Long, Long, List<String>>? = null
+    /** Carer reports built from the log, kept while the app is open: key -> (stamp, report). */
+    private val reportCache = java.util.concurrent.ConcurrentHashMap<String, Pair<Any, Any>>()
+    /** What a log report depends on: the log file, app changes (version) and the hour (due dates, "last 7 days"). */
+    fun logStamp(): Any { val f = store.logFile(); return listOf(version, if (f.exists()) f.length() else -1L, f.lastModified(), now() / 3_600_000L) }
+    @Suppress("UNCHECKED_CAST") fun <T : Any> cachedReport(key: String): Pair<Any, T>? = reportCache[key] as Pair<Any, T>?
+    fun putReport(key: String, stamp: Any, v: Any) { reportCache[key] = stamp to v }
 
     /** Words for one session, by spaced review: missed lately first, then due, then never seen, then the rest. Shuffled so the order is not predictable. */
     fun pick(n: Int, lang: Lang, ids: List<String> = practiceIds()): List<String> =
@@ -592,4 +604,19 @@ val LocalExitHome = compositionLocalOf<(() -> Unit)?> { null }
     var show by remember { mutableStateOf(false) }
     LaunchedEffect(pressed) { if (pressed) show = true else if (show) { kotlinx.coroutines.delay(300); show = false } }
     return if (show) this.border(3.dp, Pal.Teal, shape) else this
+}
+
+
+/**
+ * A report built from the practice log, cached in [c]: a tab shows its last report at once when the carer comes back to it, and builds a new one
+ * (in the background, keeping the old one on screen) only when the log or the app's data actually changed.
+ */
+@Composable fun <T : Any> rememberLogReport(c: Ctx, name: String, vararg keys: Any?, build: suspend () -> T): State<T?> {
+    val key = name + keys.joinToString("|", prefix = "|")
+    return produceState(c.cachedReport<T>(key)?.second, c.version, *keys) {
+        val stamp = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { c.logStamp() }
+        val hit = c.cachedReport<T>(key)
+        if (hit != null && hit.first == stamp) { value = hit.second; return@produceState }
+        val v = build(); c.putReport(key, stamp, v); value = v
+    }
 }

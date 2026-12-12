@@ -164,8 +164,8 @@ internal fun localDay(at: Long): Long = (at + java.util.TimeZone.getDefault().ge
 /** Dashboard: what happened lately and what to do next. The full analytics sit in the Progress tab. */
 @Composable private fun DashboardPane(c: Ctx, placement: () -> Unit, check: () -> Unit, add: () -> Unit, progress: () -> Unit, patient: () -> Unit, openWord: (String) -> Unit, openOnline: () -> Unit) {
     class Dash(val days: List<Long>, val weak: List<WordStat>, val last: CheckIn?, val placed: Boolean, val due: Boolean, val robot: Int)
-    val d by produceState<Dash?>(null, c.version) {
-        value = withContext(Dispatchers.Default) {
+    val d by rememberLogReport<Dash>(c, "dashboard") {
+        withContext(Dispatchers.Default) {
             val log = c.log
             val words = Progress.words(log)
             val checks = Progress.checkIns(log)

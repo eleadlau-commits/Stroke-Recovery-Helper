@@ -55,8 +55,8 @@ private fun regionName(r: String) = CarerText.tr(r.replace('_', ' ')).replaceFir
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable fun MapsTab(c: Ctx) {
-    val rep by produceState<MapsReport?>(null, c.version) {
-        value = withContext(Dispatchers.Default) {
+    val rep by rememberLogReport<MapsReport>(c, "maps") {
+        withContext(Dispatchers.Default) {
             val lines = c.log
             val net = PackStore.get(c.appContext)?.network
             Maps.build(lines, net, { id, l -> net?.indexOf(id)?.let { i -> net.concepts[i].let { if (l == Lang.YUE) it.yue else it.en } }?.takeIf { it.isNotBlank() } ?: c.wordOf(id, l) },
