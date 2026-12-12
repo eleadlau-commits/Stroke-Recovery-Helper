@@ -142,6 +142,8 @@ class Ctx(val store: Store, val audio: Audio, val appContext: android.content.Co
         Progress.order(ids.shuffled(), lang, log, now(), store.favourites).take(n).shuffled()
     fun uiText(key: String, lang: Lang) = TextBank.ui(key, lang).let { if (lang == Lang.YUE) Written.show(it) else it }
     fun wordOf(id: String, lang: Lang) = lex.lexemeFor(id, lang)?.canonical ?: id
+    /** A word as shown to the patient (Chinese in the current written style). */
+    fun uiWord(id: String, lang: Lang) = wordOf(id, lang).let { if (lang == Lang.YUE) Written.show(it) else it }
     /**
      * A word as it appears in the current written style (Written.style) and what is said (Written.form, Written.speechTarget): the line
      * shown and its Jyutping, the spoken line under it (Both, and 書面語 outside reading tasks: 吃 hek3 over 食 sik6), and the text the voice
