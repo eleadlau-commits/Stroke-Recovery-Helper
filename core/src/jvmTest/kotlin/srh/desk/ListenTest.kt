@@ -58,6 +58,7 @@ class ListenTest {
             assertTrue(p.lines.contains(b.sentence), p.id)
             assertEquals(b.chunks.indices.toSet(), b.tiles.toSet())
             assertNotEquals(b.chunks.indices.toList(), b.tiles, "${p.id}: tiles already in order")
+            if (p.sentences.any { it.size >= 3 && !Listening.parallel(Listening.merge(it, Listening.chunkCount(lv))) }) assertFalse(Listening.parallel(b.chunks), "${p.id}: ${b.chunks}")
             b.chunks.indices.forEach { assertTrue(Listening.chunkCount(lv) == 0 || b.label(it).isNotBlank()) }
         }
     }

@@ -130,7 +130,7 @@ object Listening {
     /** One sentence to rebuild from [chunkCount] tiles (adjacent chunks merged, shortest pairs first), shown in a shuffled order. */
     fun build(p: Passage, level: Int, rng: Rng): Build? {
         val k = chunkCount(level)
-        val cands = p.sentences.filter { s -> s.size >= 3 && s.joinToString("").count(::isHan) in 5..28 }
+        val cands = p.sentences.filter { s -> s.size >= 3 && s.joinToString("").count(::isHan) in 5..28 && !parallel(merge(s, k)) }
             .ifEmpty { p.sentences.filter { it.size >= 2 } }
         if (cands.isEmpty()) return null
         // Shorter sentences at lower levels.
@@ -141,6 +141,14 @@ object Listening {
         var tries = 0
         while (order == chunks.indices.toList() && chunks.size > 1 && tries++ < 10) order = rng.shuffle(chunks.indices.toList())
         return Build(chunks.joinToString(""), chunks, order)
+    }
+
+    /** Chunks that could swap places and still be right (凡事包容，凡事相信) or that look the same: such a sentence has no single order. */
+    fun parallel(chunks: List<String>): Boolean {
+        val labels = chunks.map { it.trimEnd { c -> c in PUNCT } }
+        if (labels.toSet().size < labels.size) return true
+        val starts = labels.filter { it.length >= 3 }.map { it.take(2) }
+        return starts.toSet().size < starts.size
     }
 
     fun merge(chunks: List<String>, k: Int): List<String> {

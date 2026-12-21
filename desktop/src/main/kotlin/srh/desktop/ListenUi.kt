@@ -60,9 +60,9 @@ fun Store.carerTexts(vocab: List<Pair<String, String>>): List<Passage> =
 fun Store.addCarerText(title: String, text: String) { File(textsDir(), "c" + System.currentTimeMillis().toString(36) + ".txt").writeText(title.trim().replace('\n', ' ') + "\n" + text.trim(), Charsets.UTF_8) }
 fun Store.removeCarerText(id: String) { File(textsDir(), "$id.txt").delete() }
 
-/** Pictured words of the bank (written form to picture id): distractor pictures, and key words in the carer's texts. */
+/** Pictured things of the bank (no actions, qualities or times: they make poor "which was mentioned" pictures), written form to picture id: distractor pictures, and key words in the carer's texts. */
 private var vocabCache: List<Pair<String, String>>? = null
-fun listenVocab(app: App): List<Pair<String, String>> = vocabCache ?: app.bank.words.filter { Pack.hasPicture(it.id) }
+fun listenVocab(app: App): List<Pair<String, String>> = vocabCache ?: app.bank.words.filter { Pack.hasPicture(it.id) && it.category !in setOf("action", "adjective", "time", "feeling", "social") }
     .map { NamingSession.shownWord(it) to it.id }.filter { it.first.isNotBlank() }.also { vocabCache = it }
 
 /** Speak and wait until it has been said. Cancelling (leaving the screen, "hear it again") stops the voice. */
