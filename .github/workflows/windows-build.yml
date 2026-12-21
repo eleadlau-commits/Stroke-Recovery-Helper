@@ -1,0 +1,56 @@
+name: Windows build
+
+# The Windows app (desktop/): builds an .msi installer on a Windows runner. Pushes to the main branch replace the
+# "latest-windows-build" release (a direct download link); pull requests are a compile and test check only.
+on:
+  push:
+    branches: [claude/bilingual-classifier]
+    paths: ['desktop/**', 'core/**', 'online/**', 'content/**', 'build.gradle.kts', 'settings.gradle.kts', '.github/workflows/windows-build.yml']
+  pull_request:
+    paths: ['desktop/**', 'core/**', 'online/**', 'content/**', 'build.gradle.kts', 'settings.gradle.kts', '.github/workflows/windows-build.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      BUILD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Tests (desk activities and the Windows app)
+        shell: bash
+        run: ./gradlew --no-daemon :core:jvmTest --tests 'srh.desk.*' :desktop:test
+      - name: Build the installer (.msi)
+        shell: bash
+        run: ./gradlew --no-daemon :desktop:packageMsi
+      - name: Name the installer
+        shell: bash
+        run: |
+          MSI=$(find desktop/build/compose/binaries -name '*.msi' | head -1)
+          cp "$MSI" StrokeRecoveryHelper-Windows.msi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StrokeRecoveryHelper-Windows
+          path: StrokeRecoveryHelper-Windows.msi
+      - name: Publish rolling pre-release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/claude/bilingual-classifier'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=latest-windows-build
+          NOTES="Windows test build of commit ${GITHUB_SHA::7}, built $(date -u +'%Y-%m-%d %H:%M UTC'). Installs for the current user (no administrator rights needed). Not a medical device."
+          if gh release view "$TAG" >/dev/null 2>&1; then gh release delete "$TAG" --cleanup-tag --yes; fi
+          gh release create "$TAG" StrokeRecoveryHelper-Windows.msi --prerelease --target "$GITHUB_SHA" --title "Latest Windows build" --notes "$NOTES"

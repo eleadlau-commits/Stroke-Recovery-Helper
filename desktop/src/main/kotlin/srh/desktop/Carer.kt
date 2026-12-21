@@ -1,0 +1,85 @@
+package srh.desktop
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import srh.online.NeuralVoice
+import srh.core.Lang
+
+/**
+ * Carer settings (opened by holding "照顧者設定" on the home screen). The carer area may scroll; patient screens never do.
+ * The Azure key is typed here, never sent anywhere but the carer's own Azure resource, and kept in the settings file on this computer.
+ */
+@Composable fun CarerScreen(app: App, onFullScreen: (Boolean) -> Unit, close: () -> Unit, back: () -> Unit) {
+    val st = app.store
+    var key by remember { mutableStateOf(st.azureKey) }
+    var region by remember { mutableStateOf(st.azureRegion) }
+    var note by remember { mutableStateOf(st.todayNote) }
+    var width by remember { mutableStateOf(st.contentWidth) }
+    var rate by remember { mutableStateOf(st.voiceRate) }
+    var voice by remember { mutableStateOf(st.voiceId) }
+    var speech by remember { mutableStateOf(st.speechCheck) }
+    var chime by remember { mutableStateOf(st.chime) }
+    var full by remember { mutableStateOf(st.fullScreen) }
+    var naming by remember { mutableStateOf(st.level("naming", 2)) }
+    Frame(st, "照顧者設定", back, width = 0.75f) {
+        Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
+            Section("今天的安排（在「今天」讀出）")
+            OutlinedTextField(note, { note = it; st.todayNote = it }, Modifier.fillMaxWidth(), textStyle = txt(20.sp), singleLine = true)
+
+            Section("Azure 語音（自然的粵語聲音和語音檢查）")
+            T("輸入你自己的 Azure Speech 金鑰和地區（例如 eastasia）。沒有金鑰時，程式會用 Windows 的粵語聲音（如有安裝），並由他自己評分。", 18.sp, color = Pal.muted)
+            OutlinedTextField(key, { key = it; st.azureKey = it }, Modifier.fillMaxWidth(), label = { T("金鑰", 16.sp) }, textStyle = txt(18.sp),
+                singleLine = true, visualTransformation = PasswordVisualTransformation())
+            OutlinedTextField(region, { region = it; st.azureRegion = it }, Modifier.width(320.dp), label = { T("地區", 16.sp) }, textStyle = txt(18.sp), singleLine = true)
+            Spacer(Modifier.height(8.dp))
+            T(if (app.sound.hasAzure()) "已設定金鑰。" else "未設定金鑰。", 18.sp, FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            Box(Modifier.width(360.dp)) { Btn("試聽聲音", height = 56.dp, size = 20.sp) { app.sound.say("你好，今日我哋一齊練習講嘢。") } }
+
+            Section("聲音")
+            Choices(NeuralVoice.forLang(Lang.YUE).map { it.id to (if (it.id.contains("WanLung")) "男聲" else if (it.id.contains("HiuGaai")) "女聲二" else "女聲") }, voice) { voice = it; st.voiceId = it }
+            Spacer(Modifier.height(6.dp))
+            Choices(listOf(0 to "正常", -10 to "稍慢", -20 to "慢", -30 to "很慢"), rate) { rate = it; st.voiceRate = it }
+
+            Section("畫面")
+            T("內容區闊度（由左邊起計）：${(width * 100).toInt()}%。他看得到右邊多一點時，可以慢慢加闊。", 18.sp)
+            Choices(listOf(0.5f to "50%", 0.6f to "60%", 0.7f to "70%", 0.8f to "80%"), width) { width = it; st.contentWidth = it }
+            Toggle("全螢幕", full) { full = it; st.fullScreen = it; onFullScreen(it) }
+            Toggle("答對時「叮」一聲", chime) { chime = it; st.chime = it }
+            Toggle("語音檢查（需要金鑰和咪高峰；關掉時由他自己評分）", speech) { speech = it; st.speechCheck = it }
+
+            Section("找字的難度")
+            Choices(listOf(1 to "容易", 2 to "中等", 3 to "較難"), naming) { naming = it; st.setLevel("naming", it) }
+
+            Section("資料")
+            T("練習記錄：${st.logLines()} 條。資料夾：${st.dir.absolutePath}", 16.sp, color = Pal.muted)
+            T("版本：${Pack.build}", 16.sp, color = Pal.muted)
+            Spacer(Modifier.height(16.dp))
+            Box(Modifier.width(360.dp)) { Btn("關閉程式", height = 56.dp, size = 20.sp) { close() } }
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable private fun Section(s: String) { Spacer(Modifier.height(20.dp)); T(s, 22.sp, FontWeight.Bold); Spacer(Modifier.height(6.dp)) }
+
+@Composable private fun <V> Choices(opts: List<Pair<V, String>>, cur: V, pick: (V) -> Unit) {
+    Row { opts.forEach { (v, l) -> Box(Modifier.width(150.dp).padding(end = 10.dp)) { Btn(l, look = if (v == cur) Look.PRIMARY else Look.NORMAL, height = 52.dp, size = 20.sp) { pick(v) } } } }
+}
+
+@Composable private fun Toggle(label: String, on: Boolean, set: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Switch(on, set); Spacer(Modifier.width(14.dp)); T(label, 20.sp)
+    }
+}
