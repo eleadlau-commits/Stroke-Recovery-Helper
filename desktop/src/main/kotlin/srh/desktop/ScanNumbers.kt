@@ -144,7 +144,7 @@ fun DrawScope.shape(s: Shape, color: Color, stroke: Float) {
     }
 }
 
-@Composable private fun NumberTaskView(app: App, task: NumTask, back: () -> Unit, next: () -> Unit, record: (Boolean, Boolean, String, Long) -> Unit) {
+@Composable internal fun NumberTaskView(app: App, task: NumTask, back: () -> Unit, next: () -> Unit, record: (Boolean, Boolean, String, Long) -> Unit) {
     var picked by remember { mutableStateOf<Int?>(null) }
     var hinted by remember { mutableStateOf(false) }
     val started = remember { System.currentTimeMillis() }

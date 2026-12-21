@@ -32,6 +32,11 @@ jobs:
       - name: Tests (desk activities and the Windows app)
         shell: bash
         run: ./gradlew --no-daemon :core:jvmTest --tests 'srh.desk.*' :desktop:test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-screens
+          path: desktop/build/shots
       - name: Build the installer (.msi)
         shell: bash
         run: ./gradlew --no-daemon :desktop:packageMsi
