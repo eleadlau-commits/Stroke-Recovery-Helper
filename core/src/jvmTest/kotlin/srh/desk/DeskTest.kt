@@ -28,15 +28,18 @@ class DeskTest {
 
     @Test fun numberTasksHaveOneRightAnswerAndDistinctOptions() {
         val rng = Rng(42)
-        for (k in NumKind.values()) for (lv in 1..3) repeat(200) {
+        for (k in NumKind.values()) for (lv in 1..NUM_MAX_LEVEL) repeat(200) {
             val t = Numbers.make(k, lv, rng)
             assertEquals(1, t.options.count { it.correct }, "$k $lv")
             assertEquals(t.options.size, t.options.map { it.shown }.toSet().size, "$k $lv ${t.options.map { it.shown }}")
             assertTrue(t.options.size in 2..4)
             when (k) {
-                NumKind.ARRAY -> assertTrue(t.options.first { it.correct }.shown.startsWith("${t.rows * t.cols} "))
+                NumKind.ARRAY -> if (lv <= 3) assertTrue(t.options.first { it.correct }.shown.startsWith("${t.rows * t.cols} "))
+                    else if (lv == 4) assertEquals("${t.rows} 行", t.options.first { it.correct }.shown)
+                NumKind.ADDSUB -> if (lv < 5) assertEquals(if (t.subtract) t.a - t.b else t.a + t.b, t.options.first { it.correct }.shown.toInt())
+                    else assertEquals("${t.a - t.b} 元", t.options.first { it.correct }.shown)
                 NumKind.LINE -> assertTrue(t.lineValue in 1 until t.lineMax)
-                NumKind.CLOCK -> assertEquals(Numbers.shownClock(t.hour, t.minute), t.options.first { it.correct }.shown)
+                NumKind.CLOCK -> if (lv < 5) assertEquals(Numbers.shownClock(t.hour, t.minute), t.options.first { it.correct }.shown)
                 else -> {}
             }
         }
@@ -95,5 +98,54 @@ class DeskTest {
 
     @Test fun logLineEscapes() {
         assertEquals("{\"a\":\"x\\\"y\",\"n\":3,\"l\":[1,\"b\"]}", LogLine.of("a" to "x\"y", "n" to 3, "skip" to null, "l" to listOf(1, "b")))
+    }
+}
+
+class YueIpaTest {
+    @Test fun syllables() {
+        assertEquals("p ʰ ɪ ŋ ˨ ˩ k ʷ ɔ ː ˧ ˥", YueIpa.word("ping4 gwo2"))
+        assertEquals("ŋ a ː ˨ ˩ ʦ ʰ a ː t ̚ ˧", YueIpa.word("ngaa4 caat3"))
+        assertEquals("ŋ ˩ ˧", YueIpa.syllable("ng5")); assertEquals("m ̩ ˨ ˩", YueIpa.syllable("m4"))
+        assertEquals("j y ː ˨ ˩", YueIpa.syllable("jyu4")); assertEquals("h ɵ y ˧", YueIpa.syllable("heoi3"))
+        assertNull(YueIpa.syllable("xyz1")); assertNull(YueIpa.word("ping4 x"))
+        val lex = YueIpa.lexicon("果\tgwo2\n蘋\tping4\n", listOf("蘋果" to "ping4 gwo2", "三" to "saam1"))
+        assertEquals(listOf("果 k ʷ ɔ ː ˧ ˥", "蘋 p ʰ ɪ ŋ ˨ ˩", "蘋果 p ʰ ɪ ŋ ˨ ˩ k ʷ ɔ ː ˧ ˥"), lex)
+    }
+    @Test fun everyBankWordConverts() {
+        val bank = srh.core.Bank.default()
+        val bad = bank.words.filter { it.jyutping.isNotBlank() && YueIpa.word(it.jyutping) == null }.map { it.id + " " + it.jyutping }
+        assertTrue(bad.isEmpty(), bad.take(10).toString())
+    }
+}
+
+class TrackerTest {
+    private fun num(kind: NumKind, level: Int, right: Boolean, ms: Long = 5000, tag: String = if (right) "target" else "other", hinted: Boolean = false) =
+        LogLine.of("type" to "desk_number", "kind" to kind.name, "level" to level, "right" to right, "hinted" to hinted, "chosen" to tag, "ms" to ms, "at" to 1)
+
+    @Test fun levelsMoveWithEvidence() {
+        val up = Tracker.parse((List(5) { num(NumKind.CLOCK, 2, true) } + num(NumKind.CLOCK, 2, false)).asSequence())
+        assertEquals(3, Tracker.nextLevel(up, NumKind.CLOCK, 2))
+        val slow = Tracker.parse(List(6) { num(NumKind.CLOCK, 2, true, ms = 40_000) }.asSequence())
+        assertEquals(2, Tracker.nextLevel(slow, NumKind.CLOCK, 2))
+        val hinted = Tracker.parse(List(6) { num(NumKind.CLOCK, 2, true, hinted = true) }.asSequence())
+        assertEquals(2, Tracker.nextLevel(hinted, NumKind.CLOCK, 2))
+        val down = Tracker.parse(List(4) { num(NumKind.CLOCK, 2, false) }.asSequence())
+        assertEquals(1, Tracker.nextLevel(down, NumKind.CLOCK, 2))
+        val afterDrop = Tracker.parse((List(6) { num(NumKind.CLOCK, 1, true) } + List(4) { num(NumKind.CLOCK, 2, false) }).asSequence())
+        assertEquals(1, Tracker.nextLevel(afterDrop, NumKind.CLOCK, 1))   // the old level-1 answers do not bounce him straight back up
+        assertEquals(6, Lessons.all(Moment(2026, 12, 21, 1, 15, 0)).first().steps.size)
+        assertEquals(1, Tracker.practiceLevel(2, 3)); assertEquals(2, Tracker.practiceLevel(2, 2)); assertEquals(1, Tracker.practiceLevel(1, 3))
+    }
+
+    @Test fun insightsNameErrorPatterns() {
+        val lines = List(3) { num(NumKind.CLOCK, 1, false, tag = "mirror") } + List(3) { num(NumKind.ARRAY, 1, false, tag = "sum") } +
+            listOf(LogLine.of("type" to "desk_scan", "level" to 2, "found" to 3, "total" to 6, "missed_left" to 0, "missed_right" to 3, "cued" to true, "ms" to 1, "at" to 1),
+                LogLine.of("type" to "desk_naming", "concept" to "apple", "verdict" to "NOT_YET", "hints" to 2, "after_model" to true, "ms" to 1, "at" to 1),
+                LogLine.of("type" to "desk_naming", "concept" to "apple", "verdict" to "NOT_YET", "hints" to 2, "after_model" to true, "ms" to 1, "at" to 2),
+                "not json", "{\"type\":\"other\"}")
+        val ins = Tracker.insights(Tracker.parse(lines.asSequence()), { 1 }) { if (it == "apple") "蘋果" else it }
+        val all = ins.flatMap { it.lines }.joinToString("\n")
+        assertTrue(all.contains("左右對調"), all); assertTrue(all.contains("乘數當作加數"), all)
+        assertTrue(all.contains("右邊 3 個"), all); assertTrue(all.contains("蘋果"), all)
     }
 }

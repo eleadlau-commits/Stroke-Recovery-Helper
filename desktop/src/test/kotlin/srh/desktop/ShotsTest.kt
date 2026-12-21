@@ -30,10 +30,11 @@ class ShotsTest {
         shot("03-naming") { NamingScreen(app) {} }
         shot("04-scan") { ScanScreen(app) {} }
         shot("05-numbers") { NumbersScreen(app) {} }
-        for (k in NumKind.values()) for (lv in listOf(1, 3)) {
+        for (k in NumKind.values()) for (lv in listOf(1, 3, 5)) {
             val t = Numbers.make(k, lv, Rng(11))
             shot("06-num-${k.name.lowercase()}-$lv") { NumberTaskView(app, t, {}, {}) { _, _, _, _ -> } }
         }
+        for (l in srh.desk.Lessons.all(now())) shot("08-lesson-${l.id}") { LessonView(app, l) {} }
         shot("07-carer") { CarerScreen(app, {}, {}, {}) }
         app.sound.stop()
     }

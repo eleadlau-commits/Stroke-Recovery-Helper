@@ -1,5 +1,6 @@
 package srh.desktop
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -41,17 +42,11 @@ import srh.speech.audioOfPcm16
         T(l[1], 52.sp, FontWeight.Bold)
         T(l[2], 34.sp, FontWeight.SemiBold, Pal.muted)
         if (note.isNotBlank()) { Spacer(Modifier.height(10.dp)); Note("今天的安排：$note", 24.sp) }
-        Spacer(Modifier.height(18.dp))
-        if (!asked) {
-            Btn("再聽一次", "1") { app.sound.say(Orientation.spoken(t)) }
-            KeyAction(Key.One) { app.sound.say(Orientation.spoken(t)) }
-            Spacer(Modifier.height(10.dp))
-            Btn("好，問我一題", "空白鍵", Look.PRIMARY) { asked = true; app.sound.say(q.spoken) }
-            KeyAction(Key.Spacebar) { asked = true; app.sound.say(q.spoken) }
-        } else {
-            T(q.prompt, 30.sp, FontWeight.Bold)
-            Spacer(Modifier.height(8.dp))
-            Options(q.options.map { it.shown }, picked, if (picked != null) right else null) { i ->
+        Spacer(Modifier.height(16.dp))
+        if (asked) {
+            Question(q.prompt) { app.sound.say(q.spoken) }
+            Spacer(Modifier.height(12.dp))
+            Options(q.options.map { it.shown }, picked, if (picked != null) right else null, height = 60.dp) { i ->
                 picked = i
                 val ok = q.options[i].correct
                 if (ok) app.sound.chime()
@@ -60,9 +55,12 @@ import srh.speech.audioOfPcm16
                 app.store.append(listOf(LogLine.of("type" to "desk_today", "at" to System.currentTimeMillis(), "kind" to q.kind,
                     "right" to ok, "chosen" to q.options[i].shown, "tag" to q.options[i].tag, "ms" to (System.currentTimeMillis() - started))))
             }
-            if (picked != null) {
-                Btn("完成", "空白鍵", Look.PRIMARY) { back() }
-                KeyAction(Key.Spacebar) { back() }
+        }
+        Actions {
+            Act("再聽一次") { app.sound.say(Orientation.spoken(t)) }
+            when {
+                !asked -> { Act("問我一題", primary = true) { asked = true; app.sound.say(q.spoken) }; KeyAction(Key.Spacebar) { asked = true; app.sound.say(q.spoken) } }
+                picked != null -> { Act("完成", primary = true) { back() }; KeyAction(Key.Spacebar) { back() } }
             }
         }
     }
@@ -135,62 +133,67 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
     fun nextHint() { val h = s.nextHint() ?: return; hint = h; message = null; app.sound.say(h.spoken) }
     fun model() { while (hint?.model != true) { val h = s.nextHint() ?: break; hint = h }; hint?.let { app.sound.say("呢個係${it.spoken}。跟住講一次。") } }
 
+    val showWord = phase == Phase.FEEDBACK || phase == Phase.RATE || modelShown
     Frame(app.store, "找字：說出名稱", back) {
         Row(verticalAlignment = Alignment.Top) {
-            Picture(item.id, 260.dp)
-            Spacer(Modifier.width(24.dp))
+            Picture(item.id, 250.dp)
+            Spacer(Modifier.width(20.dp))
             Column(Modifier.weight(1f)) {
-                when {
-                    phase == Phase.FEEDBACK || phase == Phase.RATE || modelShown -> {
-                        if (verdict == Verdict.RIGHT) Check(Modifier.size(56.dp), animate = true)
-                        T(item.shown, 54.sp, FontWeight.Bold)
-                        T(when (phase) { Phase.FEEDBACK -> when (verdict) { Verdict.RIGHT -> "對了！"; Verdict.CLOSE -> "差不多！再聽一次。"; else -> "跟着說一次。" }
-                            Phase.RATE -> "和你說的一樣嗎？"; else -> "跟着說一次。" }, 26.sp, color = Pal.muted)
+                if (showWord) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (verdict == Verdict.RIGHT) { Check(Modifier.size(52.dp), animate = true); Spacer(Modifier.width(8.dp)) }
+                        T(item.shown, 56.sp, FontWeight.Bold)
                     }
-                    else -> { T("這是甚麼？", 40.sp, FontWeight.Bold); T("慢慢說，說清楚每個字。", 22.sp, color = Pal.muted) }
+                    T(when (phase) { Phase.FEEDBACK -> when (verdict) { Verdict.RIGHT -> "對了！"; Verdict.CLOSE -> "差不多！再聽一次。"; else -> "跟着說一次。" }
+                        Phase.RATE -> "聽一聽，和你說的一樣嗎？"; else -> "跟着說一次。" }, 26.sp, FontWeight.SemiBold, Pal.muted)
+                } else Question("這是甚麼？", "慢慢說，說清楚每個字。") { app.sound.say("呢個係乜嘢？") }
+                Spacer(Modifier.height(10.dp))
+                hint?.takeIf { !it.model && phase == Phase.ASK }?.let { Note("提示：" + it.shown, 26.sp, bold = true) }
+                message?.let { Spacer(Modifier.height(6.dp)); T(it, 22.sp, FontWeight.SemiBold, Pal.muted) }
+                when (phase) {
+                    Phase.LISTEN -> { Spacer(Modifier.height(8.dp)); ListenBadge(app) }
+                    Phase.CHECK -> { Spacer(Modifier.height(8.dp)); T("正在檢查……", 28.sp, FontWeight.Bold) }
+                    else -> {}
                 }
             }
         }
-        Spacer(Modifier.height(14.dp))
-        hint?.takeIf { !it.model && phase == Phase.ASK }?.let { Note(it.shown); Spacer(Modifier.height(10.dp)) }
-        message?.let { T(it, 22.sp, color = Pal.muted); Spacer(Modifier.height(8.dp)) }
-        when (phase) {
-            Phase.ASK -> {
-                Btn(if (modelShown) "跟着說一次" else if (speech) "按一下，然後說出來" else "我說了", "空白鍵", Look.PRIMARY) { primary() }
-                KeyAction(Key.Spacebar) { primary() }
-                Spacer(Modifier.height(10.dp))
-                if (!modelShown) {
-                    Btn("給我一個提示", "1") { nextHint() }
-                    KeyAction(Key.One) { nextHint() }
-                    Spacer(Modifier.height(10.dp))
-                    Btn("聽答案", "2") { model() }
-                    KeyAction(Key.Two) { model() }
-                } else {
-                    Btn("再聽一次", "1") { app.sound.say(item.spoken) }
-                    KeyAction(Key.One) { app.sound.say(item.spoken) }
+        if (phase == Phase.RATE) {
+            Spacer(Modifier.height(14.dp))
+            Options(listOf("一樣", "差不多", "不一樣／說不出"), null, null, height = 60.dp) { i ->
+                feedback(listOf(Verdict.RIGHT, Verdict.CLOSE, Verdict.NOT_YET)[i], "self")
+            }
+        }
+        Actions {
+            when (phase) {
+                Phase.ASK -> {
+                    if (!modelShown) { Act("提示") { nextHint() }; KeyAction(Key.One) { nextHint() }
+                        Act("聽答案") { model() }; KeyAction(Key.Two) { model() } }
+                    else { Act("再聽一次") { app.sound.say(item.spoken) } }
+                    Act(if (modelShown) "跟着說" else if (speech) "開始說" else "我說了", primary = true) { primary() }
+                    KeyAction(Key.Spacebar) { primary() }
+                }
+                Phase.LISTEN -> { Act("說完了", primary = true) { app.recorder.stop() }; KeyAction(Key.Spacebar) { app.recorder.stop() } }
+                Phase.CHECK -> {}
+                Phase.RATE -> { Act("再聽一次") { app.sound.say(item.spoken) } }
+                Phase.FEEDBACK -> {
+                    Act("再聽一次") { app.sound.say(item.spoken) }
+                    Act("下一個", primary = true) { s.answer(verdict!!, source, heard); next() }
+                    KeyAction(Key.Spacebar) { s.answer(verdict!!, source, heard); next() }
                 }
             }
-            Phase.LISTEN -> {
-                T("正在聽……說完後停一停。", 28.sp, FontWeight.Bold)
-                Spacer(Modifier.height(10.dp))
-                Btn("說完了", "空白鍵", Look.PRIMARY) { app.recorder.stop() }
-                KeyAction(Key.Spacebar) { app.recorder.stop() }
-            }
-            Phase.CHECK -> T("正在檢查……", 28.sp, FontWeight.Bold)
-            Phase.RATE -> {
-                Options(listOf("一樣", "差不多", "不一樣／說不出"), null, null) { i ->
-                    feedback(listOf(Verdict.RIGHT, Verdict.CLOSE, Verdict.NOT_YET)[i], "self")
-                }
-                Btn("再聽一次", "空白鍵") { app.sound.say(item.spoken) }
-                KeyAction(Key.Spacebar) { app.sound.say(item.spoken) }
-            }
-            Phase.FEEDBACK -> {
-                Btn("下一個", "空白鍵", Look.PRIMARY) { s.answer(verdict!!, source, heard); next() }
-                KeyAction(Key.Spacebar) { s.answer(verdict!!, source, heard); next() }
-                Spacer(Modifier.height(10.dp))
-                Btn("再聽一次", "1") { app.sound.say(item.spoken) }
-                KeyAction(Key.One) { app.sound.say(item.spoken) }
-            }
+        }
+    }
+}
+
+/** While recording: a microphone level bar so he can see that he is being heard. */
+@Composable private fun ListenBadge(app: App) {
+    var lv by remember { mutableStateOf(0f) }
+    LaunchedEffect(Unit) { while (true) { lv = app.recorder.level; kotlinx.coroutines.delay(60) } }
+    Column(Modifier.fillMaxWidth().background(Pal.soft, androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).padding(14.dp)) {
+        T("正在聽……說完後停一停。", 28.sp, FontWeight.Bold)
+        Spacer(Modifier.height(8.dp))
+        Box(Modifier.fillMaxWidth().height(14.dp).background(Pal.card, androidx.compose.foundation.shape.RoundedCornerShape(7.dp))) {
+            Box(Modifier.fillMaxWidth(lv.coerceIn(0.02f, 1f)).fillMaxHeight().background(Pal.ink, androidx.compose.foundation.shape.RoundedCornerShape(7.dp)))
         }
     }
 }

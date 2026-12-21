@@ -34,6 +34,15 @@ import srh.core.Lang
     var naming by remember { mutableStateOf(st.level("naming", 2)) }
     Frame(st, "照顧者設定", back, width = 0.75f) {
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
+            Section("進度（由練習記錄自動分析）")
+            val insights = remember { srh.desk.Tracker.insights(st.records(), { st.level("num." + it.name, 1) }) { id -> app.bank.find(id)?.let { srh.desk.NamingSession.shownWord(it) } ?: id } }
+            if (insights.isEmpty()) T("未有練習記錄。", 18.sp, color = Pal.muted)
+            insights.forEach { ins ->
+                Spacer(Modifier.height(8.dp)); T(ins.title, 20.sp, FontWeight.Bold)
+                ins.lines.forEach { T("・" + it, 18.sp) }
+            }
+            T("程度會自動調整：同一級最近 6 題有 5 題自己答對（不用提示、不太慢）就升一級；連續答錯就降一級。", 16.sp, color = Pal.muted)
+
             Section("今天的安排（在「今天」讀出）")
             OutlinedTextField(note, { note = it; st.todayNote = it }, Modifier.fillMaxWidth(), textStyle = txt(20.sp), singleLine = true)
 
@@ -46,6 +55,12 @@ import srh.core.Lang
             T(if (app.sound.hasAzure()) "已設定金鑰。" else "未設定金鑰。", 18.sp, FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             Box(Modifier.width(360.dp)) { Btn("試聽聲音", height = 56.dp, size = 20.sp) { app.sound.say("你好，今日我哋一齊練習講嘢。") } }
+
+            Section("離線聲音和語音辨識（不用金鑰）")
+            val v = Offline.ready(Offline.VOICE); val e = Offline.ready(Offline.EAR)
+            T(when { !Offline.native -> "這部電腦載入不到離線引擎。"; v && e -> "已安裝，不用上網也可以發聲和檢查說話。"; else -> "未安裝完成。" }, 18.sp, FontWeight.Bold)
+            if (Offline.status.isNotBlank()) T(Offline.status, 18.sp, color = Pal.muted)
+            if (Offline.native && !(v && e) && !Offline.busy) Box(Modifier.width(360.dp)) { Btn("下載（約 270 MB，只需一次）", height = 56.dp, size = 20.sp) { Offline.ensure(st) } }
 
             Section("聲音")
             Choices(NeuralVoice.forLang(Lang.YUE).map { it.id to (if (it.id.contains("WanLung")) "男聲" else if (it.id.contains("HiuGaai")) "女聲二" else "女聲") }, voice) { voice = it; st.voiceId = it }

@@ -27,14 +27,10 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import srh.desk.LogLine
-import srh.desk.NumKind
-import srh.desk.NumTask
-import srh.desk.Numbers
 import srh.desk.Rng
 import srh.desk.Scan
 import srh.desk.ScanBoard
 import srh.desk.Shape
-import srh.desk.Staircase
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -118,113 +114,10 @@ fun DrawScope.shape(s: Shape, color: Color, stroke: Float) {
                 }
             }
         }
-        Box(Modifier.widthIn(max = 520.dp)) {
-            Btn(if (finished) "下一版" else "我找完了", "空白鍵", Look.PRIMARY) { done() }
+        Actions {
+            Act(if (finished) "下一版" else "我找完了", primary = true) { done() }
         }
         KeyAction(Key.Spacebar) { done() }
     }
 }
 
-/** Number and time practice: eight tasks a session, rotating arrays (times tables), comparing, the vertical number line and the clock. */
-@Composable fun NumbersScreen(app: App, back: () -> Unit) {
-    var round by remember { mutableStateOf(0) }
-    var n by remember(round) { mutableStateOf(0) }
-    val session = remember(round) { app.session() }
-    val stairs = remember(round) { NumKind.values().associateWith { Staircase(app.store.level("num." + it.name, 1)) } }
-    val order = listOf(NumKind.ARRAY, NumKind.CLOCK, NumKind.COMPARE, NumKind.LINE)
-    if (n >= 8) { Done(app.store, "數字和時間", "完成了，做得好！", again = { round++ }, back = back); return }
-    key(round, n) {
-        val kind = order[n % order.size]
-        val task = remember { Numbers.make(kind, stairs.getValue(kind).level, Rng(System.nanoTime())) }
-        NumberTaskView(app, task, back, next = { n++ }) { right, hinted, chosenTag, ms ->
-            val st = stairs.getValue(kind); st.record(right, hinted); app.store.setLevel("num." + kind.name, st.level)
-            app.store.append(listOf(LogLine.of("type" to "desk_number", "session" to session, "at" to System.currentTimeMillis(), "kind" to kind.name,
-                "level" to task.level, "right" to right, "hinted" to hinted, "chosen" to chosenTag, "ms" to ms)))
-        }
-    }
-}
-
-@Composable internal fun NumberTaskView(app: App, task: NumTask, back: () -> Unit, next: () -> Unit, record: (Boolean, Boolean, String, Long) -> Unit) {
-    var picked by remember { mutableStateOf<Int?>(null) }
-    var hinted by remember { mutableStateOf(false) }
-    val started = remember { System.currentTimeMillis() }
-    val right = task.options.indexOfFirst { it.correct }
-    LaunchedEffect(Unit) { app.sound.say(task.spoken) }
-    // Picture on the left, question and options beside it: everything fits a 768-pixel-high screen without scrolling.
-    Frame(app.store, "數字和時間：" + task.kind.title, back) {
-        Row(verticalAlignment = Alignment.Top) {
-            Visual(task)
-            Spacer(Modifier.width(24.dp))
-            Column(Modifier.weight(1f)) {
-                T(task.prompt, 30.sp, FontWeight.Bold)
-                if (hinted && picked == null) { Spacer(Modifier.height(6.dp)); Note(task.hint, 22.sp) }
-                if (picked != null) { Spacer(Modifier.height(6.dp)); Note(task.after, 24.sp, bold = true) }
-                Spacer(Modifier.height(10.dp))
-                Options(task.options.map { it.shown }, picked, if (picked != null) right else null, height = 64.dp) { i ->
-                    picked = i
-                    val ok = task.options[i].correct
-                    if (ok) app.sound.chime()
-                    app.sound.say((if (ok) "啱喇。" else "") + task.afterSpoken)
-                    record(ok, hinted, task.options[i].tag, System.currentTimeMillis() - started)
-                }
-                if (picked == null) {
-                    Btn("給我一個提示", "0", height = 64.dp) { hinted = true; app.sound.say(task.hintSpoken) }
-                    KeyAction(Key.Zero) { hinted = true; app.sound.say(task.hintSpoken) }
-                } else {
-                    Btn("下一題", "空白鍵", Look.PRIMARY, height = 64.dp) { next() }
-                    KeyAction(Key.Spacebar) { next() }
-                }
-            }
-        }
-    }
-}
-
-/** The picture for a number task, drawn on the left: rows of dots, a vertical number line, a clock face, or dots for small numbers. */
-@Composable private fun Visual(t: NumTask) {
-    val tm = rememberTextMeasurer()
-    when (t.kind) {
-        NumKind.ARRAY -> {
-            val d = if (t.cols > 6) 22.dp else 30.dp
-            Column { repeat(t.rows) { Row { repeat(t.cols) { Box(Modifier.padding(5.dp).size(d).clip(CircleShape).background(Pal.ink)) } } } }
-        }
-        NumKind.COMPARE -> if (t.level == 1) Column {
-            for (v in listOf(t.a, t.b)) { Row(verticalAlignment = Alignment.CenterVertically) {
-                T("$v", 40.sp, FontWeight.Bold, modifier = Modifier.width(60.dp))
-                repeat(v) { Box(Modifier.padding(3.dp).size(18.dp).clip(CircleShape).background(Pal.ink)) } }
-                Spacer(Modifier.height(16.dp)) }
-        } else Spacer(Modifier.size(1.dp))
-        NumKind.LINE -> Canvas(Modifier.width(230.dp).height(440.dp)) {
-            val x = size.width * 0.5f; val top = 20f; val bot = size.height - 20f
-            drawLine(Pal.ink, Offset(x, top), Offset(x, bot), 6f)
-            val step = if (t.lineMax == 10) 1 else if (t.level == 2) 10 else 5
-            var v = 0
-            while (v <= t.lineMax) {
-                val y = bot - (bot - top) * v / t.lineMax
-                val major = v == 0 || v == t.lineMax || (t.lineMax == 100 && v % 50 == 0)
-                drawLine(Pal.ink, Offset(x - if (major) 22f else 12f, y), Offset(x + if (major) 22f else 12f, y), if (major) 5f else 3f)
-                if (major) drawText(tm, "$v", Offset(x + 30f, y - 16f), style = txt(22.sp, FontWeight.Bold))
-                v += step
-            }
-            val y = bot - (bot - top) * t.lineValue / t.lineMax
-            drawPath(Path().apply { moveTo(x - 30f, y); lineTo(x - 70f, y - 18f); lineTo(x - 70f, y + 18f); close() }, Pal.anchor)
-            drawLine(Pal.anchor, Offset(x - 110f, y), Offset(x - 65f, y), 8f, StrokeCap.Round)
-        }
-        NumKind.CLOCK -> Canvas(Modifier.size(300.dp)) {
-            val c = center; val r = size.minDimension / 2 - 10f
-            drawCircle(Color.White, r, c); drawCircle(Pal.ink, r, c, style = Stroke(6f))
-            // the right half of the face, where 1 to 5 are, is marked with the orange anchor colour: look here too
-            drawArc(Pal.anchor, -90f, 180f, false, Offset(c.x - r - 10f, c.y - r - 10f), Size(2 * r + 20f, 2 * r + 20f), style = Stroke(6f))
-            for (h in 1..12) {
-                val a = -PI / 2 + h * PI / 6
-                val p = Offset(c.x + (r * 0.8f * cos(a)).toFloat(), c.y + (r * 0.8f * sin(a)).toFloat())
-                val lay = tm.measure("$h", txt(24.sp, FontWeight.Bold))
-                drawText(lay, topLeft = Offset(p.x - lay.size.width / 2, p.y - lay.size.height / 2))
-            }
-            val ha = -PI / 2 + ((t.hour % 12) + t.minute / 60.0) * PI / 6
-            val ma = -PI / 2 + t.minute * PI / 30
-            drawLine(Pal.ink, c, Offset(c.x + (r * 0.48f * cos(ha)).toFloat(), c.y + (r * 0.48f * sin(ha)).toFloat()), 12f, StrokeCap.Round)
-            drawLine(Pal.ink, c, Offset(c.x + (r * 0.72f * cos(ma)).toFloat(), c.y + (r * 0.72f * sin(ma)).toFloat()), 6f, StrokeCap.Round)
-            drawCircle(Pal.ink, 10f, c)
-        }
-    }
-}

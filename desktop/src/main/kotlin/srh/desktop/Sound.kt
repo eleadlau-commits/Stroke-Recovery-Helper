@@ -49,6 +49,8 @@ object Http : BinaryTransport {
  * a new one stops the last.
  */
 class Sound(private val store: Store) {
+    /** The offline voice (set by App once the model is there): text and speed to a WAV, or null. */
+    @Volatile var offline: ((String, Int) -> ByteArray?)? = null
     private val worker = Executors.newSingleThreadExecutor { Thread(it, "sound").apply { isDaemon = true } }
     private val seq = AtomicInteger()
     @Volatile private var clip: Clip? = null
@@ -69,7 +71,7 @@ class Sound(private val store: Store) {
             if (my != seq.get()) return@execute
             playing = true
             try {
-                val wav = cached(text) ?: fetch(text)
+                val wav = cached(text) ?: fetch(text) ?: offlineWav(text)
                 if (my != seq.get()) return@execute
                 if (wav != null) playWav(wav, my) else windowsVoice(text, my)
             } catch (_: Throwable) {
@@ -82,6 +84,15 @@ class Sound(private val store: Store) {
         if (!hasAzure()) return
         Thread { texts.distinct().forEach { t -> runCatching { if (cached(t) == null) fetch(t) } } }.apply { isDaemon = true }.start()
     }
+
+    /** Offline voice, saved like the natural ones so a replay is instant. */
+    private fun offlineWav(text: String): ByteArray? {
+        val f = File(store.voices, "offline_" + Tts.cacheKey(voice(), store.voiceRate, text) + ".wav")
+        if (f.exists() && f.length() > 100) return f.readBytes()
+        return offline?.invoke(text, store.voiceRate)?.also { runCatching { f.writeBytes(it) } }
+    }
+    /** True when some voice can speak: Azure, the offline voice, or (unknown until tried) Windows' own. */
+    fun hasVoice() = hasAzure() || Offline.ready(Offline.VOICE)
 
     private fun cached(text: String): ByteArray? = cacheFile(text).takeIf { it.exists() && it.length() > 100 }?.readBytes()
 
