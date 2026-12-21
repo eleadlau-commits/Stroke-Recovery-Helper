@@ -172,7 +172,7 @@ cola|cola|可樂|ho2 lok6|n|4|37|P|1|plant|90|1
 milktea|milk tea|奶茶|naai5 caa4|n|3|44|P|0|food|90|1
 chopping_board|chopping board|砧板|zam1 baan2|n|5|34|P|1|artifact|0|1
 wok|wok|鑊|wok6|n|5|28|P|1|artifact|0|1
-ricecooker|rice cooker|電飯煲|din6 faan6 bou1|n|5|33|P|0|artifact|0|1
+ricecooker|rice cooker|電飯煲|din6 faan6 bou1|n|5|33|P|1|artifact|0|1
 oven|oven|焗爐|guk6 lou4|n|3|40|P|1|artifact|0|1
 microwave|microwave|微波爐|mei4 bo1 lou4|n|4|38|P|1|phenomenon|0|1
 tap|tap|水喉|seoi2 hau4|n|3|43|P|1|event|90|1
@@ -409,7 +409,7 @@ sellotape|sticky tape|透明膠紙|tau3 ming4 gaau1 zi2|n|4|37|P|0|artifact|31|1
 glue|glue|膠水|gaau1 seoi2|n|4|38|P|1|substance|60|1
 calculator|calculator|計數機|gai3 sou3 gei1|n|4|36|P|1|person|65|1
 printer|printer|打印機|daa2 jan3 gei1|n|4|39|P|1|person|1|1
-desk|desk|書枱|syu1 toi2|n|3|44|P|0|artifact|17|1
+desk|desk|書枱|syu1 toi2|n|3|44|P|1|artifact|17|1
 dictionary|dictionary|字典|zi6 din2|n|3|40|P|1|communication|23|1
 map|map|地圖|dei6 tou4|n|2|48|P|1|artifact|9|1
 magazine|magazine|雜誌|zaap6 zi3|n|2|47|P|1|communication|23|1
@@ -445,7 +445,7 @@ bone|bone|骨|gwat1|n|3|45|P|1|body|71|1
 bloodpressuremonitor|blood pressure monitor|血壓計|hyut3 aat3 gai3|n|3|42|P|1|artifact|45|1
 ointment|ointment|藥膏|joek6 gou1|n|5|30|P|1|artifact|60|1
 coughmedicine|cough syrup|咳藥水|kat1 joek6 seoi2|n|4|35|P|0|food|85|1
-pillbox|pill box|藥盒|joek6 hap2|n|4|40|P|0|artifact|31|1
+pillbox|pill box|藥盒|joek6 hap2|n|4|40|P|1|artifact|31|1
 medicaloil|medicated oil|紅花油|hung4 faa1 jau4|n|5|29|P|0|substance|60|1
 eyedrops|eye drops|眼藥水|ngaan5 joek6 seoi2|n|3|42|P|1|verb|77|1
 walkingframe|walking frame|助行架|zo6 haang4 gaa2|n|3|44|P|1|artifact|10|1
@@ -517,7 +517,7 @@ sand|sand|沙|saa1|n|3|44|P|1|substance|47|1
 bamboo|bamboo|竹|zuk1|n|4|36|P|1|plant|76|1
 rose|rose|玫瑰|mui4 gwai3|n|2|48|P|1|plant|8|1
 lotus|lotus|蓮花|lin4 faa1|n|4|36|P|1|plant|8|1
-crow|crow|烏鴉|wu1 aa1|n|4|38|P|0|animal|67|1
+crow|crow|烏鴉|wu1 aa1|n|4|38|P|1|animal|67|1
 parrot|parrot|鸚鵡|jing1 mou5|n|5|35|P|1|animal|70|1
 goldfish|goldfish|金魚|gam1 jyu2|n|5|33|P|0|animal|47|1
 cockroach|cockroach|曱甴|gaat6 zaat2|n|5|32|P|1|animal|66|1

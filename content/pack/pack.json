@@ -8564,7 +8564,7 @@
     "neck",
     "chest"
    ],
-   "img": "",
+   "img": "img/ricecooker.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -20213,7 +20213,7 @@
     "brother",
     "teahouse"
    ],
-   "img": "",
+   "img": "img/desk.jpg",
    "yue_audio": "tts-jyutping",
    "en_audio": "tts",
    "sets": null,
@@ -21975,7 +21975,7 @@
     "jumper",
     "throat"
    ],
-   "img": "",
+   "img": "img/pillbox.jpg",
    "yue_audio": "tts-jyutping",
    "en_audio": "tts",
    "sets": null,
@@ -25514,7 +25514,7 @@
     "broom",
     "newyear"
    ],
-   "img": "",
+   "img": "img/crow.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
