@@ -37,6 +37,19 @@ jobs:
         with:
           name: windows-screens
           path: desktop/build/shots
+      # Release assets download without signing in to Actions: windows-screens-pr-<n> for a pull request, windows-screens-latest for the main branch.
+      - name: Publish screenshots as a release asset
+        if: always() && (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/claude/bilingual-classifier'))
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ ! -d desktop/build/shots ]; then echo "No screenshots"; exit 0; fi
+          (cd desktop/build/shots && 7z a -tzip "$GITHUB_WORKSPACE/windows-screens.zip" . > /dev/null)
+          if [ -n "$PR" ]; then TAG="windows-screens-pr-$PR"; else TAG=windows-screens-latest; fi
+          if gh release view "$TAG" >/dev/null 2>&1; then gh release delete "$TAG" --cleanup-tag --yes; fi
+          gh release create "$TAG" windows-screens.zip --prerelease --target "$BUILD_SHA" --title "Windows screenshots ($TAG)" --notes "Every Windows screen at 1366x768 from commit ${BUILD_SHA::7}."
       - name: Build the installer (.msi)
         shell: bash
         run: ./gradlew --no-daemon :desktop:packageMsi
