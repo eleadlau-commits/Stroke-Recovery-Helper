@@ -45,7 +45,7 @@ object Zh {
         if (n < 100) return d[n / 10] + "十" + if (n % 10 == 0) "" else d[n % 10]
         if (n < 1000) { val r = n % 100; return d[n / 100] + "百" + when { r == 0 -> ""; r < 10 -> "零" + d[r]; r < 20 -> "一" + num(r); else -> num(r) } }
         val r = n % 1000
-        return d[n / 1000] + "千" + when { r == 0 -> ""; r < 100 -> "零" + num(r); else -> num(r) }
+        return d[n / 1000] + "千" + when { r == 0 -> ""; r < 10 -> "零" + d[r]; r < 20 -> "零一" + num(r); r < 100 -> "零" + num(r); else -> num(r) }
     }
     /** Before a measure word 2 is 兩: 兩個, 十二個. */
     fun count(n: Int): String = if (n == 2) "兩" else num(n)
