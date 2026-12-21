@@ -87,7 +87,8 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
     }
     var step by remember(round) { mutableStateOf(0) }
     val item = session.current
-    if (item == null) { Done(app.store, "找字", "完成了，做得好！", again = { round++ }, back = back); return }
+    if (item == null) { Done(app.store, "找字", "完成了，做得好！", again = { round++ }, back = back,
+        harder = if (app.store.level("naming", 2) < 3) ({ app.store.setLevel("naming", app.store.level("naming", 2) + 1) }) else null); return }
     key(round, step) { NamingItemView(app, session, item, back) { app.store.append(session.drainLog()); step++ } }
 }
 

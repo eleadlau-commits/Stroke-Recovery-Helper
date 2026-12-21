@@ -49,9 +49,9 @@ private val ORDER = listOf(NumKind.READ, NumKind.ARRAY, NumKind.CLOCK, NumKind.A
 
 @Composable internal fun NumbersScreenAt(app: App, start: String, back: () -> Unit = {}) {
     var page by remember { mutableStateOf(start) }
-    var lesson by remember { mutableStateOf<Lesson?>(null) }
     val t = remember { now() }
-    lesson?.let { l -> LessonView(app, l) { lesson = null }; return }
+    var lesson by remember { mutableStateOf(if (start.startsWith("lesson:")) Lessons.all(t).firstOrNull { it.id == start.removePrefix("lesson:") } else null) }
+    lesson?.let { l -> LessonView(app, l) { if (start.startsWith("lesson:")) back() else lesson = null }; return }
     when (page) {
         "clockplay" -> ClockPlay(app) { page = "lessons" }
         "practice" -> Practice(app, back = { page = "menu" }) { lesson = it; page = "lessons" }
@@ -119,7 +119,12 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
         val kind = ORDER[(start + n) % ORDER.size]
         val cur = levels.getValue(kind)
         val task = remember { Numbers.make(kind, Tracker.practiceLevel(cur, n), Rng(System.nanoTime())) }
-        NumberTaskView(app, task, back, next = { n++ }) { right, hinted, tag, ms ->
+        NumberTaskView(app, task, back, next = { n++ }, skip = {
+            val up = (levels.getValue(kind) + 1).coerceAtMost(srh.desk.NUM_MAX_LEVEL)
+            levels[kind] = up; app.store.setLevel("num." + kind.name, up)
+            app.store.append(listOf(LogLine.of("type" to "desk_skip", "at" to System.currentTimeMillis(), "kind" to kind.name, "level" to up)))
+            app.sound.say("好，下一題會難啲。")
+        }) { right, hinted, tag, ms ->
             log(app, session, task, right, hinted, tag, ms)
             if (!right) wrong[kind] = (wrong[kind] ?: 0) + 1
             recs += Rec("desk_number", kind.name, task.level, right, hinted, ms, tag, System.currentTimeMillis())
@@ -130,8 +135,10 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
 }
 
 /** One task: the picture on the left; the question, the answer area and the actions beside it, each in its own band. */
-@Composable internal fun NumberTaskView(app: App, task: NumTask, back: () -> Unit, next: () -> Unit, record: (Boolean, Boolean, String, Long) -> Unit) {
+@Composable internal fun NumberTaskView(app: App, task: NumTask, back: () -> Unit, next: () -> Unit, skip: (() -> Unit)? = null,
+                                        record: (Boolean, Boolean, String, Long) -> Unit) {
     var picked by remember { mutableStateOf<Int?>(null) }
+    var skipped by remember { mutableStateOf(false) }
     var hinted by remember { mutableStateOf(false) }
     val started = remember { System.currentTimeMillis() }
     val right = task.options.indexOfFirst { it.correct }
@@ -141,7 +148,7 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
             Visual(task)
             Spacer(Modifier.width(24.dp))
             Column(Modifier.weight(1f).fillMaxHeight()) {
-                Question(task.prompt, lead = task.text.ifBlank { null }) { app.sound.say(task.spoken) }
+                Question(task.prompt, lead = task.text.ifBlank { null }?.takeIf { !(task.kind == NumKind.ADDSUB && task.dots) }) { app.sound.say(task.spoken) }
                 if (hinted && picked == null) { Spacer(Modifier.height(8.dp)); Note("提示：" + task.hint, 22.sp) }
                 if (picked != null) { Spacer(Modifier.height(8.dp)); Note(task.after, 26.sp, bold = true) }
                 Spacer(Modifier.height(12.dp))
@@ -157,6 +164,9 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
                         Act("提示") { hinted = true; app.sound.say(task.hintSpoken) }
                         KeyAction(Key.Zero) { hinted = true; app.sound.say(task.hintSpoken) }
                     } else {
+                        // "Too easy": after a right answer he (or the carer) can move this kind up a level at once.
+                        if (skip != null && picked == right && task.level < srh.desk.NUM_MAX_LEVEL)
+                            if (!skipped) Act("太容易，跳級") { skipped = true; skip() } else T("下一題會難一點。", 22.sp, FontWeight.SemiBold, Pal.muted)
                         Act("下一題", primary = true) { next() }
                         KeyAction(Key.Spacebar) { next() }
                     }
@@ -199,7 +209,10 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
                     T(s.shown, 32.sp, FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     Spacer(Modifier.width(12.dp)); Replay { app.sound.say(s.spoken) }
                 }
-                val go: () -> Unit = { if (last) { q = 0 } else { i++ } }
+                val go: () -> Unit = {
+                    if (last) { q = 0; app.store.append(listOf(LogLine.of("type" to "desk_lesson", "at" to System.currentTimeMillis(), "kind" to lesson.id))) }
+                    else { i++ }
+                }
                 Actions {
                     if (i > 0) Act("上一步") { i-- }
                     Act(if (!last) "下一步" else if (lesson.clockPlay) "自己撥鐘" else if (kind != null) "做練習" else "完成", primary = true) { go() }
@@ -252,20 +265,28 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
 }
 
 /**
- * A sum with its objects, one row per symbol: "3" and three dots; "+ 2" and two rings (or "− 2" and the last two of the first row
- * crossed out); "= 5" (or "= ?" in practice). The written symbols sit beside what they mean.
+ * A sum with its objects, set out like a written sum on a card: a sign column, the numbers right-aligned, and the objects for each
+ * number on the same row ("3" and three dots; "+ 2" and two rings; "− 2" with the last two of the first row crossed out); a rule,
+ * then "= 5" (or "= ?" in practice). Every row has the same grid, so the symbols line up under each other.
  */
 @Composable private fun Equation(a: Int, b: Int, subtract: Boolean, upto: Int, result: Boolean = true) {
-    val label = Modifier.width(96.dp)
-    Column {
-        Row(verticalAlignment = Alignment.CenterVertically) { T("$a", 40.sp, FontWeight.Bold, modifier = label); Fives(a, 24.dp) { if (subtract && upto >= 2 && it >= a - b) 2 else 0 } }
-        if (upto >= 2) { Spacer(Modifier.height(12.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) { T(if (subtract) "− $b" else "+ $b", 40.sp, FontWeight.Bold, modifier = label)
-                if (subtract) T("拿走", 24.sp, FontWeight.SemiBold, Pal.muted) else Fives(b, 24.dp) { 1 } } }
-        if (upto >= 3) { Spacer(Modifier.height(12.dp)); Box(Modifier.width(260.dp).height(3.dp).background(Pal.ink)); Spacer(Modifier.height(12.dp))
-            val r = if (subtract) a - b else a + b
-            Row(verticalAlignment = Alignment.CenterVertically) { T(if (result) "= $r" else "= ?", 40.sp, FontWeight.Bold, modifier = label)
-                if (result) Fives(r, 24.dp) { if (!subtract && it >= a) 1 else 0 } } }
+    @Composable fun Line(sign: String, num: String, dots: @Composable () -> Unit) {
+        Row(Modifier.heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.width(40.dp), contentAlignment = Alignment.Center) { T(sign, 40.sp, FontWeight.Bold) }
+            Box(Modifier.width(64.dp), contentAlignment = Alignment.CenterEnd) { T(num, 40.sp, FontWeight.Bold) }
+            Spacer(Modifier.width(20.dp))
+            Box(Modifier.width(180.dp)) { dots() }
+        }
+    }
+    val r = if (subtract) a - b else a + b
+    Column(Modifier.clip(RoundedCornerShape(16.dp)).background(Pal.card).border(2.dp, Pal.hairline, RoundedCornerShape(16.dp)).padding(16.dp)) {
+        Line("", "$a") { Fives(a, 26.dp) { if (subtract && upto >= 2 && it >= a - b) 2 else 0 } }
+        if (upto >= 2) { Spacer(Modifier.height(8.dp))
+            Line(if (subtract) "−" else "+", "$b") { if (subtract) T("拿走 $b 個", 24.sp, FontWeight.SemiBold, Pal.muted) else Fives(b, 26.dp) { 1 } } }
+        if (upto >= 3) {
+            Spacer(Modifier.height(8.dp)); Box(Modifier.width(304.dp).height(3.dp).background(Pal.ink)); Spacer(Modifier.height(8.dp))
+            Line("=", if (result) "$r" else "?") { if (result) Fives(r, 26.dp) { if (!subtract && it >= a) 1 else 0 } }
+        }
     }
 }
 

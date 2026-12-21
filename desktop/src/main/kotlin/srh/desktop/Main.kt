@@ -42,12 +42,14 @@ class App(val store: Store) {
         Offline.ensure(store)
         sound.offline = { text, rate -> if (Offline.ready(Offline.VOICE)) Offline.speak(this, text, rate) else null }
     }
+    /** Where the numbers screen opens next ("menu", "practice" or "lesson:<id>"), set by today's homework. */
+    var numbersStart = "menu"
     fun session() = "d" + System.currentTimeMillis().toString(36)
 }
 
 fun now(): Moment = LocalDateTime.now().let { Moment(it.year, it.monthValue, it.dayOfMonth, it.dayOfWeek.value, it.hour, it.minute) }
 
-enum class Screen { HOME, TODAY, NAMING, SCAN, NUMBERS, LISTEN, CARER }
+enum class Screen { HOME, HOMEWORK, TODAY, NAMING, SCAN, NUMBERS, LISTEN, CARER }
 
 fun main() = application {
     val app = remember { App(Store()) }
@@ -56,14 +58,21 @@ fun main() = application {
     Window(onCloseRequest = ::exitApplication, state = state, title = "說話練習 Stroke Recovery Helper", onPreviewKeyEvent = { keys.handle(it) }) {
         CompositionLocalProvider(LocalKeys provides keys) {
             var screen by remember { mutableStateOf(Screen.TODAY) }   // every start begins with the Today board (orientation)
-            val home = { app.sound.stop(); screen = Screen.HOME }
+            var fromHomework by remember { mutableStateOf(false) }
+            // Back from an activity: to today's homework when it was opened from there, else home.
+            val home = { app.sound.stop(); screen = if (fromHomework) Screen.HOMEWORK else Screen.HOME }
             Box(Modifier.fillMaxSize().background(Pal.paper)) {
                 when (screen) {
-                    Screen.HOME -> Home(app, exit = ::exitApplication) { screen = it }
+                    Screen.HOME -> Home(app, exit = ::exitApplication) { fromHomework = false; screen = it }
+                    Screen.HOMEWORK -> HomeworkScreen(app, open = { h ->
+                        fromHomework = true
+                        app.numbersStart = when (h.place) { srh.desk.Place.LESSON -> "lesson:" + h.lessonId; srh.desk.Place.NUMBERS -> "practice"; else -> "menu" }
+                        screen = h.place.screen()
+                    }) { fromHomework = false; app.sound.stop(); screen = Screen.HOME }
                     Screen.TODAY -> TodayScreen(app, home)
                     Screen.NAMING -> NamingScreen(app, home)
                     Screen.SCAN -> ScanScreen(app, home)
-                    Screen.NUMBERS -> NumbersScreen(app, home)
+                    Screen.NUMBERS -> { val st = remember { app.numbersStart.also { app.numbersStart = "menu" } }; NumbersScreenAt(app, st, home) }
                     Screen.LISTEN -> ListenScreen(app, home)
                     Screen.CARER -> CarerScreen(app, onFullScreen = { state.placement = if (it) WindowPlacement.Fullscreen else WindowPlacement.Maximized }, close = ::exitApplication, back = home)
                 }
@@ -78,14 +87,19 @@ fun main() = application {
     val t = remember { now() }
     Frame(app.store, "主頁", null) {
         val l = Orientation.lines(t)
-        T(l[0], 30.sp, FontWeight.Bold)
-        T("${l[1]}　${l[2]}", 26.sp, color = Pal.muted)
-        Spacer(Modifier.height(20.dp))
+        T("${l[0]}　${l[1]}　${l[2]}", 26.sp, FontWeight.Bold)
+        Spacer(Modifier.height(14.dp))
+        // Today's homework first: the one place to start each day.
+        val hw = remember { homework(app) }
+        val left = hw.count { !it.finished }
+        Btn(if (left == 0) "今日功課：全部完成" else "今日功課（還有 $left 項）", look = if (left == 0) Look.RIGHT else Look.PRIMARY, height = 76.dp, size = 30.sp) { go(Screen.HOMEWORK) }
+        KeyAction(androidx.compose.ui.input.key.Key.Spacebar) { go(Screen.HOMEWORK) }
+        Spacer(Modifier.height(16.dp))
         val items = listOf("今天" to Screen.TODAY, "找字：說出名稱" to Screen.NAMING, "掃描：找到橙線" to Screen.SCAN, "數字和時間" to Screen.NUMBERS, "聽新聞和經文" to Screen.LISTEN)
         items.forEachIndexed { i, (label, s) ->
-            Btn(label, height = 72.dp, size = 30.sp) { go(s) }
+            Btn(label, height = 60.dp, size = 28.sp) { go(s) }
             KeyAction(Keys.numbers[i]) { go(s) }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
         }
         Spacer(Modifier.weight(1f))
         if (Offline.status.isNotBlank()) { T(Offline.status, 20.sp, FontWeight.SemiBold, Pal.muted); Spacer(Modifier.height(8.dp)) }

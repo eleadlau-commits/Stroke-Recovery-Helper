@@ -59,7 +59,8 @@ fun DrawScope.shape(s: Shape, color: Color, stroke: Float) {
     var round by remember { mutableStateOf(0) }
     var boardNo by remember(round) { mutableStateOf(0) }
     val session = remember(round) { app.session() }
-    if (boardNo >= 3) { Done(app.store, "掃描", "三版都完成了！", again = { round++ }, back = back); return }
+    if (boardNo >= 3) { Done(app.store, "掃描", "三版都完成了！", again = { round++ }, back = back,
+        harder = if (app.store.level("scan", 1) < Scan.maxLevel) ({ app.store.setLevel("scan", app.store.level("scan", 1) + 1) }) else null); return }
     key(round, boardNo) {
         val board = remember { Scan.make(app.store.level("scan", 1), Rng(System.nanoTime())) }
         ScanBoardView(app, board, session, back) { boardNo++ }

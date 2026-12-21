@@ -143,6 +143,17 @@ class TrackerTest {
         assertEquals(1, Tracker.practiceLevel(2, 3)); assertEquals(2, Tracker.practiceLevel(2, 2)); assertEquals(1, Tracker.practiceLevel(1, 3))
     }
 
+    @Test fun homeworkFillsFromTodaysLog() {
+        val t = Moment(2026, 12, 21, 1, 9, 0)
+        val lines = List(3) { LogLine.of("type" to "desk_naming", "concept" to "apple", "verdict" to "RIGHT", "at" to 100L) } +
+            LogLine.of("type" to "desk_naming", "concept" to "cup", "verdict" to "RIGHT", "at" to 5L) +   // yesterday
+            LogLine.of("type" to "desk_lesson", "kind" to "clock", "at" to 100L)
+        val hw = Homework.plan(t, Tracker.parse(lines.asSequence()), { it >= 50 }, Lessons.all(t), NumKind.CLOCK)
+        assertEquals(3, hw.first { it.place == Place.NAMING }.done)
+        assertTrue(hw.first { it.place == Place.LESSON }.let { it.lessonId == "clock" && it.finished })
+        assertEquals(5, hw.size)
+    }
+
     @Test fun insightsNameErrorPatterns() {
         val lines = List(3) { num(NumKind.CLOCK, 1, false, tag = "mirror") } + List(3) { num(NumKind.ARRAY, 1, false, tag = "sum") } +
             listOf(LogLine.of("type" to "desk_scan", "level" to 2, "found" to 3, "total" to 6, "missed_left" to 0, "missed_right" to 3, "cued" to true, "ms" to 1, "at" to 1),

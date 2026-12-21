@@ -49,7 +49,7 @@ import srh.core.Lang
             OutlinedTextField(note, { note = it; st.todayNote = it }, Modifier.fillMaxWidth(), textStyle = txt(20.sp), singleLine = true)
 
             Section("Azure 語音（自然的粵語聲音和語音檢查）")
-            T("輸入你自己的 Azure Speech 金鑰和地區（例如 eastasia）。沒有金鑰時，程式會用 Windows 的粵語聲音（如有安裝），並由他自己評分。", 18.sp, color = Pal.muted)
+            T("輸入你自己的 Azure Speech 金鑰和地區（例如 eastasia）。有金鑰時聲音自然得多，語音辨識也準確得多。沒有金鑰時，程式用離線聲音和離線辨識（質素較低，較常要他自己評分）。", 18.sp, color = Pal.muted)
             OutlinedTextField(key, { key = it; st.azureKey = it }, Modifier.fillMaxWidth(), label = { T("金鑰", 16.sp) }, textStyle = txt(18.sp),
                 singleLine = true, visualTransformation = PasswordVisualTransformation())
             OutlinedTextField(region, { region = it; st.azureRegion = it }, Modifier.width(320.dp), label = { T("地區", 16.sp) }, textStyle = txt(18.sp), singleLine = true)
@@ -76,6 +76,15 @@ import srh.core.Lang
             Toggle("對錯顏色（對：綠色加剔；錯：紅色加交叉）", colours) { colours = it; st.colours = it; Pal.colours = it }
             Toggle("答對時「叮」一聲", chime) { chime = it; st.chime = it }
             Toggle("語音檢查（需要金鑰和咪高峰；關掉時由他自己評分）", speech) { speech = it; st.speechCheck = it }
+
+            Section("數字和時間的程度（會按表現自動調整，也可在這裏直接設定）")
+            for (k in srh.desk.NumKind.values()) {
+                var lv by remember { mutableStateOf(st.level("num." + k.name, 1)) }
+                T("${k.title}：第 $lv 級（${srh.desk.Tracker.levelName(k, lv)}）", 18.sp)
+                Choices((1..srh.desk.NUM_MAX_LEVEL).map { it to "$it" }, lv) { lv = it; st.setLevel("num." + k.name, it)
+                    st.append(listOf(srh.desk.LogLine.of("type" to "desk_skip", "at" to System.currentTimeMillis(), "kind" to k.name, "level" to it, "by" to "carer"))) }
+                Spacer(Modifier.height(6.dp))
+            }
 
             Section("找字的難度")
             Choices(listOf(1 to "容易", 2 to "中等", 3 to "較難"), naming) { naming = it; st.setLevel("naming", it) }
