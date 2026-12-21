@@ -59,7 +59,7 @@ fun main() = application {
             val home = { app.sound.stop(); screen = Screen.HOME }
             Box(Modifier.fillMaxSize().background(Pal.paper)) {
                 when (screen) {
-                    Screen.HOME -> Home(app) { screen = it }
+                    Screen.HOME -> Home(app, exit = ::exitApplication) { screen = it }
                     Screen.TODAY -> TodayScreen(app, home)
                     Screen.NAMING -> NamingScreen(app, home)
                     Screen.SCAN -> ScanScreen(app, home)
@@ -72,7 +72,8 @@ fun main() = application {
 }
 
 /** Home: today's date at the top, then the four activities in one column, numbered 1 to 4. The carer's settings open on a long press. */
-@Composable fun Home(app: App, go: (Screen) -> Unit) {
+@Composable fun Home(app: App, exit: () -> Unit = {}, go: (Screen) -> Unit) {
+    var leaving by remember { mutableStateOf(false) }
     val t = remember { now() }
     Frame(app.store, "主頁", null) {
         val l = Orientation.lines(t)
@@ -90,6 +91,11 @@ fun main() = application {
         // Carer settings: press and hold (about half a second), so a single click does not open them.
         Box(Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { go(Screen.CARER) }) }.padding(8.dp)) {
             T("照顧者設定（按住不放）", 18.sp, color = Pal.muted)
+        }
+        // Leaving the app: one click asks, a second confirms (a stray click does not close it). Practice is saved after every answer.
+        Actions {
+            if (!leaving) Act("離開程式") { leaving = true }
+            else { T("確定離開？", 24.sp, FontWeight.Bold); Act("取消") { leaving = false }; Act("離開", primary = true) { app.sound.stop(); exit() } }
         }
     }
 }
