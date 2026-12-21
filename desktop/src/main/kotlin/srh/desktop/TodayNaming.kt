@@ -1,6 +1,9 @@
 package srh.desktop
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -96,6 +99,10 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
     var heard by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     var tries by remember { mutableStateOf(0) }
+    /** The first verdict is the one logged; after a correction he can say the word again (up to [RETRIES] times) and be checked again. */
+    var first by remember { mutableStateOf<Verdict?>(null) }
+    var firstSource by remember { mutableStateOf("self") }
+    var retries by remember { mutableStateOf(0) }
     val scope = rememberCoroutineScope()
     val speech = app.speechReady()
     val modelShown = hint?.model == true
@@ -104,10 +111,12 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
 
     fun feedback(v: Verdict, src: String) {
         verdict = v; source = src; phase = Phase.FEEDBACK
+        if (first == null) { first = v; firstSource = src }
+        val again = src == "asr" && retries < RETRIES
         when (v) {
-            Verdict.RIGHT -> { app.sound.chime(); app.sound.say(item.spoken) }
-            Verdict.CLOSE -> { app.sound.chime(near = true); app.sound.say("差唔多。再聽一次：${item.spoken}") }
-            else -> app.sound.say("呢個係${item.spoken}。跟住講一次：${item.spoken}")
+            Verdict.RIGHT -> { app.sound.chime(); app.sound.say((if (retries > 0) "啱喇！" else "") + item.spoken) }
+            Verdict.CLOSE -> { app.sound.chime(near = true); app.sound.say("差唔多。應該係：${item.spoken}。" + if (again) "再講一次。" else "") }
+            else -> app.sound.say("唔係呀。呢個係${item.spoken}。" + if (again) "跟住再講一次：${item.spoken}" else "跟住講一次：${item.spoken}")
         }
     }
     fun rate() { phase = Phase.RATE; app.sound.say("聽吓：${item.spoken}。同你講嘅一唔一樣？") }
@@ -129,6 +138,8 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
             }
         }
     }
+    fun retry() { retries++; tries = 0; heard = null; speak() }
+    fun finish() { s.answer(first ?: verdict!!, firstSource, heard); next() }
     fun primary() { if (speech) speak() else if (modelShown) { s.answer(Verdict.NOT_YET, "self"); next() } else rate() }
     fun nextHint() { val h = s.nextHint() ?: return; hint = h; message = null; app.sound.say(h.spoken) }
     fun model() { while (hint?.model != true) { val h = s.nextHint() ?: break; hint = h }; hint?.let { app.sound.say("呢個係${it.spoken}。跟住講一次。") } }
@@ -139,13 +150,10 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
             Picture(item.id, 250.dp)
             Spacer(Modifier.width(20.dp))
             Column(Modifier.weight(1f)) {
-                if (showWord) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (verdict == Verdict.RIGHT) { Check(Modifier.size(52.dp), animate = true); Spacer(Modifier.width(8.dp)) }
-                        T(item.shown, 56.sp, FontWeight.Bold)
-                    }
-                    T(when (phase) { Phase.FEEDBACK -> when (verdict) { Verdict.RIGHT -> "對了！"; Verdict.CLOSE -> "差不多！再聽一次。"; else -> "跟着說一次。" }
-                        Phase.RATE -> "聽一聽，和你說的一樣嗎？"; else -> "跟着說一次。" }, 26.sp, FontWeight.SemiBold, Pal.muted)
+                if (phase == Phase.FEEDBACK) VerdictPanel(verdict, item.shown, heard, source == "asr")
+                else if (showWord) {
+                    T(item.shown, 56.sp, FontWeight.Bold)
+                    T(if (phase == Phase.RATE) "聽一聽，和你說的一樣嗎？" else "跟着說一次。", 26.sp, FontWeight.SemiBold, Pal.muted)
                 } else Question("這是甚麼？", "慢慢說，說清楚每個字。") { app.sound.say("呢個係乜嘢？") }
                 Spacer(Modifier.height(10.dp))
                 hint?.takeIf { !it.model && phase == Phase.ASK }?.let { Note("提示：" + it.shown, 26.sp, bold = true) }
@@ -177,11 +185,39 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
                 Phase.RATE -> { Act("再聽一次") { app.sound.say(item.spoken) } }
                 Phase.FEEDBACK -> {
                     Act("再聽一次") { app.sound.say(item.spoken) }
-                    Act("下一個", primary = true) { s.answer(verdict!!, source, heard); next() }
-                    KeyAction(Key.Spacebar) { s.answer(verdict!!, source, heard); next() }
+                    if (verdict != Verdict.RIGHT && source == "asr" && retries < RETRIES) {
+                        Act("下一個") { finish() }
+                        Act("再試一次", primary = true) { retry() }
+                        KeyAction(Key.Spacebar) { retry() }
+                    } else {
+                        Act("下一個", primary = true) { finish() }
+                        KeyAction(Key.Spacebar) { finish() }
+                    }
                 }
             }
         }
+    }
+}
+
+private const val RETRIES = 2
+
+/**
+ * The verdict, in its own coloured panel: green with a tick (right), amber (close), red with a cross (not right). When the speech
+ * check heard a different word, it says what it heard and what the word should be, so the correction is explicit.
+ */
+@Composable internal fun VerdictPanel(v: Verdict?, word: String, heard: String?, checked: Boolean) {
+    val right = v == Verdict.RIGHT; val close = v == Verdict.CLOSE
+    val bg = if (!Pal.colours) Pal.soft else if (right) Pal.good else if (close) Pal.near else Pal.bad
+    val fg = if (Pal.colours) Color.White else Pal.ink
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(bg).padding(18.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (right) Check(Modifier.size(56.dp), fg, animate = true) else if (!close) Cross(Modifier.size(48.dp), fg)
+            Spacer(Modifier.width(12.dp))
+            T(if (right) "對了！" else if (close) "差不多！" else "不對。", 40.sp, FontWeight.Bold, fg)
+        }
+        Spacer(Modifier.height(8.dp))
+        if (!right && checked && !heard.isNullOrBlank()) T("我聽到：「${heard.trim().trimEnd('。', '，', '.', ',')}」", 26.sp, FontWeight.SemiBold, fg)
+        T(if (right) word else "應該是：$word", 52.sp, FontWeight.Bold, fg)
     }
 }
 

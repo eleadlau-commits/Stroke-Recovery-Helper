@@ -38,6 +38,7 @@ class App(val store: Store) {
     fun speechReady() = store.speechCheck && recorder.available() && (sound.hasAzure() || Offline.earReady())
 
     init {
+        Pal.colours = store.colours
         Offline.ensure(store)
         sound.offline = { text, rate -> if (Offline.ready(Offline.VOICE)) Offline.speak(this, text, rate) else null }
     }

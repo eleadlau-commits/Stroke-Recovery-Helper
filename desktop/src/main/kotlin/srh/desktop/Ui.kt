@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Notebook Ink (docs/design.md), the same look as the phone app: paper, navy ink, high contrast, no red or green for right or wrong. */
+/** Notebook Ink (docs/design.md), the same look as the phone app: paper, navy ink, high contrast. Right is green with a tick, wrong red with a cross (switchable). */
 object Pal {
     val paper = Color(0xFFF8F7F3)
     val card = Color.White
@@ -49,6 +49,12 @@ object Pal {
     val hairline = Color(0xFFCBD3E6)
     /** The anchor line at the right edge of the content: orange, never used for right or wrong. */
     val anchor = Color(0xFFD4541B)
+    /** Right and wrong, as the lead asked (2026-12-21): green with a tick, red with a cross; "close" is amber. The shapes carry the
+     *  meaning too, so red-green colour blindness loses nothing. The carer can switch the colours off (then navy and pale blue). */
+    val good = Color(0xFF2E7D32)
+    val bad = Color(0xFFC62828)
+    val near = Color(0xFFB26A00)
+    var colours = true
 }
 
 /** Chinese text in a Traditional (Hong Kong) font: the zh-HK locale makes the system pick Microsoft JhengHei, not a Simplified-style font. */
@@ -101,8 +107,9 @@ enum class Look { PRIMARY, NORMAL, RIGHT, CHOSEN, DIM }
                     size: TextUnit = 26.sp, leading: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
-    val dark = look == Look.PRIMARY || look == Look.RIGHT
-    val bg = when (look) { Look.PRIMARY, Look.RIGHT -> Pal.ink; Look.CHOSEN -> Pal.soft; Look.DIM -> Pal.paper; else -> Pal.card }
+    val dark = look == Look.PRIMARY || look == Look.RIGHT || (look == Look.CHOSEN && Pal.colours)
+    val bg = when (look) { Look.PRIMARY -> Pal.ink; Look.RIGHT -> if (Pal.colours) Pal.good else Pal.ink
+        Look.CHOSEN -> if (Pal.colours) Pal.bad else Pal.soft; Look.DIM -> Pal.paper; else -> Pal.card }
     val fg = if (dark) Color.White else if (look == Look.DIM) Pal.muted else Pal.ink
     Row(
         Modifier.fillMaxWidth().heightIn(min = height).clip(RoundedCornerShape(12.dp)).background(bg)
@@ -114,6 +121,7 @@ enum class Look { PRIMARY, NORMAL, RIGHT, CHOSEN, DIM }
         leading?.let { it(); Spacer(Modifier.width(16.dp)) }
         T(label, size, FontWeight.SemiBold, fg, Modifier.weight(1f))
         if (look == Look.RIGHT) { Check(Modifier.size(34.dp), Color.White) }
+        if (look == Look.CHOSEN) { Cross(Modifier.size(30.dp), if (Pal.colours) Color.White else Pal.ink) }
     }
 }
 
@@ -198,6 +206,15 @@ enum class Look { PRIMARY, NORMAL, RIGHT, CHOSEN, DIM }
         drawLine(color, Offset(w * 0.12f, h / 2), Offset(w * 0.85f, h / 2), st, StrokeCap.Round)
         drawLine(color, Offset(w * 0.55f, h * 0.2f), Offset(w * 0.88f, h / 2), st, StrokeCap.Round)
         drawLine(color, Offset(w * 0.55f, h * 0.8f), Offset(w * 0.88f, h / 2), st, StrokeCap.Round)
+    }
+}
+
+/** A cross: the answer chosen was not right. */
+@Composable fun Cross(modifier: Modifier, color: Color = Pal.ink) {
+    Canvas(modifier) {
+        val w = size.width; val h = size.height; val st = w * 0.12f
+        drawLine(color, Offset(w * 0.2f, h * 0.2f), Offset(w * 0.8f, h * 0.8f), st, StrokeCap.Round)
+        drawLine(color, Offset(w * 0.8f, h * 0.2f), Offset(w * 0.2f, h * 0.8f), st, StrokeCap.Round)
     }
 }
 

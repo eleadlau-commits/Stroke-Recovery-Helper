@@ -30,6 +30,7 @@ import srh.core.Lang
     var voice by remember { mutableStateOf(st.voiceId) }
     var speech by remember { mutableStateOf(st.speechCheck) }
     var chime by remember { mutableStateOf(st.chime) }
+    var colours by remember { mutableStateOf(st.colours) }
     var full by remember { mutableStateOf(st.fullScreen) }
     var naming by remember { mutableStateOf(st.level("naming", 2)) }
     Frame(st, "照顧者設定", back, width = 0.75f) {
@@ -71,6 +72,7 @@ import srh.core.Lang
             T("內容區闊度（由左邊起計）：${(width * 100).toInt()}%。他看得到右邊多一點時，可以慢慢加闊。", 18.sp)
             Choices(listOf(0.5f to "50%", 0.6f to "60%", 0.7f to "70%", 0.8f to "80%"), width) { width = it; st.contentWidth = it }
             Toggle("全螢幕", full) { full = it; st.fullScreen = it; onFullScreen(it) }
+            Toggle("對錯顏色（對：綠色加剔；錯：紅色加交叉）", colours) { colours = it; st.colours = it; Pal.colours = it }
             Toggle("答對時「叮」一聲", chime) { chime = it; st.chime = it }
             Toggle("語音檢查（需要金鑰和咪高峰；關掉時由他自己評分）", speech) { speech = it; st.speechCheck = it }
 
