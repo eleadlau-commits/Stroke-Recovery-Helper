@@ -211,7 +211,7 @@ private const val RETRIES = 2
     val fg = if (Pal.colours) Color.White else Pal.ink
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(bg).padding(18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (right) Check(Modifier.size(56.dp), fg, animate = true) else if (!close) Cross(Modifier.size(48.dp), fg)
+            if (right) Check(Modifier.size(56.dp), fg) else if (!close) Cross(Modifier.size(48.dp), fg)
             Spacer(Modifier.width(12.dp))
             T(if (right) "對了！" else if (close) "差不多！" else "不對。", 40.sp, FontWeight.Bold, fg)
         }
