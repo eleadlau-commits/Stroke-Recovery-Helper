@@ -1,7 +1,7 @@
 id|file|source|licence|author
 rice|img/rice.jpg|OpenMoji 17.0.0 (openmoji.org) 1F35A.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
 noodles|img/noodles.jpg|OpenMoji 17.0.0 (openmoji.org) 1F35C.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
-corn|img/corn.jpg|OpenMoji 17.0.0 (openmoji.org) 1F33D.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
+corn|img/corn.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Corn_001.jpg, background whitened and centred on white|CC0|Ocdp
 plane|img/plane.jpg|Open Images V7 photo 5c9a360058686097 (https://www.flickr.com/photos/sixteenmilesofstring/9824678996), cut out on white with its Open Images segmentation mask|CC BY 2.0|Timothy Vollmer
 mtr|img/mtr.jpg|OpenMoji 17.0.0 (openmoji.org) 1F687.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
 dumpling|img/dumpling.jpg|OpenMoji 17.0.0 (openmoji.org) 1F95F.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
@@ -101,13 +101,13 @@ pear|img/pear.jpg|Open Images V7 photo 214d270da56de56e (https://www.flickr.com/
 lemon|img/lemon.jpg|Open Images V7 photo 3325ea85b6f7b86a (https://www.flickr.com/photos/39747297@N05/3654475067), cut out on white with its Open Images segmentation mask|CC BY 2.0|Samuel M. Livingston
 pineapple|img/pineapple.jpg|ARASAAC pictogram 2525|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 bread|img/bread.jpg|Open Images V7 photo a3a8bae99a9787e2 (https://www.flickr.com/photos/editor/7189623894), cut out on white with its Open Images segmentation mask|CC BY 2.0|Bart Everson
-egg|img/egg.jpg|ARASAAC pictogram 2427|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
+egg|img/egg.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:A_brown_chicken_egg_on_white_background.png, background whitened and centred on white|CC BY-SA 4.0|Leo219
 milk|img/milk.jpg|ARASAAC pictogram 2445|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 cheese|img/cheese.jpg|Open Images V7 photo 43ea903a35cf958f (https://www.flickr.com/photos/grongar/3301016867), cut out on white with its Open Images segmentation mask|CC BY 2.0|Rebecca Siegel
-chocolate|img/chocolate.jpg|ARASAAC pictogram 2334|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
+chocolate|img/chocolate.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Chocolate_(blue_background).jpg, background whitened and centred on white|CC BY-SA 3.0|nagualdesign
 icecream|img/icecream.jpg|ARASAAC pictogram 3348|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 biscuit|img/biscuit.jpg|Open Images V7 photo 7b37ac747673bff0 (https://www.flickr.com/photos/amagill/34754258), cut out on white with its Open Images segmentation mask|CC BY 2.0|Andrew Magill
-candy|img/candy.jpg|ARASAAC pictogram 2686|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
+candy|img/candy.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Marianne_karkki.jpg, trimmed and centred on white|CC0|Keministi
 vegetable|img/vegetable.jpg|ARASAAC pictogram 29131|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 carrot|img/carrot.jpg|Open Images V7 photo 8e239c91ff700aee (https://www.flickr.com/photos/instinctify/3993332478), cut out on white with its Open Images segmentation mask|CC BY 2.0|instinctify
 potato|img/potato.jpg|Open Images V7 photo 4aac8e371dd56f25 (https://www.flickr.com/photos/tshrinivasan/20073409986), cut out on white with its Open Images segmentation mask|CC BY 2.0|Shrini
@@ -116,7 +116,7 @@ soup|img/soup.jpg|ARASAAC pictogram 2573|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC,
 peanut|img/peanut.jpg|ARASAAC pictogram 8338|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 water|img/water.jpg|ARASAAC pictogram 2248|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 tea|img/tea.jpg|ARASAAC pictogram 29802|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-coffee|img/coffee.jpg|ARASAAC pictogram 2296|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
+coffee|img/coffee.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Cup_of_coffee_with_beans.jpg, trimmed and centred on white|CC0|Petr Kratochvil
 juice|img/juice.jpg|ARASAAC pictogram 11461|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 knife|img/knife.jpg|Open Images V7 photo 9330ef2689faa70d (https://www.flickr.com/photos/manfredschary/6855337949), cut out on white with its Open Images segmentation mask|CC BY 2.0|Manfred Schary
 fork|img/fork.jpg|ARASAAC pictogram 2588|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon

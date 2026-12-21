@@ -10,12 +10,15 @@ Sources (both reachable from the cloud container, no rate limit):
   Open Images segmentation mask (detail = "<subset>:<mask png>") and put on white. Masks: storage.googleapis.com/openimages/v5/
   <subset>-masks/<subset>-masks-<first hex digit>.zip, read with HTTP range requests (no full download).
 - abo: Amazon Berkeley Objects (CC BY 4.0), product photos already on white (detail = path under images/original/).
-Wikimedia Commons was tried first but its API allows only about one request a minute from the shared cloud address.
+- commons: Wikimedia Commons (CC0 / CC BY / CC BY-SA, author per picture); image = the file's 960 px thumbnail URL on
+  upload.wikimedia.org, detail = "trim" (white background: crop to the object) or "clean" (plain light background: the
+  border colour is replaced by white, then cropped). From the cloud, Commons answers about one request every few minutes,
+  so only a few were found this way.
 
 Every picture: object trimmed to its bounding box, 8 % white margin, square, 480 x 480 JPEG (quality 86).
 Usage: python3 -I tools/real_photos.py [id ...]     (needs Pillow and numpy)
 """
-import io, sys, zipfile, pathlib, urllib.request
+import io, sys, zipfile, pathlib, urllib.request, urllib.error
 import numpy as np
 from PIL import Image, ImageFilter
 
@@ -58,7 +61,17 @@ class RangeFile(io.RawIOBase):
         d = self.read(len(b)); b[:len(d)] = d; return len(d)
 
 
-def get(url): return urllib.request.urlopen(url, timeout=60).read()
+UA = "SRH-PictureBuilder/1.0 (educational aphasia-therapy picture set)"
+
+
+def get(url, tries=12):
+    import time
+    for t in range(tries):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=60).read()
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or t == tries - 1: raise
+            ra = e.headers.get("retry-after"); time.sleep(int(ra) + 1 if ra and ra.isdigit() else 10)
 
 
 def square(im):
@@ -76,8 +89,26 @@ def cutout(photo, mask):
     return square(comp.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)))
 
 
+def opened(photo):
+    im = Image.open(io.BytesIO(photo))
+    if im.mode in ("RGBA", "LA", "P"):
+        im = im.convert("RGBA"); bg = Image.new("RGBA", im.size, "white"); bg.alpha_composite(im); im = bg
+    return im.convert("RGB")
+
+
+def cleaned(photo, tol=38):
+    """Plain light background (grey, off-white): replace the border colour with white, keep the object and its shading."""
+    im = opened(photo); a = np.asarray(im).astype(np.int16)
+    bg = np.median(np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]]), axis=0)
+    fg = (np.abs(a - bg).max(axis=2) > tol).astype(np.uint8) * 255
+    m = Image.fromarray(fg).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1.5))
+    comp = Image.composite(im, Image.new("RGB", im.size, "white"), m)
+    ys, xs = np.where(np.asarray(m) > 40)
+    return square(comp.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)))
+
+
 def trimmed(photo, thr=240):
-    im = Image.open(io.BytesIO(photo)).convert("RGB")
+    im = opened(photo)
     ys, xs = np.where((np.asarray(im) < thr).any(axis=2))
     if len(xs): im = im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
     return square(im)
@@ -100,6 +131,9 @@ def build(row):
     elif src == "abo":
         im = trimmed(get(f"https://amazon-berkeley-objects.s3.amazonaws.com/images/original/{detail}"))
         source = f"Amazon Berkeley Objects (ABO) dataset, {link} image {image} (amazon-berkeley-objects.s3.amazonaws.com), trimmed and centred on white"
+    elif src == "commons":
+        im = (cleaned if detail == "clean" else trimmed)(get(image))
+        source = f"Wikimedia Commons {link}" + (", background whitened" if detail == "clean" else ", trimmed") + " and centred on white"
     else:
         raise SystemExit(f"unknown source {src} for {pid}")
     for d in ("photo", "img"): im.save(C / d / f"{pid}.jpg", quality=Q, optimize=True)
