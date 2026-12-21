@@ -150,30 +150,31 @@ fun DrawScope.shape(s: Shape, color: Color, stroke: Float) {
     val started = remember { System.currentTimeMillis() }
     val right = task.options.indexOfFirst { it.correct }
     LaunchedEffect(Unit) { app.sound.say(task.spoken) }
+    // Picture on the left, question and options beside it: everything fits a 768-pixel-high screen without scrolling.
     Frame(app.store, "數字和時間：" + task.kind.title, back) {
         Row(verticalAlignment = Alignment.Top) {
-            Box(Modifier.widthIn(min = 200.dp)) { Visual(task) }
+            Visual(task)
             Spacer(Modifier.width(24.dp))
             Column(Modifier.weight(1f)) {
-                T(task.prompt, 32.sp, FontWeight.Bold)
-                if (hinted && picked == null) { Spacer(Modifier.height(8.dp)); Note(task.hint, 22.sp) }
-                if (picked != null) { Spacer(Modifier.height(8.dp)); Note(task.after, 26.sp, bold = true) }
+                T(task.prompt, 30.sp, FontWeight.Bold)
+                if (hinted && picked == null) { Spacer(Modifier.height(6.dp)); Note(task.hint, 22.sp) }
+                if (picked != null) { Spacer(Modifier.height(6.dp)); Note(task.after, 24.sp, bold = true) }
+                Spacer(Modifier.height(10.dp))
+                Options(task.options.map { it.shown }, picked, if (picked != null) right else null, height = 64.dp) { i ->
+                    picked = i
+                    val ok = task.options[i].correct
+                    if (ok) app.sound.chime()
+                    app.sound.say((if (ok) "啱喇。" else "") + task.afterSpoken)
+                    record(ok, hinted, task.options[i].tag, System.currentTimeMillis() - started)
+                }
+                if (picked == null) {
+                    Btn("給我一個提示", "0", height = 64.dp) { hinted = true; app.sound.say(task.hintSpoken) }
+                    KeyAction(Key.Zero) { hinted = true; app.sound.say(task.hintSpoken) }
+                } else {
+                    Btn("下一題", "空白鍵", Look.PRIMARY, height = 64.dp) { next() }
+                    KeyAction(Key.Spacebar) { next() }
+                }
             }
-        }
-        Spacer(Modifier.height(12.dp))
-        Options(task.options.map { it.shown }, picked, if (picked != null) right else null) { i ->
-            picked = i
-            val ok = task.options[i].correct
-            if (ok) app.sound.chime()
-            app.sound.say((if (ok) "啱喇。" else "") + task.afterSpoken)
-            record(ok, hinted, task.options[i].tag, System.currentTimeMillis() - started)
-        }
-        if (picked == null) {
-            Btn("給我一個提示", "0") { hinted = true; app.sound.say(task.hintSpoken) }
-            KeyAction(Key.Zero) { hinted = true; app.sound.say(task.hintSpoken) }
-        } else {
-            Btn("下一題", "空白鍵", Look.PRIMARY) { next() }
-            KeyAction(Key.Spacebar) { next() }
         }
     }
 }
@@ -192,8 +193,8 @@ fun DrawScope.shape(s: Shape, color: Color, stroke: Float) {
                 repeat(v) { Box(Modifier.padding(3.dp).size(18.dp).clip(CircleShape).background(Pal.ink)) } }
                 Spacer(Modifier.height(16.dp)) }
         } else Spacer(Modifier.size(1.dp))
-        NumKind.LINE -> Canvas(Modifier.width(170.dp).height(420.dp)) {
-            val x = size.width * 0.62f; val top = 20f; val bot = size.height - 20f
+        NumKind.LINE -> Canvas(Modifier.width(230.dp).height(440.dp)) {
+            val x = size.width * 0.5f; val top = 20f; val bot = size.height - 20f
             drawLine(Pal.ink, Offset(x, top), Offset(x, bot), 6f)
             val step = if (t.lineMax == 10) 1 else if (t.level == 2) 10 else 5
             var v = 0

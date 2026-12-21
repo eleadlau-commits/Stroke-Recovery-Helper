@@ -124,7 +124,7 @@ enum class Look { PRIMARY, NORMAL, RIGHT, CHOSEN, DIM }
 }
 
 /** The options of a question, one column, top to bottom, numbered 1 to 4 with matching keys. "共 N 個選擇" says how many to look at. */
-@Composable fun Options(labels: List<String>, answered: Int?, rightIndex: Int?, enabled: Boolean = true, onPick: (Int) -> Unit) {
+@Composable fun Options(labels: List<String>, answered: Int?, rightIndex: Int?, enabled: Boolean = true, height: Dp = 76.dp, onPick: (Int) -> Unit) {
     T("共 ${labels.size} 個選擇", 18.sp, color = Pal.muted)
     Spacer(Modifier.height(6.dp))
     labels.forEachIndexed { i, l ->
@@ -134,7 +134,7 @@ enum class Look { PRIMARY, NORMAL, RIGHT, CHOSEN, DIM }
             i == answered -> Look.CHOSEN
             else -> Look.DIM
         }
-        Btn(l, "${i + 1}", look, enabled = enabled && answered == null) { onPick(i) }
+        Btn(l, "${i + 1}", look, enabled = enabled && answered == null, height = height) { onPick(i) }
         KeyAction(Keys.numbers[i], enabled && answered == null) { onPick(i) }
         Spacer(Modifier.height(10.dp))
     }
