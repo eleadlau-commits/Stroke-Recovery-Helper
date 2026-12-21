@@ -1,0 +1,74 @@
+name: Windows build
+
+# The Windows app (desktop/): builds an .msi installer on a Windows runner. Pushes to the main branch replace the
+# "latest-windows-build" release (a direct download link); pull requests are a compile and test check only.
+on:
+  push:
+    branches: [claude/bilingual-classifier]
+    paths: ['desktop/**', 'core/**', 'online/**', 'content/**', 'build.gradle.kts', 'settings.gradle.kts', '.github/workflows/windows-build.yml']
+  pull_request:
+    paths: ['desktop/**', 'core/**', 'online/**', 'content/**', 'build.gradle.kts', 'settings.gradle.kts', '.github/workflows/windows-build.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      BUILD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Tests (desk activities and the Windows app)
+        shell: bash
+        run: ./gradlew --no-daemon :core:jvmTest --tests 'srh.desk.*' :desktop:test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-screens
+          path: desktop/build/shots
+      # Release assets download without signing in to Actions: windows-screens-pr-<n> for a pull request, windows-screens-latest for the main branch.
+      - name: Publish screenshots as a release asset
+        if: always() && (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/claude/bilingual-classifier'))
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ ! -d desktop/build/shots ]; then echo "No screenshots"; exit 0; fi
+          (cd desktop/build/shots && 7z a -tzip "$GITHUB_WORKSPACE/windows-screens.zip" . > /dev/null)
+          if [ -n "$PR" ]; then TAG="windows-screens-pr-$PR"; else TAG=windows-screens-latest; fi
+          if gh release view "$TAG" >/dev/null 2>&1; then gh release delete "$TAG" --cleanup-tag --yes; fi
+          gh release create "$TAG" windows-screens.zip --prerelease --target "$BUILD_SHA" --title "Windows screenshots ($TAG)" --notes "Every Windows screen at 1366x768 from commit ${BUILD_SHA::7}."
+      - name: Build the installer (.msi)
+        shell: bash
+        run: ./gradlew --no-daemon :desktop:packageMsi
+      - name: Name the installer
+        shell: bash
+        run: |
+          MSI=$(find desktop/build/compose/binaries -name '*.msi' | head -1)
+          cp "$MSI" StrokeRecoveryHelper-Windows.msi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StrokeRecoveryHelper-Windows
+          path: StrokeRecoveryHelper-Windows.msi
+      - name: Publish rolling pre-release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/claude/bilingual-classifier'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=latest-windows-build
+          NOTES="Windows test build of commit ${GITHUB_SHA::7}, built $(date -u +'%Y-%m-%d %H:%M UTC'). Installs for the current user (no administrator rights needed). Not a medical device."
+          if gh release view "$TAG" >/dev/null 2>&1; then gh release delete "$TAG" --cleanup-tag --yes; fi
+          gh release create "$TAG" StrokeRecoveryHelper-Windows.msi --prerelease --target "$GITHUB_SHA" --title "Latest Windows build" --notes "$NOTES"

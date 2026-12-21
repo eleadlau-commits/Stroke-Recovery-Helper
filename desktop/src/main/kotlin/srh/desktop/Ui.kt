@@ -1,0 +1,222 @@
+package srh.desktop
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+/** Notebook Ink (docs/design.md), the same look as the phone app: paper, navy ink, high contrast, no red or green for right or wrong. */
+object Pal {
+    val paper = Color(0xFFF8F7F3)
+    val card = Color.White
+    val ink = Color(0xFF1B2B5B)
+    val muted = Color(0xFF46517A)
+    val soft = Color(0xFFE6EAF5)
+    val hairline = Color(0xFFCBD3E6)
+    /** The anchor line at the right edge of the content: orange, never used for right or wrong. */
+    val anchor = Color(0xFFD4541B)
+}
+
+/** Chinese text in a Traditional (Hong Kong) font: the zh-HK locale makes the system pick Microsoft JhengHei, not a Simplified-style font. */
+fun txt(size: TextUnit, weight: FontWeight = FontWeight.Normal, color: Color = Pal.ink) =
+    TextStyle(fontSize = size, fontWeight = weight, color = color, lineHeight = size * 1.3, localeList = LocaleList("zh-HK"))
+
+@Composable fun T(s: String, size: TextUnit = 24.sp, weight: FontWeight = FontWeight.Normal, color: Color = Pal.ink, modifier: Modifier = Modifier) =
+    Text(s, style = txt(size, weight, color), modifier = modifier)
+
+/**
+ * Keyboard shortcuts for the screen on top: Space is always the main action, 1 to 4 the options top to bottom. Mouse is the main input
+ * (the patient uses a mouse with his right hand); keys are a second way for the carer or on a bad day.
+ */
+class Keys {
+    private val handlers = mutableStateMapOf<Key, () -> Unit>()
+    fun set(k: Key, f: () -> Unit) { handlers[k] = f }
+    fun clear(k: Key) { handlers.remove(k) }
+    fun handle(e: KeyEvent): Boolean {
+        if (e.type != KeyEventType.KeyDown) return false
+        val k = when (e.key) { Key.NumPad1 -> Key.One; Key.NumPad2 -> Key.Two; Key.NumPad3 -> Key.Three; Key.NumPad4 -> Key.Four; Key.Enter, Key.NumPadEnter -> Key.Spacebar; else -> e.key }
+        val f = handlers[k] ?: return false
+        if (!Click.ok()) return true
+        f(); return true
+    }
+    companion object { val numbers = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five) }
+}
+val LocalKeys = staticCompositionLocalOf { Keys() }
+
+/** A key for as long as the calling composable is on screen. */
+@Composable fun KeyAction(k: Key, enabled: Boolean = true, f: () -> Unit) {
+    val keys = LocalKeys.current
+    val cur by rememberUpdatedState(f)
+    DisposableEffect(k, enabled) { if (enabled) keys.set(k) { cur() }; onDispose { keys.clear(k) } }
+}
+
+/** Repeated clicks within 0.4 s count once (tremor, double-click habit, a second press while the first is still being handled). */
+object Click {
+    private var last = 0L
+    fun ok(): Boolean { val now = System.currentTimeMillis(); if (now - last < 400) return false; last = now; return true }
+}
+
+/** A key cap drawn beside a button: the key that does the same thing. */
+@Composable fun KeyCap(label: String, onDark: Boolean) {
+    val c = if (onDark) Color.White else Pal.ink
+    Box(Modifier.border(2.dp, c, RoundedCornerShape(6.dp)).padding(horizontal = 10.dp, vertical = 2.dp)) { T(label, 18.sp, FontWeight.Bold, c) }
+}
+
+enum class Look { PRIMARY, NORMAL, RIGHT, CHOSEN, DIM }
+
+/**
+ * The one button of the app: full width of the content column, at least 76 dp tall, its key at the left, the label after it.
+ * The whole row is the target (no aiming at small text). It acts on release, so sliding off cancels a press.
+ * RIGHT: the right answer after answering (ink fill and a check); CHOSEN: what he picked when it was not right (soft fill, no colour cue).
+ */
+@Composable fun Btn(label: String, key: String? = null, look: Look = Look.NORMAL, enabled: Boolean = true, height: Dp = 76.dp,
+                    size: TextUnit = 26.sp, leading: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    val dark = look == Look.PRIMARY || look == Look.RIGHT
+    val bg = when (look) { Look.PRIMARY, Look.RIGHT -> Pal.ink; Look.CHOSEN -> Pal.soft; Look.DIM -> Pal.paper; else -> Pal.card }
+    val fg = if (dark) Color.White else if (look == Look.DIM) Pal.muted else Pal.ink
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = height).clip(RoundedCornerShape(12.dp)).background(bg)
+            .border(if (pressed) 4.dp else 2.dp, if (look == Look.DIM) Pal.hairline else Pal.ink, RoundedCornerShape(12.dp))
+            .clickable(src, indication = null, enabled = enabled) { if (Click.ok()) onClick() }
+            .padding(horizontal = 18.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (key != null) { KeyCap(key, dark); Spacer(Modifier.width(16.dp)) }
+        leading?.let { it(); Spacer(Modifier.width(16.dp)) }
+        T(label, size, FontWeight.SemiBold, fg, Modifier.weight(1f))
+        if (look == Look.RIGHT) { Check(Modifier.size(34.dp), Color.White) }
+    }
+}
+
+/** The options of a question, one column, top to bottom, numbered 1 to 4 with matching keys. "共 N 個選擇" says how many to look at. */
+@Composable fun Options(labels: List<String>, answered: Int?, rightIndex: Int?, enabled: Boolean = true, height: Dp = 76.dp, onPick: (Int) -> Unit) {
+    T("共 ${labels.size} 個選擇", 18.sp, color = Pal.muted)
+    Spacer(Modifier.height(6.dp))
+    labels.forEachIndexed { i, l ->
+        val look = when {
+            answered == null -> Look.NORMAL
+            i == rightIndex -> Look.RIGHT
+            i == answered -> Look.CHOSEN
+            else -> Look.DIM
+        }
+        Btn(l, "${i + 1}", look, enabled = enabled && answered == null, height = height) { onPick(i) }
+        KeyAction(Keys.numbers[i], enabled && answered == null) { onPick(i) }
+        Spacer(Modifier.height(10.dp))
+    }
+}
+
+/** A check mark drawn once (no looping motion). */
+@Composable fun Check(modifier: Modifier, color: Color = Pal.ink, animate: Boolean = false) {
+    val p = remember { Animatable(if (animate) 0f else 1f) }
+    LaunchedEffect(Unit) { if (animate) p.animateTo(1f, tween(450)) }
+    Canvas(modifier) {
+        val w = size.width; val h = size.height
+        val a = Offset(w * 0.15f, h * 0.55f); val b = Offset(w * 0.42f, h * 0.8f); val c = Offset(w * 0.88f, h * 0.22f)
+        val t = p.value
+        val path = Path().apply {
+            moveTo(a.x, a.y)
+            if (t < 0.4f) { val k = t / 0.4f; lineTo(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k) }
+            else { lineTo(b.x, b.y); val k = (t - 0.4f) / 0.6f; lineTo(b.x + (c.x - b.x) * k, b.y + (c.y - b.y) * k) }
+        }
+        drawPath(path, color, style = Stroke(width = w * 0.11f, cap = StrokeCap.Round))
+    }
+}
+
+/**
+ * Every patient screen: a content column from the left edge (the carer sets how wide, 60 % by default), then the orange anchor line,
+ * then empty paper. Nothing to look at or press is ever placed right of the line. [emphasis] thickens the line once, as a cue to look right.
+ */
+@Composable fun Frame(store: Store, title: String, onBack: (() -> Unit)?, emphasis: Boolean = false, width: Float? = null, content: @Composable ColumnScope.() -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(Pal.paper)) {
+        val w = maxWidth * (width ?: store.contentWidth)
+        Row(Modifier.fillMaxSize()) {
+            Column(Modifier.width(w).fillMaxHeight().padding(start = 28.dp, end = 20.dp, top = 16.dp, bottom = 16.dp)) {
+                Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (onBack != null) {
+                        Box(Modifier.width(150.dp)) { Btn("返回", "Esc", height = 56.dp, size = 22.sp) { onBack() } }
+                        KeyAction(Key.Escape) { onBack() }
+                        Spacer(Modifier.width(20.dp))
+                    }
+                    T(title, 26.sp, FontWeight.Bold, Pal.muted)
+                }
+                Spacer(Modifier.height(12.dp))
+                content()
+            }
+            Anchor(emphasis)
+        }
+    }
+}
+
+@Composable fun Anchor(emphasis: Boolean) {
+    Box(Modifier.width(if (emphasis) 18.dp else 8.dp).fillMaxHeight().padding(vertical = 12.dp).clip(RoundedCornerShape(4.dp)).background(Pal.anchor))
+}
+
+/** A card of text on white, for hints and "after" lines. */
+@Composable fun Note(text: String, size: TextUnit = 26.sp, bold: Boolean = false) {
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Pal.card).border(1.dp, Pal.hairline, RoundedCornerShape(12.dp)).padding(16.dp)) {
+        T(text, size, if (bold) FontWeight.Bold else FontWeight.Normal)
+    }
+}
+
+private val pictures = HashMap<String, ImageBitmap?>()
+fun picture(id: String): ImageBitmap? = pictures.getOrPut(id) {
+    Pack.bytes("img/$id.jpg")?.let { runCatching { org.jetbrains.skia.Image.makeFromEncoded(it).toComposeImageBitmap() }.getOrNull() }
+}
+
+/** A picture on a white card with a plain background. */
+@Composable fun Picture(id: String, size: Dp) {
+    Box(Modifier.size(size).clip(RoundedCornerShape(14.dp)).background(Color.White).border(BorderStroke(1.dp, Pal.hairline), RoundedCornerShape(14.dp)).padding(12.dp),
+        contentAlignment = Alignment.Center) {
+        picture(id)?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
+    }
+}
+
+/** End of an activity: a calm check, one line, and the way back. No score. */
+@Composable fun Done(store: Store, title: String, line: String, again: () -> Unit, back: () -> Unit) {
+    Frame(store, title, back) {
+        Check(Modifier.size(120.dp), animate = true)
+        Spacer(Modifier.height(12.dp))
+        T(line, 34.sp, FontWeight.Bold)
+        Spacer(Modifier.height(28.dp))
+        Btn("返回主頁", "空白鍵", Look.PRIMARY) { back() }
+        KeyAction(Key.Spacebar) { back() }
+        Spacer(Modifier.height(12.dp))
+        Btn("再做一次", "1") { again() }
+        KeyAction(Key.One) { again() }
+    }
+}

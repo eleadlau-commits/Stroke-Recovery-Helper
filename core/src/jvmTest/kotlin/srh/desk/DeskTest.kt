@@ -1,0 +1,99 @@
+package srh.desk
+
+import srh.core.Bank
+import srh.core.Verdict
+import kotlin.test.*
+
+class DeskTest {
+    @Test fun numbersInCantonese() {
+        assertEquals("二十一", Zh.num(21)); assertEquals("十二", Zh.num(12)); assertEquals("一百零五", Zh.num(105))
+        assertEquals("一百一十", Zh.num(110)); assertEquals("二零二六", Zh.year(2026)); assertEquals("兩", Zh.count(2))
+        assertEquals("三四十二", Numbers.chant(3, 4)); assertEquals("二五一十", Numbers.chant(2, 5)); assertEquals("二三得六", Numbers.chant(2, 3))
+    }
+
+    @Test fun todayBoardAndQuestions() {
+        val t = Moment(2026, 12, 21, 1, 15, 5)
+        assertEquals(listOf("2026 年 12 月 21 日", "星期一", "下午 3:05"), Orientation.lines(t))
+        assertTrue(Orientation.spoken(t).contains("三點零五分"))
+        for (k in listOf("weekday", "part", "month", "date")) {
+            val q = Orientation.question(t, Rng(7), k)
+            assertEquals(1, q.options.count { it.correct }, k)
+            assertEquals(q.options.size, q.options.map { it.shown }.toSet().size, k)
+            assertTrue(q.options.size in 3..4, k)
+        }
+        // month wraps: January's neighbours are December and February
+        val jan = Orientation.question(Moment(2027, 1, 3, 7, 9, 0), Rng(1), "month")
+        assertTrue(jan.options.any { it.shown == "12 月" } && jan.options.any { it.shown == "2 月" })
+    }
+
+    @Test fun numberTasksHaveOneRightAnswerAndDistinctOptions() {
+        val rng = Rng(42)
+        for (k in NumKind.values()) for (lv in 1..3) repeat(200) {
+            val t = Numbers.make(k, lv, rng)
+            assertEquals(1, t.options.count { it.correct }, "$k $lv")
+            assertEquals(t.options.size, t.options.map { it.shown }.toSet().size, "$k $lv ${t.options.map { it.shown }}")
+            assertTrue(t.options.size in 2..4)
+            when (k) {
+                NumKind.ARRAY -> assertTrue(t.options.first { it.correct }.shown.startsWith("${t.rows * t.cols} "))
+                NumKind.LINE -> assertTrue(t.lineValue in 1 until t.lineMax)
+                NumKind.CLOCK -> assertEquals(Numbers.shownClock(t.hour, t.minute), t.options.first { it.correct }.shown)
+                else -> {}
+            }
+        }
+        assertEquals("三點三", Numbers.spokenClock(3, 15)); assertEquals("三點半", Numbers.spokenClock(3, 30))
+    }
+
+    @Test fun clockOffersTheMirrorHour() {
+        val rng = Rng(3); var mirror = 0
+        repeat(100) { val t = Numbers.clock(1, rng); if (t.options.any { it.tag == "mirror" }) mirror++ }
+        assertTrue(mirror > 80)
+    }
+
+    @Test fun scanPutsHalfTheTargetsOnTheRight() {
+        val rng = Rng(9)
+        for (lv in 1..Scan.maxLevel) repeat(50) {
+            val b = Scan.make(lv, rng)
+            assertEquals(Scan.levels[lv - 1].targets, b.targets)
+            assertTrue(b.items.count { it.target && it.x >= 0.5f } >= b.targets / 2, "level $lv")
+            assertTrue(b.items.filter { !it.target }.none { it.shape == b.target })
+        }
+        val b = Scan.make(1, Rng(5))
+        val all = b.items.filter { it.target }.map { it.index }.toSet()
+        val r = Scan.score(b, all, cued = false)
+        assertTrue(r.complete); assertEquals(2, Scan.nextLevel(1, r))
+        val missRight = all - b.items.filter { it.target && it.x >= 0.5f }.map { it.index }.toSet()
+        val r2 = Scan.score(b, missRight, cued = true)
+        assertTrue(r2.missedRight >= 2); assertEquals(0, r2.missedLeft); assertEquals(1, Scan.nextLevel(2, r2))
+    }
+
+    @Test fun namingLadderEndsWithTheModelAndMissedWordsComeBack() {
+        val bank = Bank.default()
+        val items = NamingSession.pick(bank, { true }, 3, emptySet(), 4, Rng(1))
+        assertEquals(4, items.size)
+        for (b in items) {
+            val h = NamingSession.hintsFor(b)
+            assertTrue(h.last().model); assertTrue(h.size >= 2)
+            // no hint before the model shows the word itself
+            h.dropLast(1).forEach { assertFalse(it.shown.contains(NamingSession.shownWord(b)) && NamingSession.shownWord(b).length > 1, "${b.id}: ${it.shown}") }
+        }
+        var t = 0L
+        val s = NamingSession(items.map { NamingSession.item(it) }, "s1") { t += 1000; t }
+        val first = s.current!!.id
+        s.answer(Verdict.NOT_YET, "self")
+        repeat(3) { s.answer(Verdict.RIGHT, "self") }
+        assertEquals(first, s.current?.id)   // the missed word again, at the end
+        s.answer(Verdict.RIGHT, "self")
+        assertTrue(s.done); assertEquals(4, s.right); assertEquals(5, s.total)
+        val log = s.drainLog(); assertEquals(5, log.size); assertTrue(log[0].contains("\"type\":\"desk_naming\""))
+    }
+
+    @Test fun staircase() {
+        val s = Staircase()
+        repeat(3) { s.record(true) }; assertEquals(2, s.level)
+        s.record(true, hinted = true); s.record(false); s.record(false); assertEquals(1, s.level)
+    }
+
+    @Test fun logLineEscapes() {
+        assertEquals("{\"a\":\"x\\\"y\",\"n\":3,\"l\":[1,\"b\"]}", LogLine.of("a" to "x\"y", "n" to 3, "skip" to null, "l" to listOf(1, "b")))
+    }
+}

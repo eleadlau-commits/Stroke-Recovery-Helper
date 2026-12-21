@@ -1,0 +1,95 @@
+package srh.desk
+
+import srh.core.Bank
+import srh.core.BankItem
+import srh.core.CueKind
+import srh.core.ItemCues
+import srh.core.Lang
+import srh.core.Verdict
+import srh.core.Written
+
+/** One step of the hint ladder: a question and its answer, shown (書面語) and said (Cantonese). [model] is the last step: the word itself. */
+class Hint(val kind: String, val shown: String, val spoken: String, val model: Boolean = false)
+
+/** A word to name from its picture. [shown] is the written form, [spoken] the Cantonese word the voice says and the speech check expects. */
+class NamingItem(val id: String, val shown: String, val spoken: String, val jyutping: String, val english: String, val hints: List<Hint>)
+
+/**
+ * Picture naming for word-finding (anomia), with a least-to-most hint ladder: what it is for, where it is, a clue, a sentence to finish,
+ * its first sound (a sound-alike character, as the patient practises alone), then the word itself to repeat. Each hint is the item's
+ * own checked cue (srh.core.ItemCues): never another word that could compete with the target (carer interview, 2026-12-12).
+ * A word missed is asked again once at the end of the session, after the others (spaced retrieval within the session).
+ */
+class NamingSession(items: List<NamingItem>, val session: String, private val now: () -> Long) {
+    private val queue = ArrayDeque(items)
+    private val retried = mutableSetOf<String>()
+    private val log = mutableListOf<String>()
+    var current: NamingItem? = queue.removeFirstOrNull(); private set
+    /** Hints shown so far for the current word. */
+    var hintsUsed = 0; private set
+    private var startedAt = now()
+    val done get() = current == null
+    var right = 0; private set
+    var total = 0; private set
+
+    /** The next hint, or null when the ladder is used up. */
+    fun nextHint(): Hint? {
+        val c = current ?: return null
+        val h = c.hints.getOrNull(hintsUsed) ?: return null
+        hintsUsed++
+        return h
+    }
+    val modelShown get() = current?.hints?.getOrNull(hintsUsed - 1)?.model == true
+
+    /**
+     * Record the answer and move on. [source] is "asr" (speech check), "self" (he rated himself) or "carer".
+     * A word not named (or named only after the model) comes back once at the end.
+     */
+    fun answer(v: Verdict, source: String, heard: String? = null) {
+        val c = current ?: return
+        total++
+        val unaided = hintsUsed == 0
+        if (v == Verdict.RIGHT && !modelShown) right++
+        log += LogLine.of("type" to "desk_naming", "session" to session, "at" to now(), "concept" to c.id, "lang" to "yue",
+            "verdict" to v.name, "hints" to hintsUsed, "after_model" to modelShown, "unaided" to unaided, "source" to source,
+            "heard" to heard, "ms" to (now() - startedAt))
+        if ((v != Verdict.RIGHT || modelShown) && c.id !in retried) { retried += c.id; queue.addLast(c) }
+        current = queue.removeFirstOrNull(); hintsUsed = 0; startedAt = now()
+    }
+
+    fun drainLog(): List<String> = log.toList().also { log.clear() }
+
+    companion object {
+        /** Ladder order, least help first. At most [maxCues] item cues, then the first sound, then the model. */
+        private val order = listOf(CueKind.USE, CueKind.PLACE, CueKind.CLUE, CueKind.GROUP, CueKind.CARRIER)
+
+        fun hintsFor(b: BankItem, maxCues: Int = 3): List<Hint> {
+            val cues = ItemCues.of(b.id).sortedBy { order.indexOf(it.kind) }.take(maxCues).map { c ->
+                val q = ItemCues.question(c.kind, c.key, Lang.YUE)
+                Hint(c.kind.name, Written.swc(q) + "　" + Written.swc(c.yue), q + c.yue)
+            }
+            val fs = ItemCues.firstSound(b.yue, Lang.YUE, b.jyutping, carerPresent = false)
+            val first = if (fs.isBlank()) null else if (ItemCues.isSoundAlikeCue(fs)) Hint("FIRST_SOUND", "讀音好像「${fs.removePrefix("好似「").removeSuffix("」")}」", "讀音$fs")
+                else Hint("FIRST_SOUND", "第一個字是「$fs」", "第一個字係$fs")
+            val model = Hint("MODEL", shownWord(b), b.yue, model = true)
+            return cues + listOfNotNull(first) + model
+        }
+
+        fun shownWord(b: BankItem): String = Written.swc(b.yue)
+
+        fun item(b: BankItem) = NamingItem(b.id, shownWord(b), b.yue, b.jyutping, b.english, hintsFor(b))
+
+        /**
+         * Words for one session: pictured everyday words (not probes), at most [difficulty], not practised in [recent], mixed categories
+         * (no category priming: a block of fruit makes every answer "fruit"). [hasPicture] says whether the pack has a picture for an id.
+         */
+        fun pick(bank: Bank, hasPicture: (String) -> Boolean, difficulty: Int, recent: Set<String>, n: Int, rng: Rng): List<BankItem> {
+            val pool = bank.words.filter { it.id in bank.trainable.toSet() && hasPicture(it.id) && it.difficulty <= difficulty && ItemCues.known(it.id) }
+            val fresh = pool.filter { it.id !in recent }.ifEmpty { pool }
+            val byCat = rng.shuffle(fresh).groupBy { it.category }.values.map { it.toMutableList() }.toMutableList()
+            val out = mutableListOf<BankItem>()
+            while (out.size < n && byCat.any { it.isNotEmpty() }) for (g in rng.shuffle(byCat)) { if (out.size < n && g.isNotEmpty()) out += g.removeAt(0) }
+            return out
+        }
+    }
+}

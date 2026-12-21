@@ -1,0 +1,86 @@
+package srh.desktop
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.WindowPlacement
+import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
+import srh.core.Bank
+import srh.core.Lexicon
+import srh.desk.Moment
+import srh.desk.Orientation
+import srh.speech.CharPron
+import srh.speech.SpeechJudge
+import srh.speech.SpeechStrictness
+import java.time.LocalDateTime
+
+/** What every screen needs. Built once at start. */
+class App(val store: Store) {
+    val sound = Sound(store)
+    val recorder = Recorder()
+    val bank: Bank = Pack.bank()
+    val lexicon: Lexicon by lazy { bank.lexicon() }
+    private val pron: CharPron by lazy { CharPron.parse(Pack.text("chars_jyutping.tsv").orEmpty()) }
+    /** The speech check: Azure transcribes, the shared offline judge decides (gentle setting: soft, slow speech is the norm). */
+    fun judge(): SpeechJudge = SpeechStrictness.GENTLE.let { SpeechJudge(lexicon, azureScorer(sound), pron, it.policy(), limits = it.limits()) }
+    fun speechReady() = store.speechCheck && sound.hasAzure() && recorder.available()
+    fun session() = "d" + System.currentTimeMillis().toString(36)
+}
+
+fun now(): Moment = LocalDateTime.now().let { Moment(it.year, it.monthValue, it.dayOfMonth, it.dayOfWeek.value, it.hour, it.minute) }
+
+enum class Screen { HOME, TODAY, NAMING, SCAN, NUMBERS, CARER }
+
+fun main() = application {
+    val app = remember { App(Store()) }
+    val keys = remember { Keys() }
+    val state = rememberWindowState(placement = if (app.store.fullScreen) WindowPlacement.Fullscreen else WindowPlacement.Maximized, size = DpSize(1280.dp, 800.dp))
+    Window(onCloseRequest = ::exitApplication, state = state, title = "說話練習 Stroke Recovery Helper", onPreviewKeyEvent = { keys.handle(it) }) {
+        CompositionLocalProvider(LocalKeys provides keys) {
+            var screen by remember { mutableStateOf(Screen.TODAY) }   // every start begins with the Today board (orientation)
+            val home = { app.sound.stop(); screen = Screen.HOME }
+            Box(Modifier.fillMaxSize().background(Pal.paper)) {
+                when (screen) {
+                    Screen.HOME -> Home(app) { screen = it }
+                    Screen.TODAY -> TodayScreen(app, home)
+                    Screen.NAMING -> NamingScreen(app, home)
+                    Screen.SCAN -> ScanScreen(app, home)
+                    Screen.NUMBERS -> NumbersScreen(app, home)
+                    Screen.CARER -> CarerScreen(app, onFullScreen = { state.placement = if (it) WindowPlacement.Fullscreen else WindowPlacement.Maximized }, close = ::exitApplication, back = home)
+                }
+            }
+        }
+    }
+}
+
+/** Home: today's date at the top, then the four activities in one column, numbered 1 to 4. The carer's settings open on a long press. */
+@Composable fun Home(app: App, go: (Screen) -> Unit) {
+    val t = remember { now() }
+    Frame(app.store, "主頁", null) {
+        val l = Orientation.lines(t)
+        T(l[0], 30.sp, FontWeight.Bold)
+        T("${l[1]}　${l[2]}", 26.sp, color = Pal.muted)
+        Spacer(Modifier.height(20.dp))
+        val items = listOf("今天" to Screen.TODAY, "找字：說出名稱" to Screen.NAMING, "掃描：找到橙線" to Screen.SCAN, "數字和時間" to Screen.NUMBERS)
+        items.forEachIndexed { i, (label, s) ->
+            Btn(label, "${i + 1}", height = 84.dp, size = 30.sp) { go(s) }
+            KeyAction(Keys.numbers[i]) { go(s) }
+            Spacer(Modifier.height(12.dp))
+        }
+        Spacer(Modifier.weight(1f))
+        // Carer settings: press and hold (about half a second), so a single click does not open them.
+        Box(Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { go(Screen.CARER) }) }.padding(8.dp)) {
+            T("照顧者設定（按住不放）", 18.sp, color = Pal.muted)
+        }
+    }
+}
