@@ -77,6 +77,15 @@ import srh.core.Lang
             Toggle("答對時「叮」一聲", chime) { chime = it; st.chime = it }
             Toggle("語音檢查（需要金鑰和咪高峰；關掉時由他自己評分）", speech) { speech = it; st.speechCheck = it }
 
+            Section("數字和時間的程度（會按表現自動調整，也可在這裏直接設定）")
+            for (k in srh.desk.NumKind.values()) {
+                var lv by remember { mutableStateOf(st.level("num." + k.name, 1)) }
+                T("${k.title}：第 $lv 級（${srh.desk.Tracker.levelName(k, lv)}）", 18.sp)
+                Choices((1..srh.desk.NUM_MAX_LEVEL).map { it to "$it" }, lv) { lv = it; st.setLevel("num." + k.name, it)
+                    st.append(listOf(srh.desk.LogLine.of("type" to "desk_skip", "at" to System.currentTimeMillis(), "kind" to k.name, "level" to it, "by" to "carer"))) }
+                Spacer(Modifier.height(6.dp))
+            }
+
             Section("找字的難度")
             Choices(listOf(1 to "容易", 2 to "中等", 3 to "較難"), naming) { naming = it; st.setLevel("naming", it) }
 

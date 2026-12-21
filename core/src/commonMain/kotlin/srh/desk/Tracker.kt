@@ -20,7 +20,8 @@ object Tracker {
         fun n(k: String) = (m[k] as? Number)?.toLong() ?: 0L
         fun b(k: String) = m[k] == true
         when (val t = s("type")) {
-            "desk_number" -> Rec(t, s("kind"), n("level").toInt(), b("right"), b("hinted"), n("ms"), s("chosen"), n("at"))
+            "desk_number" -> Rec(t, s("kind"), n("level").toInt(), b("right"), b("hinted"), n("ms"), s("chosen"), n("at"), concept = s("lesson"))
+            "desk_clockset", "desk_skip", "desk_lesson" -> Rec(t, s("kind"), n("level").toInt(), b("right"), false, n("ms"), "", n("at"))
             "desk_today" -> Rec(t, s("kind"), 1, b("right"), false, n("ms"), s("tag"), n("at"))
             "desk_naming" -> Rec(t, "naming", 1, s("verdict") == "RIGHT" && !b("after_model"), n("hints") > 0, n("ms"), s("verdict"), n("at"), concept = s("concept"))
             "desk_scan" -> Rec(t, "scan", n("level").toInt(), n("found") == n("total") && !b("cued"), b("cued"), n("ms"), "", n("at"),

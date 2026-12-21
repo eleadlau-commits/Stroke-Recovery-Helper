@@ -55,6 +55,14 @@ He loved the news and sermons and still listens out of habit, but no longer foll
 - "慢慢聽": passages one after another, one level longer, only "明白嗎？" after each (his own rating).
 - Log type `desk_listen`, kinds `pic`, `wh`, `tf`, `yn`, `build`, `say`, `self`; the carer's progress page summarises it.
 
+## Today's homework and skipping a level
+
+- `Homework.plan` (core) makes the day's list from the log: Today board, 8 names, a lesson (the weakest number kind lately, else a
+  different one each day), 12 number tasks, and scanning or listening on alternate days. Counts fill in from today's answers.
+- Home opens with a "今日功課" button; finished rows turn green with a tick.
+- "太容易，跳級": after a right answer in number practice (that kind +1 level), and on the end screens of naming and scanning.
+  The carer can also set each number kind's level directly. Logged as desk_skip.
+
 ## Phase 2 (planned)
 Sentences (verb-centred, frames, everyday scripts), deliberate-speech pacing (one syllable per beat, record and compare), "feel and guess"
 with the carer (stereognosis), vertical calendar and HK money, carer progress page. Phase 3: offline speech, reading modes, sharing the log

@@ -285,13 +285,16 @@ fun picture(id: String): ImageBitmap? = pictures.getOrPut(id) {
 }
 
 /** End of an activity: a calm check, one line, and the way back. No score. */
-@Composable fun Done(store: Store, title: String, line: String, again: () -> Unit, back: () -> Unit) {
+@Composable fun Done(store: Store, title: String, line: String, again: () -> Unit, back: () -> Unit, harder: (() -> Unit)? = null) {
+    var raised by remember { mutableStateOf(false) }
     Frame(store, title, back) {
         Spacer(Modifier.height(20.dp))
         Check(Modifier.size(120.dp), animate = true)
         Spacer(Modifier.height(12.dp))
         T(line, 36.sp, FontWeight.Bold)
+        if (raised) { Spacer(Modifier.height(12.dp)); T("好，下次會難一點。", 26.sp, FontWeight.SemiBold, Pal.muted) }
         Actions {
+            if (harder != null && !raised) Act("太容易，跳級") { raised = true; harder() }
             Act("再做一次") { again() }
             Act("返回主頁", primary = true) { back() }
         }
