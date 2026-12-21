@@ -140,10 +140,11 @@ enum class Look { PRIMARY, NORMAL, RIGHT, CHOSEN, DIM }
 }
 
 /** The question: large, bold, on its own white card, with a button to hear it again. */
-@Composable fun Question(text: String, sub: String? = null, onReplay: (() -> Unit)? = null) {
+@Composable fun Question(text: String, sub: String? = null, lead: String? = null, onReplay: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pal.card).border(2.dp, Pal.ink, RoundedCornerShape(16.dp)).padding(horizontal = 20.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
+            lead?.let { T(it, 30.sp, FontWeight.SemiBold); Spacer(Modifier.height(4.dp)) }   // the sum or story the question is about
             T(text, 36.sp, FontWeight.Bold)
             sub?.let { T(it, 22.sp, color = Pal.muted) }
         }

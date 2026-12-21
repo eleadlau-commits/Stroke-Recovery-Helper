@@ -5,14 +5,22 @@ package srh.desk
  * table is the bridge: every task ties a number he can say to a quantity he can see. Pictures are laid out vertically (number line
  * like a thermometer, arrays left-aligned) so nothing depends on the right side of the screen.
  */
-enum class NumKind(val title: String) { ARRAY("乘數表和數量"), COMPARE("比較大小"), LINE("直立數線"), CLOCK("認鐘") }
+enum class NumKind(val title: String) { ARRAY("乘和除"), ADDSUB("加和減"), COMPARE("比較大小"), LINE("直立數線"), CLOCK("認鐘") }
+
+/** Highest level of every number kind (Staircase max). */
+const val NUM_MAX_LEVEL = 5
 
 class NumTask(
     val kind: NumKind, val level: Int,
     val prompt: String, val spoken: String,
     val options: List<Option>,
-    /** ARRAY: rows x cols dots. COMPARE: [a] and [b]. */
+    /** ARRAY: rows x cols dots. COMPARE: [a] and [b]. ADDSUB: [a] dots, then [b] more (add) or [b] crossed out (subtract). */
     val rows: Int = 0, val cols: Int = 0, val a: Int = 0, val b: Int = 0,
+    val subtract: Boolean = false,
+    /** Dots are drawn only when this is true (lower levels); higher levels are numbers or words only. */
+    val dots: Boolean = true,
+    /** A sum or a short story shown above the question (書面語), when there is one: "3 + 4 = ?", "每盒 6 隻蛋，3 盒有多少隻？". */
+    val text: String = "",
     /** LINE: 0..[lineMax] with a marker at [lineValue]. */
     val lineMax: Int = 0, val lineValue: Int = 0,
     /** CLOCK: the time on the face. */
@@ -26,6 +34,7 @@ class NumTask(
 object Numbers {
     fun make(kind: NumKind, level: Int, rng: Rng): NumTask = when (kind) {
         NumKind.ARRAY -> array(level, rng)
+        NumKind.ADDSUB -> addsub(level, rng)
         NumKind.COMPARE -> compare(level, rng)
         NumKind.LINE -> line(level, rng)
         NumKind.CLOCK -> clock(level, rng)
@@ -51,6 +60,8 @@ object Numbers {
      * Level 1: 2 to 4 rows of 2, 5 or 10; level 2: 2 to 5 up to 6; level 3: up to 9 x 9.
      */
     fun array(level: Int, rng: Rng): NumTask {
+        if (level == 4) return share(rng)
+        if (level >= 5) return story(rng)
         val (a, b) = when (level) {
             1 -> rng.range(2, 4) to rng.pick(listOf(2, 5, 10))
             2 -> rng.range(2, 5) to rng.range(2, 6)
@@ -63,6 +74,55 @@ object Numbers {
             hint = "數一數有幾行，每行有幾個，再用乘數表。", hintSpoken = "數吓有幾多行，每行有幾多個，再用乘數表。")
     }
 
+    /** Level 4: division as sharing. [a] x [b] dots shown; "12 個，每行 4 個，有幾行？". The times table read backwards. */
+    private fun share(rng: Rng): NumTask {
+        val a = rng.range(2, 6); val b = rng.range(2, 6); val n = a * b
+        val opts = distinctOpts(a, listOf(b to "other-factor", n - b to "subtract", a + 1 to "near", n to "total"), rng, " 行", "行")
+        return NumTask(NumKind.ARRAY, 4, "有多少行？", "有幾多行？", opts, rows = a, cols = b, text = "一共 $n 個，每行 $b 個",
+            after = "$n ÷ $b = $a：$a 行，每行 $b 個", afterSpoken = "${Zh.num(n)}個，每行${Zh.count(b)}個，即係${Zh.count(a)}行。${chant(a, b)}。",
+            hint = "用乘數表：幾多乘 $b 等於 $n？", hintSpoken = "用乘數表：幾多乘${Zh.num(b)}等於${Zh.num(n)}？")
+    }
+
+    /** Level 5: an everyday story with no dots ("每盒 6 隻蛋，3 盒有多少隻？"). */
+    private fun story(rng: Rng): NumTask {
+        class S(val unit: String, val box: String, val spokenBox: String)
+        val s = rng.pick(listOf(S("隻蛋", "盒", "盒"), S("個橙", "袋", "袋"), S("粒藥", "排", "排"), S("張紙", "疊", "疊")))
+        val a = rng.range(2, 9); val b = rng.range(3, 9); val right = a * b
+        val opts = distinctOpts(right, listOf(a + b to "sum", (a + 1) * b to "row+1", right + 10 to "near"), rng)
+        return NumTask(NumKind.ARRAY, 5, "一共有多少？", "一共有幾多？", opts, rows = a, cols = b, dots = false,
+            text = "每${s.box} $b ${s.unit}，$a ${s.box}一共有多少${s.unit.drop(1)}？",
+            after = "$a × $b = $right", afterSpoken = "${chant(a, b)}。",
+            hint = "每${s.box}一樣多：用乘數表。", hintSpoken = "每${s.spokenBox}一樣多，用乘數表。")
+    }
+
+    /**
+     * Adding and taking away, tied to dots. Level 1: add within 10 with dots; level 2: take away within 10 (dots crossed out);
+     * level 3: within 20, dots; level 4: two digits, no dots; level 5: change from a note in Hong Kong dollars.
+     * Distractors: the other operation (adding when it should take away is the usual confusion), one more or less.
+     */
+    fun addsub(level: Int, rng: Rng): NumTask {
+        if (level >= 5) {
+            val note = rng.pick(listOf(10, 20, 50, 100)); val price = rng.range(1, note - 1)
+            val right = note - price
+            val opts = distinctOpts(right, listOf(note + price to "other-op", right + 1 to "near", right - 1 to "near", price to "price"), rng, " 元", "蚊")
+            return NumTask(NumKind.ADDSUB, 5, "要找回多少錢？", "要找返幾多錢？", opts, a = note, b = price, subtract = true, dots = false,
+                text = "用 $note 元買 $price 元的東西", after = "$note − $price = $right 元", afterSpoken = "${Zh.num(note)}蚊減${Zh.num(price)}蚊，找返${Zh.num(right)}蚊。",
+                hint = "找錢就是減數：大的減細的。", hintSpoken = "找錢即係減數，大嘅減細嘅。")
+        }
+        val sub = when (level) { 1 -> false; 2 -> true; else -> rng.int(2) == 0 }
+        val top = when (level) { 1, 2 -> 10; 3 -> 20; else -> 99 }
+        val a: Int; val b: Int
+        if (sub) { a = rng.range(3, top); b = rng.range(1, a - 1) } else { a = rng.range(1, top - 2); b = rng.range(1, top - a) }
+        val right = if (sub) a - b else a + b
+        val other = if (sub) a + b else maxOf(a, b) - minOf(a, b)
+        val sign = if (sub) "−" else "+"
+        val opts = distinctOpts(right, listOf(other to "other-op", right + 1 to "near", right - 1 to "near", right + 10 to "near"), rng)
+        return NumTask(NumKind.ADDSUB, level, if (sub) "拿走後還有多少？" else "加起來有多少？", if (sub) "攞走之後仲有幾多？" else "加埋有幾多？", opts,
+            a = a, b = b, subtract = sub, dots = level <= 3, text = "$a $sign $b = ?",
+            after = "$a $sign $b = $right", afterSpoken = "${Zh.num(a)}${if (sub) "減" else "加"}${Zh.num(b)}，等於${Zh.num(right)}。",
+            hint = if (sub) "減數是拿走：數一數剩下的。" else "加數是放在一起：全部一起數。", hintSpoken = if (sub) "減數即係攞走，數吓剩返幾多。" else "加數即係放埋一齊，全部一齊數。")
+    }
+
     /**
      * Which is bigger (or smaller). Level 1: 1 to 9, with the dots shown beside each number; level 2: two-digit numbers, often the same
      * digits swapped (38 and 83), which is where place value breaks down; level 3: three digits.
@@ -73,7 +133,9 @@ object Numbers {
             1 -> { a = rng.range(1, 9); do { b = rng.range(1, 9) } while (b == a) }
             2 -> { val x = rng.range(1, 9); var y: Int; do { y = rng.range(1, 9) } while (y == x)
                 if (rng.int(2) == 0) { a = x * 10 + y; b = y * 10 + x } else { a = x * 10 + y; do { b = rng.range(10, 99) } while (b == a) } }
-            else -> { a = rng.range(100, 999); do { b = a + rng.range(-120, 120) } while (b == a || b !in 100..999) }
+            3 -> { a = rng.range(100, 999); do { b = a + rng.range(-120, 120) } while (b == a || b !in 100..999) }
+            4 -> { a = rng.range(100, 999); b = rng.range(1000, 2000); if (rng.int(2) == 0) { val t = a; a = b; b = t } }   // more digits is bigger
+            else -> return compareSums(rng)
         }
         val bigger = rng.int(3) != 0   // mostly "bigger", sometimes "smaller", so the answer is read, not guessed from habit
         val right = if (bigger) maxOf(a, b) else minOf(a, b)
@@ -84,18 +146,45 @@ object Numbers {
             hint = if (level == 1) "看看哪邊的點比較多。" else "先比較最前面的數字。", hintSpoken = if (level == 1) "睇吓邊度嘅點多啲。" else "先比較最前面嗰個數字。")
     }
 
+    /** Level 5: which is bigger, a times-table fact or a number ("3 × 4" or "15")? The recited fact has to become a quantity. */
+    private fun compareSums(rng: Rng): NumTask {
+        val x = rng.range(2, 9); val y = rng.range(2, 9); val p = x * y
+        var n: Int; do { n = p + rng.range(-6, 6) } while (n == p || n <= 0)
+        val bigger = rng.int(3) != 0
+        val prodWins = if (bigger) p > n else p < n
+        val opts = rng.shuffle(listOf(Option("$x × $y", Zh.num(x) + "乘" + Zh.num(y), prodWins, "product"), Option("$n", Zh.num(n), !prodWins, "number")))
+        return NumTask(NumKind.COMPARE, 5, if (bigger) "哪個比較大？" else "哪個比較小？", if (bigger) "邊個大啲？" else "邊個細啲？", opts, a = p, b = n, dots = false,
+            after = "$x × $y = $p，${if (p > n) "$p 比 $n 大" else "$p 比 $n 小"}", afterSpoken = "${chant(x, y)}。${Zh.num(p)}比${Zh.num(n)}${if (p > n) "大" else "細"}。",
+            hint = "先用乘數表算出 $x × $y。", hintSpoken = "先用乘數表計${Zh.num(x)}乘${Zh.num(y)}。")
+    }
+
     /**
      * A vertical number line (0 at the bottom, like a thermometer) with a marker: what number is it at? Level 1: 0 to 10, whole numbers;
      * level 2: 0 to 100, tens; level 3: 0 to 100, fives. Distractors: neighbours on the line and the mirror (max - value), which is
      * what reading the line upside down gives.
      */
     fun line(level: Int, rng: Rng): NumTask {
-        val (max, step) = when (level) { 1 -> 10 to 1; 2 -> 100 to 10; else -> 100 to 5 }
+        val (max, step) = when (level) { 1 -> 10 to 1; 2 -> 100 to 10; 3 -> 100 to 5; 4 -> 1000 to 100; else -> 1000 to 50 }
         var v: Int; do { v = rng.range(1, max / step - 1) * step } while (v * 2 == max)
         val opts = distinctOpts(v, listOf(v + step to "near", v - step to "near", (max - v) to "mirror", v + 2 * step to "near"), rng)
         return NumTask(NumKind.LINE, level, "箭嘴指着哪個數字？", "箭咀指住邊個數字？", opts, lineMax = max, lineValue = v,
             after = "箭嘴指着 $v", afterSpoken = "箭咀指住${Zh.num(v)}",
             hint = "由下面的 0 開始，一格一格向上數。", hintSpoken = "由下面嘅零開始，一格一格向上數。")
+    }
+
+    /** Level 5 of the clock: time passing. The face shows now; "半小時後是幾點？". */
+    private fun later(rng: Rng): NumTask {
+        val h = rng.range(1, 12); val m = rng.pick(listOf(0, 30)); val add = rng.pick(listOf(30, 60, 90, 120))
+        val t = h * 60 + m + add; val hh = ((t / 60 - 1) % 12) + 1; val mm = t % 60
+        fun opt(x: Int, y: Int, tag: String) = Option(shownClock(x, y), spokenClock(x, y), x == hh && y == mm, tag)
+        val back = h * 60 + m - add + 12 * 60; val bh = ((back / 60 - 1) % 12) + 1; val bm = back % 60
+        val cands = listOf(opt(hh, mm, "target"), opt(bh, bm, "earlier"), opt(h, m, "now"), opt(hh % 12 + 1, mm, "near"), opt(hh, (mm + 30) % 60, "half"))
+        val out = mutableListOf<Option>(); for (o in cands) if (out.size < 4 && out.none { it.shown == o.shown }) out += o
+        val span = when (add) { 30 -> "半小時"; 60 -> "一小時"; 90 -> "一個半小時"; else -> "兩小時" }
+        val spanSpoken = when (add) { 30 -> "半個鐘"; 60 -> "一個鐘"; 90 -> "個半鐘"; else -> "兩個鐘" }
+        return NumTask(NumKind.CLOCK, 5, "${span}後是幾點？", "${spanSpoken}之後係幾點？", rng.shuffle(out), hour = h, minute = m, text = "現在是 ${shownClock(h, m)}",
+            after = "${shownClock(h, m)} 再過$span：${shownClock(hh, mm)}", afterSpoken = "${spokenClock(h, m)}，再過${spanSpoken}，係${spokenClock(hh, mm)}。",
+            hint = "長針轉一個圈是一小時。", hintSpoken = "長針行一個圈就係一個鐘。")
     }
 
     /** Written (書面語) time: 3 時正, 3 時半, 3 時 15 分. */
@@ -109,7 +198,8 @@ object Numbers {
      */
     fun clock(level: Int, rng: Rng): NumTask {
         val h = rng.range(1, 12)
-        val m = when (level) { 1 -> 0; 2 -> rng.pick(listOf(0, 30)); else -> rng.pick(listOf(0, 15, 30, 45)) }
+        if (level >= 5) return later(rng)
+        val m = when (level) { 1 -> 0; 2 -> rng.pick(listOf(0, 30)); 3 -> rng.pick(listOf(0, 15, 30, 45)); else -> rng.range(1, 11) * 5 }
         fun opt(hh: Int, mm: Int, tag: String) = Option(shownClock(hh, mm), spokenClock(hh, mm), hh == h && mm == m, tag)
         val mirror = (12 - h).let { if (it == 0) 12 else it }
         val swapped = (m / 5).let { if (it == 0) 12 else it } to (h % 12) * 5   // hour hand read as the minute hand and the other way round

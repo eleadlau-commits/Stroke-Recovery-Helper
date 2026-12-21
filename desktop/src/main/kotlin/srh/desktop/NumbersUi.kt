@@ -1,0 +1,335 @@
+package srh.desktop
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import srh.desk.Lesson
+import srh.desk.Lessons
+import srh.desk.LogLine
+import srh.desk.NumKind
+import srh.desk.NumTask
+import srh.desk.Numbers
+import srh.desk.Orientation
+import srh.desk.Pic
+import srh.desk.Rec
+import srh.desk.Rng
+import srh.desk.Tracker
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+
+private const val TASKS = 10
+private val ORDER = listOf(NumKind.ARRAY, NumKind.CLOCK, NumKind.ADDSUB, NumKind.COMPARE, NumKind.LINE)
+
+/**
+ * Numbers and time: practice (the level of each kind follows his answers, see Tracker) or a taught lesson. When recent answers of a
+ * kind are mostly wrong, the menu suggests its lesson first.
+ */
+@Composable fun NumbersScreen(app: App, back: () -> Unit) {
+    var page by remember { mutableStateOf("menu") }
+    var lesson by remember { mutableStateOf<Lesson?>(null) }
+    val t = remember { now() }
+    lesson?.let { l -> LessonView(app, l) { lesson = null }; return }
+    when (page) {
+        "practice" -> Practice(app, back = { page = "menu" }) { lesson = it; page = "lessons" }
+        "lessons" -> Frame(app.store, "數字和時間：講解", { page = "menu" }) {
+            Lessons.all(t).forEach { l -> Btn(l.title, height = 60.dp, size = 26.sp) { lesson = l }; Spacer(Modifier.height(10.dp)) }
+        }
+        else -> Frame(app.store, "數字和時間", back) {
+            val weak = remember { weakest(app.store.records()) }
+            Btn("練習", look = Look.PRIMARY, height = 84.dp, size = 30.sp) { page = "practice" }
+            KeyAction(Key.Spacebar) { page = "practice" }
+            Spacer(Modifier.height(14.dp))
+            Btn("講解課程", height = 84.dp, size = 30.sp) { page = "lessons" }
+            if (weak != null) {
+                val l = Lessons.forKind(weak, t)
+                Spacer(Modifier.height(28.dp))
+                Note("「${weak.title}」最近答錯較多。建議先看講解：", 24.sp)
+                Spacer(Modifier.height(10.dp))
+                Btn("看「${l.title}」", height = 72.dp, size = 26.sp) { lesson = l }
+            }
+        }
+    }
+}
+
+/** The kind whose last 6 answers were less than half right, if any (the worst one). */
+private fun weakest(recs: List<Rec>): NumKind? = NumKind.values().mapNotNull { k ->
+    val last = recs.filter { it.type == "desk_number" && it.kind == k.name }.takeLast(6)
+    if (last.size < 6) null else (k to last.count { it.right })
+}.filter { it.second < 3 }.minByOrNull { it.second }?.first
+
+private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted: Boolean, tag: String, ms: Long, lesson: String = "") =
+    app.store.append(listOf(LogLine.of("type" to "desk_number", "session" to session, "at" to System.currentTimeMillis(), "kind" to task.kind.name,
+        "level" to task.level, "right" to right, "hinted" to hinted, "chosen" to tag, "ms" to ms, "lesson" to lesson)))
+
+/** Ten tasks, the five kinds in turn; each kind at its own level, every fourth task one level easier to keep earlier steps firm. */
+@Composable private fun Practice(app: App, back: () -> Unit, openLesson: (Lesson) -> Unit) {
+    var round by remember { mutableStateOf(0) }
+    var n by remember(round) { mutableStateOf(0) }
+    val session = remember(round) { app.session() }
+    val recs = remember(round) { app.store.records().toMutableList() }
+    val levels = remember(round) { NumKind.values().associateWith { Tracker.nextLevel(recs, it, app.store.level("num." + it.name, 1)) }.toMutableMap() }
+    val start = remember(round) { app.store.int("num.next", 0).also { app.store.set("num.next", ((it + TASKS) % ORDER.size).toString()) } }
+    val wrong = remember(round) { mutableMapOf<NumKind, Int>() }
+    if (n >= TASKS) {
+        val weak = wrong.filter { it.value >= 2 }.maxByOrNull { it.value }?.key
+        Frame(app.store, "數字和時間", back) {
+            Spacer(Modifier.height(20.dp))
+            Check(Modifier.size(120.dp), animate = true)
+            Spacer(Modifier.height(12.dp))
+            T("完成了，做得好！", 36.sp, FontWeight.Bold)
+            val l = weak?.let { Lessons.forKind(it, now()) }
+            if (weak != null && l != null) { Spacer(Modifier.height(16.dp)); Note("「${weak.title}」答錯了幾題。可以看講解：${l.title}。", 24.sp) }
+            Actions {
+                if (l != null) Act("看講解") { openLesson(l) }
+                Act("再做一次") { round++ }
+                Act("完成", primary = true) { back() }
+            }
+            KeyAction(Key.Spacebar) { back() }
+        }
+        return
+    }
+    key(round, n) {
+        val kind = ORDER[(start + n) % ORDER.size]
+        val cur = levels.getValue(kind)
+        val task = remember { Numbers.make(kind, Tracker.practiceLevel(cur, n), Rng(System.nanoTime())) }
+        NumberTaskView(app, task, back, next = { n++ }) { right, hinted, tag, ms ->
+            log(app, session, task, right, hinted, tag, ms)
+            if (!right) wrong[kind] = (wrong[kind] ?: 0) + 1
+            recs += Rec("desk_number", kind.name, task.level, right, hinted, ms, tag, System.currentTimeMillis())
+            val next = Tracker.nextLevel(recs, kind, cur)
+            levels[kind] = next; app.store.setLevel("num." + kind.name, next)
+        }
+    }
+}
+
+/** One task: the picture on the left; the question, the answer area and the actions beside it, each in its own band. */
+@Composable internal fun NumberTaskView(app: App, task: NumTask, back: () -> Unit, next: () -> Unit, record: (Boolean, Boolean, String, Long) -> Unit) {
+    var picked by remember { mutableStateOf<Int?>(null) }
+    var hinted by remember { mutableStateOf(false) }
+    val started = remember { System.currentTimeMillis() }
+    val right = task.options.indexOfFirst { it.correct }
+    LaunchedEffect(Unit) { app.sound.say(task.spoken) }
+    Frame(app.store, "數字和時間：" + task.kind.title, back, width = maxOf(app.store.contentWidth, 0.62f)) {
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.Top) {
+            Visual(task)
+            Spacer(Modifier.width(24.dp))
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+                Question(task.prompt, lead = task.text.ifBlank { null }) { app.sound.say(task.spoken) }
+                if (hinted && picked == null) { Spacer(Modifier.height(8.dp)); Note("提示：" + task.hint, 22.sp) }
+                if (picked != null) { Spacer(Modifier.height(8.dp)); Note(task.after, 26.sp, bold = true) }
+                Spacer(Modifier.height(12.dp))
+                Options(task.options.map { it.shown }, picked, if (picked != null) right else null, height = 56.dp) { i ->
+                    picked = i
+                    val ok = task.options[i].correct
+                    if (ok) app.sound.chime()
+                    app.sound.say((if (ok) "啱喇。" else "") + task.afterSpoken)
+                    record(ok, hinted, task.options[i].tag, System.currentTimeMillis() - started)
+                }
+                Actions {
+                    if (picked == null) {
+                        Act("提示") { hinted = true; app.sound.say(task.hintSpoken) }
+                        KeyAction(Key.Zero) { hinted = true; app.sound.say(task.hintSpoken) }
+                    } else {
+                        Act("下一題", primary = true) { next() }
+                        KeyAction(Key.Spacebar) { next() }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * A lesson: one step at a time, each read aloud, with its picture on the left; "上一步" and "下一步" in the action row. After the last
+ * step come three practice questions on the same idea (logged like practice), then the end screen.
+ */
+@Composable fun LessonView(app: App, lesson: Lesson, back: () -> Unit) {
+    var i by remember(lesson.id) { mutableStateOf(0) }
+    var q by remember(lesson.id) { mutableStateOf(-1) }   // -1: the steps; 0..2: practice questions; 3: done
+    val session = remember(lesson.id) { app.session() }
+    val kind = lesson.kind
+    if (q >= 3 || (q >= 0 && kind == null)) { Done(app.store, lesson.title, "完成了，做得好！", again = { i = 0; q = -1 }, back = back); return }
+    if (q >= 0 && kind != null) {
+        key(q) {
+            val task = remember { Numbers.make(kind, lesson.level, Rng(System.nanoTime())) }
+            NumberTaskView(app, task, back, next = { q++ }) { right, hinted, tag, ms -> log(app, session, task, right, hinted, tag, ms, lesson.id) }
+        }
+        return
+    }
+    val s = lesson.steps[i]
+    val last = i == lesson.steps.lastIndex
+    LaunchedEffect(lesson.id, i) { app.sound.say(s.spoken) }
+    Frame(app.store, "講解：" + lesson.title, back, width = maxOf(app.store.contentWidth, 0.62f)) {
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.Top) {
+            PicView(s.pic)
+            Spacer(Modifier.width(24.dp))
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+                T("第 ${i + 1} 步（共 ${lesson.steps.size} 步）", 20.sp, FontWeight.SemiBold, Pal.muted)
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pal.card).border(2.dp, Pal.ink, RoundedCornerShape(16.dp)).padding(20.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    T(s.shown, 32.sp, FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Spacer(Modifier.width(12.dp)); Replay { app.sound.say(s.spoken) }
+                }
+                val go: () -> Unit = { if (last) { q = 0 } else { i++ } }
+                Actions {
+                    if (i > 0) Act("上一步") { i-- }
+                    Act(if (!last) "下一步" else if (kind != null) "做練習" else "完成", primary = true) { go() }
+                    KeyAction(Key.Spacebar) { go() }
+                }
+            }
+        }
+    }
+}
+
+// ---- pictures ----
+
+@Composable private fun Dot(d: Dp, look: Int = 0) {
+    // 0 filled, 1 ring (added), 2 crossed out (taken away)
+    Box(Modifier.padding(4.dp).size(d)) {
+        when (look) {
+            0 -> Box(Modifier.fillMaxSize().clip(CircleShape).background(Pal.ink))
+            1 -> Box(Modifier.fillMaxSize().clip(CircleShape).border(4.dp, Pal.ink, CircleShape))
+            else -> Canvas(Modifier.fillMaxSize()) {
+                drawCircle(Pal.soft, size.minDimension / 2); drawCircle(Pal.muted, size.minDimension / 2, style = Stroke(3f))
+                drawLine(Pal.ink, Offset(0f, 0f), Offset(size.width, size.height), 6f, StrokeCap.Round)
+                drawLine(Pal.ink, Offset(size.width, 0f), Offset(0f, size.height), 6f, StrokeCap.Round)
+            }
+        }
+    }
+}
+
+/** [n] dots in rows of five, left-aligned; [look] picks the style of dot i. */
+@Composable private fun Fives(n: Int, d: Dp = 26.dp, look: (Int) -> Int = { 0 }) {
+    Column { for (r in 0 until (n + 4) / 5) Row { for (c in 0 until minOf(5, n - r * 5)) Dot(d, look(r * 5 + c)) } }
+}
+
+@Composable private fun Group(a: Int, b: Int, subtract: Boolean) {
+    if (subtract) Fives(a) { if (it >= a - b) 2 else 0 }
+    else Column { Fives(a); if (b > 0) { Spacer(Modifier.height(16.dp)); Fives(b) { 1 } } }
+}
+
+/** The picture for a number task: rows of dots, dots added or taken away, a vertical number line, a clock face, or nothing. */
+@Composable private fun Visual(t: NumTask) {
+    if (!t.dots) { Spacer(Modifier.size(1.dp)); return }
+    when (t.kind) {
+        NumKind.ARRAY -> {
+            val d = if (t.cols > 6) 22.dp else 30.dp
+            Column { repeat(t.rows) { Row { repeat(t.cols) { Dot(d) } } } }
+        }
+        NumKind.ADDSUB -> Group(t.a, t.b, t.subtract)
+        NumKind.COMPARE -> if (t.level == 1) Column {
+            for (v in listOf(t.a, t.b)) {
+                Row(verticalAlignment = Alignment.CenterVertically) { T("$v", 40.sp, FontWeight.Bold, modifier = Modifier.width(60.dp)); repeat(v) { Dot(16.dp) } }
+                Spacer(Modifier.height(16.dp))
+            }
+        } else Spacer(Modifier.size(1.dp))
+        NumKind.LINE -> NumberLine(t.lineMax, lineStep(t.lineMax, t.level), t.lineValue, labelAll = false)
+        NumKind.CLOCK -> Clock(t.hour, t.minute, null)
+    }
+}
+
+private fun lineStep(max: Int, level: Int) = when { max == 10 -> 1; max == 100 -> if (level == 2) 10 else 5; else -> if (level == 4) 100 else 50 }
+
+/** A vertical number line, 0 at the bottom like a thermometer, with an orange arrow at [value]. */
+@Composable private fun NumberLine(max: Int, step: Int, value: Int?, labelAll: Boolean) {
+    val tm = rememberTextMeasurer()
+    Canvas(Modifier.width(230.dp).height(440.dp)) {
+        val x = size.width * 0.5f; val top = 20f; val bot = size.height - 20f
+        drawLine(Pal.ink, Offset(x, top), Offset(x, bot), 6f)
+        var v = 0
+        while (v <= max) {
+            val y = bot - (bot - top) * v / max
+            val major = labelAll || v == 0 || v == max || v * 2 == max
+            drawLine(Pal.ink, Offset(x - if (major) 22f else 12f, y), Offset(x + if (major) 22f else 12f, y), if (major) 5f else 3f)
+            if (major) drawText(tm, "$v", Offset(x + 30f, y - 16f), style = txt(22.sp, FontWeight.Bold))
+            v += step
+        }
+        if (value != null) {
+            val y = bot - (bot - top) * value / max
+            drawPath(Path().apply { moveTo(x - 30f, y); lineTo(x - 70f, y - 18f); lineTo(x - 70f, y + 18f); close() }, Pal.anchor)
+            drawLine(Pal.anchor, Offset(x - 110f, y), Offset(x - 65f, y), 8f, StrokeCap.Round)
+        }
+    }
+}
+
+/** A clock face. The right half of the rim, where 1 to 5 are, is orange: look there too. [focus] draws that hand orange. */
+@Composable private fun Clock(hour: Int, minute: Int, focus: String?) {
+    val tm = rememberTextMeasurer()
+    Canvas(Modifier.size(300.dp)) {
+        val c = center; val r = size.minDimension / 2 - 10f
+        drawCircle(Color.White, r, c); drawCircle(Pal.ink, r, c, style = Stroke(6f))
+        drawArc(Pal.anchor, -90f, 180f, false, Offset(c.x - r - 10f, c.y - r - 10f), Size(2 * r + 20f, 2 * r + 20f), style = Stroke(6f))
+        for (h in 1..12) {
+            val a = -PI / 2 + h * PI / 6
+            val p = Offset(c.x + (r * 0.8f * cos(a)).toFloat(), c.y + (r * 0.8f * sin(a)).toFloat())
+            val lay = tm.measure("$h", txt(24.sp, FontWeight.Bold))
+            drawText(lay, topLeft = Offset(p.x - lay.size.width / 2, p.y - lay.size.height / 2))
+        }
+        val ha = -PI / 2 + ((hour % 12) + minute / 60.0) * PI / 6
+        val ma = -PI / 2 + minute * PI / 30
+        drawLine(if (focus == "hour") Pal.anchor else Pal.ink, c, Offset(c.x + (r * 0.48f * cos(ha)).toFloat(), c.y + (r * 0.48f * sin(ha)).toFloat()), 12f, StrokeCap.Round)
+        drawLine(if (focus == "minute") Pal.anchor else Pal.ink, c, Offset(c.x + (r * 0.72f * cos(ma)).toFloat(), c.y + (r * 0.72f * sin(ma)).toFloat()), 6f, StrokeCap.Round)
+        drawCircle(Pal.ink, 10f, c)
+    }
+}
+
+/** The picture of a lesson step. */
+@Composable private fun PicView(p: Pic) {
+    when (p) {
+        is Pic.Dots -> Column {
+            for (r in 0 until p.rows) Row(verticalAlignment = Alignment.CenterVertically) {
+                if (r < p.shown) { repeat(p.cols) { Dot(30.dp) }; Spacer(Modifier.width(14.dp)); T("${(r + 1) * p.cols}", 26.sp, FontWeight.Bold, Pal.muted) }
+                else Spacer(Modifier.height(38.dp))
+            }
+        }
+        is Pic.Group -> Group(p.a, p.b, p.subtract)
+        is Pic.Tens -> Column {
+            repeat(p.tens) {
+                Row(Modifier.padding(vertical = 3.dp).border(2.dp, Pal.ink, RoundedCornerShape(4.dp)).padding(2.dp)) {
+                    repeat(10) { Box(Modifier.padding(1.dp).size(14.dp).background(Pal.ink)) }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Row { repeat(p.ones) { Box(Modifier.padding(3.dp).size(14.dp).background(Pal.ink)) } }
+            Spacer(Modifier.height(10.dp))
+            T("${p.tens} 個十，${p.ones} 個一", 22.sp, FontWeight.Bold)
+        }
+        is Pic.Line -> NumberLine(p.max, p.step, p.value, labelAll = p.max / p.step <= 10)
+        is Pic.Clock -> Clock(p.hour, p.minute, p.focus)
+        is Pic.Week -> Column(Modifier.width(260.dp)) {
+            Orientation.weekdays.forEachIndexed { k, d ->
+                val day = k + 1
+                val tag = when (day) { p.today -> "今天"; (p.today + 5) % 7 + 1 -> "昨天"; p.today % 7 + 1 -> "明天"; else -> "" }
+                Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(10.dp))
+                    .background(if (day == p.today) Pal.soft else Color.Transparent)
+                    .border(if (day == p.today) 2.dp else 1.dp, if (day == p.today) Pal.ink else Pal.hairline, RoundedCornerShape(10.dp)).padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    T(d, 26.sp, if (day == p.today) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.width(120.dp))
+                    T(tag, 22.sp, FontWeight.Bold, Pal.muted)
+                }
+            }
+        }
+    }
+}

@@ -34,6 +34,15 @@ import srh.core.Lang
     var naming by remember { mutableStateOf(st.level("naming", 2)) }
     Frame(st, "照顧者設定", back, width = 0.75f) {
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
+            Section("進度（由練習記錄自動分析）")
+            val insights = remember { srh.desk.Tracker.insights(st.records(), { st.level("num." + it.name, 1) }) { id -> app.bank.find(id)?.let { srh.desk.NamingSession.shownWord(it) } ?: id } }
+            if (insights.isEmpty()) T("未有練習記錄。", 18.sp, color = Pal.muted)
+            insights.forEach { ins ->
+                Spacer(Modifier.height(8.dp)); T(ins.title, 20.sp, FontWeight.Bold)
+                ins.lines.forEach { T("・" + it, 18.sp) }
+            }
+            T("程度會自動調整：同一級最近 6 題有 5 題自己答對（不用提示、不太慢）就升一級；連續答錯就降一級。", 16.sp, color = Pal.muted)
+
             Section("今天的安排（在「今天」讀出）")
             OutlinedTextField(note, { note = it; st.todayNote = it }, Modifier.fillMaxWidth(), textStyle = txt(20.sp), singleLine = true)
 

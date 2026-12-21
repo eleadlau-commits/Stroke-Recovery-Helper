@@ -43,6 +43,8 @@ class Store(val dir: File = defaultDir()) {
     var recentWords: List<String> get() = get("naming.recent").split(',').filter { it.isNotBlank() }; set(v) = set("naming.recent", v.takeLast(60).joinToString(","))
 
     fun append(lines: List<String>) { if (lines.isNotEmpty()) logFile.appendText(lines.joinToString("\n", postfix = "\n")) }
+    /** The Windows app's answers from the log, oldest first (for levels and the carer's progress page). */
+    fun records(): List<srh.desk.Rec> = if (logFile.exists()) logFile.useLines { srh.desk.Tracker.parse(it) } else emptyList()
     fun logLines(): Int = if (logFile.exists()) logFile.useLines { it.count() } else 0
 
     companion object {

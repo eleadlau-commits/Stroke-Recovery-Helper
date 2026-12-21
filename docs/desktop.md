@@ -27,6 +27,17 @@ Keys as a second way: Space = main action, 1-4 = options, 0 = hint, Esc = back.
 - CI: `.github/workflows/windows-build.yml`. Main branch publishes release `latest-windows-build` (StrokeRecoveryHelper-Windows.msi) and
   `windows-screens-latest`; pull requests publish `windows-screens-pr-<n>`.
 
+## Numbers and time: levels, progress, lessons
+
+- Five kinds (乘和除, 加和減, 比較大小, 直立數線, 認鐘), five levels each (`core/.../desk/Numbers.kt`, `Tracker.levelName`).
+- `Tracker` (core) reads the log: a level goes up when 5 of the last 6 answers at it were right without a hint and the median time is
+  under 25 s; it goes down when 3 of the last 4 were wrong. After a step down, only answers since then count. Every 4th task is one
+  level easier (review). Practice is 10 tasks, the kinds in turn.
+- `Tracker.insights` turns the log into plain sentences for the carer (carer screen, "進度"): level, recent accuracy, error patterns
+  (mirror clock times, sum for product, reversed number line, right-side misses in scanning, words still missed).
+- `Lessons` (core): seven taught lessons, one idea per step, read aloud, with a picture; three practice questions follow. The menu
+  suggests a lesson when the last 6 answers of a kind were mostly wrong, and so does the end screen of a practice round.
+
 ## Phase 2 (planned)
 Sentences (verb-centred, frames, everyday scripts), deliberate-speech pacing (one syllable per beat, record and compare), "feel and guess"
 with the carer (stereognosis), vertical calendar and HK money, carer progress page. Phase 3: offline speech, reading modes, sharing the log
