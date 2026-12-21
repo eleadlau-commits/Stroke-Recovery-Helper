@@ -45,6 +45,22 @@ class ShotsTest {
         shot("13-lesson-read-2") { LessonView(app, srh.desk.Lessons.readNumbers, start = 1) {} }
         shot("13-lessons-list") { NumbersScreenAt(app, "lessons") }
         shot("12-clockplay") { ClockPlay(app) {} }
+        // Listening (聽新聞和經文): menu, listening at the shortest and the longest passage, each question kind, sentence building, speaking.
+        shot("09-listen-menu") { ListenMenu(app, {}, {}) {} }
+        val L = srh.desk.Listening
+        val longest = L.all.maxByOrNull { it.text.length }!!
+        val n04 = L.all.first { it.id == "n04" }
+        shot("10-listen-play-short") { PlayView(app, n04, "聽新聞", {}) {} }
+        shot("10-listen-play-long") { PlayView(app, longest, "聽經文", {}) {} }
+        val vocab = listenVocab(app)
+        val n17 = L.all.first { it.id == "n17" }
+        val qs = L.questions(n17, 4, vocab, Rng(4))
+        for (q in qs) shot("11-listen-ask-${q.kind}") { AskView(app, n17, q, qs.indexOf(q), qs.size, {}, { _, _, _, _, _ -> }) {} }
+        val b = L.build(L.all.first { it.id == "f22" }, 5, Rng(2))!!
+        shot("12-listen-build") { BuildView(app, b, {}, { _, _, _, _ -> }) {} }
+        shot("13-listen-say-word") { SayView(app, L.say(n04, 1, Rng(1)), {}, { _, _, _, _, _, _ -> }) {} }
+        shot("13-listen-say-sentence") { SayView(app, L.say(longest, 5, Rng(1)), {}, { _, _, _, _, _, _ -> }) {} }
+        shot("14-listen-relax") { ListenRelax(app) {} }
         shot("07-carer") { CarerScreen(app, {}, {}, {}) }
         app.sound.stop()
     }

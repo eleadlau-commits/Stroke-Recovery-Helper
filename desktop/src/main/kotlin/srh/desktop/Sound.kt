@@ -61,19 +61,19 @@ class Sound(private val store: Store) {
     fun hasAzure() = creds().valid()
 
     private fun voice() = NeuralVoice.byId(store.voiceId)?.takeIf { it.lang == Lang.YUE } ?: NeuralVoice.default(Lang.YUE)
-    private fun cacheFile(text: String) = File(store.voices, Tts.cacheKey(voice(), store.voiceRate, text) + ".wav")
+    private fun cacheFile(text: String, rate: Int = store.voiceRate) = File(store.voices, Tts.cacheKey(voice(), rate, text) + ".wav")
 
-    /** Speak Cantonese [text]. [then] runs on the sound thread when it ends (or fails). */
-    fun say(text: String, then: (() -> Unit)? = null) {
+    /** Speak Cantonese [text] at [rate] (Azure prosody %, default the carer's setting). [then] runs on the sound thread when it ends (or fails). */
+    fun say(text: String, then: (() -> Unit)? = null, rate: Int = store.voiceRate) {
         val my = seq.incrementAndGet(); halt()
         if (text.isBlank()) { then?.invoke(); return }
         worker.execute {
             if (my != seq.get()) return@execute
             playing = true
             try {
-                val wav = cached(text) ?: fetch(text) ?: offlineWav(text)
+                val wav = cached(text, rate) ?: fetch(text, rate) ?: offlineWav(text, rate)
                 if (my != seq.get()) return@execute
-                if (wav != null) playWav(wav, my) else windowsVoice(text, my)
+                if (wav != null) playWav(wav, my) else windowsVoice(text, my, rate)
             } catch (_: Throwable) {
             } finally { if (my == seq.get()) playing = false; then?.invoke() }
         }
@@ -86,26 +86,26 @@ class Sound(private val store: Store) {
     }
 
     /** Offline voice, saved like the natural ones so a replay is instant. */
-    private fun offlineWav(text: String): ByteArray? {
-        val f = File(store.voices, "offline_" + Tts.cacheKey(voice(), store.voiceRate, text) + ".wav")
+    private fun offlineWav(text: String, rate: Int = store.voiceRate): ByteArray? {
+        val f = File(store.voices, "offline_" + Tts.cacheKey(voice(), rate, text) + ".wav")
         if (f.exists() && f.length() > 100) return f.readBytes()
-        return offline?.invoke(text, store.voiceRate)?.also { runCatching { f.writeBytes(it) } }
+        return offline?.invoke(text, rate)?.also { runCatching { f.writeBytes(it) } }
     }
     /** True when some voice can speak: Azure, the offline voice, or (unknown until tried) Windows' own. */
     fun hasVoice() = hasAzure() || Offline.ready(Offline.VOICE)
 
-    private fun cached(text: String): ByteArray? = cacheFile(text).takeIf { it.exists() && it.length() > 100 }?.readBytes()
+    private fun cached(text: String, rate: Int = store.voiceRate): ByteArray? = cacheFile(text, rate).takeIf { it.exists() && it.length() > 100 }?.readBytes()
 
-    private fun fetch(text: String): ByteArray? {
+    private fun fetch(text: String, rate: Int = store.voiceRate): ByteArray? {
         if (!hasAzure()) return null
         val c = creds(); val v = voice()
         val (status, body) = try {
             Http.postRaw(Tts.url(c), mapOf("Ocp-Apim-Subscription-Key" to c.key, "Content-Type" to "application/ssml+xml",
                 "X-Microsoft-OutputFormat" to "riff-24khz-16bit-mono-pcm", "User-Agent" to "srh-desktop"),
-                Tts.ssml(text, v, store.voiceRate).toByteArray(Charsets.UTF_8), 8000)
+                Tts.ssml(text, v, rate).toByteArray(Charsets.UTF_8), 8000)
         } catch (_: NoConnection) { return null }
         if (status !in 200..299 || body.size < 100) return null
-        cacheFile(text).writeBytes(body)
+        cacheFile(text, rate).writeBytes(body)
         return body
     }
 
@@ -121,10 +121,10 @@ class Sound(private val store: Store) {
     }
 
     /** Windows' own Cantonese voice (zh-HK), if installed. The text is passed as Base64 so nothing in it is read as a command. */
-    private fun windowsVoice(text: String, my: Int) {
+    private fun windowsVoice(text: String, my: Int, rateIn: Int = store.voiceRate) {
         if (!System.getProperty("os.name").lowercase().contains("win")) return
         val b64 = Base64.getEncoder().encodeToString(text.toByteArray(Charsets.UTF_8))
-        val rate = (store.voiceRate / 10).coerceIn(-10, 10)
+        val rate = (rateIn / 10).coerceIn(-10, 10)
         val ps = "Add-Type -AssemblyName System.Speech; \$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; " +
             "\$v = \$s.GetInstalledVoices() | Where-Object { \$_.VoiceInfo.Culture.Name -eq 'zh-HK' } | Select-Object -First 1; " +
             "if (\$v) { \$s.SelectVoice(\$v.VoiceInfo.Name); \$s.Rate = $rate; \$s.Speak([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('$b64'))) }"

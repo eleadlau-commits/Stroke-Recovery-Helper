@@ -222,7 +222,7 @@ private const val RETRIES = 2
 }
 
 /** While recording: a microphone level bar so he can see that he is being heard. */
-@Composable private fun ListenBadge(app: App) {
+@Composable internal fun ListenBadge(app: App) {
     var lv by remember { mutableStateOf(0f) }
     LaunchedEffect(Unit) { while (true) { lv = app.recorder.level; kotlinx.coroutines.delay(60) } }
     Column(Modifier.fillMaxWidth().background(Pal.soft, androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).padding(14.dp)) {

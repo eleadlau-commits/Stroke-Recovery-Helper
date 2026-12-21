@@ -36,7 +36,8 @@ import srh.core.Lang
     Frame(st, "照顧者設定", back, width = 0.75f) {
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
             Section("進度（由練習記錄自動分析）")
-            val insights = remember { srh.desk.Tracker.insights(st.records(), { st.level("num." + it.name, 1) }) { id -> app.bank.find(id)?.let { srh.desk.NamingSession.shownWord(it) } ?: id } }
+            val insights = remember { srh.desk.Tracker.insights(st.records(), { st.level("num." + it.name, 1) }) { id -> app.bank.find(id)?.let { srh.desk.NamingSession.shownWord(it) } ?: id } +
+                listOfNotNull(srh.desk.Listening.insight(st.records(), st.listenLevel)) }
             if (insights.isEmpty()) T("未有練習記錄。", 18.sp, color = Pal.muted)
             insights.forEach { ins ->
                 Spacer(Modifier.height(8.dp)); T(ins.title, 20.sp, FontWeight.Bold)
@@ -78,6 +79,8 @@ import srh.core.Lang
 
             Section("找字的難度")
             Choices(listOf(1 to "容易", 2 to "中等", 3 to "較難"), naming) { naming = it; st.setLevel("naming", it) }
+
+            ListenCarer(app)
 
             Section("資料")
             T("練習記錄：${st.logLines()} 條。資料夾：${st.dir.absolutePath}", 16.sp, color = Pal.muted)

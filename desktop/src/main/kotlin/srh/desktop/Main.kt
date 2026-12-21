@@ -30,10 +30,10 @@ class App(val store: Store) {
     val recorder = Recorder()
     val bank: Bank = Pack.bank()
     val lexicon: Lexicon by lazy { bank.lexicon() }
-    private val pron: CharPron by lazy { CharPron.parse(Pack.text("chars_jyutping.tsv").orEmpty()) }
+    val pron: CharPron by lazy { CharPron.parse(Pack.text("chars_jyutping.tsv").orEmpty()) }
     /** The speech check: Azure transcribes, the shared offline judge decides (gentle setting: soft, slow speech is the norm). */
     /** Azure when there is a key (and it answers), else the offline recogniser. */
-    private val scorer = srh.online.FallbackScorer({ if (sound.hasAzure()) azureScorer(sound) else null }, { if (Offline.earReady()) Offline.scorer else null })
+    val scorer = srh.online.FallbackScorer({ if (sound.hasAzure()) azureScorer(sound) else null }, { if (Offline.earReady()) Offline.scorer else null })
     fun judge(): SpeechJudge = SpeechStrictness.GENTLE.let { SpeechJudge(lexicon, scorer, pron, it.policy(), limits = it.limits()) }
     fun speechReady() = store.speechCheck && recorder.available() && (sound.hasAzure() || Offline.earReady())
 
@@ -47,7 +47,7 @@ class App(val store: Store) {
 
 fun now(): Moment = LocalDateTime.now().let { Moment(it.year, it.monthValue, it.dayOfMonth, it.dayOfWeek.value, it.hour, it.minute) }
 
-enum class Screen { HOME, TODAY, NAMING, SCAN, NUMBERS, CARER }
+enum class Screen { HOME, TODAY, NAMING, SCAN, NUMBERS, LISTEN, CARER }
 
 fun main() = application {
     val app = remember { App(Store()) }
@@ -64,6 +64,7 @@ fun main() = application {
                     Screen.NAMING -> NamingScreen(app, home)
                     Screen.SCAN -> ScanScreen(app, home)
                     Screen.NUMBERS -> NumbersScreen(app, home)
+                    Screen.LISTEN -> ListenScreen(app, home)
                     Screen.CARER -> CarerScreen(app, onFullScreen = { state.placement = if (it) WindowPlacement.Fullscreen else WindowPlacement.Maximized }, close = ::exitApplication, back = home)
                 }
             }
@@ -71,7 +72,7 @@ fun main() = application {
     }
 }
 
-/** Home: today's date at the top, then the four activities in one column, numbered 1 to 4. The carer's settings open on a long press. */
+/** Home: today's date at the top, then the five activities in one column, numbered 1 to 5. The carer's settings open on a long press. */
 @Composable fun Home(app: App, exit: () -> Unit = {}, go: (Screen) -> Unit) {
     var leaving by remember { mutableStateOf(false) }
     val t = remember { now() }
@@ -80,11 +81,11 @@ fun main() = application {
         T(l[0], 30.sp, FontWeight.Bold)
         T("${l[1]}　${l[2]}", 26.sp, color = Pal.muted)
         Spacer(Modifier.height(20.dp))
-        val items = listOf("今天" to Screen.TODAY, "找字：說出名稱" to Screen.NAMING, "掃描：找到橙線" to Screen.SCAN, "數字和時間" to Screen.NUMBERS)
+        val items = listOf("今天" to Screen.TODAY, "找字：說出名稱" to Screen.NAMING, "掃描：找到橙線" to Screen.SCAN, "數字和時間" to Screen.NUMBERS, "聽新聞和經文" to Screen.LISTEN)
         items.forEachIndexed { i, (label, s) ->
-            Btn(label, height = 84.dp, size = 30.sp) { go(s) }
+            Btn(label, height = 72.dp, size = 30.sp) { go(s) }
             KeyAction(Keys.numbers[i]) { go(s) }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(10.dp))
         }
         Spacer(Modifier.weight(1f))
         if (Offline.status.isNotBlank()) { T(Offline.status, 20.sp, FontWeight.SemiBold, Pal.muted); Spacer(Modifier.height(8.dp)) }
