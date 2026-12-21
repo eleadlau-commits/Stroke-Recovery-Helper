@@ -38,6 +38,23 @@ Keys as a second way: Space = main action, 1-4 = options, 0 = hint, Esc = back.
 - `Lessons` (core): seven taught lessons, one idea per step, read aloud, with a picture; three practice questions follow. The menu
   suggests a lesson when the last 6 answers of a kind were mostly wrong, and so does the end screen of a practice round.
 
+## Listening: 聽新聞和經文 (news, Bible, sermons)
+
+He loved the news and sermons and still listens out of habit, but no longer follows them. Logic and content in
+`core/.../desk/Listen.kt` and `ListenContent.kt` (tests `ListenTest`), screens in `desktop/.../ListenUi.kt`.
+- Content: 19 news items written for the app (not real reports), 23 Bible passages from the 和合本 (public domain; 裡 printed 裏),
+  6 short sermon-style passages written for the app. Five levels: one sentence, two, three or four, a short paragraph, a paragraph.
+  新譯本 and CGST sermons are copyrighted: the carer pastes such texts in the carer screen (kept in `%APPDATA%\StrokeRecoveryHelper\texts`).
+- One passage: listen sentence by sentence (listening speed, default -20 %, "慢一點" down to -40 %; pause between sentences; the
+  sentence being read is shown large at the left, the one before it small above; carer can show text after listening or not at all),
+  then 2 to 4 questions one at a time (picture: which was mentioned; who/what/where; true or false; for carer texts "was X mentioned?"),
+  "看文字" shows the passage and counts as help, then sentence building (3 to 5 chunks in one column, pressed in order, a wrong chunk
+  is not placed; after two misses the next one is marked), then saying a key word (levels 1-2) or reading a sentence aloud (3-5),
+  judged by sound (syllables without tone, longest common subsequence: 80 % right, 50 % close).
+- Level: up when 7 of the last 8 questions at it were right without looking at the text; down when 3 of the last 5 were missed.
+- "慢慢聽": passages one after another, one level longer, only "明白嗎？" after each (his own rating).
+- Log type `desk_listen`, kinds `pic`, `wh`, `tf`, `yn`, `build`, `say`, `self`; the carer's progress page summarises it.
+
 ## Phase 2 (planned)
 Sentences (verb-centred, frames, everyday scripts), deliberate-speech pacing (one syllable per beat, record and compare), "feel and guess"
 with the carer (stereognosis), vertical calendar and HK money, carer progress page. Phase 3: offline speech, reading modes, sharing the log
