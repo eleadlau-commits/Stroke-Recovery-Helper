@@ -47,6 +47,12 @@ import srh.core.Lang
             Spacer(Modifier.height(8.dp))
             Box(Modifier.width(360.dp)) { Btn("試聽聲音", height = 56.dp, size = 20.sp) { app.sound.say("你好，今日我哋一齊練習講嘢。") } }
 
+            Section("離線聲音和語音辨識（不用金鑰）")
+            val v = Offline.ready(Offline.VOICE); val e = Offline.ready(Offline.EAR)
+            T(when { !Offline.native -> "這部電腦載入不到離線引擎。"; v && e -> "已安裝，不用上網也可以發聲和檢查說話。"; else -> "未安裝完成。" }, 18.sp, FontWeight.Bold)
+            if (Offline.status.isNotBlank()) T(Offline.status, 18.sp, color = Pal.muted)
+            if (Offline.native && !(v && e) && !Offline.busy) Box(Modifier.width(360.dp)) { Btn("下載（約 270 MB，只需一次）", height = 56.dp, size = 20.sp) { Offline.ensure(st) } }
+
             Section("聲音")
             Choices(NeuralVoice.forLang(Lang.YUE).map { it.id to (if (it.id.contains("WanLung")) "男聲" else if (it.id.contains("HiuGaai")) "女聲二" else "女聲") }, voice) { voice = it; st.voiceId = it }
             Spacer(Modifier.height(6.dp))

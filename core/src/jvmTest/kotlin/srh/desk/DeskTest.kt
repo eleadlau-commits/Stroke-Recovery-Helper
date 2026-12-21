@@ -97,3 +97,20 @@ class DeskTest {
         assertEquals("{\"a\":\"x\\\"y\",\"n\":3,\"l\":[1,\"b\"]}", LogLine.of("a" to "x\"y", "n" to 3, "skip" to null, "l" to listOf(1, "b")))
     }
 }
+
+class YueIpaTest {
+    @Test fun syllables() {
+        assertEquals("p ʰ ɪ ŋ ˨ ˩ k ʷ ɔ ː ˧ ˥", YueIpa.word("ping4 gwo2"))
+        assertEquals("ŋ a ː ˨ ˩ ʦ ʰ a ː t ̚ ˧", YueIpa.word("ngaa4 caat3"))
+        assertEquals("ŋ ˩ ˧", YueIpa.syllable("ng5")); assertEquals("m ̩ ˨ ˩", YueIpa.syllable("m4"))
+        assertEquals("j y ː ˨ ˩", YueIpa.syllable("jyu4")); assertEquals("h ɵ y ˧", YueIpa.syllable("heoi3"))
+        assertNull(YueIpa.syllable("xyz1")); assertNull(YueIpa.word("ping4 x"))
+        val lex = YueIpa.lexicon("果\tgwo2\n蘋\tping4\n", listOf("蘋果" to "ping4 gwo2", "三" to "saam1"))
+        assertEquals(listOf("果 k ʷ ɔ ː ˧ ˥", "蘋 p ʰ ɪ ŋ ˨ ˩", "蘋果 p ʰ ɪ ŋ ˨ ˩ k ʷ ɔ ː ˧ ˥"), lex)
+    }
+    @Test fun everyBankWordConverts() {
+        val bank = srh.core.Bank.default()
+        val bad = bank.words.filter { it.jyutping.isNotBlank() && YueIpa.word(it.jyutping) == null }.map { it.id + " " + it.jyutping }
+        assertTrue(bad.isEmpty(), bad.take(10).toString())
+    }
+}

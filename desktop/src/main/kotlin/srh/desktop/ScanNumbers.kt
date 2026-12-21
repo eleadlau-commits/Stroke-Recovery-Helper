@@ -118,8 +118,8 @@ fun DrawScope.shape(s: Shape, color: Color, stroke: Float) {
                 }
             }
         }
-        Box(Modifier.widthIn(max = 520.dp)) {
-            Btn(if (finished) "下一版" else "我找完了", "空白鍵", Look.PRIMARY) { done() }
+        Actions {
+            Act(if (finished) "下一版" else "我找完了", primary = true) { done() }
         }
         KeyAction(Key.Spacebar) { done() }
     }
@@ -150,29 +150,31 @@ fun DrawScope.shape(s: Shape, color: Color, stroke: Float) {
     val started = remember { System.currentTimeMillis() }
     val right = task.options.indexOfFirst { it.correct }
     LaunchedEffect(Unit) { app.sound.say(task.spoken) }
-    // Picture on the left, question and options beside it: everything fits a 768-pixel-high screen without scrolling.
-    Frame(app.store, "數字和時間：" + task.kind.title, back) {
-        Row(verticalAlignment = Alignment.Top) {
+    // Picture on the left; question, answer area and actions beside it, each in its own band.
+    Frame(app.store, "數字和時間：" + task.kind.title, back, width = maxOf(app.store.contentWidth, 0.62f)) {
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.Top) {
             Visual(task)
             Spacer(Modifier.width(24.dp))
-            Column(Modifier.weight(1f)) {
-                T(task.prompt, 30.sp, FontWeight.Bold)
-                if (hinted && picked == null) { Spacer(Modifier.height(6.dp)); Note(task.hint, 22.sp) }
-                if (picked != null) { Spacer(Modifier.height(6.dp)); Note(task.after, 24.sp, bold = true) }
-                Spacer(Modifier.height(10.dp))
-                Options(task.options.map { it.shown }, picked, if (picked != null) right else null, height = 64.dp) { i ->
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+                Question(task.prompt) { app.sound.say(task.spoken) }
+                if (hinted && picked == null) { Spacer(Modifier.height(8.dp)); Note("提示：" + task.hint, 22.sp) }
+                if (picked != null) { Spacer(Modifier.height(8.dp)); Note(task.after, 26.sp, bold = true) }
+                Spacer(Modifier.height(12.dp))
+                Options(task.options.map { it.shown }, picked, if (picked != null) right else null, height = 58.dp) { i ->
                     picked = i
                     val ok = task.options[i].correct
                     if (ok) app.sound.chime()
                     app.sound.say((if (ok) "啱喇。" else "") + task.afterSpoken)
                     record(ok, hinted, task.options[i].tag, System.currentTimeMillis() - started)
                 }
-                if (picked == null) {
-                    Btn("給我一個提示", "0", height = 64.dp) { hinted = true; app.sound.say(task.hintSpoken) }
-                    KeyAction(Key.Zero) { hinted = true; app.sound.say(task.hintSpoken) }
-                } else {
-                    Btn("下一題", "空白鍵", Look.PRIMARY, height = 64.dp) { next() }
-                    KeyAction(Key.Spacebar) { next() }
+                Actions {
+                    if (picked == null) {
+                        Act("提示") { hinted = true; app.sound.say(task.hintSpoken) }
+                        KeyAction(Key.Zero) { hinted = true; app.sound.say(task.hintSpoken) }
+                    } else {
+                        Act("下一題", primary = true) { next() }
+                        KeyAction(Key.Spacebar) { next() }
+                    }
                 }
             }
         }

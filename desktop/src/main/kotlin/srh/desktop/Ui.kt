@@ -11,6 +11,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -89,12 +90,6 @@ object Click {
     fun ok(): Boolean { val now = System.currentTimeMillis(); if (now - last < 400) return false; last = now; return true }
 }
 
-/** A key cap drawn beside a button: the key that does the same thing. */
-@Composable fun KeyCap(label: String, onDark: Boolean) {
-    val c = if (onDark) Color.White else Pal.ink
-    Box(Modifier.border(2.dp, c, RoundedCornerShape(6.dp)).padding(horizontal = 10.dp, vertical = 2.dp)) { T(label, 18.sp, FontWeight.Bold, c) }
-}
-
 enum class Look { PRIMARY, NORMAL, RIGHT, CHOSEN, DIM }
 
 /**
@@ -102,7 +97,7 @@ enum class Look { PRIMARY, NORMAL, RIGHT, CHOSEN, DIM }
  * The whole row is the target (no aiming at small text). It acts on release, so sliding off cancels a press.
  * RIGHT: the right answer after answering (ink fill and a check); CHOSEN: what he picked when it was not right (soft fill, no colour cue).
  */
-@Composable fun Btn(label: String, key: String? = null, look: Look = Look.NORMAL, enabled: Boolean = true, height: Dp = 76.dp,
+@Composable fun Btn(label: String, key: String? = null, look: Look = Look.NORMAL, enabled: Boolean = true, height: Dp = 72.dp,
                     size: TextUnit = 26.sp, leading: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
@@ -116,27 +111,92 @@ enum class Look { PRIMARY, NORMAL, RIGHT, CHOSEN, DIM }
             .padding(horizontal = 18.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (key != null) { KeyCap(key, dark); Spacer(Modifier.width(16.dp)) }
         leading?.let { it(); Spacer(Modifier.width(16.dp)) }
         T(label, size, FontWeight.SemiBold, fg, Modifier.weight(1f))
         if (look == Look.RIGHT) { Check(Modifier.size(34.dp), Color.White) }
     }
 }
 
-/** The options of a question, one column, top to bottom, numbered 1 to 4 with matching keys. "共 N 個選擇" says how many to look at. */
-@Composable fun Options(labels: List<String>, answered: Int?, rightIndex: Int?, enabled: Boolean = true, height: Dp = 76.dp, onPick: (Int) -> Unit) {
-    T("共 ${labels.size} 個選擇", 18.sp, color = Pal.muted)
-    Spacer(Modifier.height(6.dp))
-    labels.forEachIndexed { i, l ->
-        val look = when {
-            answered == null -> Look.NORMAL
-            i == rightIndex -> Look.RIGHT
-            i == answered -> Look.CHOSEN
-            else -> Look.DIM
-        }
-        Btn(l, "${i + 1}", look, enabled = enabled && answered == null, height = height) { onPick(i) }
-        KeyAction(Keys.numbers[i], enabled && answered == null) { onPick(i) }
+/**
+ * The answer area: its own tinted panel, separate from the question above and the actions below, with the options in one column,
+ * top to bottom. The header says how many there are, so he keeps looking until he has seen them all.
+ */
+@Composable fun Options(labels: List<String>, answered: Int?, rightIndex: Int?, enabled: Boolean = true, height: Dp = 72.dp, onPick: (Int) -> Unit) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pal.soft).padding(16.dp)) {
+        T("請選擇答案（共 ${labels.size} 個）", 20.sp, FontWeight.SemiBold, Pal.muted)
         Spacer(Modifier.height(10.dp))
+        labels.forEachIndexed { i, l ->
+            val look = when {
+                answered == null -> Look.NORMAL
+                i == rightIndex -> Look.RIGHT
+                i == answered -> Look.CHOSEN
+                else -> Look.DIM
+            }
+            Btn(l, null, look, enabled = enabled && answered == null, height = height, size = 28.sp) { onPick(i) }
+            KeyAction(Keys.numbers[i], enabled && answered == null) { onPick(i) }
+            if (i < labels.lastIndex) Spacer(Modifier.height(10.dp))
+        }
+    }
+}
+
+/** The question: large, bold, on its own white card, with a button to hear it again. */
+@Composable fun Question(text: String, sub: String? = null, onReplay: (() -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pal.card).border(2.dp, Pal.ink, RoundedCornerShape(16.dp)).padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            T(text, 36.sp, FontWeight.Bold)
+            sub?.let { T(it, 22.sp, color = Pal.muted) }
+        }
+        if (onReplay != null) { Spacer(Modifier.width(12.dp)); Replay(onReplay) }
+    }
+}
+
+/** A round "hear it again" button with a speaker drawn in line style. */
+@Composable fun Replay(onClick: () -> Unit) {
+    Box(Modifier.size(64.dp).clip(CircleShape).background(Pal.soft).border(2.dp, Pal.ink, CircleShape)
+        .clickable(remember { MutableInteractionSource() }, null) { if (Click.ok()) onClick() }, contentAlignment = Alignment.Center) {
+        Speaker(Modifier.size(34.dp))
+    }
+}
+
+@Composable fun Speaker(modifier: Modifier, color: Color = Pal.ink) {
+    Canvas(modifier) {
+        val w = size.width; val h = size.height; val st = Stroke(w * 0.08f, cap = StrokeCap.Round)
+        drawPath(Path().apply { moveTo(w * 0.1f, h * 0.38f); lineTo(w * 0.3f, h * 0.38f); lineTo(w * 0.52f, h * 0.18f); lineTo(w * 0.52f, h * 0.82f); lineTo(w * 0.3f, h * 0.62f); lineTo(w * 0.1f, h * 0.62f); close() }, color, style = st)
+        drawArc(color, -45f, 90f, false, Offset(w * 0.45f, h * 0.3f), androidx.compose.ui.geometry.Size(w * 0.3f, h * 0.4f), style = st)
+        drawArc(color, -50f, 100f, false, Offset(w * 0.42f, h * 0.15f), androidx.compose.ui.geometry.Size(w * 0.5f, h * 0.7f), style = st)
+    }
+}
+
+/**
+ * Actions (hint, hear again, next, done): a separate row at the bottom of the column, pill-shaped so they never look like answers.
+ * The main one (next / done / say it) is filled; the others are outlined.
+ */
+@Composable fun ColumnScope.Actions(content: @Composable RowScope.() -> Unit) {
+    Spacer(Modifier.weight(1f))
+    Box(Modifier.fillMaxWidth().height(1.dp).background(Pal.hairline))
+    Spacer(Modifier.height(14.dp))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically, content = content)
+}
+
+@Composable fun Act(label: String, primary: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    val shape = RoundedCornerShape(40.dp)
+    Row(Modifier.heightIn(min = 64.dp).widthIn(min = if (primary) 240.dp else 150.dp).clip(shape).background(if (primary) Pal.ink else Pal.paper)
+        .border(if (pressed) 4.dp else 2.dp, Pal.ink, shape).clickable(src, null, enabled = enabled) { if (Click.ok()) onClick() }.padding(horizontal = 26.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+        T(label, 24.sp, FontWeight.Bold, if (primary) Color.White else Pal.ink)
+        if (primary) { Spacer(Modifier.width(12.dp)); Arrow(Modifier.size(26.dp), Color.White) }
+    }
+}
+
+@Composable fun Arrow(modifier: Modifier, color: Color) {
+    Canvas(modifier) {
+        val w = size.width; val h = size.height; val st = w * 0.12f
+        drawLine(color, Offset(w * 0.12f, h / 2), Offset(w * 0.85f, h / 2), st, StrokeCap.Round)
+        drawLine(color, Offset(w * 0.55f, h * 0.2f), Offset(w * 0.88f, h / 2), st, StrokeCap.Round)
+        drawLine(color, Offset(w * 0.55f, h * 0.8f), Offset(w * 0.88f, h / 2), st, StrokeCap.Round)
     }
 }
 
@@ -168,7 +228,7 @@ enum class Look { PRIMARY, NORMAL, RIGHT, CHOSEN, DIM }
             Column(Modifier.width(w).fillMaxHeight().padding(start = 28.dp, end = 20.dp, top = 16.dp, bottom = 16.dp)) {
                 Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (onBack != null) {
-                        Box(Modifier.width(150.dp)) { Btn("返回", "Esc", height = 56.dp, size = 22.sp) { onBack() } }
+                        Act("返回") { onBack() }
                         KeyAction(Key.Escape) { onBack() }
                         Spacer(Modifier.width(20.dp))
                     }
@@ -209,14 +269,14 @@ fun picture(id: String): ImageBitmap? = pictures.getOrPut(id) {
 /** End of an activity: a calm check, one line, and the way back. No score. */
 @Composable fun Done(store: Store, title: String, line: String, again: () -> Unit, back: () -> Unit) {
     Frame(store, title, back) {
+        Spacer(Modifier.height(20.dp))
         Check(Modifier.size(120.dp), animate = true)
         Spacer(Modifier.height(12.dp))
-        T(line, 34.sp, FontWeight.Bold)
-        Spacer(Modifier.height(28.dp))
-        Btn("返回主頁", "空白鍵", Look.PRIMARY) { back() }
+        T(line, 36.sp, FontWeight.Bold)
+        Actions {
+            Act("再做一次") { again() }
+            Act("返回主頁", primary = true) { back() }
+        }
         KeyAction(Key.Spacebar) { back() }
-        Spacer(Modifier.height(12.dp))
-        Btn("再做一次", "1") { again() }
-        KeyAction(Key.One) { again() }
     }
 }

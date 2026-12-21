@@ -32,8 +32,15 @@ class App(val store: Store) {
     val lexicon: Lexicon by lazy { bank.lexicon() }
     private val pron: CharPron by lazy { CharPron.parse(Pack.text("chars_jyutping.tsv").orEmpty()) }
     /** The speech check: Azure transcribes, the shared offline judge decides (gentle setting: soft, slow speech is the norm). */
-    fun judge(): SpeechJudge = SpeechStrictness.GENTLE.let { SpeechJudge(lexicon, azureScorer(sound), pron, it.policy(), limits = it.limits()) }
-    fun speechReady() = store.speechCheck && sound.hasAzure() && recorder.available()
+    /** Azure when there is a key (and it answers), else the offline recogniser. */
+    private val scorer = srh.online.FallbackScorer({ if (sound.hasAzure()) azureScorer(sound) else null }, { if (Offline.earReady()) Offline.scorer else null })
+    fun judge(): SpeechJudge = SpeechStrictness.GENTLE.let { SpeechJudge(lexicon, scorer, pron, it.policy(), limits = it.limits()) }
+    fun speechReady() = store.speechCheck && recorder.available() && (sound.hasAzure() || Offline.earReady())
+
+    init {
+        Offline.ensure(store)
+        sound.offline = { text, rate -> if (Offline.ready(Offline.VOICE)) Offline.speak(this, text, rate) else null }
+    }
     fun session() = "d" + System.currentTimeMillis().toString(36)
 }
 
@@ -73,11 +80,12 @@ fun main() = application {
         Spacer(Modifier.height(20.dp))
         val items = listOf("今天" to Screen.TODAY, "找字：說出名稱" to Screen.NAMING, "掃描：找到橙線" to Screen.SCAN, "數字和時間" to Screen.NUMBERS)
         items.forEachIndexed { i, (label, s) ->
-            Btn(label, "${i + 1}", height = 84.dp, size = 30.sp) { go(s) }
+            Btn(label, height = 84.dp, size = 30.sp) { go(s) }
             KeyAction(Keys.numbers[i]) { go(s) }
             Spacer(Modifier.height(12.dp))
         }
         Spacer(Modifier.weight(1f))
+        if (Offline.status.isNotBlank()) { T(Offline.status, 20.sp, FontWeight.SemiBold, Pal.muted); Spacer(Modifier.height(8.dp)) }
         // Carer settings: press and hold (about half a second), so a single click does not open them.
         Box(Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { go(Screen.CARER) }) }.padding(8.dp)) {
             T("照顧者設定（按住不放）", 18.sp, color = Pal.muted)
