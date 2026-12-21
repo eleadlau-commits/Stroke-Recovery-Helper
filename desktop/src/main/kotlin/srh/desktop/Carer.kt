@@ -33,6 +33,9 @@ import srh.core.Lang
     var colours by remember { mutableStateOf(st.colours) }
     var full by remember { mutableStateOf(st.fullScreen) }
     var naming by remember { mutableStateOf(st.level("naming", 2)) }
+    var strict by remember { mutableStateOf(st.speechStrict) }
+    var recording by remember { mutableStateOf(false) }
+    if (recording) { OwnRecordings(app) { recording = false }; return }
     Frame(st, "照顧者設定", back, width = 0.75f) {
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
             Section("進度（由練習記錄自動分析）")
@@ -63,6 +66,20 @@ import srh.core.Lang
             T(when { !Offline.native -> "這部電腦載入不到離線引擎。"; v && e -> "已安裝，不用上網也可以發聲和檢查說話。"; else -> "未安裝完成。" }, 18.sp, FontWeight.Bold)
             if (Offline.status.isNotBlank()) T(Offline.status, 18.sp, color = Pal.muted)
             if (Offline.native && !(v && e) && !Offline.busy) Box(Modifier.width(360.dp)) { Btn("下載（約 270 MB，只需一次）", height = 56.dp, size = 20.sp) { Offline.ensure(st) } }
+
+            Section("Windows 粵語聲音（不用金鑰，比離線聲音清楚）")
+            val wv = app.sound.windowsVoiceName
+            T(when { wv != null -> "已安裝：$wv。沒有金鑰時會用這個聲音。"; !app.sound.windowsVoiceChecked -> "正在檢查……"; else -> "未安裝。" }, 18.sp, FontWeight.Bold)
+            if (wv == null) T("安裝方法：Windows「設定」→「時間與語言」→「語言與地區」→「新增語言」→ 選「中文（香港特別行政區）」→ 勾選「文字轉語音」→ 安裝。完成後關掉再開啟本程式。", 18.sp, color = Pal.muted)
+            else Box(Modifier.width(360.dp)) { Btn("試聽 Windows 聲音", height = 56.dp, size = 20.sp) { app.sound.say("你好，今日我哋一齊練習講嘢。") } }
+
+            Section("照顧者錄音（用你自己的聲音讀詞語）")
+            T("你錄了音的詞語，程式會優先播放你的聲音。已錄：${app.sound.ownCount()} 個。", 18.sp, color = Pal.muted)
+            Box(Modifier.width(360.dp)) { Btn("錄製詞語", height = 56.dp, size = 20.sp) { recording = true } }
+
+            Section("語音檢查的標準")
+            Choices(listOf("loose" to "寬鬆", "gentle" to "中等", "standard" to "嚴格"), strict) { strict = it; st.speechStrict = it }
+            T("寬鬆：程式較少要他自己評分，聽到接近的讀音也會算對或差不多。", 16.sp, color = Pal.muted)
 
             Section("聲音")
             Choices(NeuralVoice.forLang(Lang.YUE).map { it.id to (if (it.id.contains("WanLung")) "男聲" else if (it.id.contains("HiuGaai")) "女聲二" else "女聲") }, voice) { voice = it; st.voiceId = it }

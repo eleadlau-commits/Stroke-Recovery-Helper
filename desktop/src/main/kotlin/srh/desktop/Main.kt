@@ -34,12 +34,14 @@ class App(val store: Store) {
     /** The speech check: Azure transcribes, the shared offline judge decides (gentle setting: soft, slow speech is the norm). */
     /** Azure when there is a key (and it answers), else the offline recogniser. */
     val scorer = srh.online.FallbackScorer({ if (sound.hasAzure()) azureScorer(sound) else null }, { if (Offline.earReady()) Offline.scorer else null })
-    fun judge(): SpeechJudge = SpeechStrictness.GENTLE.let { SpeechJudge(lexicon, scorer, pron, it.policy(), limits = it.limits()) }
+    fun judge(): SpeechJudge = (if (store.speechStrict == "standard") SpeechStrictness.STANDARD else SpeechStrictness.GENTLE)
+        .let { SpeechJudge(lexicon, scorer, pron, it.policy(), limits = it.limits()) }
     fun speechReady() = store.speechCheck && recorder.available() && (sound.hasAzure() || Offline.earReady())
 
     init {
         Pal.colours = store.colours
         Offline.ensure(store)
+        sound.checkWindowsVoice()
         sound.offline = { text, rate -> if (Offline.ready(Offline.VOICE)) Offline.speak(this, text, rate) else null }
     }
     /** Where the numbers screen opens next ("menu", "practice" or "lesson:<id>"), set by today's homework. */

@@ -62,6 +62,7 @@ class ShotsTest {
         shot("13-listen-say-sentence") { SayView(app, L.say(longest, 5, Rng(1)), {}, { _, _, _, _, _, _ -> }) {} }
         shot("14-listen-relax") { ListenRelax(app) {} }
         shot("14-homework") { HomeworkScreen(app, {}) {} }
+        shot("15-own-recordings") { OwnRecordings(app) {} }
         shot("07-carer") { CarerScreen(app, {}, {}, {}) }
         app.sound.stop()
     }

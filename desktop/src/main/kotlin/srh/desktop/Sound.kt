@@ -44,9 +44,9 @@ object Http : BinaryTransport {
 }
 
 /**
- * Playback and recording. Words and prompts are spoken by the natural Azure voice (saved on the computer after the first time),
- * or by the Windows voice for Cantonese (Microsoft Tracy, if installed) when there is no key or no connection. One sound at a time:
- * a new one stops the last.
+ * Playback and recording. In order of preference: the carer's own recording of a word (played wherever that word is said), the
+ * natural Azure voice (saved on the computer after the first time), the Windows Cantonese voice (Microsoft Tracy or Danny, when the
+ * Hong Kong speech pack is installed), then the offline voice. One sound at a time: a new one stops the last.
  */
 class Sound(private val store: Store) {
     /** The offline voice (set by App once the model is there): text and speed to a WAV, or null. */
@@ -56,6 +56,25 @@ class Sound(private val store: Store) {
     @Volatile private var clip: Clip? = null
     @Volatile private var sapi: Process? = null
     @Volatile var playing = false; private set
+
+    // ---- the carer's own recordings, one WAV per word, named by the word's UTF-8 bytes in hex ----
+    val ownDir = File(store.dir, "own").apply { mkdirs() }
+    private fun ownFile(word: String) = File(ownDir, word.toByteArray(Charsets.UTF_8).joinToString("") { "%02x".format(it) } + ".wav")
+    @Volatile private var ownWords: Set<String> = ownDir.listFiles().orEmpty().mapNotNull { f ->
+        runCatching { f.nameWithoutExtension.chunked(2).map { it.toInt(16).toByte() }.toByteArray().toString(Charsets.UTF_8) }.getOrNull() }.toSet()
+    fun hasOwn(word: String) = word in ownWords
+    fun ownCount() = ownWords.size
+    fun saveOwn(word: String, pcm: ShortArray) { ownFile(word).writeBytes(wavOf(pcm, 16000)); ownWords = ownWords + word }
+    fun deleteOwn(word: String) { ownFile(word).delete(); ownWords = ownWords - word }
+
+    /** The text cut so each recorded word is played from the carer's recording and the rest by the voice. */
+    private fun segments(text: String): List<Pair<String, Boolean>> {
+        if (ownWords.isEmpty()) return listOf(text to false)
+        if (text in ownWords) return listOf(text to true)
+        val w = ownWords.filter { it.length >= 2 && text.contains(it) }.maxByOrNull { it.length } ?: return listOf(text to false)
+        val i = text.indexOf(w)
+        return segments(text.substring(0, i)).filter { it.first.isNotBlank() } + (w to true) + segments(text.substring(i + w.length)).filter { it.first.isNotBlank() }
+    }
 
     fun creds() = AzureCreds(store.azureKey, store.azureRegion)
     fun hasAzure() = creds().valid()
@@ -71,9 +90,12 @@ class Sound(private val store: Store) {
             if (my != seq.get()) return@execute
             playing = true
             try {
-                val wav = cached(text, rate) ?: fetch(text, rate) ?: offlineWav(text, rate)
-                if (my != seq.get()) return@execute
-                if (wav != null) playWav(wav, my) else windowsVoice(text, my, rate)
+                for ((part, own) in segments(text)) {
+                    if (my != seq.get()) return@execute
+                    val wav = if (own) ownFile(part).readBytes() else voiceWav(part, rate)
+                    if (my != seq.get()) return@execute
+                    if (wav != null) playWav(wav, my)
+                }
             } catch (_: Throwable) {
             } finally { if (my == seq.get()) playing = false; then?.invoke() }
         }
@@ -85,6 +107,8 @@ class Sound(private val store: Store) {
         Thread { texts.distinct().forEach { t -> runCatching { if (cached(t) == null) fetch(t) } } }.apply { isDaemon = true }.start()
     }
 
+    private fun voiceWav(text: String, rate: Int): ByteArray? = cached(text, rate) ?: fetch(text, rate) ?: windowsWav(text, rate) ?: offlineWav(text, rate)
+
     /** Offline voice, saved like the natural ones so a replay is instant. */
     private fun offlineWav(text: String, rate: Int = store.voiceRate): ByteArray? {
         val f = File(store.voices, "offline_" + Tts.cacheKey(voice(), rate, text) + ".wav")
@@ -92,7 +116,7 @@ class Sound(private val store: Store) {
         return offline?.invoke(text, rate)?.also { runCatching { f.writeBytes(it) } }
     }
     /** True when some voice can speak: Azure, the offline voice, or (unknown until tried) Windows' own. */
-    fun hasVoice() = hasAzure() || Offline.ready(Offline.VOICE)
+    fun hasVoice() = hasAzure() || windowsVoiceName != null || Offline.ready(Offline.VOICE)
 
     private fun cached(text: String, rate: Int = store.voiceRate): ByteArray? = cacheFile(text, rate).takeIf { it.exists() && it.length() > 100 }?.readBytes()
 
@@ -120,18 +144,51 @@ class Sound(private val store: Store) {
         c.close(); if (clip === c) clip = null
     }
 
-    /** Windows' own Cantonese voice (zh-HK), if installed. The text is passed as Base64 so nothing in it is read as a command. */
-    private fun windowsVoice(text: String, my: Int, rateIn: Int = store.voiceRate) {
-        if (!System.getProperty("os.name").lowercase().contains("win")) return
+    /**
+     * The Windows Cantonese voice (zh-HK), found once at start: the newer OneCore voices (Microsoft Tracy, Danny; installed with the
+     * "中文（香港特別行政區）" language and its text-to-speech feature) or an older SAPI one. Null when none is installed.
+     */
+    @Volatile var windowsVoiceName: String? = null; private set
+    @Volatile var windowsVoiceChecked = false; private set
+    private val isWindows = System.getProperty("os.name").lowercase().contains("win")
+
+    fun checkWindowsVoice() {
+        if (!isWindows) { windowsVoiceChecked = true; return }
+        Thread {
+            runCatching {
+                val out = powershell(WIN_LIST, 20_000)
+                windowsVoiceName = out?.lines()?.map { it.trim() }?.firstOrNull { it.startsWith("onecore:") || it.startsWith("sapi:") }?.substringAfter(':')
+            }
+            windowsVoiceChecked = true
+        }.apply { isDaemon = true }.start()
+    }
+
+    /** Text to a WAV with the Windows voice, saved like the others. The text goes in as Base64, so nothing in it is read as a command. */
+    private fun windowsWav(text: String, rate: Int): ByteArray? {
+        if (!isWindows || windowsVoiceName == null) return null
+        val f = File(store.voices, "win_" + Tts.cacheKey(voice(), rate, text) + ".wav")
+        if (f.exists() && f.length() > 100) return f.readBytes()
+        val tmp = File.createTempFile("srh", ".wav").apply { deleteOnExit() }
         val b64 = Base64.getEncoder().encodeToString(text.toByteArray(Charsets.UTF_8))
-        val rate = (rateIn / 10).coerceIn(-10, 10)
-        val ps = "Add-Type -AssemblyName System.Speech; \$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; " +
-            "\$v = \$s.GetInstalledVoices() | Where-Object { \$_.VoiceInfo.Culture.Name -eq 'zh-HK' } | Select-Object -First 1; " +
-            "if (\$v) { \$s.SelectVoice(\$v.VoiceInfo.Name); \$s.Rate = $rate; \$s.Speak([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('$b64'))) }"
-        val p = ProcessBuilder("powershell", "-NoProfile", "-NonInteractive", "-Command", ps).redirectErrorStream(true).start()
+        // Base64 last, so nothing inside it can be taken for one of the other place-holders.
+        val script = WIN_SAY.replace("ONERATE", "%.2f".format(java.util.Locale.ROOT, (1.0 + rate / 100.0).coerceIn(0.5, 1.5)))
+            .replace("SAPIRATE", (rate / 10).coerceIn(-10, 10).toString())
+            .replace("OUTPATH", tmp.absolutePath.replace("'", "''")).replace("B64", b64)
+        powershell(script, 30_000)
+        val bytes = tmp.takeIf { it.length() > 100 }?.readBytes()
+        tmp.delete()
+        return bytes?.also { runCatching { f.writeBytes(it) } }
+    }
+
+    private fun powershell(script: String, timeoutMs: Long): String? {
+        val p = ProcessBuilder("powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script).redirectErrorStream(true).start()
         sapi = p
-        while (p.isAlive) { if (my != seq.get()) { p.destroy(); break }; Thread.sleep(50) }
-        sapi = null
+        val out = StringBuilder()
+        val reader = Thread { runCatching { p.inputStream.bufferedReader(Charsets.UTF_8).forEachLine { out.appendLine(it) } } }.apply { isDaemon = true; start() }
+        val ok = p.waitFor(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+        if (!ok) p.destroy()
+        reader.join(500); if (sapi === p) sapi = null
+        return if (ok) out.toString() else null
     }
 
     fun stop() { seq.incrementAndGet(); halt() }
@@ -155,6 +212,56 @@ class Sound(private val store: Store) {
         }.apply { isDaemon = true }.start()
     }
 }
+
+/** 16-bit mono PCM as a WAV file. */
+fun wavOf(pcm: ShortArray, rate: Int): ByteArray {
+    val data = ByteArray(pcm.size * 2); pcm.forEachIndexed { i, v -> data[2 * i] = (v.toInt() and 0xff).toByte(); data[2 * i + 1] = ((v.toInt() shr 8) and 0xff).toByte() }
+    val b = java.nio.ByteBuffer.allocate(44 + data.size).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+    b.put("RIFF".toByteArray()); b.putInt(36 + data.size); b.put("WAVE".toByteArray()); b.put("fmt ".toByteArray()); b.putInt(16)
+    b.putShort(1); b.putShort(1); b.putInt(rate); b.putInt(rate * 2); b.putShort(2); b.putShort(16); b.put("data".toByteArray()); b.putInt(data.size); b.put(data)
+    return b.array()
+}
+
+/** Trims silence at both ends of a recording (keeps 150 ms either side), so a carer's word starts at once. */
+fun trimSilence(pcm: ShortArray, rate: Int = 16000): ShortArray {
+    val frame = rate / 50
+    val loud = (0 until pcm.size / frame).map { f -> var m = 0; for (i in f * frame until (f + 1) * frame) m = maxOf(m, kotlin.math.abs(pcm[i].toInt())); m }
+    val peak = loud.maxOrNull() ?: return pcm
+    val th = maxOf(600, peak / 12)
+    val first = loud.indexOfFirst { it > th }; val last = loud.indexOfLast { it > th }
+    if (first < 0) return pcm
+    val a = maxOf(0, (first - 8) * frame); val z = minOf(pcm.size, (last + 9) * frame)
+    return pcm.copyOfRange(a, z)
+}
+
+// PowerShell for the Windows voice. Written with ¤ for PowerShell's dollar sign (Kotlin would read $ as a template).
+private val WIN_LIST = """
+try { Add-Type -AssemblyName System.Runtime.WindowsRuntime; ¤null = [Windows.Media.SpeechSynthesis.SpeechSynthesizer,Windows.Media.SpeechSynthesis,ContentType=WindowsRuntime]
+  [Windows.Media.SpeechSynthesis.SpeechSynthesizer]::AllVoices | Where-Object { ¤_.Language -eq 'zh-HK' } | ForEach-Object { 'onecore:' + ¤_.DisplayName } } catch {}
+try { Add-Type -AssemblyName System.Speech; ¤s = New-Object System.Speech.Synthesis.SpeechSynthesizer
+  ¤s.GetInstalledVoices() | Where-Object { ¤_.VoiceInfo.Culture.Name -eq 'zh-HK' } | ForEach-Object { 'sapi:' + ¤_.VoiceInfo.Name } } catch {}
+""".replace('¤', '$')
+
+private val WIN_SAY = """
+¤t = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('B64')); ¤out = 'OUTPATH'; ¤done = ¤false
+try {
+  Add-Type -AssemblyName System.Runtime.WindowsRuntime
+  ¤null = [Windows.Media.SpeechSynthesis.SpeechSynthesizer,Windows.Media.SpeechSynthesis,ContentType=WindowsRuntime]
+  ¤v = [Windows.Media.SpeechSynthesis.SpeechSynthesizer]::AllVoices | Where-Object { ¤_.Language -eq 'zh-HK' } | Select-Object -First 1
+  if (¤v) {
+    ¤s = New-Object Windows.Media.SpeechSynthesis.SpeechSynthesizer; ¤s.Voice = ¤v; ¤s.Options.SpeakingRate = ONERATE
+    ¤m = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { ¤_.Name -eq 'AsTask' -and ¤_.GetParameters().Count -eq 1 -and ¤_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0]
+    ¤task = ¤m.MakeGenericMethod([Windows.Media.SpeechSynthesis.SpeechSynthesisStream]).Invoke(¤null, @(¤s.SynthesizeTextToStreamAsync(¤t)))
+    ¤null = ¤task.Wait(20000); ¤st = ¤task.Result
+    ¤in = [System.IO.WindowsRuntimeStreamExtensions]::AsStreamForRead(¤st); ¤f = [IO.File]::Create(¤out); ¤in.CopyTo(¤f); ¤f.Close(); ¤done = ¤true
+  }
+} catch {}
+if (-not ¤done) { try {
+  Add-Type -AssemblyName System.Speech; ¤s = New-Object System.Speech.Synthesis.SpeechSynthesizer
+  ¤v = ¤s.GetInstalledVoices() | Where-Object { ¤_.VoiceInfo.Culture.Name -eq 'zh-HK' } | Select-Object -First 1
+  if (¤v) { ¤s.SelectVoice(¤v.VoiceInfo.Name); ¤s.Rate = SAPIRATE; ¤s.SetOutputToWaveFile(¤out); ¤s.Speak(¤t); ¤s.Dispose() }
+} catch {} }
+""".replace('¤', '$')
 
 /**
  * Microphone recording at 16 kHz mono for the speech check. Stops by itself after [endSilenceMs] of quiet once speech has started,
