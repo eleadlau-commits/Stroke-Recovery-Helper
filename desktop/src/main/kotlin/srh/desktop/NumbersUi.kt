@@ -38,15 +38,17 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-private const val TASKS = 10
-private val ORDER = listOf(NumKind.ARRAY, NumKind.CLOCK, NumKind.ADDSUB, NumKind.COMPARE, NumKind.LINE)
+private const val TASKS = 12
+private val ORDER = listOf(NumKind.READ, NumKind.ARRAY, NumKind.CLOCK, NumKind.ADDSUB, NumKind.COMPARE, NumKind.LINE)
 
 /**
  * Numbers and time: practice (the level of each kind follows his answers, see Tracker) or a taught lesson. When recent answers of a
  * kind are mostly wrong, the menu suggests its lesson first.
  */
-@Composable fun NumbersScreen(app: App, back: () -> Unit) {
-    var page by remember { mutableStateOf("menu") }
+@Composable fun NumbersScreen(app: App, back: () -> Unit) = NumbersScreenAt(app, "menu", back)
+
+@Composable internal fun NumbersScreenAt(app: App, start: String, back: () -> Unit = {}) {
+    var page by remember { mutableStateOf(start) }
     var lesson by remember { mutableStateOf<Lesson?>(null) }
     val t = remember { now() }
     lesson?.let { l -> LessonView(app, l) { lesson = null }; return }
@@ -55,8 +57,8 @@ private val ORDER = listOf(NumKind.ARRAY, NumKind.CLOCK, NumKind.ADDSUB, NumKind
         "practice" -> Practice(app, back = { page = "menu" }) { lesson = it; page = "lessons" }
         "lessons" -> Frame(app.store, "數字和時間：講解", { page = "menu" }) {
             Lessons.all(t).forEach { l ->
-                Btn(l.title, height = 56.dp, size = 26.sp) { lesson = l }; Spacer(Modifier.height(8.dp))
-                if (l.id == "clock") { Btn("撥鐘練習（自己移動長針和短針）", height = 56.dp, size = 26.sp) { page = "clockplay" }; Spacer(Modifier.height(8.dp)) }
+                Btn(l.title, height = 52.dp, size = 24.sp) { lesson = l }; Spacer(Modifier.height(6.dp))
+                if (l.id == "clock") { Btn("撥鐘練習（自己移動長針和短針）", height = 52.dp, size = 24.sp) { page = "clockplay" }; Spacer(Modifier.height(6.dp)) }
             }
         }
         else -> Frame(app.store, "數字和時間", back) {
@@ -86,7 +88,7 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
     app.store.append(listOf(LogLine.of("type" to "desk_number", "session" to session, "at" to System.currentTimeMillis(), "kind" to task.kind.name,
         "level" to task.level, "right" to right, "hinted" to hinted, "chosen" to tag, "ms" to ms, "lesson" to lesson)))
 
-/** Ten tasks, the five kinds in turn; each kind at its own level, every fourth task one level easier to keep earlier steps firm. */
+/** Twelve tasks, the six kinds in turn; each kind at its own level, every fourth task one level easier to keep earlier steps firm. */
 @Composable private fun Practice(app: App, back: () -> Unit, openLesson: (Lesson) -> Unit) {
     var round by remember { mutableStateOf(0) }
     var n by remember(round) { mutableStateOf(0) }
@@ -235,6 +237,38 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
     else Column { Fives(a); if (b > 0) { Spacer(Modifier.height(16.dp)); Fives(b) { 1 } } }
 }
 
+/** Figures, one digit per box, then the orange end line: read to the line. Digits from [upto] on are faint (lessons). */
+@Composable private fun Numeral(value: Int, upto: Int) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        value.toString().forEachIndexed { i, ch ->
+            Box(Modifier.padding(end = 6.dp).size(70.dp, 96.dp).clip(RoundedCornerShape(10.dp)).background(Pal.card)
+                .border(2.dp, if (i < upto) Pal.ink else Pal.hairline, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+                T("$ch", 64.sp, FontWeight.Bold, if (i < upto) Pal.ink else Pal.hairline)
+            }
+        }
+        Spacer(Modifier.width(6.dp))
+        Box(Modifier.size(10.dp, 110.dp).clip(RoundedCornerShape(5.dp)).background(Pal.anchor))
+    }
+}
+
+/**
+ * A sum with its objects, one row per symbol: "3" and three dots; "+ 2" and two rings (or "− 2" and the last two of the first row
+ * crossed out); "= 5" (or "= ?" in practice). The written symbols sit beside what they mean.
+ */
+@Composable private fun Equation(a: Int, b: Int, subtract: Boolean, upto: Int, result: Boolean = true) {
+    val label = Modifier.width(96.dp)
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) { T("$a", 40.sp, FontWeight.Bold, modifier = label); Fives(a, 24.dp) { if (subtract && upto >= 2 && it >= a - b) 2 else 0 } }
+        if (upto >= 2) { Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) { T(if (subtract) "− $b" else "+ $b", 40.sp, FontWeight.Bold, modifier = label)
+                if (subtract) T("拿走", 24.sp, FontWeight.SemiBold, Pal.muted) else Fives(b, 24.dp) { 1 } } }
+        if (upto >= 3) { Spacer(Modifier.height(12.dp)); Box(Modifier.width(260.dp).height(3.dp).background(Pal.ink)); Spacer(Modifier.height(12.dp))
+            val r = if (subtract) a - b else a + b
+            Row(verticalAlignment = Alignment.CenterVertically) { T(if (result) "= $r" else "= ?", 40.sp, FontWeight.Bold, modifier = label)
+                if (result) Fives(r, 24.dp) { if (!subtract && it >= a) 1 else 0 } } }
+    }
+}
+
 /** The picture for a number task: rows of dots, dots added or taken away, a vertical number line, a clock face, or nothing. */
 @Composable private fun Visual(t: NumTask) {
     if (!t.dots) { Spacer(Modifier.size(1.dp)); return }
@@ -243,7 +277,8 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
             val d = if (t.cols > 6) 22.dp else 30.dp
             Column { repeat(t.rows) { Row { repeat(t.cols) { Dot(d) } } } }
         }
-        NumKind.ADDSUB -> Group(t.a, t.b, t.subtract)
+        NumKind.ADDSUB -> Equation(t.a, t.b, t.subtract, 3, result = false)
+        NumKind.READ -> if (t.listen) Spacer(Modifier.size(1.dp)) else Numeral(t.a, 4)
         NumKind.COMPARE -> if (t.level == 1) Column {
             for (v in listOf(t.a, t.b)) {
                 Row(verticalAlignment = Alignment.CenterVertically) { T("$v", 40.sp, FontWeight.Bold, modifier = Modifier.width(60.dp)); repeat(v) { Dot(16.dp) } }
@@ -392,6 +427,8 @@ private fun lineStep(max: Int, level: Int) = when { max == 10 -> 1; max == 100 -
             }
         }
         is Pic.Group -> Group(p.a, p.b, p.subtract)
+        is Pic.Numeral -> Numeral(p.value, p.upto)
+        is Pic.Equation -> Equation(p.a, p.b, p.subtract, p.upto)
         is Pic.Tens -> Column {
             repeat(p.tens) {
                 Row(Modifier.padding(vertical = 3.dp).border(2.dp, Pal.ink, RoundedCornerShape(4.dp)).padding(2.dp)) {

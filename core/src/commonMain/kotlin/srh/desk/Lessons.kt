@@ -17,6 +17,10 @@ sealed class Pic {
      */
     class Clock(val hour: Int, val minute: Int, val focus: String? = null, val hourOnly: Boolean = false,
                 val minuteLabels: Boolean = false, val digital: Boolean = false) : Pic()
+    /** A number in figures, each digit in a box, the orange end line after the last; digits from [upto] on are faint. */
+    class Numeral(val value: Int, val upto: Int) : Pic()
+    /** A sum laid out with its objects: "3" with 3 dots, "+ 2" with 2 rings (or "− 2" with 2 crossed out), "= 5"; [upto] rows shown. */
+    class Equation(val a: Int, val b: Int, val subtract: Boolean, val upto: Int) : Pic()
     /** The week, top to bottom, Monday first; [today] 1..7 is marked, yesterday and tomorrow labelled. */
     class Week(val today: Int) : Pic()
 }
@@ -34,7 +38,28 @@ class Lesson(val id: String, val title: String, val kind: NumKind?, val level: I
  * and left-aligned, like everything else in the app.
  */
 object Lessons {
-    fun all(t: Moment): List<Lesson> = listOf(multiply, divide, addSub, placeValue, numberLine, clock, week(t))
+    fun all(t: Moment): List<Lesson> = listOf(readNumbers, equation, multiply, divide, addSub, placeValue, numberLine, clock, week(t))
+
+    /** Reading numbers left to right, place by place, to the orange line (he misreads digits; the right field loss hides the last ones). */
+    val readNumbers = Lesson("read", "讀數字：由左讀到右", NumKind.READ, 1, listOf(
+        Step("先數一數有幾個位。15 有兩個位。要看到右邊的橙色線才停。", "先數吓有幾多個位。十五有兩個位。要睇到右邊嘅橙色線先停。", Pic.Numeral(15, 0)),
+        Step("左邊第一個位是 1，在兩個位的數字裏，就是「十」。", "左邊第一個位係一，喺兩個位嘅數字入面，就係十。", Pic.Numeral(15, 1)),
+        Step("右邊是 5。合起來：十五。", "右邊係五。合埋：十五。", Pic.Numeral(15, 2)),
+        Step("倒轉就不同：51 是五十一。", "倒轉就唔同：五十一。", Pic.Numeral(51, 2)),
+        Step("三個位就是「幾百」：105 是一百零五。中間的 0 讀「零」。", "三個位就係幾百：一百零五。中間嘅零讀做零。", Pic.Numeral(105, 3)),
+        Step("四個位就是「幾千」：2026 是二千零二十六。", "四個位就係幾千：二千零二十六。", Pic.Numeral(2026, 4)),
+    ))
+
+    /** The written sum and the objects side by side, one symbol at a time (objects are easier for him; the link to the sum is what fails). */
+    val equation = Lesson("equation", "算式和實物", NumKind.ADDSUB, 1, listOf(
+        Step("這裏有 3 個。寫出來就是「3」。", "呢度有三個。寫出嚟就係三。", Pic.Equation(3, 2, false, 1)),
+        Step("再放 2 個。「+」的意思是「再放」。寫成「3 + 2」。", "再放兩個。加號嘅意思係再放。寫成三加二。", Pic.Equation(3, 2, false, 2)),
+        Step("「=」的意思是「一共有」。數一數：一共 5 個。", "等號嘅意思係一共有。數吓：一共五個。", Pic.Equation(3, 2, false, 3)),
+        Step("所以 3 + 2 = 5：3 個，再放 2 個，一共 5 個。", "所以三加二等於五：三個，再放兩個，一共五個。", Pic.Equation(3, 2, false, 3)),
+        Step("現在有 5 個。寫出來是「5」。", "而家有五個。寫出嚟係五。", Pic.Equation(5, 2, true, 1)),
+        Step("拿走 2 個（打了交叉）。「−」的意思是「拿走」。寫成「5 − 2」。", "攞走兩個，打咗交叉。減號嘅意思係攞走。寫成五減二。", Pic.Equation(5, 2, true, 2)),
+        Step("「=」一共還有多少？3 個。所以 5 − 2 = 3。", "等號：仲有幾多？三個。所以五減二等於三。", Pic.Equation(5, 2, true, 3)),
+    ))
 
     val multiply = Lesson("multiply", "乘數是甚麼", NumKind.ARRAY, 1, listOf(
         Step("這裏有一行，一行有 4 個。", "呢度有一行，一行有四個。", Pic.Dots(3, 4, 1)),
@@ -124,6 +149,6 @@ object Lessons {
 
     /** The lesson that explains a kind (for "看講解" offered when answers go wrong). */
     fun forKind(k: NumKind, t: Moment): Lesson = when (k) {
-        NumKind.ARRAY -> multiply; NumKind.ADDSUB -> addSub; NumKind.COMPARE -> placeValue; NumKind.LINE -> numberLine; NumKind.CLOCK -> clock
+        NumKind.READ -> readNumbers; NumKind.ARRAY -> multiply; NumKind.ADDSUB -> equation; NumKind.COMPARE -> placeValue; NumKind.LINE -> numberLine; NumKind.CLOCK -> clock
     }
 }

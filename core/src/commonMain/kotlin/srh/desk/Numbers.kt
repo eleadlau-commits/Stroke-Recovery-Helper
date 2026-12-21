@@ -5,7 +5,7 @@ package srh.desk
  * table is the bridge: every task ties a number he can say to a quantity he can see. Pictures are laid out vertically (number line
  * like a thermometer, arrays left-aligned) so nothing depends on the right side of the screen.
  */
-enum class NumKind(val title: String) { ARRAY("乘和除"), ADDSUB("加和減"), COMPARE("比較大小"), LINE("直立數線"), CLOCK("認鐘") }
+enum class NumKind(val title: String) { READ("讀數字"), ARRAY("乘和除"), ADDSUB("加和減"), COMPARE("比較大小"), LINE("直立數線"), CLOCK("認鐘") }
 
 /** Highest level of every number kind (Staircase max). */
 const val NUM_MAX_LEVEL = 5
@@ -21,6 +21,8 @@ class NumTask(
     val dots: Boolean = true,
     /** A sum or a short story shown above the question (書面語), when there is one: "3 + 4 = ?", "每盒 6 隻蛋，3 盒有多少隻？". */
     val text: String = "",
+    /** READ: the number is heard (options are figures) instead of seen (options are words). */
+    val listen: Boolean = false,
     /** LINE: 0..[lineMax] with a marker at [lineValue]. */
     val lineMax: Int = 0, val lineValue: Int = 0,
     /** CLOCK: the time on the face. */
@@ -33,11 +35,40 @@ class NumTask(
 
 object Numbers {
     fun make(kind: NumKind, level: Int, rng: Rng): NumTask = when (kind) {
+        NumKind.READ -> read(level, rng)
         NumKind.ARRAY -> array(level, rng)
         NumKind.ADDSUB -> addsub(level, rng)
         NumKind.COMPARE -> compare(level, rng)
         NumKind.LINE -> line(level, rng)
         NumKind.CLOCK -> clock(level, rng)
+    }
+
+    /**
+     * Reading numbers (transcoding), for misread digits (2026-12-21: he misreads the numbers on a clock and sometimes digital times).
+     * Seen: the figures are shown, each digit in its own box with the orange end line after the last, and he picks the number in words
+     * (十五). Heard: the number is said and he picks the figures. Distractors are diagnostic: the right-hand digit left off (15 read
+     * as 1: right field loss), the digits reversed (12 and 21), a neighbour, and for zeros the zero misplaced (105 and 150).
+     * Level 1: 1 to 20; 2: two digits; 3: three digits; 4: four digits; 5: zeros inside (105, 2005, 3080).
+     */
+    fun read(level: Int, rng: Rng): NumTask {
+        val v = when (level) {
+            1 -> rng.range(1, 20); 2 -> rng.range(21, 99); 3 -> rng.range(100, 999); 4 -> rng.range(1000, 9999)
+            else -> rng.pick(listOf(rng.range(1, 9) * 100 + rng.range(1, 9), rng.range(1, 9) * 1000 + rng.range(1, 9), rng.range(1, 9) * 1000 + rng.range(1, 9) * 10, rng.range(1, 9) * 1000 + rng.range(1, 9) * 100 + rng.range(1, 9)))
+        }
+        val s = v.toString()
+        val cands = mutableListOf<Pair<Int, String>>()
+        if (v >= 10) cands += v / 10 to "right-cut"
+        s.reversed().trimStart('0').toIntOrNull()?.let { if (it != v && it in 1..9999) cands += it to "reversed" }
+        if (s.contains('0')) { val z = s.indexOf('0'); if (z + 1 < s.length) { val sw = s.toCharArray().also { val t = it[z]; it[z] = it[z + 1]; it[z + 1] = t }.concatToString().toInt(); if (sw != v) cands += sw to "zero" } }
+        cands += (v + 1) to "near"; cands += (v - 1).coerceAtLeast(1) to "near"; cands += (v + 10).coerceAtMost(9999) to "near"
+        val listen = rng.int(3) == 0
+        val seen = mutableSetOf(v); val opts = mutableListOf(Option(if (listen) s else Zh.num(v), Zh.num(v), true))
+        for ((x, tag) in cands) { if (opts.size == 4) break; if (x in 1..9999 && seen.add(x)) opts += Option(if (listen) "$x" else Zh.num(x), Zh.num(x), false, tag) }
+        val places = when (s.length) { 1 -> "一個位"; 2 -> "兩個位：幾十"; 3 -> "三個位：幾百"; else -> "四個位：幾千" }
+        return NumTask(NumKind.READ, level, if (listen) "聽一聽，是哪個數字？" else "這個數字怎樣讀？", if (listen) "聽吓，係邊個數字？${Zh.num(v)}。" else "呢個數字點讀？",
+            rng.shuffle(opts), a = v, listen = listen,
+            after = "$s 讀作「${Zh.num(v)}」", afterSpoken = "${Zh.num(v)}。",
+            hint = "數一數有幾個位（$places），由左邊讀到右邊的橙色線。", hintSpoken = "數吓有幾多個位，由左邊讀到右邊嘅橙色線。")
     }
 
     /** Recited form of a times-table fact, the way it is chanted in Cantonese: 3 x 4 = 12 is 三四十二, 2 x 5 = 10 is 二五一十. */

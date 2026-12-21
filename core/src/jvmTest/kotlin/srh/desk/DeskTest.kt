@@ -133,7 +133,10 @@ class TrackerTest {
         assertEquals(1, Tracker.nextLevel(down, NumKind.CLOCK, 2))
         val afterDrop = Tracker.parse((List(6) { num(NumKind.CLOCK, 1, true) } + List(4) { num(NumKind.CLOCK, 2, false) }).asSequence())
         assertEquals(1, Tracker.nextLevel(afterDrop, NumKind.CLOCK, 1))   // the old level-1 answers do not bounce him straight back up
-        assertEquals(6, Lessons.all(Moment(2026, 12, 21, 1, 15, 0)).first().steps.size)
+        assertEquals(6, Lessons.multiply.steps.size)
+        assertEquals("一千零一十", Zh.num(1010)); assertEquals("二千零二十六", Zh.num(2026)); assertEquals("一百零五", Zh.num(105))
+        for (lv in 1..5) repeat(30) { val t = Numbers.read(lv, Rng(it.toLong() + lv * 100)); assertEquals(1, t.options.count { it.correct }); assertEquals(t.options.size, t.options.map { it.shown }.toSet().size) }
+        assertTrue(Numbers.read(2, Rng(3)).options.any { it.tag == "right-cut" })
         assertEquals(0, Lessons.ClockSet.minute(Lessons.ClockSet.step(715, 5)))   // 11:55 + 5 minutes = 12:00
         assertEquals(12, Lessons.ClockSet.hour(Lessons.ClockSet.step(715, 5))); assertEquals(715, Lessons.ClockSet.step(0, -5))
         assertTrue(Numbers.clock(3, Rng(5)).let { it.minute == 0 || it.after.contains("× 5") })

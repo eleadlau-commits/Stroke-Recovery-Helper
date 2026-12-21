@@ -56,6 +56,7 @@ object Tracker {
 
     /** What each level of a kind covers, for the carer. */
     fun levelName(kind: NumKind, level: Int): String = when (kind) {
+        NumKind.READ -> listOf("1 至 20", "兩位數", "三位數", "四位數", "中間有 0 的數字")
         NumKind.ARRAY -> listOf("2、5、10 的乘數", "2 至 6 的乘數", "全部乘數表", "除數（平均分）", "生活應用題")
         NumKind.ADDSUB -> listOf("10 以內加數", "10 以內減數", "20 以內加減", "兩位數加減", "買東西找錢")
         NumKind.COMPARE -> listOf("1 至 9（有圓點）", "兩位數", "三位數", "位數不同", "乘數和數字比較")
@@ -85,6 +86,9 @@ object Tracker {
                 NumKind.ADDSUB -> if (count("other-op") >= 2) lines += "有 ${count("other-op")} 次加減調轉：建議看「加和減」講解。"
                 NumKind.LINE -> if (count("mirror") >= 2) lines += "有 ${count("mirror")} 次由上向下讀數線：提醒他 0 在下面。"
                 NumKind.COMPARE -> {}
+                NumKind.READ -> { if (count("right-cut") >= 2) lines += "有 ${count("right-cut")} 次漏讀了最右邊的數位（例如把 15 讀成 1）：與右邊視野缺損有關。提醒他看到橙色線才停。"
+                    if (count("reversed") >= 2) lines += "有 ${count("reversed")} 次把數位倒轉（例如 12 和 21）。"
+                    if (count("zero") >= 2) lines += "有 ${count("zero")} 次弄錯 0 的位置（例如 105 和 150）。" }
             }
             val acc = if (last.isEmpty()) 1.0 else last.count { it.right }.toDouble() / last.size
             if (last.size >= 6 && acc < 0.5) lines += "最近答對不到一半：建議先看這部分的講解課程，再練習。"
