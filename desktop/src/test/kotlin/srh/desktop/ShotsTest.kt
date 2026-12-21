@@ -38,6 +38,9 @@ class ShotsTest {
         for ((n, v) in listOf("right" to srh.core.Verdict.RIGHT, "close" to srh.core.Verdict.CLOSE, "wrong" to srh.core.Verdict.NOT_YET))
             shot("09-verdict-$n") { Frame(app.store, "找字：說出名稱", {}) { VerdictPanel(v, "蘋果", "平果", true) } }
         shot("10-options-answered") { Frame(app.store, "今天", {}) { Options(listOf("星期一", "星期二", "星期三"), 2, 0) {} } }
+        val clock = srh.desk.Lessons.clock
+        for (i in listOf(2, 6, 9, 10)) shot("11-clock-step-$i") { LessonView(app, clock, start = i) {} }
+        shot("12-clockplay") { ClockPlay(app) {} }
         shot("07-carer") { CarerScreen(app, {}, {}, {}) }
         app.sound.stop()
     }

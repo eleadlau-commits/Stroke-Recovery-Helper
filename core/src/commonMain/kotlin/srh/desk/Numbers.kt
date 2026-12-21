@@ -208,7 +208,12 @@ object Numbers {
         for (o in cands) { if (out.size == 4) break; val key = o.shown; if (out.none { it.shown == key }) out += o }
         seen.clear()
         return NumTask(NumKind.CLOCK, level, "這個鐘是幾點？", "呢個鐘係幾點？", rng.shuffle(out), hour = h, minute = m,
-            after = "現在是 ${shownClock(h, m)}", afterSpoken = spokenClock(h, m),
-            hint = "短的針指着鐘點，長的針指着分鐘。記得看鐘的右邊。", hintSpoken = "短針指住幾點，長針指住幾多個字。記住睇埋個鐘嘅右邊。")
+            after = "現在是 ${shownClock(h, m)}" + fiveRule(m), afterSpoken = spokenClock(h, m) + fiveRuleSpoken(m),
+            hint = if (m == 0) "先只看短針：它指着哪個數字，就是幾點。記得看鐘的右邊。" else "先看短針是幾點；再看長針指着的數字，用「五」的乘數表算分鐘。",
+            hintSpoken = if (m == 0) "先淨係睇短針：佢指住邊個數字，就係幾點。記住睇埋個鐘嘅右邊。" else "先睇短針係幾點；再睇長針指住邊個數字，用五嘅乘數表計幾多分鐘。")
     }
+
+    /** The minutes tied to the five times table he can recite: 長針指着 3：三五十五. */
+    private fun fiveRule(m: Int) = if (m == 0) "" else "（長針指着 ${m / 5}：${m / 5} × 5 = $m）"
+    private fun fiveRuleSpoken(m: Int) = if (m == 0) "" else "。長針指住${Zh.num(m / 5)}，" + (if (m / 5 <= 9) chant(minOf(m / 5, 5), maxOf(m / 5, 5)) else "${Zh.num(m / 5)}乘五，${Zh.num(m)}") + "。"
 }

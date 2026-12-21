@@ -51,9 +51,13 @@ private val ORDER = listOf(NumKind.ARRAY, NumKind.CLOCK, NumKind.ADDSUB, NumKind
     val t = remember { now() }
     lesson?.let { l -> LessonView(app, l) { lesson = null }; return }
     when (page) {
+        "clockplay" -> ClockPlay(app) { page = "lessons" }
         "practice" -> Practice(app, back = { page = "menu" }) { lesson = it; page = "lessons" }
         "lessons" -> Frame(app.store, "數字和時間：講解", { page = "menu" }) {
-            Lessons.all(t).forEach { l -> Btn(l.title, height = 60.dp, size = 26.sp) { lesson = l }; Spacer(Modifier.height(10.dp)) }
+            Lessons.all(t).forEach { l ->
+                Btn(l.title, height = 56.dp, size = 26.sp) { lesson = l }; Spacer(Modifier.height(8.dp))
+                if (l.id == "clock") { Btn("撥鐘練習（自己移動長針和短針）", height = 56.dp, size = 26.sp) { page = "clockplay" }; Spacer(Modifier.height(8.dp)) }
+            }
         }
         else -> Frame(app.store, "數字和時間", back) {
             val weak = remember { weakest(app.store.records()) }
@@ -164,11 +168,12 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
  * A lesson: one step at a time, each read aloud, with its picture on the left; "上一步" and "下一步" in the action row. After the last
  * step come three practice questions on the same idea (logged like practice), then the end screen.
  */
-@Composable fun LessonView(app: App, lesson: Lesson, back: () -> Unit) {
-    var i by remember(lesson.id) { mutableStateOf(0) }
+@Composable fun LessonView(app: App, lesson: Lesson, start: Int = 0, back: () -> Unit) {
+    var i by remember(lesson.id) { mutableStateOf(start) }
     var q by remember(lesson.id) { mutableStateOf(-1) }   // -1: the steps; 0..2: practice questions; 3: done
     val session = remember(lesson.id) { app.session() }
     val kind = lesson.kind
+    if (q >= 0 && lesson.clockPlay) { ClockPlay(app, back); return }
     if (q >= 3 || (q >= 0 && kind == null)) { Done(app.store, lesson.title, "完成了，做得好！", again = { i = 0; q = -1 }, back = back); return }
     if (q >= 0 && kind != null) {
         key(q) {
@@ -195,7 +200,7 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
                 val go: () -> Unit = { if (last) { q = 0 } else { i++ } }
                 Actions {
                     if (i > 0) Act("上一步") { i-- }
-                    Act(if (!last) "下一步" else if (kind != null) "做練習" else "完成", primary = true) { go() }
+                    Act(if (!last) "下一步" else if (lesson.clockPlay) "自己撥鐘" else if (kind != null) "做練習" else "完成", primary = true) { go() }
                     KeyAction(Key.Spacebar) { go() }
                 }
             }
@@ -274,24 +279,106 @@ private fun lineStep(max: Int, level: Int) = when { max == 10 -> 1; max == 100 -
     }
 }
 
-/** A clock face. The right half of the rim, where 1 to 5 are, is orange: look there too. [focus] draws that hand orange. */
-@Composable private fun Clock(hour: Int, minute: Int, focus: String?) {
+/**
+ * A clock face. The right half of the rim, where 1 to 5 are, is orange: look there too. [focus] draws that hand orange; [hourOnly]
+ * leaves the minute hand out; [minuteLabels] writes 0, 5, 10 ... 55 outside the rim; [digital] shows the time in figures underneath.
+ */
+@Composable private fun Clock(hour: Int, minute: Int, focus: String?, hourOnly: Boolean = false, minuteLabels: Boolean = false, digital: Boolean = false) {
     val tm = rememberTextMeasurer()
-    Canvas(Modifier.size(300.dp)) {
-        val c = center; val r = size.minDimension / 2 - 10f
-        drawCircle(Color.White, r, c); drawCircle(Pal.ink, r, c, style = Stroke(6f))
-        drawArc(Pal.anchor, -90f, 180f, false, Offset(c.x - r - 10f, c.y - r - 10f), Size(2 * r + 20f, 2 * r + 20f), style = Stroke(6f))
-        for (h in 1..12) {
-            val a = -PI / 2 + h * PI / 6
-            val p = Offset(c.x + (r * 0.8f * cos(a)).toFloat(), c.y + (r * 0.8f * sin(a)).toFloat())
-            val lay = tm.measure("$h", txt(24.sp, FontWeight.Bold))
-            drawText(lay, topLeft = Offset(p.x - lay.size.width / 2, p.y - lay.size.height / 2))
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Canvas(Modifier.size(300.dp)) {
+            val c = center; val r = size.minDimension / 2 - if (minuteLabels) 42f else 10f
+            drawCircle(Color.White, r, c); drawCircle(Pal.ink, r, c, style = Stroke(6f))
+            drawArc(Pal.anchor, -90f, 180f, false, Offset(c.x - r - 10f, c.y - r - 10f), Size(2 * r + 20f, 2 * r + 20f), style = Stroke(6f))
+            for (h in 1..12) {
+                val a = -PI / 2 + h * PI / 6
+                val p = Offset(c.x + (r * 0.8f * cos(a)).toFloat(), c.y + (r * 0.8f * sin(a)).toFloat())
+                val lay = tm.measure("$h", txt(24.sp, FontWeight.Bold))
+                drawText(lay, topLeft = Offset(p.x - lay.size.width / 2, p.y - lay.size.height / 2))
+                if (minuteLabels) {
+                    val q = Offset(c.x + ((r + 26f) * cos(a)).toFloat(), c.y + ((r + 26f) * sin(a)).toFloat())
+                    val ml = tm.measure("${(h % 12) * 5}", txt(15.sp, FontWeight.SemiBold, Pal.muted))
+                    drawText(ml, topLeft = Offset(q.x - ml.size.width / 2, q.y - ml.size.height / 2))
+                }
+            }
+            val ha = -PI / 2 + ((hour % 12) + minute / 60.0) * PI / 6
+            val ma = -PI / 2 + minute * PI / 30
+            drawLine(if (focus == "hour") Pal.anchor else Pal.ink, c, Offset(c.x + (r * 0.48f * cos(ha)).toFloat(), c.y + (r * 0.48f * sin(ha)).toFloat()), 12f, StrokeCap.Round)
+            if (!hourOnly) drawLine(if (focus == "minute") Pal.anchor else Pal.ink, c, Offset(c.x + (r * 0.72f * cos(ma)).toFloat(), c.y + (r * 0.72f * sin(ma)).toFloat()), 6f, StrokeCap.Round)
+            drawCircle(Pal.ink, 10f, c)
         }
-        val ha = -PI / 2 + ((hour % 12) + minute / 60.0) * PI / 6
-        val ma = -PI / 2 + minute * PI / 30
-        drawLine(if (focus == "hour") Pal.anchor else Pal.ink, c, Offset(c.x + (r * 0.48f * cos(ha)).toFloat(), c.y + (r * 0.48f * sin(ha)).toFloat()), 12f, StrokeCap.Round)
-        drawLine(if (focus == "minute") Pal.anchor else Pal.ink, c, Offset(c.x + (r * 0.72f * cos(ma)).toFloat(), c.y + (r * 0.72f * sin(ma)).toFloat()), 6f, StrokeCap.Round)
-        drawCircle(Pal.ink, 10f, c)
+        if (digital) {
+            Spacer(Modifier.height(8.dp))
+            Box(Modifier.clip(RoundedCornerShape(10.dp)).background(Pal.ink).padding(horizontal = 18.dp, vertical = 6.dp)) {
+                T(if (hourOnly) "$hour 點" else "%d:%02d".format(hour, minute), 34.sp, FontWeight.Bold, Color.White)
+            }
+        }
+    }
+}
+
+/**
+ * Setting the clock with buttons (no dragging): the long hand five minutes at a time, the short hand an hour at a time; going past
+ * 12 on the long hand moves the short hand on. First a free turn to watch the hands move together, then six times to set, each
+ * checked with "核對" (green tick or red cross). The time in figures is shown while he plays, hidden while he sets a target.
+ */
+@Composable fun ClockPlay(app: App, back: () -> Unit) {
+    val targets = remember { Lessons.ClockSet.targets(Rng(System.nanoTime())) }
+    var k by remember { mutableStateOf(-1) }   // -1: free turn
+    var total by remember { mutableStateOf(0) }
+    var checked by remember { mutableStateOf<Boolean?>(null) }
+    var misses by remember { mutableStateOf(0) }
+    val session = remember { app.session() }
+    val started = remember(k) { System.currentTimeMillis() }
+    if (k >= targets.size) { Done(app.store, "撥鐘練習", "完成了，做得好！", again = { k = -1; total = 0; checked = null }, back = back); return }
+    val target = targets.getOrNull(k)
+    LaunchedEffect(k) {
+        if (target == null) app.sound.say("試吓撳長針向前五分鐘，睇吓兩支針點樣行。")
+        else app.sound.say("請將個鐘撥到${Numbers.spokenClock(target.first, target.second)}。")
+    }
+    val h = Lessons.ClockSet.hour(total); val m = Lessons.ClockSet.minute(total)
+    fun move(d: Int) { if (checked == true) return; total = Lessons.ClockSet.step(total, d); checked = null }
+    fun check() {
+        val t = target ?: return
+        val ok = h == t.first && m == t.second
+        checked = ok
+        app.store.append(listOf(LogLine.of("type" to "desk_clockset", "session" to session, "at" to System.currentTimeMillis(), "target_h" to t.first,
+            "target_m" to t.second, "set_h" to h, "set_m" to m, "right" to ok, "ms" to (System.currentTimeMillis() - started))))
+        if (ok) { app.sound.chime(); app.sound.say("啱喇！${Numbers.spokenClock(h, m)}。") }
+        else { misses++; app.sound.say("未啱。而家係${Numbers.spokenClock(h, m)}。" + if (h != t.first) "睇吓短針。" else "睇吓長針，用五嘅乘數表。") }
+    }
+    fun nextTarget() { k++; checked = null; misses = 0 }
+    Frame(app.store, "撥鐘練習", back, width = maxOf(app.store.contentWidth, 0.62f)) {
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.Top) {
+            Clock(h, m, null, minuteLabels = true, digital = target == null || checked != null)
+            Spacer(Modifier.width(24.dp))
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+                if (target == null) Question("先試試：按按鈕，看兩支針怎樣走。") { app.sound.say("試吓撳長針向前五分鐘，睇吓兩支針點樣行。") }
+                else Question("請把鐘撥到：${Numbers.shownClock(target.first, target.second)}", sub = "第 ${k + 1} 題（共 ${targets.size} 題）") {
+                    app.sound.say("請將個鐘撥到${Numbers.spokenClock(target.first, target.second)}。") }
+                Spacer(Modifier.height(10.dp))
+                when (checked) {
+                    true -> VerdictPanel(srh.core.Verdict.RIGHT, Numbers.shownClock(h, m), null, false)
+                    false -> Note(if (misses >= 2 && target != null) "提示：短針指着 ${target.first}；長針指着 ${if (target.second == 0) 12 else target.second / 5}。"
+                        else if (h != target?.first) "未對。先看短針。" else "未對。看長針：用「五」的乘數表。", 24.sp, bold = true)
+                    null -> {}
+                }
+                Spacer(Modifier.height(10.dp))
+                if (checked != true) Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pal.soft).padding(14.dp)) {
+                    T("撥鐘", 20.sp, FontWeight.SemiBold, Pal.muted); Spacer(Modifier.height(8.dp))
+                    Btn("長針　向前 5 分鐘", height = 54.dp, size = 24.sp) { move(5) }; Spacer(Modifier.height(8.dp))
+                    Btn("長針　向後 5 分鐘", height = 54.dp, size = 24.sp) { move(-5) }; Spacer(Modifier.height(8.dp))
+                    Btn("短針　向前 1 小時", height = 54.dp, size = 24.sp) { move(60) }; Spacer(Modifier.height(8.dp))
+                    Btn("短針　向後 1 小時", height = 54.dp, size = 24.sp) { move(-60) }
+                }
+                Actions {
+                    when {
+                        target == null -> { Act("開始", primary = true) { nextTarget() }; KeyAction(Key.Spacebar) { nextTarget() } }
+                        checked == true -> { Act("下一題", primary = true) { nextTarget() }; KeyAction(Key.Spacebar) { nextTarget() } }
+                        else -> { Act("跳過") { nextTarget() }; Act("核對", primary = true) { check() }; KeyAction(Key.Spacebar) { check() } }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -317,7 +404,7 @@ private fun lineStep(max: Int, level: Int) = when { max == 10 -> 1; max == 100 -
             T("${p.tens} 個十，${p.ones} 個一", 22.sp, FontWeight.Bold)
         }
         is Pic.Line -> NumberLine(p.max, p.step, p.value, labelAll = p.max / p.step <= 10)
-        is Pic.Clock -> Clock(p.hour, p.minute, p.focus)
+        is Pic.Clock -> Clock(p.hour, p.minute, p.focus, p.hourOnly, p.minuteLabels, p.digital)
         is Pic.Week -> Column(Modifier.width(260.dp)) {
             Orientation.weekdays.forEachIndexed { k, d ->
                 val day = k + 1

@@ -134,6 +134,9 @@ class TrackerTest {
         val afterDrop = Tracker.parse((List(6) { num(NumKind.CLOCK, 1, true) } + List(4) { num(NumKind.CLOCK, 2, false) }).asSequence())
         assertEquals(1, Tracker.nextLevel(afterDrop, NumKind.CLOCK, 1))   // the old level-1 answers do not bounce him straight back up
         assertEquals(6, Lessons.all(Moment(2026, 12, 21, 1, 15, 0)).first().steps.size)
+        assertEquals(0, Lessons.ClockSet.minute(Lessons.ClockSet.step(715, 5)))   // 11:55 + 5 minutes = 12:00
+        assertEquals(12, Lessons.ClockSet.hour(Lessons.ClockSet.step(715, 5))); assertEquals(715, Lessons.ClockSet.step(0, -5))
+        assertTrue(Numbers.clock(3, Rng(5)).let { it.minute == 0 || it.after.contains("× 5") })
         assertEquals(1, Tracker.practiceLevel(2, 3)); assertEquals(2, Tracker.practiceLevel(2, 2)); assertEquals(1, Tracker.practiceLevel(1, 3))
     }
 
