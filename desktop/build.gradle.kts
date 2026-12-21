@@ -99,3 +99,6 @@ compose.desktop {
         }
     }
 }
+
+// The DLLs in appResourcesRootDir come from fetchSherpa.
+tasks.matching { it.name == "prepareAppResources" }.configureEach { dependsOn(fetchSherpa) }
