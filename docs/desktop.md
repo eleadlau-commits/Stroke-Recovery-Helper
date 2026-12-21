@@ -63,6 +63,14 @@ He loved the news and sermons and still listens out of habit, but no longer foll
 - "太容易，跳級": after a right answer in number practice (that kind +1 level), and on the end screens of naming and scanning.
   The carer can also set each number kind's level directly. Logged as desk_skip.
 
+## Voice and speech check without a key
+
+- Playback order: the carer's own recording of a word (Carer → 錄製詞語; played wherever the word is said, the rest of the sentence
+  by the voice), Azure, the Windows zh-HK voice (OneCore Tracy/Danny via WinRT from PowerShell, else SAPI; found once at start,
+  output cached as win_*.wav), then the offline VITS voice.
+- Speech check standard (carer): 寬鬆 (default) also decides most "not sure" results (word heard at low confidence = right,
+  near = close); 中等 = GENTLE; 嚴格 = STANDARD.
+
 ## Phase 2 (planned)
 Sentences (verb-centred, frames, everyday scripts), deliberate-speech pacing (one syllable per beat, record and compare), "feel and guess"
 with the carer (stereognosis), vertical calendar and HK money, carer progress page. Phase 3: offline speech, reading modes, sharing the log

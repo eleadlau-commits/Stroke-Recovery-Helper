@@ -120,6 +120,15 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
             else -> app.sound.say("唔係呀。呢個係${item.spoken}。" + if (again) "跟住再講一次：${item.spoken}" else "跟住講一次：${item.spoken}")
         }
     }
+    /**
+     * The loose setting (the default) decides most "not sure" cases itself instead of asking him to rate: the word was heard (low
+     * confidence) counts as right, a near transcript as close. Unclear audio with nothing recognised still goes to self-rating.
+     */
+    fun loose(out: srh.speech.SpeechOutcome): Verdict? {
+        if (app.store.speechStrict != "loose" || out.transcript.isBlank()) return null
+        val heardIt = out.transcript.contains(item.spoken) || out.transcript.contains(item.shown)
+        return when { heardIt || out.targetSim >= 0.8 -> Verdict.RIGHT; out.targetSim >= 0.45 -> Verdict.CLOSE; else -> null }
+    }
     fun rate() { phase = Phase.RATE; app.sound.say("聽吓：${item.spoken}。同你講嘅一唔一樣？") }
     fun speak() {
         if (!speech) { rate(); return }
@@ -134,7 +143,7 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
             when {
                 out == null -> { message = "檢查不到（可能沒有上網）。"; rate() }
                 out.route == Route.NO_SPEECH || out.route == Route.RETRY -> if (tries < 2) { phase = Phase.ASK; message = "聽不清楚，請再說一次，大聲一點。"; app.sound.say("聽唔清楚，再講一次，大聲少少。") } else rate()
-                out.verdict == null -> rate()
+                out.verdict == null -> loose(out)?.let { feedback(it, "asr") } ?: rate()
                 else -> feedback(out.verdict!!, "asr")
             }
         }

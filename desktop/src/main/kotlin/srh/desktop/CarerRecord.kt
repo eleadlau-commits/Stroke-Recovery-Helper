@@ -1,0 +1,60 @@
+package srh.desktop
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import srh.desk.NamingSession
+
+/**
+ * The carer records words in their own voice: one row per picture word (the words the naming activity uses), easiest first. Press
+ * 錄音, say the word, pause: the recording stops by itself, silence is trimmed, and it is played back. From then on that word is
+ * played in the carer's voice everywhere in the app.
+ */
+@Composable fun OwnRecordings(app: App, back: () -> Unit) {
+    val words = remember {
+        val tr = app.bank.trainable.toSet()
+        app.bank.words.filter { it.id in tr && Pack.hasPicture(it.id) }.sortedWith(compareBy({ it.difficulty }, { it.yue.length }))
+    }
+    var busy by remember { mutableStateOf<String?>(null) }
+    var tick by remember { mutableStateOf(0) }
+    val scope = rememberCoroutineScope()
+    Frame(app.store, "照顧者錄音", back, width = 0.75f) {
+        T("按「錄音」，清楚讀出詞語，然後停一停，錄音會自動完成並播放一次。共 ${words.size} 個詞語，已錄 ${app.sound.ownCount()} 個。", 18.sp, color = Pal.muted)
+        if (!app.recorder.available()) T("找不到咪高峰。", 18.sp, FontWeight.Bold)
+        Spacer(Modifier.height(10.dp))
+        key(tick) {
+            LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
+                items(words, key = { it.id }) { b ->
+                    val has = app.sound.hasOwn(b.yue)
+                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(10.dp)).background(if (has) Pal.soft else Pal.card).padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        T(NamingSession.shownWord(b), 26.sp, FontWeight.Bold, modifier = Modifier.width(200.dp))
+                        T(if (busy == b.yue) "正在錄音……說完停一停" else if (has) "已錄音" else "", 18.sp, FontWeight.SemiBold, Pal.muted, Modifier.weight(1f))
+                        Act(if (has) "重錄" else "錄音", enabled = busy == null) {
+                            busy = b.yue; app.sound.stop()
+                            scope.launch {
+                                val pcm = withContext(Dispatchers.IO) { app.recorder.record(endSilenceMs = 1200, noSpeechMs = 8000, maxMs = 6000) }
+                                if (pcm != null && pcm.size > 4000) { app.sound.saveOwn(b.yue, trimSilence(pcm)); app.sound.say(b.yue) }
+                                busy = null; tick++
+                            }
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        if (has) { Act("播放") { app.sound.say(b.yue) }; Spacer(Modifier.width(8.dp)); Act("刪除") { app.sound.deleteOwn(b.yue); tick++ } }
+                    }
+                }
+            }
+        }
+    }
+}

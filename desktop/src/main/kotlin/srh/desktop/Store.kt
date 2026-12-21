@@ -35,6 +35,8 @@ class Store(val dir: File = defaultDir()) {
     var contentWidth get() = (get("layout.width").toFloatOrNull() ?: 0.6f).coerceIn(0.45f, 0.85f); set(v) = set("layout.width", v.toString())
     var speechCheck get() = bool("speech.check", true); set(v) = set("speech.check", v.toString())
     var colours get() = bool("feedback.colours", true); set(v) = set("feedback.colours", v.toString())
+    /** How readily the speech check decides by itself: "loose" (default: fewer self-ratings), "gentle", "standard". */
+    var speechStrict get() = get("speech.strict", "loose"); set(v) = set("speech.strict", v)
     var chime get() = bool("sound.chime", true); set(v) = set("sound.chime", v.toString())
     var fullScreen get() = bool("window.full", true); set(v) = set("window.full", v.toString())
     var todayNote get() = get("today.note"); set(v) = set("today.note", v)
