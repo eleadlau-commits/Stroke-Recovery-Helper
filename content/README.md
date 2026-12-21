@@ -30,11 +30,11 @@ Limits: the text was drafted by Claude, not by a native speaker or clinician. Jy
 
 
 ## Real photos (2026-12-21)
-The lead asked for better pictures. Pictograms are hard for this patient (right-field loss, perceptual problems), so 161 concrete nouns now show a **real photo**: one object, cut out or trimmed, centred on plain white with an 8 % margin, 480 px JPEG. Each was picked by eye from 6 to 14 candidates; candidates with text naming the object, clutter, odd crops or white-on-white objects were rejected.
-- Sources: Open Images V7 (Flickr photos, CC BY 2.0, photographer credited per picture; cut out with the Open Images segmentation mask) and Amazon Berkeley Objects (product photos, CC BY 4.0). Every row is in `LICENSES.tsv`.
+The lead asked for better pictures. Pictograms are hard for this patient (right-field loss, perceptual problems), so 166 concrete nouns now show a **real photo**: one object, cut out or trimmed, centred on plain white with an 8 % margin, 480 px JPEG. Each was picked by eye from 6 to 14 candidates; candidates with text naming the object, clutter, odd crops or white-on-white objects were rejected.
+- Sources: Open Images V7 (Flickr photos, CC BY 2.0, photographer credited per picture; cut out with the Open Images segmentation mask) Amazon Berkeley Objects (product photos, CC BY 4.0), and 5 from Wikimedia Commons (sweets, chocolate, coffee, corn, egg; CC0 or CC BY-SA). Every row is in `LICENSES.tsv`.
 - The list is `src/real_photos.tsv`; `python3 -I tools/real_photos.py [id ...]` rebuilds them byte for byte (it also writes the licence rows), then run `python3 -I tools/build_pack.py --no-media`. Media and data rebuilds keep them, because a file in `photo/` always wins.
 - 4 items gained a picture they did not have (rice cooker, desk, pill box, crow); 624 → 628 items with a picture.
-- Still pictograms: actions, adjectives, feelings, time and question words (a photo does not show a verb or "Monday" better), kinship words (a photo cannot show "my son"), internal organs (too graphic), and nouns where no clean photo was found yet (most Hong Kong foods, places, body parts, people at work). Wikimedia Commons has many of these, but from the cloud it answers about one search a minute, so they are being added in a follow-up.
+- Still pictograms: actions, adjectives, feelings, time and question words (a photo does not show a verb or "Monday" better), kinship words (a photo cannot show "my son"), internal organs (too graphic), and nouns where no clean photo was found yet (most Hong Kong foods, places, body parts, people at work). Wikimedia Commons has many of these, but from the cloud its search stopped answering after about 20 searches in four hours (HTTP 429), so they need a fetch from a home connection.
 - Baseline and probe words whose picture changed in this update: a patient's scores on them from before 2026-12-21 were taken with the old pictogram.
 
 ## Word-link network (1.2.0 data, additive)
