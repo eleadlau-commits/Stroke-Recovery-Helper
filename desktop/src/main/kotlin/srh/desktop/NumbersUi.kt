@@ -143,7 +143,8 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
     val started = remember { System.currentTimeMillis() }
     val right = task.options.indexOfFirst { it.correct }
     LaunchedEffect(Unit) { app.sound.say(task.spoken) }
-    Frame(app.store, "數字和時間：" + task.kind.title, back, width = maxOf(app.store.contentWidth, 0.62f)) {
+    // Larger, wider-spaced dots for his double vision need room: a little wider than other screens, the anchor line still marking the edge.
+    Frame(app.store, "數字和時間：" + task.kind.title, back, width = maxOf(app.store.contentWidth, 0.68f)) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.Top) {
             Visual(task, counted = hinted || picked != null)
             Spacer(Modifier.width(24.dp))
@@ -253,7 +254,7 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
  */
 @Composable private fun DotRows(rows: Int, cols: Int, shown: Int, totals: Boolean, size: Dp? = null) {
     // As large as fits beside the question: at most 40 dp, smaller only for big arrays.
-    val d = size ?: minOf(40.dp, 500.dp / (rows * 1.9f), 430.dp / (cols * 1.8f))
+    val d = size ?: minOf(40.dp, 500.dp / (rows * 1.9f), 380.dp / (cols * 1.8f))
     Column {
         for (r in 0 until rows) {
             if (r < shown) {
