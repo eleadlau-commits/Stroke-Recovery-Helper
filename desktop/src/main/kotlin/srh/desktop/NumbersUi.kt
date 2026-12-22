@@ -226,9 +226,13 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
 
 // ---- pictures ----
 
+/**
+ * One dot with a wide gap around it (about 0.4 of its size each side): he has double vision, the two images offset sideways and
+ * up or down, so close dots or rows merge into one another (2026-12-22: "把練習的數字和圓點調整得更大、更疏").
+ */
 @Composable private fun Dot(d: Dp, look: Int = 0) {
     // 0 filled, 1 ring (added), 2 crossed out (taken away)
-    Box(Modifier.padding(4.dp).size(d)) {
+    Box(Modifier.padding(maxOf(6.dp, d * 0.4f)).size(d)) {
         when (look) {
             0 -> Box(Modifier.fillMaxSize().clip(CircleShape).background(Pal.ink))
             1 -> Box(Modifier.fillMaxSize().clip(CircleShape).border(4.dp, Pal.ink, CircleShape))
@@ -247,7 +251,9 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
  * stops at the bar, then moves down (2026-12-22: "數原點好似比較難數，加返條線會好啲"). With [totals], the running count (4, 8, 12)
  * stands after each row, as in the lesson. Only the first [shown] rows are drawn (the lesson builds them up).
  */
-@Composable private fun DotRows(rows: Int, cols: Int, shown: Int, totals: Boolean, d: Dp = 30.dp) {
+@Composable private fun DotRows(rows: Int, cols: Int, shown: Int, totals: Boolean, size: Dp? = null) {
+    // As large as fits beside the question: at most 40 dp, smaller only for big arrays.
+    val d = size ?: minOf(40.dp, 500.dp / (rows * 1.9f), 330.dp / (cols * 1.8f))
     Column {
         for (r in 0 until rows) {
             if (r < shown) {
@@ -258,8 +264,8 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
                     Spacer(Modifier.width(12.dp))
                     Box(Modifier.width(52.dp)) { if (totals) T("${(r + 1) * cols}", 26.sp, FontWeight.Bold, Pal.muted) }
                 }
-                Box(Modifier.width((d + 8.dp) * cols + 12.dp).height(2.dp).background(Pal.anchor.copy(alpha = 0.7f)))
-            } else Spacer(Modifier.height(d + 10.dp))
+                Box(Modifier.width((d + maxOf(6.dp, d * 0.4f) * 2) * cols + 12.dp).height(2.dp).background(Pal.anchor.copy(alpha = 0.7f)))
+            } else Spacer(Modifier.height(d + maxOf(6.dp, d * 0.4f) * 2 + 2.dp))
         }
     }
 }
@@ -280,7 +286,7 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
     }
 }
 
-@Composable private fun Fives(n: Int, d: Dp = 26.dp, look: (Int) -> Int = { 0 }) {
+@Composable private fun Fives(n: Int, d: Dp = 32.dp, look: (Int) -> Int = { 0 }) {
     Column { for (r in 0 until (n + 4) / 5) Row { for (c in 0 until minOf(5, n - r * 5)) Dot(d, look(r * 5 + c)) } }
 }
 
@@ -311,20 +317,20 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
 @Composable private fun Equation(a: Int, b: Int, subtract: Boolean, upto: Int, result: Boolean = true) {
     @Composable fun Line(sign: String, num: String, dots: @Composable () -> Unit) {
         Row(Modifier.heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.width(40.dp), contentAlignment = Alignment.Center) { T(sign, 40.sp, FontWeight.Bold) }
-            Box(Modifier.width(64.dp), contentAlignment = Alignment.CenterEnd) { T(num, 40.sp, FontWeight.Bold) }
+            Box(Modifier.width(44.dp), contentAlignment = Alignment.Center) { T(sign, 48.sp, FontWeight.Bold) }
+            Box(Modifier.width(72.dp), contentAlignment = Alignment.CenterEnd) { T(num, 48.sp, FontWeight.Bold) }
             Spacer(Modifier.width(20.dp))
-            Box(Modifier.width(180.dp)) { dots() }
+            Box(Modifier.width(270.dp)) { dots() }
         }
     }
     val r = if (subtract) a - b else a + b
     Column(Modifier.clip(RoundedCornerShape(16.dp)).background(Pal.card).border(2.dp, Pal.hairline, RoundedCornerShape(16.dp)).padding(16.dp)) {
-        Line("", "$a") { Fives(a, 26.dp) { if (subtract && upto >= 2 && it >= a - b) 2 else 0 } }
+        Line("", "$a") { Fives(a) { if (subtract && upto >= 2 && it >= a - b) 2 else 0 } }
         if (upto >= 2) { Spacer(Modifier.height(8.dp))
-            Line(if (subtract) "−" else "+", "$b") { if (subtract) T("拿走 $b 個", 24.sp, FontWeight.SemiBold, Pal.muted) else Fives(b, 26.dp) { 1 } } }
+            Line(if (subtract) "−" else "+", "$b") { if (subtract) T("拿走 $b 個", 24.sp, FontWeight.SemiBold, Pal.muted) else Fives(b) { 1 } } }
         if (upto >= 3) {
-            Spacer(Modifier.height(8.dp)); Box(Modifier.width(304.dp).height(3.dp).background(Pal.ink)); Spacer(Modifier.height(8.dp))
-            Line("=", if (result) "$r" else "?") { if (result) Fives(r, 26.dp) { if (!subtract && it >= a) 1 else 0 } }
+            Spacer(Modifier.height(8.dp)); Box(Modifier.width(406.dp).height(3.dp).background(Pal.ink)); Spacer(Modifier.height(8.dp))
+            Line("=", if (result) "$r" else "?") { if (result) Fives(r) { if (!subtract && it >= a) 1 else 0 } }
         }
     }
 }
@@ -333,12 +339,12 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
 @Composable private fun Visual(t: NumTask, counted: Boolean = false) {
     if (!t.dots) { Spacer(Modifier.size(1.dp)); return }
     when (t.kind) {
-        NumKind.ARRAY -> DotRows(t.rows, t.cols, t.rows, totals = counted, d = if (t.cols > 6) 22.dp else 30.dp)
+        NumKind.ARRAY -> DotRows(t.rows, t.cols, t.rows, totals = counted)
         NumKind.ADDSUB -> Equation(t.a, t.b, t.subtract, 3, result = false)
         NumKind.READ -> if (t.listen) Spacer(Modifier.size(1.dp)) else Numeral(t.a, 4)
         NumKind.COMPARE -> if (t.level == 1) Column {
             for (v in listOf(t.a, t.b)) {
-                Row(verticalAlignment = Alignment.CenterVertically) { T("$v", 40.sp, FontWeight.Bold, modifier = Modifier.width(60.dp)); repeat(v) { Dot(16.dp) } }
+                Row(verticalAlignment = Alignment.Top) { T("$v", 48.sp, FontWeight.Bold, modifier = Modifier.width(70.dp)); Fives(v, 22.dp) }
                 Spacer(Modifier.height(16.dp))
             }
         } else Spacer(Modifier.size(1.dp))
@@ -378,18 +384,18 @@ private fun lineStep(max: Int, level: Int) = when { max == 10 -> 1; max == 100 -
 @Composable private fun Clock(hour: Int, minute: Int, focus: String?, hourOnly: Boolean = false, minuteLabels: Boolean = false, digital: Boolean = false) {
     val tm = rememberTextMeasurer()
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Canvas(Modifier.size(300.dp)) {
+        Canvas(Modifier.size(340.dp)) {
             val c = center; val r = size.minDimension / 2 - if (minuteLabels) 42f else 10f
             drawCircle(Color.White, r, c); drawCircle(Pal.ink, r, c, style = Stroke(6f))
             drawArc(Pal.anchor, -90f, 180f, false, Offset(c.x - r - 10f, c.y - r - 10f), Size(2 * r + 20f, 2 * r + 20f), style = Stroke(6f))
             for (h in 1..12) {
                 val a = -PI / 2 + h * PI / 6
                 val p = Offset(c.x + (r * 0.8f * cos(a)).toFloat(), c.y + (r * 0.8f * sin(a)).toFloat())
-                val lay = tm.measure("$h", txt(24.sp, FontWeight.Bold))
+                val lay = tm.measure("$h", txt(34.sp, FontWeight.Bold))
                 drawText(lay, topLeft = Offset(p.x - lay.size.width / 2, p.y - lay.size.height / 2))
                 if (minuteLabels) {
                     val q = Offset(c.x + ((r + 26f) * cos(a)).toFloat(), c.y + ((r + 26f) * sin(a)).toFloat())
-                    val ml = tm.measure("${(h % 12) * 5}", txt(15.sp, FontWeight.SemiBold, Pal.muted))
+                    val ml = tm.measure("${(h % 12) * 5}", txt(18.sp, FontWeight.SemiBold, Pal.muted))
                     drawText(ml, topLeft = Offset(q.x - ml.size.width / 2, q.y - ml.size.height / 2))
                 }
             }
