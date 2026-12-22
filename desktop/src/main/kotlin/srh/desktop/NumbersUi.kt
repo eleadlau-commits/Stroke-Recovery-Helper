@@ -253,18 +253,19 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
  */
 @Composable private fun DotRows(rows: Int, cols: Int, shown: Int, totals: Boolean, size: Dp? = null) {
     // As large as fits beside the question: at most 40 dp, smaller only for big arrays.
-    val d = size ?: minOf(40.dp, 500.dp / (rows * 1.9f), 330.dp / (cols * 1.8f))
+    val d = size ?: minOf(40.dp, 500.dp / (rows * 1.9f), 430.dp / (cols * 1.8f))
     Column {
         for (r in 0 until rows) {
             if (r < shown) {
                 Row(Modifier.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
-                    repeat(cols) { Dot(d) }
+                    // a wider gap after every fifth dot, so a long row reads as fives
+                    repeat(cols) { c -> Dot(d); if (c % 5 == 4 && c < cols - 1) Spacer(Modifier.width(10.dp)) }
                     Spacer(Modifier.width(6.dp))
                     Box(Modifier.width(6.dp).fillMaxHeight().padding(vertical = 2.dp).background(Pal.anchor))
                     Spacer(Modifier.width(12.dp))
                     Box(Modifier.width(52.dp)) { if (totals) T("${(r + 1) * cols}", 26.sp, FontWeight.Bold, Pal.muted) }
                 }
-                Box(Modifier.width((d + maxOf(6.dp, d * 0.4f) * 2) * cols + 12.dp).height(2.dp).background(Pal.anchor.copy(alpha = 0.7f)))
+                Box(Modifier.width((d + maxOf(6.dp, d * 0.4f) * 2) * cols + 10.dp * ((cols - 1) / 5) + 12.dp).height(2.dp).background(Pal.anchor.copy(alpha = 0.7f)))
             } else Spacer(Modifier.height(d + maxOf(6.dp, d * 0.4f) * 2 + 2.dp))
         }
     }
@@ -286,7 +287,7 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
     }
 }
 
-@Composable private fun Fives(n: Int, d: Dp = 32.dp, look: (Int) -> Int = { 0 }) {
+@Composable private fun Fives(n: Int, d: Dp = 30.dp, look: (Int) -> Int = { 0 }) {
     Column { for (r in 0 until (n + 4) / 5) Row { for (c in 0 until minOf(5, n - r * 5)) Dot(d, look(r * 5 + c)) } }
 }
 
@@ -320,7 +321,7 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
             Box(Modifier.width(44.dp), contentAlignment = Alignment.Center) { T(sign, 48.sp, FontWeight.Bold) }
             Box(Modifier.width(72.dp), contentAlignment = Alignment.CenterEnd) { T(num, 48.sp, FontWeight.Bold) }
             Spacer(Modifier.width(20.dp))
-            Box(Modifier.width(270.dp)) { dots() }
+            Box(Modifier.width(280.dp)) { dots() }
         }
     }
     val r = if (subtract) a - b else a + b
@@ -329,7 +330,7 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
         if (upto >= 2) { Spacer(Modifier.height(8.dp))
             Line(if (subtract) "−" else "+", "$b") { if (subtract) T("拿走 $b 個", 24.sp, FontWeight.SemiBold, Pal.muted) else Fives(b) { 1 } } }
         if (upto >= 3) {
-            Spacer(Modifier.height(8.dp)); Box(Modifier.width(406.dp).height(3.dp).background(Pal.ink)); Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(8.dp)); Box(Modifier.width(416.dp).height(3.dp).background(Pal.ink)); Spacer(Modifier.height(8.dp))
             Line("=", if (result) "$r" else "?") { if (result) Fives(r) { if (!subtract && it >= a) 1 else 0 } }
         }
     }
@@ -344,7 +345,7 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
         NumKind.READ -> if (t.listen) Spacer(Modifier.size(1.dp)) else Numeral(t.a, 4)
         NumKind.COMPARE -> if (t.level == 1) Column {
             for (v in listOf(t.a, t.b)) {
-                Row(verticalAlignment = Alignment.Top) { T("$v", 48.sp, FontWeight.Bold, modifier = Modifier.width(70.dp)); Fives(v, 22.dp) }
+                Row(verticalAlignment = Alignment.Top) { T("$v", 48.sp, FontWeight.Bold, modifier = Modifier.width(70.dp)); Fives(v, 28.dp) }
                 Spacer(Modifier.height(16.dp))
             }
         } else Spacer(Modifier.size(1.dp))
