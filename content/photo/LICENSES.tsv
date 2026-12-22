@@ -527,8 +527,6 @@ buy|img/buy.jpg|ARASAAC pictogram 8985 (euro prices changed to dollars)|CC BY-NC
 letter|img/letter.jpg|ARASAAC pictogram 2688 (address and stamp value removed)|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 bakery|img/bakery.jpg|ARASAAC pictograms 6576 and 36501 (buns instead of a baguette)|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 bus|img/bus.jpg|Open Images V7 photo 10949bc00db96f67 (https://www.flickr.com/photos/didbygraham/5492288241), cut out on white with its Open Images segmentation mask|CC BY 2.0|Graham Richardson
-thick|img/thick.jpg|drawn for this app: a thick and a thin book, arrow on the thick one|CC BY-NC-SA 4.0|this project
-thin|img/thin.jpg|drawn for this app: a thick and a thin book, arrow on the thin one|CC BY-NC-SA 4.0|this project
 chess|img/chess.jpg|drawn for this app: a Chinese chess piece (帥)|CC BY-NC-SA 4.0|this project
 how_much|img/how_much.jpg|drawn for this app: a dollar sign and a question mark|CC BY-NC-SA 4.0|this project
 plug|img/plug.jpg|drawn for this app: a three-pin plug as used in Hong Kong and the UK|CC BY-NC-SA 4.0|this project
@@ -563,3 +561,5 @@ pillbox|img/pillbox.jpg|Amazon Berkeley Objects (ABO) dataset, product B07YZ365Q
 trolley|img/trolley.jpg|Amazon Berkeley Objects (ABO) dataset, product B081Q8BFZY image 81fM3SPk8tL (amazon-berkeley-objects.s3.amazonaws.com), trimmed and centred on white|CC BY 4.0|Amazon.com (ABO dataset)
 violin|img/violin.jpg|Amazon Berkeley Objects (ABO) dataset, product B07RLM1GXQ image 71KSD6xdznL (amazon-berkeley-objects.s3.amazonaws.com), trimmed and centred on white|CC BY 4.0|Amazon.com (ABO dataset)
 corn|img/corn.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Corn_001.jpg, background whitened and centred on white|CC0|Ocdp
+thick|img/thick.jpg|drawn for this app: a thick book in an orange frame, a faded thin book below it|CC BY-NC-SA 4.0|this project
+thin|img/thin.jpg|drawn for this app: a thin book in an orange frame, a faded thick book below it|CC BY-NC-SA 4.0|this project

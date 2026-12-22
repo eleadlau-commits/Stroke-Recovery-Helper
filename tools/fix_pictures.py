@@ -169,16 +169,31 @@ save("bus", out, f"ARASAAC pictogram 2263 (made into a double-decker)|{LIC}")
 def drawn(what): return f"drawn for this app: {what}|CC BY-NC-SA 4.0|this project"
 K = (0, 0, 0)
 def canvas(): im = Image.new("RGB", (500, 500), "white"); return im, ImageDraw.Draw(im)
-def book(d, x, y, w, t, col):   # a closed book lying flat, seen from the front-side: cover and page block
-    d.rectangle((x, y, x + w, y + t), fill=(250, 246, 230), outline=K, width=6)
-    for k in range(1, max(2, t // 14)): d.line((x + 14, y + k * t / max(2, t // 14), x + w - 6, y + k * t / max(2, t // 14)), fill=(170, 160, 140), width=2)
-    d.rectangle((x - 6, y - 16, x + w + 6, y + 4), fill=col, outline=K, width=6); d.rectangle((x - 6, y + t - 4, x + w + 6, y + t + 16), fill=col, outline=K, width=6)
-def arrow_down(d, x, y): d.line((x, y, x, y + 60), fill=K, width=10); d.polygon([(x - 20, y + 50), (x + 20, y + 50), (x, y + 80)], fill=K)
-for i, (big_t, small_t, pick) in {"thick": (150, 20, 0), "thin": (150, 20, 1)}.items():
-    im, d = canvas()
-    book(d, 40, 380 - big_t, 190, big_t, (40, 90, 170)); book(d, 280, 380 - small_t, 190, small_t, (200, 60, 50))
-    arrow_down(d, 135 if pick == 0 else 375, (380 - big_t - 120) if pick == 0 else 200)
-    save(i, im, drawn(f"a thick and a thin book, arrow on the {'thick' if pick == 0 else 'thin'} one"))
+def thick_thin(pick):
+    """(2026-12-22 real use: the patient could not tell what the side-by-side books meant.) One book per row,
+    stacked, never side by side (right-field loss): the asked one on top, in an orange frame, the other below it,
+    faded. A red book lying flat, seen from the front and a little above, so its page block shows how thick it is."""
+    S, W = 4, 500 * 4; OUT, COVER, TOP, SIDE, PAGE, LINE = K, (196, 40, 40), (214, 70, 60), (160, 30, 30), (250, 244, 225), (205, 195, 165)
+    def one(d, x, y, w, t):
+        c, skew, lift = 7 * S, 60 * S, 70 * S
+        d.polygon([(x, y), (x + w, y), (x + w + skew, y - lift), (x + skew, y - lift)], fill=TOP, outline=OUT, width=3 * S)
+        d.rectangle([x, y, x + w, y + c], fill=COVER, outline=OUT, width=3 * S)
+        d.rectangle([x, y + c, x + w, y + c + t], fill=PAGE, outline=OUT, width=3 * S)
+        n = max(2, t // (9 * S))
+        for k in range(1, n): yy = y + c + k * t // n; d.line([(x + 6 * S, yy), (x + w - 6 * S, yy)], fill=LINE, width=S)
+        d.rectangle([x, y + c + t, x + w, y + 2 * c + t], fill=COVER, outline=OUT, width=3 * S)
+        d.polygon([(x + w, y), (x + w + skew, y - lift), (x + w + skew, y - lift + 2 * c + t), (x + w, y + 2 * c + t)], fill=SIDE, outline=OUT, width=3 * S)
+    im = Image.new("RGB", (W, W), "white")
+    for r, t in enumerate((80 * S, 6 * S) if pick == "thick" else (6 * S, 80 * S)):
+        layer = Image.new("RGB", (W, W // 2), "white"); w, skew, lift, c = 260 * S, 60 * S, 70 * S, 7 * S
+        one(ImageDraw.Draw(layer), (W - w - skew) // 2, (W // 2 - (lift + 2 * c + t)) // 2 + lift, w, t)
+        if r == 1: layer = Image.blend(layer, Image.new("RGB", layer.size, "white"), 0.65)
+        im.paste(layer, (0, r * W // 2))
+    ImageDraw.Draw(im).rounded_rectangle([14 * S, 10 * S, W - 14 * S, W // 2 - 6 * S], radius=24 * S, outline=(232, 110, 20), width=9 * S)
+    return im.resize((500, 500), Image.LANCZOS)
+for i in ("thick", "thin"):
+    other = "thin" if i == "thick" else "thick"
+    save(i, thick_thin(i), drawn(f"a {i} book in an orange frame, a faded {other} book below it"))
 im, d = canvas()   # Chinese chess piece
 d.ellipse((90, 120, 410, 420), fill=(150, 100, 50), outline=K, width=8); d.ellipse((90, 80, 410, 380), fill=(236, 200, 140), outline=K, width=8)
 d.ellipse((130, 120, 370, 340), outline=(190, 30, 30), width=8)
