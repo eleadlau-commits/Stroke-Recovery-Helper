@@ -45,6 +45,9 @@ class Bank(val items: List<BankItem>, probeIds: List<String>? = null, baselineId
         val lex = items.flatMap { b ->
             val forms = buildList {
                 add(Form(b.yue, FormKind.SPOKEN, b.jyutping.ifBlank { null }))
+                // other everyday words for the same thing, when they belong to no other item
+                Alternates.yue[b.id].orEmpty().filter { (t, jp) -> texts[t].orEmpty().all { it == b.id } && keyOf(jp)?.let { k -> keys[k].orEmpty().all { it == b.id } } != false }
+                    .forEach { (t, jp) -> add(Form(t, FormKind.SPOKEN, jp)) }
                 written[b.id]?.takeIf { w -> texts[w].orEmpty().all { it == b.id } }?.let { w ->
                     val wjp = WrittenJyutping.of(w)?.takeIf { jp -> keyOf(jp)?.let { k -> keys[k].orEmpty().all { it == b.id } } == true }
                     add(Form(w, FormKind.WRITTEN_SWC, wjp))

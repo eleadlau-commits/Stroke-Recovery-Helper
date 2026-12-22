@@ -161,7 +161,7 @@ class SpeechJudge(
                 out(Route.MISS, "sounded like a different word")
             policy.nearSim != null && !v.exact && heardOther == null && agreement != Agreement.DISAGREE && confidence >= policy.closeMin && nearEnough(v, task, policy.nearSim) ->
                 out(Route.CLOSE, "near the target (similarity ${fmt(v.targetSim)})")
-            v.targetSim < policy.clearMissBelow && agreement == Agreement.AGREE && confidence >= policy.missMin && v.bestOther?.sim?.let { it < 0.8 } != false ->
+            v.heard != null && v.targetSim < policy.clearMissBelow && agreement == Agreement.AGREE && confidence >= policy.missMin && v.bestOther?.sim?.let { it < 0.8 } != false ->
                 out(Route.MISS, "unlike the target")
             else -> out(Route.SELF_RATE, "not sure")
         }

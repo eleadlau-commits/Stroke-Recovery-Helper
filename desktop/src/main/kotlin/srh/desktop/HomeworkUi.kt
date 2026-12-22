@@ -70,6 +70,6 @@ fun weakKind(recs: List<Rec>): NumKind? = NumKind.values().mapNotNull { k ->
 
 /** Where each homework place leads. */
 fun Place.screen(): Screen = when (this) {
-    Place.TODAY -> Screen.TODAY; Place.NAMING -> Screen.NAMING; Place.NUMBERS, Place.LESSON -> Screen.NUMBERS
+    Place.TODAY -> Screen.TODAY; Place.NAMING -> Screen.NAMING; Place.SORT -> Screen.SORT; Place.NUMBERS, Place.LESSON -> Screen.NUMBERS
     Place.SCAN -> Screen.SCAN; Place.LISTEN -> Screen.LISTEN
 }

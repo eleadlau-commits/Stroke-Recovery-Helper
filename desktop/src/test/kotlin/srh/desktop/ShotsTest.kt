@@ -29,6 +29,10 @@ class ShotsTest {
         shot("02-today") { TodayScreen(app) {} }
         shot("03-naming") { NamingScreen(app) {} }
         shot("04-scan") { ScanScreen(app) {} }
+        for (lv in listOf(3, 6)) { app.store.setLevel("scan", lv); shot("04-scan-level-$lv") { ScanScreen(app) {} } }
+        app.store.setLevel("scan", 1)
+        for (lv in 1..srh.desk.Sort.MAX_LEVEL) { app.store.setLevel("sort", lv); shot("16-sort-level-$lv") { SortScreen(app) {} } }
+        app.store.setLevel("sort", 1)
         shot("05-numbers") { NumbersScreen(app) {} }
         for (k in NumKind.values()) for (lv in listOf(1, 3, 5)) {
             val t = Numbers.make(k, lv, Rng(11))
