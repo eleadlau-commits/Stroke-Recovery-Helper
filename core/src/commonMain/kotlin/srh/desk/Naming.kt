@@ -12,7 +12,12 @@ import srh.core.Written
 class Hint(val kind: String, val shown: String, val spoken: String, val model: Boolean = false)
 
 /** A word to name from its picture. [shown] is the written form, [spoken] the Cantonese word the voice says and the speech check expects. */
-class NamingItem(val id: String, val shown: String, val spoken: String, val jyutping: String, val english: String, val hints: List<Hint>)
+class NamingItem(val id: String, val shown: String, val spoken: String, val jyutping: String, val english: String, val hints: List<Hint>,
+                 val category: String = "") {
+    /** The question to fit the word: an object, an action, how something is, a person, a place... (2026-12-22: "這是甚麼？" under the
+     *  picture for 厚 made him look for an object). Shown (書面語) and spoken (Cantonese). */
+    val question: Pair<String, String> get() = NamingSession.question(category)
+}
 
 /**
  * Picture naming for word-finding (anomia), with a least-to-most hint ladder: what it is for, where it is, a clue, a sentence to finish,
@@ -77,7 +82,18 @@ class NamingSession(items: List<NamingItem>, val session: String, private val no
 
         fun shownWord(b: BankItem): String = Written.swc(b.yue)
 
-        fun item(b: BankItem) = NamingItem(b.id, shownWord(b), b.yue, b.jyutping, b.english, hintsFor(b))
+        fun item(b: BankItem) = NamingItem(b.id, shownWord(b), b.yue, b.jyutping, b.english, hintsFor(b), b.category)
+
+        fun question(category: String): Pair<String, String> = when (category) {
+            "action" -> "他在做甚麼？" to "佢做緊乜嘢？"
+            "adjective" -> "圖中的東西是怎樣的？" to "幅圖入面嘅嘢係點樣㗎？"
+            "feeling" -> "他覺得怎樣？" to "佢覺得點呀？"
+            "people" -> "這是誰？" to "呢個係邊個？"
+            "place" -> "這是甚麼地方？" to "呢度係乜嘢地方？"
+            "time" -> "這是甚麼時候？" to "呢個係幾時？"
+            "social" -> "這時候會說甚麼？" to "呢個時候會講乜嘢？"
+            else -> "這是甚麼？" to "呢個係乜嘢？"
+        }
 
         /**
          * Words for one session: pictured everyday words (not probes), at most [difficulty], not practised in [recent], mixed categories

@@ -1,7 +1,7 @@
 package srh.desk
 
 /** Where a homework item is done in the app. */
-enum class Place { TODAY, NAMING, NUMBERS, LESSON, SCAN, LISTEN }
+enum class Place { TODAY, NAMING, SORT, NUMBERS, LESSON, SCAN, LISTEN }
 
 /** One line of today's homework: what to do, how much, and how much is done so far (from today's log). */
 class HomeworkItem(val place: Place, val title: String, val target: Int, val done: Int, val lessonId: String = "") {
@@ -22,6 +22,7 @@ object Homework {
         val out = mutableListOf(
             HomeworkItem(Place.TODAY, "今天：日期和時間", 1, n("desk_today")),
             HomeworkItem(Place.NAMING, "找字：說出 8 個名稱", 8, n("desk_naming")),
+            HomeworkItem(Place.SORT, "分類：${Sort.PER_SESSION} 題", Sort.PER_SESSION, n("desk_sort")),
             HomeworkItem(Place.LESSON, "講解：${lesson.title}", 1, if (today.any { it.type == "desk_lesson" && it.kind == lesson.id }) 1 else 0, lesson.id),
             HomeworkItem(Place.NUMBERS, "數字和時間：練習 12 題", 12, n("desk_number") { it.concept.isEmpty() }),
         )

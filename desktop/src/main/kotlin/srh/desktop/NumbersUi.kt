@@ -145,9 +145,10 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
     LaunchedEffect(Unit) { app.sound.say(task.spoken) }
     Frame(app.store, "數字和時間：" + task.kind.title, back, width = maxOf(app.store.contentWidth, 0.62f)) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.Top) {
-            Visual(task)
+            Visual(task, counted = hinted || picked != null)
             Spacer(Modifier.width(24.dp))
             Column(Modifier.weight(1f).fillMaxHeight()) {
+                SignTag(task)
                 Question(task.prompt, lead = task.text.ifBlank { null }?.takeIf { !(task.kind == NumKind.ADDSUB && task.dots) }) { app.sound.say(task.spoken) }
                 if (hinted && picked == null) { Spacer(Modifier.height(8.dp)); Note("提示：" + task.hint, 22.sp) }
                 if (picked != null) { Spacer(Modifier.height(8.dp)); Note(task.after, 26.sp, bold = true) }
@@ -241,6 +242,44 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
 }
 
 /** [n] dots in rows of five, left-aligned; [look] picks the style of dot i. */
+/**
+ * Rows of dots set out for counting row by row: a line under each row and an orange bar where each row ends, so he counts one row,
+ * stops at the bar, then moves down (2026-12-22: "數原點好似比較難數，加返條線會好啲"). With [totals], the running count (4, 8, 12)
+ * stands after each row, as in the lesson. Only the first [shown] rows are drawn (the lesson builds them up).
+ */
+@Composable private fun DotRows(rows: Int, cols: Int, shown: Int, totals: Boolean, d: Dp = 30.dp) {
+    Column {
+        for (r in 0 until rows) {
+            if (r < shown) {
+                Row(Modifier.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
+                    repeat(cols) { Dot(d) }
+                    Spacer(Modifier.width(6.dp))
+                    Box(Modifier.width(6.dp).fillMaxHeight().padding(vertical = 2.dp).background(Pal.anchor))
+                    Spacer(Modifier.width(12.dp))
+                    Box(Modifier.width(52.dp)) { if (totals) T("${(r + 1) * cols}", 26.sp, FontWeight.Bold, Pal.muted) }
+                }
+                Box(Modifier.width((d + 8.dp) * cols + 12.dp).height(2.dp).background(Pal.anchor.copy(alpha = 0.7f)))
+            } else Spacer(Modifier.height(d + 10.dp))
+        }
+    }
+}
+
+/**
+ * Which sum this is, before the question: "× 乘數：幾行，每行幾個" or "+ 加數：放在一起" (2026-12-22: after the times-table practice he
+ * first took an addition for a multiplication).
+ */
+@Composable private fun SignTag(t: NumTask) {
+    val (sign, words) = when (t.kind) {
+        NumKind.ARRAY -> if (t.level == 4) "÷" to "除數：平均分" else "×" to "乘數：幾行，每行幾個"
+        NumKind.ADDSUB -> if (t.subtract) "−" to "減數：拿走" else "+" to "加數：放在一起"
+        else -> return
+    }
+    Row(Modifier.padding(bottom = 8.dp).clip(RoundedCornerShape(12.dp)).background(Pal.soft).border(2.dp, Pal.ink, RoundedCornerShape(12.dp))
+        .padding(horizontal = 14.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        T(sign, 40.sp, FontWeight.Bold); Spacer(Modifier.width(12.dp)); T(words, 24.sp, FontWeight.SemiBold)
+    }
+}
+
 @Composable private fun Fives(n: Int, d: Dp = 26.dp, look: (Int) -> Int = { 0 }) {
     Column { for (r in 0 until (n + 4) / 5) Row { for (c in 0 until minOf(5, n - r * 5)) Dot(d, look(r * 5 + c)) } }
 }
@@ -291,13 +330,10 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
 }
 
 /** The picture for a number task: rows of dots, dots added or taken away, a vertical number line, a clock face, or nothing. */
-@Composable private fun Visual(t: NumTask) {
+@Composable private fun Visual(t: NumTask, counted: Boolean = false) {
     if (!t.dots) { Spacer(Modifier.size(1.dp)); return }
     when (t.kind) {
-        NumKind.ARRAY -> {
-            val d = if (t.cols > 6) 22.dp else 30.dp
-            Column { repeat(t.rows) { Row { repeat(t.cols) { Dot(d) } } } }
-        }
+        NumKind.ARRAY -> DotRows(t.rows, t.cols, t.rows, totals = counted, d = if (t.cols > 6) 22.dp else 30.dp)
         NumKind.ADDSUB -> Equation(t.a, t.b, t.subtract, 3, result = false)
         NumKind.READ -> if (t.listen) Spacer(Modifier.size(1.dp)) else Numeral(t.a, 4)
         NumKind.COMPARE -> if (t.level == 1) Column {
@@ -441,12 +477,7 @@ private fun lineStep(max: Int, level: Int) = when { max == 10 -> 1; max == 100 -
 /** The picture of a lesson step. */
 @Composable private fun PicView(p: Pic) {
     when (p) {
-        is Pic.Dots -> Column {
-            for (r in 0 until p.rows) Row(verticalAlignment = Alignment.CenterVertically) {
-                if (r < p.shown) { repeat(p.cols) { Dot(30.dp) }; Spacer(Modifier.width(14.dp)); T("${(r + 1) * p.cols}", 26.sp, FontWeight.Bold, Pal.muted) }
-                else Spacer(Modifier.height(38.dp))
-            }
-        }
+        is Pic.Dots -> DotRows(p.rows, p.cols, p.shown, totals = true)
         is Pic.Group -> Group(p.a, p.b, p.subtract)
         is Pic.Numeral -> Numeral(p.value, p.upto)
         is Pic.Equation -> Equation(p.a, p.b, p.subtract, p.upto)

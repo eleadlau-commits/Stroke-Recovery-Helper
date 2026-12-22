@@ -108,7 +108,7 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
     val speech = app.speechReady()
     val modelShown = hint?.model == true
 
-    LaunchedEffect(Unit) { app.sound.say(if (s.total == 0) "呢個係乜嘢？慢慢講，講清楚每個字。" else "呢個係乜嘢？") }
+    LaunchedEffect(Unit) { app.sound.say(item.question.second) }
 
     fun feedback(v: Verdict, src: String) {
         verdict = v; source = src; phase = Phase.FEEDBACK
@@ -127,7 +127,13 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
     fun loose(out: srh.speech.SpeechOutcome): Verdict? {
         if (app.store.speechStrict != "loose" || out.transcript.isBlank()) return null
         val heardIt = out.transcript.contains(item.spoken) || out.transcript.contains(item.shown)
-        return when { heardIt || out.targetSim >= 0.8 -> Verdict.RIGHT; out.targetSim >= 0.45 -> Verdict.CLOSE; else -> null }
+        // The same sounds with another tone (耳筒 ji5 tung2 heard as 二筒 ji6 tung2): tones are the least reliable part of his speech and
+        // of the recogniser, so the loose setting counts it as right.
+        // Words of two or more syllables only: one toneless syllable matches far too much.
+        fun bare(jp: String?) = jp.orEmpty().split(' ').map { it.trim().trimEnd { c -> c.isDigit() } }.filter { it.isNotEmpty() }
+        val want = bare(item.jyutping); val got = bare(out.jyutping)
+        val sameSounds = want.size >= 2 && got.windowed(want.size).any { it == want }
+        return when { heardIt || sameSounds || out.targetSim >= 0.8 -> Verdict.RIGHT; out.targetSim >= 0.45 -> Verdict.CLOSE; else -> null }
     }
     fun rate() { phase = Phase.RATE; app.sound.say("聽吓：${item.spoken}。同你講嘅一唔一樣？") }
     fun speak() {
@@ -144,6 +150,7 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
                 out == null -> { message = "檢查不到（可能沒有上網）。"; rate() }
                 out.route == Route.NO_SPEECH || out.route == Route.RETRY -> if (tries < 2) { phase = Phase.ASK; message = "聽不清楚，請再說一次，大聲一點。"; app.sound.say("聽唔清楚，再講一次，大聲少少。") } else rate()
                 out.verdict == null -> loose(out)?.let { feedback(it, "asr") } ?: rate()
+                out.verdict == Verdict.NOT_YET -> feedback(loose(out) ?: Verdict.NOT_YET, "asr")
                 else -> feedback(out.verdict!!, "asr")
             }
         }
@@ -164,7 +171,7 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
                 else if (showWord) {
                     T(item.shown, 56.sp, FontWeight.Bold)
                     T(if (phase == Phase.RATE) "聽一聽，和你說的一樣嗎？" else "跟着說一次。", 26.sp, FontWeight.SemiBold, Pal.muted)
-                } else Question("這是甚麼？", "慢慢說，說清楚每個字。") { app.sound.say("呢個係乜嘢？") }
+                } else Question(item.question.first, if (item.category == "adjective") "說出樣子，不是物件的名稱。" else null) { app.sound.say(item.question.second) }
                 Spacer(Modifier.height(10.dp))
                 hint?.takeIf { !it.model && phase == Phase.ASK }?.let { Note("提示：" + it.shown, 26.sp, bold = true) }
                 message?.let { Spacer(Modifier.height(6.dp)); T(it, 22.sp, FontWeight.SemiBold, Pal.muted) }

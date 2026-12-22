@@ -25,12 +25,18 @@ class ScanResult(val found: Int, val total: Int, val missedLeft: Int, val missed
  * the field; if he says "done" with targets still left, a cue points right (the anchor line), once. The field widens with the level.
  */
 object Scan {
-    class Level(val fieldWidth: Float, val cols: Int, val rows: Int, val targets: Int, val similar: Boolean)
+    /**
+     * Neat rows first (as on therapy sheets: they teach an orderly left-to-right, top-to-bottom search), then the same fields scattered,
+     * which is harder and closer to real life (2026-12-22). [neat] = shapes on a straight grid.
+     */
+    class Level(val fieldWidth: Float, val cols: Int, val rows: Int, val targets: Int, val similar: Boolean, val neat: Boolean)
     val levels = listOf(
-        Level(0.55f, 4, 3, 4, false),
-        Level(0.70f, 5, 4, 5, false),
-        Level(0.85f, 6, 4, 6, true),
-        Level(1.00f, 7, 5, 7, true),
+        Level(0.55f, 4, 3, 4, false, true),
+        Level(0.70f, 5, 4, 5, false, true),
+        Level(0.85f, 6, 4, 6, true, true),
+        Level(0.70f, 5, 4, 5, false, false),
+        Level(0.85f, 6, 4, 6, true, false),
+        Level(0.97f, 7, 5, 7, true, false),
     )
     val maxLevel get() = levels.size
 
@@ -50,7 +56,7 @@ object Scan {
         val targetCells = (rng.shuffle(rightCells).take(nRight) + rng.shuffle(leftCells).take(lv.targets - nRight)).toSet()
         val items = cells.mapIndexed { i, c ->
             val col = c % lv.cols; val row = c / lv.cols
-            val jx = (rng.float() - 0.5f) * 0.5f; val jy = (rng.float() - 0.5f) * 0.5f
+            val jx = if (lv.neat) 0f else (rng.float() - 0.5f) * 0.5f; val jy = if (lv.neat) 0f else (rng.float() - 0.5f) * 0.5f
             ScanItem(i, ((col + 0.5f + jx) / lv.cols).coerceIn(0.04f, 0.96f), ((row + 0.5f + jy) / lv.rows).coerceIn(0.05f, 0.95f),
                 if (c in targetCells) target else rng.pick(others), c in targetCells)
         }

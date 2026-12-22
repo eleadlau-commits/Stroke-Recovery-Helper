@@ -74,12 +74,12 @@ class Keys {
     fun clear(k: Key) { handlers.remove(k) }
     fun handle(e: KeyEvent): Boolean {
         if (e.type != KeyEventType.KeyDown) return false
-        val k = when (e.key) { Key.NumPad1 -> Key.One; Key.NumPad2 -> Key.Two; Key.NumPad3 -> Key.Three; Key.NumPad4 -> Key.Four; Key.Enter, Key.NumPadEnter -> Key.Spacebar; else -> e.key }
+        val k = when (e.key) { Key.NumPad1 -> Key.One; Key.NumPad2 -> Key.Two; Key.NumPad3 -> Key.Three; Key.NumPad4 -> Key.Four; Key.NumPad5 -> Key.Five; Key.NumPad6 -> Key.Six; Key.Enter, Key.NumPadEnter -> Key.Spacebar; else -> e.key }
         val f = handlers[k] ?: return false
         if (!Click.ok()) return true
         f(); return true
     }
-    companion object { val numbers = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five) }
+    companion object { val numbers = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six) }
 }
 val LocalKeys = staticCompositionLocalOf { Keys() }
 
@@ -241,7 +241,8 @@ enum class Look { PRIMARY, NORMAL, RIGHT, CHOSEN, DIM }
  */
 @Composable fun Frame(store: Store, title: String, onBack: (() -> Unit)?, emphasis: Boolean = false, width: Float? = null, content: @Composable ColumnScope.() -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().background(Pal.paper)) {
-        val w = maxWidth * (width ?: store.contentWidth)
+        // Never wider than leaves room for the anchor line: at full width the line went off screen (2026-12-22, scanning).
+        val w = minOf(maxWidth * (width ?: store.contentWidth), maxWidth - 40.dp)
         Row(Modifier.fillMaxSize()) {
             Column(Modifier.width(w).fillMaxHeight().padding(start = 28.dp, end = 20.dp, top = 16.dp, bottom = 16.dp)) {
                 Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
