@@ -12,8 +12,9 @@ Sources (both reachable from the cloud container, no rate limit):
 - abo: Amazon Berkeley Objects (CC BY 4.0), product photos already on white (detail = path under images/original/).
 - commons: Wikimedia Commons (CC0 / CC BY / CC BY-SA, author per picture); image = the file's 960 px thumbnail URL on
   upload.wikimedia.org, detail = "trim" (white background: crop to the object) or "clean" (plain light background: the
-  border colour is replaced by white, then cropped). From the cloud, Commons answers about one request every few minutes,
-  so only a few were found this way.
+  border colour is replaced by white, then cropped) or "full" (a scene such as a street or a room: the centre square of
+  the photo, unchanged). Commons search hardly answers from the cloud, so most were picked on E's PC (2026-12-22) and
+  downloaded here; set SRH_PHOTO_CACHE to a folder of <id>.img files to build from an earlier download.
 
 Every picture: object trimmed to its bounding box, 8 % white margin, square, 480 x 480 JPEG (quality 86).
 Usage: python3 -I tools/real_photos.py [id ...]     (needs Pillow and numpy)
@@ -64,8 +65,14 @@ class RangeFile(io.RawIOBase):
 UA = "SRH-PictureBuilder/1.0 (educational aphasia-therapy picture set)"
 
 
-def get(url, tries=12):
-    import time
+def get(url, tries=12, cached=None):
+    """Download with a polite User-Agent, waiting out HTTP 429. With SRH_PHOTO_CACHE set, a file <dir>/<id>.img that
+    an earlier download run left there is used instead (Wikimedia throttles hard, so the downloads can be done slowly
+    first and the pictures built afterwards)."""
+    import os, time
+    cache = os.environ.get("SRH_PHOTO_CACHE")
+    if cache and cached and (pathlib.Path(cache) / f"{cached}.img").exists():
+        return (pathlib.Path(cache) / f"{cached}.img").read_bytes()
     for t in range(tries):
         try:
             return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=60).read()
@@ -114,6 +121,12 @@ def trimmed(photo, thr=240):
     return square(im)
 
 
+def full(photo):
+    """A scene (a street, a beach, a room): no background to remove, so keep the photo and take its centre square."""
+    im = opened(photo); w, h = im.size; s = min(w, h)
+    return im.crop(((w - s) // 2, (h - s) // 2, (w - s) // 2 + s, (h - s) // 2 + s)).resize((SIZE, SIZE), Image.LANCZOS)
+
+
 _zips = {}
 def mask_bytes(subset, name):
     key = (subset, name[0])
@@ -132,8 +145,9 @@ def build(row):
         im = trimmed(get(f"https://amazon-berkeley-objects.s3.amazonaws.com/images/original/{detail}"))
         source = f"Amazon Berkeley Objects (ABO) dataset, {link} image {image} (amazon-berkeley-objects.s3.amazonaws.com), trimmed and centred on white"
     elif src == "commons":
-        im = (cleaned if detail == "clean" else trimmed)(get(image))
-        source = f"Wikimedia Commons {link}" + (", background whitened" if detail == "clean" else ", trimmed") + " and centred on white"
+        im = {"clean": cleaned, "trim": trimmed, "full": full}[detail](get(image, cached=pid))
+        source = f"Wikimedia Commons {link}" + {"clean": ", background whitened and centred on white",
+                                                 "trim": ", trimmed and centred on white", "full": ", centre square"}[detail]
     else:
         raise SystemExit(f"unknown source {src} for {pid}")
     for d in ("photo", "img"): im.save(C / d / f"{pid}.jpg", quality=Q, optimize=True)

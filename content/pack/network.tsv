@@ -133,9 +133,9 @@ mango|mango|芒果|mong1 gwo2|n|4|36|P|1|plant|85|1
 cherry|cherries|車厘子|ce1 lei4 zi2|n|5|33|P|1|plant|85|1
 kiwi|kiwi fruit|奇異果|kei4 ji6 gwo2|n|5|33|P|1|food|85|1
 coconut|coconut|椰子|je4 zi2|n|4|39|P|1|food|85|1
-durian|durian|榴槤|lau4 lin4|n|5|26|P|0|plant|85|1
-lychee|lychee|荔枝|lai6 zi1|n|5|22|P|0|food|85|1
-dragonfruit|dragon fruit|火龍果|fo2 lung4 gwo2|n|3|42|P|0|plant|85|1
+durian|durian|榴槤|lau4 lin4|n|5|26|P|1|plant|85|1
+lychee|lychee|荔枝|lai6 zi1|n|5|22|P|1|food|85|1
+dragonfruit|dragon fruit|火龍果|fo2 lung4 gwo2|n|3|42|P|1|plant|85|1
 mushroom|mushroom|蘑菇|mo4 gu1|n|4|36|P|1|plant|19|1
 onion|onion|洋蔥|joeng4 cung1|n|4|39|P|1|plant|19|1
 garlic|garlic|蒜頭|syun3 tau4|n|4|39|P|1|plant|19|1
@@ -155,7 +155,7 @@ crab|crab|蟹|haai5|n|4|38|P|1|animal|47|1
 sausage|sausage|香腸|hoeng1 coeng2|n|4|38|P|1|food|79|1
 tofu|tofu|豆腐|dau6 fu6|n|5|33|P|1|food|19|1
 dumpling|dumpling|餃子|gaau2 zi2|n|5|27|P|1|food|7|1
-congee|congee|粥|zuk1|n|5|20|P|0|food|7|1
+congee|congee|粥|zuk1|n|5|20|P|1|food|7|1
 pizza|pizza|薄餅|bok6 beng2|n|3|44|P|1|food|79|1
 sandwich|sandwich|三文治|saam1 man4 zi6|n|3|41|P|1|food|79|1
 burger|hamburger|漢堡包|hon3 bou2 baau1|n|5|34|P|1|food|79|1
@@ -167,9 +167,9 @@ sugar|sugar|砂糖|saa1 tong4|n|2|47|P|1|food|85|1
 oil|oil|油|jau4|n|1|51|P|1|substance|60|1
 beer|beer|啤酒|be1 zau2|n|2|47|P|1|food|90|1
 wine|red wine|紅酒|hung4 zau2|n|2|47|P|1|food|90|1
-soymilk|soya milk|豆漿|dau6 zoeng1|n|5|27|P|0|food|85|1
+soymilk|soya milk|豆漿|dau6 zoeng1|n|5|27|P|1|food|85|1
 cola|cola|可樂|ho2 lok6|n|4|37|P|1|plant|90|1
-milktea|milk tea|奶茶|naai5 caa4|n|3|44|P|0|food|90|1
+milktea|milk tea|奶茶|naai5 caa4|n|3|44|P|1|food|90|1
 chopping_board|chopping board|砧板|zam1 baan2|n|5|34|P|1|artifact|0|1
 wok|wok|鑊|wok6|n|5|28|P|1|artifact|0|1
 ricecooker|rice cooker|電飯煲|din6 faan6 bou1|n|5|33|P|1|artifact|0|1
@@ -326,54 +326,54 @@ thirsty|thirsty|口渴|hau2 hot3|n|4|37|P|1|state|90|0
 cold|cold|凍|dung3|n|1|50|P|1|state|20|0
 hot|hot|熱|jit6|n|1|52|P|1|adj|20|0
 pain|pain|痛|tung3|n|1|50|P|1|state|41|0
-siumai|siu mai|燒賣|siu1 maai2|n|5|28|P|0|food|7|1
-hargow|shrimp dumpling|蝦餃|haa1 gaau2|n|5|26|P|0|food|7|1
-charsiubao|barbecue pork bun|叉燒包|caa1 siu1 baau1|n|5|32|P|0|food|79|1
-chickenfeet|chicken feet|鳳爪|fung6 zaau2|n|3|45|P|0|body|71|1
-springroll|spring roll|春卷|ceon1 gyun2|n|2|45|P|0|food|79|1
-eggtart|egg tart|蛋撻|daan2 taat1|n|5|33|P|0|food|85|1
-pineapplebun|pineapple bun|菠蘿包|bo1 lo4 baau1|n|5|33|P|0|food|79|1
+siumai|siu mai|燒賣|siu1 maai2|n|5|28|P|1|food|7|1
+hargow|shrimp dumpling|蝦餃|haa1 gaau2|n|5|26|P|1|food|7|1
+charsiubao|barbecue pork bun|叉燒包|caa1 siu1 baau1|n|5|32|P|1|food|79|1
+chickenfeet|chicken feet|鳳爪|fung6 zaau2|n|3|45|P|1|body|71|1
+springroll|spring roll|春卷|ceon1 gyun2|n|2|45|P|1|food|79|1
+eggtart|egg tart|蛋撻|daan2 taat1|n|5|33|P|1|food|85|1
+pineapplebun|pineapple bun|菠蘿包|bo1 lo4 baau1|n|5|33|P|1|food|79|1
 wonton|wonton|雲吞|wan4 tan1|n|5|22|P|1|food|7|1
-roastgoose|roast goose|燒鵝|siu1 ngo2|n|4|36|P|0|animal|69|1
-charsiu|barbecue pork|叉燒|caa1 siu1|n|5|35|P|0|food|79|1
-riceroll|rice noodle roll|腸粉|coeng2 fan2|n|5|34|P|0|food|7|1
-turnipcake|turnip cake|蘿蔔糕|lo4 baak6 gou1|n|5|28|P|0|food|79|1
+roastgoose|roast goose|燒鵝|siu1 ngo2|n|4|36|P|1|animal|69|1
+charsiu|barbecue pork|叉燒|caa1 siu1|n|5|35|P|1|food|79|1
+riceroll|rice noodle roll|腸粉|coeng2 fan2|n|5|34|P|1|food|7|1
+turnipcake|turnip cake|蘿蔔糕|lo4 baak6 gou1|n|5|28|P|1|food|79|1
 mooncake|mooncake|月餅|jyut6 beng2|n|5|18|P|1|food|7|1
-ricedumpling|sticky rice dumpling|糭|zung2|n|5|26|P|0|food|7|1
-tangyuan|glutinous rice ball|湯圓|tong1 jyun2|n|5|22|P|0|food|7|1
-redbeansoup|red bean soup|紅豆沙|hung4 dau6 saa1|n|4|37|P|0|food|7|1
-eggwaffle|egg waffle|雞蛋仔|gai1 daan6 zai2|n|5|33|P|0|food|79|1
-fishball|fish ball|魚蛋|jyu4 daan2|n|2|47|P|0|food|39|1
-saltedegg|salted egg|鹹蛋|haam4 daan2|n|5|32|P|0|food|79|1
-centuryegg|century egg|皮蛋|pei4 daan2|n|3|44|P|0|food|79|1
+ricedumpling|sticky rice dumpling|糭|zung2|n|5|26|P|1|food|7|1
+tangyuan|glutinous rice ball|湯圓|tong1 jyun2|n|5|22|P|1|food|7|1
+redbeansoup|red bean soup|紅豆沙|hung4 dau6 saa1|n|4|37|P|1|food|7|1
+eggwaffle|egg waffle|雞蛋仔|gai1 daan6 zai2|n|5|33|P|1|food|79|1
+fishball|fish ball|魚蛋|jyu4 daan2|n|2|47|P|1|food|39|1
+saltedegg|salted egg|鹹蛋|haam4 daan2|n|5|32|P|1|food|79|1
+centuryegg|century egg|皮蛋|pei4 daan2|n|3|44|P|1|food|79|1
 soysauce|soy sauce|豉油|si6 jau4|n|4|36|P|1|food|19|1
 vinegar|vinegar|醋|cou3|n|4|36|P|1|food|19|1
 jam|jam|果醬|gwo2 zoeng3|n|3|42|P|1|food|85|1
 butter|butter|牛油|ngau4 jau4|n|3|44|P|1|food|79|1
 yoghurt|yoghurt|乳酪|jyu5 lok6|n|5|30|P|1|food|85|1
-crisps|crisps|薯片|syu4 pin2|n|5|31|P|0|food|79|1
+crisps|crisps|薯片|syu4 pin2|n|5|31|P|1|food|79|1
 popcorn|popcorn|爆谷|baau3 guk1|n|4|37|P|1|plant|79|1
 walnut|walnut|合桃|hap6 tou4|n|4|36|P|1|food|76|1
-reddates|red dates|紅棗|hung4 zou2|n|3|45|P|0|time|85|1
-pomelo|pomelo|柚子|jau2 zi2|n|5|18|P|0|plant|85|1
+reddates|red dates|紅棗|hung4 zou2|n|3|45|P|1|time|85|1
+pomelo|pomelo|柚子|jau2 zi2|n|5|18|P|1|plant|85|1
 papaya|papaya|木瓜|muk6 gwaa1|n|5|29|P|1|plant|85|1
 persimmon|persimmon|柿|ci2|n|5|25|P|1|plant|76|1
-longan|longan|龍眼|lung4 ngaan5|n|5|16|P|0|plant|85|1
-bittermelon|bitter melon|涼瓜|loeng4 gwaa1|n|5|33|P|0|plant|85|1
-wintermelon|winter melon|冬瓜|dung1 gwaa1|n|5|33|P|0|plant|85|1
-lotusroot|lotus root|蓮藕|lin4 ngau5|n|4|36|P|0|plant|8|1
-choysum|choy sum|菜心|coi3 sam1|n|5|27|P|0|verb|7|1
+longan|longan|龍眼|lung4 ngaan5|n|5|16|P|1|plant|85|1
+bittermelon|bitter melon|涼瓜|loeng4 gwaa1|n|5|33|P|1|plant|85|1
+wintermelon|winter melon|冬瓜|dung1 gwaa1|n|5|33|P|1|plant|85|1
+lotusroot|lotus root|蓮藕|lin4 ngau5|n|4|36|P|1|plant|8|1
+choysum|choy sum|菜心|coi3 sam1|n|5|27|P|1|verb|7|1
 spinach|spinach|菠菜|bo1 coi3|n|5|35|P|1|plant|19|1
 lettuce|lettuce|生菜|saang1 coi3|n|4|36|P|1|possession|19|1
-beansprouts|bean sprouts|豆芽|dau6 ngaa4|n|5|32|P|0|food|19|1
+beansprouts|bean sprouts|豆芽|dau6 ngaa4|n|5|32|P|1|food|19|1
 springonion|spring onion|蔥|cung1|n|4|38|P|1|food|19|1
 celery|celery|芹菜|kan4 coi3|n|5|33|P|1|plant|19|1
-whiteradish|white radish|白蘿蔔|baak6 lo4 baak6|n|5|28|P|0|plant|19|1
-seaweed|seaweed|紫菜|zi2 coi3|n|5|32|P|0|animal|19|1
-lemontea|lemon tea|檸檬茶|ning4 mung1 caa4|n|3|40|P|0|food|90|1
-yuenyeung|coffee with tea|鴛鴦|jyun1 joeng1|n|3|45|P|0|artifact|90|1
+whiteradish|white radish|白蘿蔔|baak6 lo4 baak6|n|5|28|P|1|plant|19|1
+seaweed|seaweed|紫菜|zi2 coi3|n|5|32|P|1|animal|19|1
+lemontea|lemon tea|檸檬茶|ning4 mung1 caa4|n|3|40|P|1|food|90|1
+yuenyeung|coffee with tea|鴛鴦|jyun1 joeng1|n|3|45|P|1|artifact|90|1
 sodawater|fizzy drink|汽水|hei3 seoi2|n|5|28|P|0|food|90|1
-chrysanthemumtea|chrysanthemum tea|菊花茶|guk1 faa1 caa4|n|5|26|P|0|food|90|1
+chrysanthemumtea|chrysanthemum tea|菊花茶|guk1 faa1 caa4|n|5|26|P|1|food|90|1
 rubbishbin|bin|垃圾桶|laap6 saap3 tung2|n|3|42|P|1|artifact|5|1
 mop|mop|地拖|dei6 to1|n|5|34|P|1|artifact|5|1
 dustpan|dustpan|畚箕|ban2 gei1|n|5|19|P|1|quantity|5|1
@@ -390,11 +390,11 @@ matches|matches|火柴|fo2 caai4|n|2|46|P|1|artifact|39|1
 lighter|lighter|火機|fo2 gei1|n|3|41|P|1|substance|84|1
 hammer|hammer|鎚仔|ceoi4 zai2|n|3|42|P|1|artifact|4|1
 screwdriver|screwdriver|螺絲批|lo4 si1 pai1|n|5|31|P|1|artifact|4|1
-nail|nail|釘|deng1|n|3|42|P|0|body|52|1
+nail|nail|釘|deng1|n|3|42|P|1|body|52|1
 rope|rope|繩|sing2|n|3|41|P|1|artifact|52|1
 thread|thread|線|sin3|n|3|44|P|1|artifact|52|1
 teapot|teapot|茶壺|caa4 wu2|n|5|29|P|1|artifact|0|1
-spatula|spatula|鑊鏟|wok6 caan2|n|5|29|P|0|artifact|4|1
+spatula|spatula|鑊鏟|wok6 caan2|n|5|29|P|1|artifact|4|1
 toothpick|toothpick|牙籤|ngaa4 cim1|n|5|28|P|1|artifact|4|1
 hairdryer|hairdryer|風筒|fung1 tung2|n|5|24|P|1|artifact|55|1
 shampoo|shampoo|洗頭水|sai2 tau4 seoi2|n|4|36|P|1|artifact|60|1
@@ -405,7 +405,7 @@ mask|face mask|口罩|hau2 zaau3|n|3|43|P|1|artifact|29|1
 ruler|ruler|間尺|gaan3 cek3|n|4|38|P|1|person|12|1
 eraser|eraser|膠擦|gaau1 caat2|n|5|29|P|1|artifact|60|1
 stapler|stapler|釘書機|deng1 syu1 gei1|n|5|25|P|1|artifact|4|1
-sellotape|sticky tape|透明膠紙|tau3 ming4 gaau1 zi2|n|4|37|P|0|artifact|31|1
+sellotape|sticky tape|透明膠紙|tau3 ming4 gaau1 zi2|n|4|37|P|1|artifact|31|1
 glue|glue|膠水|gaau1 seoi2|n|4|38|P|1|substance|60|1
 calculator|calculator|計數機|gai3 sou3 gei1|n|4|36|P|1|person|65|1
 printer|printer|打印機|daa2 jan3 gei1|n|4|39|P|1|person|1|1
@@ -422,17 +422,17 @@ jumper|jumper|冷衫|laang1 saam1|n|4|37|P|1|person|29|1
 raincoat|raincoat|雨褸|jyu5 lau1|n|5|27|P|1|artifact|29|1
 sandals|sandals|涼鞋|loeng4 haai4|n|5|35|P|1|artifact|29|1
 boots|boots|靴|hoe1|n|3|43|P|1|artifact|29|1
-qipao|cheongsam|旗袍|kei4 pou2|n|5|18|P|0|artifact|29|1
+qipao|cheongsam|旗袍|kei4 pou2|n|5|18|P|1|artifact|29|1
 apron|apron|圍裙|wai4 kwan2|n|5|34|P|1|artifact|29|1
-handkerchief|handkerchief|手巾仔|sau2 gan1 zai2|n|5|32|P|0|artifact|29|1
+handkerchief|handkerchief|手巾仔|sau2 gan1 zai2|n|5|32|P|1|artifact|29|1
 sunglasses|sunglasses|太陽眼鏡|taai3 joeng4 ngaan5 geng2|n|4|37|P|1|artifact|29|1
-jadebracelet|jade bracelet|玉鐲|juk6 zuk6|n|5|34|P|0|artifact|18|1
+jadebracelet|jade bracelet|玉鐲|juk6 zuk6|n|5|34|P|1|artifact|18|1
 dentures|dentures|假牙|gaa2 ngaa4|n|5|28|P|1|artifact|71|1
 hearingaid|hearing aid|助聽器|zo6 ting1 hei3|n|3|45|P|1|artifact|89|1
 elbow|elbow|手踭|sau2 zaang1|n|4|38|P|1|body|71|1
 wrist|wrist|手腕|sau2 wun2|n|3|40|P|1|body|71|1
 ankle|ankle|腳眼|goek3 ngaan5|n|4|40|P|1|body|71|1
-fingernail|fingernail|指甲|zi2 gaap3|n|5|27|P|0|body|71|1
+fingernail|fingernail|指甲|zi2 gaap3|n|5|27|P|1|body|71|1
 eyebrow|eyebrow|眉毛|mei4 mou4|n|5|34|P|1|body|71|1
 cheek|cheek|面珠|min6 zyu1|n|4|40|P|1|body|71|1
 throat|throat|喉嚨|hau4 lung4|n|3|43|P|1|body|71|1
@@ -444,7 +444,7 @@ blood|blood|血|hyut3|n|1|51|P|1|body|68|1
 bone|bone|骨|gwat1|n|3|45|P|1|body|71|1
 bloodpressuremonitor|blood pressure monitor|血壓計|hyut3 aat3 gai3|n|3|42|P|1|artifact|45|1
 ointment|ointment|藥膏|joek6 gou1|n|5|30|P|1|artifact|60|1
-coughmedicine|cough syrup|咳藥水|kat1 joek6 seoi2|n|4|35|P|0|food|85|1
+coughmedicine|cough syrup|咳藥水|kat1 joek6 seoi2|n|4|35|P|1|food|85|1
 pillbox|pill box|藥盒|joek6 hap2|n|4|40|P|1|artifact|31|1
 medicaloil|medicated oil|紅花油|hung4 faa1 jau4|n|5|29|P|0|substance|60|1
 eyedrops|eye drops|眼藥水|ngaan5 joek6 seoi2|n|3|42|P|1|verb|77|1
@@ -474,17 +474,17 @@ farmer|farmer|農夫|nung4 fu1|n|3|42|P|1|person|8|1
 fireman|firefighter|消防員|siu1 fong4 jyun4|n|5|32|P|1|act|91|1
 postman|postman|郵差|jau4 caai1|n|5|31|P|1|person|57|1
 tailor|tailor|裁縫|coi4 fung2|n|4|36|P|1|person|29|1
-monk|monk|和尚|wo4 soeng2|n|4|39|P|0|person|7|1
+monk|monk|和尚|wo4 soeng2|n|4|39|P|1|person|7|1
 boss|boss|老闆|lou5 baan2|n|2|48|P|0|person|6|1
 student|student|學生|hok6 saang1|n|1|50|P|1|person|13|1
 clinic|clinic|診所|can2 so2|n|3|42|P|1|group|53|1
 pharmacy|pharmacy|藥房|joek6 fong2|n|4|39|P|1|cognition|53|1
 postoffice|post office|郵局|jau4 guk2|n|1|51|P|1|group|57|1
 temple|temple|廟|miu2|n|3|44|P|1|artifact|64|1
-pier|ferry pier|碼頭|maa5 tau4|n|4|36|P|0|artifact|94|1
+pier|ferry pier|碼頭|maa5 tau4|n|4|36|P|1|artifact|94|1
 library|library|圖書館|tou4 syu1 gun2|n|2|49|P|1|artifact|23|1
 cinema|cinema|戲院|hei3 jyun2|n|3|42|P|1|communication|10|1
-teahouse|cha chaan teng (HK café)|茶餐廳|caa4 caan1 teng1|n|3|44|P|0|artifact|64|1
+teahouse|cha chaan teng (HK café)|茶餐廳|caa4 caan1 teng1|n|3|44|P|1|artifact|64|1
 bakery|bakery|麵包舖|min6 baau1 pou2|n|4|37|P|1|artifact|79|1
 busstop|bus stop|巴士站|baa1 si2 zaam6|n|2|48|P|1|location|95|1
 station|station|車站|ce1 zaam6|n|1|50|P|1|artifact|95|1
@@ -492,12 +492,12 @@ airport|airport|機場|gei1 coeng4|n|2|48|P|1|artifact|67|1
 lift|lift|電梯|din6 tai1|n|2|45|P|1|act|42|1
 staircase|staircase|樓梯|lau4 tai1|n|4|36|P|0|artifact|59|1
 balcony|balcony|露台|lou6 toi4|n|4|38|P|1|artifact|59|1
-estate|housing estate|屋邨|uk1 cyun1|n|3|45|P|0|location|63|1
+estate|housing estate|屋邨|uk1 cyun1|n|3|45|P|1|location|63|1
 seniorcentre|elderly centre|長者中心|zoeng2 ze2 zung1 sam1|n|3|41|P|0|location|63|1
 mall|shopping mall|商場|soeng1 coeng4|n|3|41|P|1|artifact|78|1
 playground|playground|遊樂場|jau4 lok6 coeng4|n|4|38|P|1|location|39|1
 ward|hospital ward|病房|beng6 fong2|n|3|43|P|1|artifact|53|1
-minibus|minibus|小巴|siu2 baa1|n|5|28|P|0|artifact|87|1
+minibus|minibus|小巴|siu2 baa1|n|5|28|P|1|artifact|87|1
 tram|tram|電車|din6 ce1|n|5|35|P|1|artifact|87|1
 ferry|ferry|渡輪|dou6 leon4|n|3|40|P|1|artifact|94|1
 motorbike|motorbike|電單車|din6 daan1 ce1|n|5|32|P|1|artifact|87|1
@@ -519,7 +519,7 @@ rose|rose|玫瑰|mui4 gwai3|n|2|48|P|1|plant|8|1
 lotus|lotus|蓮花|lin4 faa1|n|4|36|P|1|plant|8|1
 crow|crow|烏鴉|wu1 aa1|n|4|38|P|1|animal|67|1
 parrot|parrot|鸚鵡|jing1 mou5|n|5|35|P|1|animal|70|1
-goldfish|goldfish|金魚|gam1 jyu2|n|5|33|P|0|animal|47|1
+goldfish|goldfish|金魚|gam1 jyu2|n|5|33|P|1|animal|47|1
 cockroach|cockroach|曱甴|gaat6 zaat2|n|5|32|P|1|animal|66|1
 mosquito|mosquito|蚊|man1|n|4|36|P|1|animal|66|1
 bear|bear|熊|hung4|n|2|47|P|1|animal|70|1
@@ -538,7 +538,7 @@ drum|drum|鼓|gu2|n|3|41|P|1|artifact|83|1
 headphones|headphones|耳筒|ji5 tung2|n|4|39|P|1|artifact|1|1
 fishingrod|fishing rod|魚竿|jyu4 gon1|n|4|40|P|1|artifact|52|1
 badminton|badminton racket|羽毛球拍|jyu5 mou4 kau4 paak3|n|5|30|P|1|artifact|39|1
-brush|calligraphy brush|毛筆|mou4 bat1|n|5|30|P|0|artifact|60|1
+brush|calligraphy brush|毛筆|mou4 bat1|n|5|30|P|1|artifact|60|1
 football|football|足球|zuk1 kau4|n|1|51|P|1|act|39|1
 pingpong|table tennis|乒乓球|bing1 bam1 kau4|n|3|43|P|1|act|39|1
 film|film|電影|din6 jing2|n|1|52|P|1|communication|10|1
@@ -547,7 +547,7 @@ redpacket|red packet|利是|lai6 si6|n|4|38|P|1|artifact|31|0
 coin|coin|硬幣|ngaang6 bai6|n|3|42|P|1|possession|18|0
 banknote|banknote|紙幣|zi2 bai6|n|5|25|P|1|possession|36|0
 receipt|receipt|收據|sau1 geoi3|n|4|39|P|1|act|57|0
-plasticbag|plastic bag|膠袋|gaau1 doi2|n|3|43|P|0|artifact|93|0
+plasticbag|plastic bag|膠袋|gaau1 doi2|n|3|43|P|1|artifact|93|0
 trolley|shopping trolley|手推車|sau2 teoi1 ce1|n|5|34|P|1|artifact|87|0
 atm|cash machine|櫃員機|gwai6 jyun4 gei1|n|2|46|P|1|artifact|45|0
 scales|scales|秤|cing3|n|4|40|P|1|relation|32|0
