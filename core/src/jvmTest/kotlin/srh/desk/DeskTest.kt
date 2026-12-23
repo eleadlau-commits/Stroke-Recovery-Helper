@@ -35,9 +35,10 @@ class DeskTest {
             assertTrue(t.options.size in 2..4)
             when (k) {
                 NumKind.ARRAY -> if (lv <= 3) assertTrue(t.options.first { it.correct }.shown.startsWith("${t.rows * t.cols} "))
-                    else if (lv == 4) assertEquals("${t.rows} 行", t.options.first { it.correct }.shown)
+                    else if (lv == 4) assertEquals("${t.rows} 組", t.options.first { it.correct }.shown)
                 NumKind.ADDSUB -> if (lv < 5) assertEquals(if (t.subtract) t.a - t.b else t.a + t.b, t.options.first { it.correct }.shown.toInt())
-                    else assertEquals("${t.a - t.b} 元", t.options.first { it.correct }.shown)
+                    else if (!t.dots && t.text.startsWith("用")) assertEquals("${t.a - t.b} 元", t.options.first { it.correct }.shown)
+                    else assertEquals(if (t.subtract) t.a - t.b else t.a + t.b, t.options.first { it.correct }.shown.toInt())
                 NumKind.LINE -> assertTrue(t.lineValue in 1 until t.lineMax)
                 NumKind.CLOCK -> if (lv < 5) assertEquals(Numbers.shownClock(t.hour, t.minute), t.options.first { it.correct }.shown)
                 else -> {}
@@ -151,7 +152,7 @@ class TrackerTest {
         val hw = Homework.plan(t, Tracker.parse(lines.asSequence()), { it >= 50 }, Lessons.all(t), NumKind.CLOCK)
         assertEquals(3, hw.first { it.place == Place.NAMING }.done)
         assertTrue(hw.first { it.place == Place.LESSON }.let { it.lessonId == "clock" && it.finished })
-        assertEquals(6, hw.size)
+        assertEquals(7, hw.size)
     }
 
     @Test fun insightsNameErrorPatterns() {

@@ -13,6 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import srh.core.Lang
@@ -72,14 +73,17 @@ import srh.speech.audioOfPcm16
 private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
 
 /**
- * Picture naming with the hint ladder. He says the word; with an Azure key the speech check decides, otherwise (or when it cannot
- * tell) he hears the word and says whether his matched. Eight words a session; a word missed comes back once at the end.
+ * Picture naming with the hint ladder. With a speech check it runs by itself (2026-12-23): the picture and the question, then about
+ * three seconds later it listens, with no button to press. Silence brings a hint and another listen; a second silence, or a wrong
+ * answer, brings the word itself, said once and calmly (no "唔係呀", no "say it again"): the word comes back later in the session.
+ * A broader word ("花" for a rose) is met with "yes, a kind of flower: which one?" and a hint. Without a speech check he says the
+ * word and rates it against the model. Eight words a session; the level follows how many came unaided and how quickly.
  */
 @Composable fun NamingScreen(app: App, back: () -> Unit) {
     var round by remember { mutableStateOf(0) }
+    val level = remember(round) { app.store.level("naming", 2) }
     val session = remember(round) {
         val rng = Rng(System.nanoTime())
-        val level = app.store.level("naming", 2)
         val picks = NamingSession.pick(app.bank, Pack::hasPicture, level, app.store.recentWords.toSet(), 8, rng)
         app.store.recentWords = app.store.recentWords + picks.map { it.id }
         app.sound.prefetch(picks.flatMap { b -> NamingSession.hintsFor(b).map { it.spoken } + b.yue })
@@ -87,8 +91,11 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
     }
     var step by remember(round) { mutableStateOf(0) }
     val item = session.current
-    if (item == null) { Done(app.store, "找字", "完成了，做得好！", again = { round++ }, back = back,
-        harder = if (app.store.level("naming", 2) < 3) ({ app.store.setLevel("naming", app.store.level("naming", 2) + 1) }) else null); return }
+    if (item == null) {
+        val next = remember(round) { session.nextLevel(level).also { app.store.setLevel("naming", it) } }
+        Done(app.store, "找字", if (next > level) "完成了，做得好！下次會難一點。" else "完成了，做得好！", again = { round++ }, back = back,
+            harder = if (next < 3) ({ app.store.setLevel("naming", next + 1) }) else null); return
+    }
     key(round, step) { NamingItemView(app, session, item, back) { app.store.append(session.drainLog()); step++ } }
 }
 
@@ -99,25 +106,19 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
     var source by remember { mutableStateOf("self") }
     var heard by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
-    var tries by remember { mutableStateOf(0) }
-    /** The first verdict is the one logged; after a correction he can say the word again (up to [RETRIES] times) and be checked again. */
-    var first by remember { mutableStateOf<Verdict?>(null) }
-    var firstSource by remember { mutableStateOf("self") }
-    var retries by remember { mutableStateOf(0) }
+    var silences by remember { mutableStateOf(0) }
+    var broaderUsed by remember { mutableStateOf(false) }
+    var hintAsked by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val speech = app.speechReady()
     val modelShown = hint?.model == true
 
-    LaunchedEffect(Unit) { app.sound.say(item.question.second) }
-
     fun feedback(v: Verdict, src: String) {
         verdict = v; source = src; phase = Phase.FEEDBACK
-        if (first == null) { first = v; firstSource = src }
-        val again = src == "asr" && retries < RETRIES
         when (v) {
-            Verdict.RIGHT -> { app.sound.chime(); app.sound.say((if (retries > 0) "啱喇！" else "") + item.spoken) }
-            Verdict.CLOSE -> { app.sound.chime(near = true); app.sound.say("差唔多。應該係：${item.spoken}。" + if (again) "再講一次。" else "") }
-            else -> app.sound.say("唔係呀。呢個係${item.spoken}。" + if (again) "跟住再講一次：${item.spoken}" else "跟住講一次：${item.spoken}")
+            Verdict.RIGHT -> { app.sound.chime(); app.sound.say(item.spoken) }
+            Verdict.CLOSE -> { app.sound.chime(near = true); app.sound.say("差唔多。係${item.spoken}。") }
+            else -> app.sound.say("呢個係${item.spoken}。")
         }
     }
     /**
@@ -128,53 +129,85 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
         if (app.store.speechStrict != "loose" || out.transcript.isBlank()) return null
         val heardIt = out.transcript.contains(item.spoken) || out.transcript.contains(item.shown)
         // The same sounds with another tone (耳筒 ji5 tung2 heard as 二筒 ji6 tung2): tones are the least reliable part of his speech and
-        // of the recogniser, so the loose setting counts it as right.
-        // Words of two or more syllables only: one toneless syllable matches far too much.
+        // of the recogniser, so the loose setting counts it as right. Words of two or more syllables only: one toneless syllable
+        // matches far too much.
         fun bare(jp: String?) = jp.orEmpty().split(' ').map { it.trim().trimEnd { c -> c.isDigit() } }.filter { it.isNotEmpty() }
         val want = bare(item.jyutping); val got = bare(out.jyutping)
         val sameSounds = want.size >= 2 && got.windowed(want.size).any { it == want }
         return when { heardIt || sameSounds || out.targetSim >= 0.8 -> Verdict.RIGHT; out.targetSim >= 0.45 -> Verdict.CLOSE; else -> null }
     }
     fun rate() { phase = Phase.RATE; app.sound.say("聽吓：${item.spoken}。同你講嘅一唔一樣？") }
-    fun speak() {
-        if (!speech) { rate(); return }
-        app.sound.stop(); phase = Phase.LISTEN; message = null
+    /** Show and say the next hint, then (with a speech check) listen again. False when the ladder is used up. */
+    suspend fun hintThenListen(lead: String = ""): Boolean {
+        val h = s.nextHint() ?: return false
+        if (h.model) { hint = h; feedback(Verdict.NOT_YET, "asr"); return true }
+        hint = h; phase = Phase.ASK
+        app.sound.sayAwait(lead + h.spoken, app.store.voiceRate)
+        delay(800)
+        return true
+    }
+    lateinit var listen: () -> Unit
+    listen = {
         scope.launch {
-            val pcm = withContext(Dispatchers.IO) { app.recorder.record() }
+            hintAsked = false
+            app.sound.stop(); phase = Phase.LISTEN
+            val pcm = withContext(Dispatchers.IO) { app.recorder.record(endSilenceMs = 2000, noSpeechMs = 7000, maxMs = 12000) }
             if (pcm == null) { message = "用不到咪高峰。"; rate(); return@launch }
+            if (hintAsked) { if (hintThenListen()) { if (phase != Phase.FEEDBACK) listen() }; return@launch }
             phase = Phase.CHECK
             val out = withContext(Dispatchers.IO) { runCatching { app.judge().judge(audioOfPcm16(pcm), Task(item.id, Lang.YUE)) }.getOrNull() }
-            heard = out?.transcript
-            tries++
+            heard = out?.transcript; message = null
+            if (out == null) { message = "檢查不到。"; rate(); return@launch }
+            val v = when {
+                out.route == Route.NO_SPEECH || out.route == Route.RETRY -> null
+                out.verdict == Verdict.RIGHT -> Verdict.RIGHT
+                else -> loose(out) ?: out.verdict
+            }
+            val broader = if (v != Verdict.RIGHT && !broaderUsed) srh.desk.Broader.said(item.id, item.spoken, out.transcript) else null
             when {
-                out == null -> { message = "檢查不到（可能沒有上網）。"; rate() }
-                out.route == Route.NO_SPEECH || out.route == Route.RETRY -> if (tries < 2) { phase = Phase.ASK; message = "聽不清楚，請再說一次，大聲一點。"; app.sound.say("聽唔清楚，再講一次，大聲少少。") } else rate()
-                out.verdict == null -> loose(out)?.let { feedback(it, "asr") } ?: rate()
-                out.verdict == Verdict.NOT_YET -> feedback(loose(out) ?: Verdict.NOT_YET, "asr")
-                else -> feedback(out.verdict!!, "asr")
+                v == Verdict.RIGHT || v == Verdict.CLOSE -> feedback(v, "asr")
+                broader != null -> {
+                    broaderUsed = true
+                    message = "是，是一種${broader.written}。是甚麼${broader.written}？"
+                    val lead = "係，係一種${broader.spoken}。係乜嘢${broader.spoken}呢？"
+                    if (hintThenListen(lead)) { if (phase != Phase.FEEDBACK) listen() } else feedback(Verdict.NOT_YET, "asr")
+                }
+                out.route == Route.NO_SPEECH || out.route == Route.RETRY -> {
+                    silences++
+                    if (silences == 1 && hintThenListen()) { if (phase != Phase.FEEDBACK) listen() } else feedback(Verdict.NOT_YET, "asr")
+                }
+                v == null -> rate()
+                else -> feedback(Verdict.NOT_YET, "asr")
             }
         }
     }
-    fun retry() { retries++; tries = 0; heard = null; speak() }
-    fun finish() { s.answer(first ?: verdict!!, firstSource, heard); next() }
-    fun primary() { if (speech) speak() else if (modelShown) { s.answer(Verdict.NOT_YET, "self"); next() } else rate() }
-    fun nextHint() { val h = s.nextHint() ?: return; hint = h; message = null; app.sound.say(h.spoken) }
-    fun model() { while (hint?.model != true) { val h = s.nextHint() ?: break; hint = h }; hint?.let { app.sound.say("呢個係${it.spoken}。跟住講一次。") } }
+    // The question, then listening about three seconds after the picture came up.
+    LaunchedEffect(Unit) {
+        val t0 = System.currentTimeMillis()
+        app.sound.sayAwait(item.question.second, app.store.voiceRate)
+        if (speech) { delay(maxOf(800L, 3000L - (System.currentTimeMillis() - t0))); listen() }
+    }
+    fun finish() { s.answer(verdict ?: Verdict.NOT_YET, source, heard); next() }
+    fun askHint() {
+        if (phase == Phase.LISTEN) { hintAsked = true; app.recorder.stop(); return }
+        scope.launch { if (hintThenListen() && speech && phase != Phase.FEEDBACK) listen() }
+    }
+    fun model() { app.recorder.stop(); while (hint?.model != true) { val h = s.nextHint() ?: break; hint = h }; feedback(Verdict.NOT_YET, if (speech) "asr" else "self") }
 
-    val showWord = phase == Phase.FEEDBACK || phase == Phase.RATE || modelShown
+    val showWord = phase == Phase.FEEDBACK || phase == Phase.RATE
     Frame(app.store, "找字：說出名稱", back) {
         Row(verticalAlignment = Alignment.Top) {
             Picture(item.id, 250.dp)
             Spacer(Modifier.width(20.dp))
             Column(Modifier.weight(1f)) {
-                if (phase == Phase.FEEDBACK) VerdictPanel(verdict, item.shown, heard, source == "asr")
+                if (phase == Phase.FEEDBACK) VerdictPanel(verdict, item.shown, heard, source == "asr", gentle = true)
                 else if (showWord) {
                     T(item.shown, 56.sp, FontWeight.Bold)
-                    T(if (phase == Phase.RATE) "聽一聽，和你說的一樣嗎？" else "跟着說一次。", 26.sp, FontWeight.SemiBold, Pal.muted)
+                    T("聽一聽，和你說的一樣嗎？", 26.sp, FontWeight.SemiBold, Pal.muted)
                 } else Question(item.question.first, if (item.category == "adjective") "說出樣子，不是物件的名稱。" else null) { app.sound.say(item.question.second) }
                 Spacer(Modifier.height(10.dp))
-                hint?.takeIf { !it.model && phase == Phase.ASK }?.let { Note("提示：" + it.shown, 26.sp, bold = true) }
-                message?.let { Spacer(Modifier.height(6.dp)); T(it, 22.sp, FontWeight.SemiBold, Pal.muted) }
+                message?.takeIf { phase != Phase.FEEDBACK }?.let { T(it, 26.sp, FontWeight.Bold); Spacer(Modifier.height(6.dp)) }
+                hint?.takeIf { !it.model && phase != Phase.FEEDBACK && phase != Phase.RATE }?.let { Note("提示：" + it.shown, 26.sp, bold = true) }
                 when (phase) {
                     Phase.LISTEN -> { Spacer(Modifier.height(8.dp)); ListenBadge(app) }
                     Phase.CHECK -> { Spacer(Modifier.height(8.dp)); T("正在檢查……", 28.sp, FontWeight.Bold) }
@@ -190,39 +223,32 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
         }
         Actions {
             when (phase) {
-                Phase.ASK -> {
-                    if (!modelShown) { Act("提示") { nextHint() }; KeyAction(Key.One) { nextHint() }
-                        Act("聽答案") { model() }; KeyAction(Key.Two) { model() } }
-                    else { Act("再聽一次") { app.sound.say(item.spoken) } }
-                    Act(if (modelShown) "跟着說" else if (speech) "開始說" else "我說了", primary = true) { primary() }
-                    KeyAction(Key.Spacebar) { primary() }
+                Phase.ASK, Phase.LISTEN -> {
+                    Act("提示") { askHint() }; KeyAction(Key.One) { askHint() }
+                    Act("聽答案") { model() }; KeyAction(Key.Two) { model() }
+                    if (phase == Phase.LISTEN) { Act("說完了", primary = true) { app.recorder.stop() }; KeyAction(Key.Spacebar) { app.recorder.stop() } }
+                    else if (speech) { Act("開始說", primary = true) { listen() }; KeyAction(Key.Spacebar) { listen() } }
+                    else { Act("我說了", primary = true) { rate() }; KeyAction(Key.Spacebar) { rate() } }
                 }
-                Phase.LISTEN -> { Act("說完了", primary = true) { app.recorder.stop() }; KeyAction(Key.Spacebar) { app.recorder.stop() } }
                 Phase.CHECK -> {}
                 Phase.RATE -> { Act("再聽一次") { app.sound.say(item.spoken) } }
                 Phase.FEEDBACK -> {
                     Act("再聽一次") { app.sound.say(item.spoken) }
-                    if (verdict != Verdict.RIGHT && source == "asr" && retries < RETRIES) {
-                        Act("下一個") { finish() }
-                        Act("再試一次", primary = true) { retry() }
-                        KeyAction(Key.Spacebar) { retry() }
-                    } else {
-                        Act("下一個", primary = true) { finish() }
-                        KeyAction(Key.Spacebar) { finish() }
-                    }
+                    Act("下一個", primary = true) { finish() }
+                    KeyAction(Key.Spacebar) { finish() }
                 }
             }
         }
     }
 }
 
-private const val RETRIES = 2
+
 
 /**
  * The verdict, in its own coloured panel: green with a tick (right), amber (close), red with a cross (not right). When the speech
  * check heard a different word, it says what it heard and what the word should be, so the correction is explicit.
  */
-@Composable internal fun VerdictPanel(v: Verdict?, word: String, heard: String?, checked: Boolean) {
+@Composable internal fun VerdictPanel(v: Verdict?, word: String, heard: String?, checked: Boolean, gentle: Boolean = false) {
     val right = v == Verdict.RIGHT; val close = v == Verdict.CLOSE
     val bg = if (!Pal.colours) Pal.soft else if (right) Pal.good else if (close) Pal.near else Pal.bad
     val fg = if (Pal.colours) Color.White else Pal.ink
@@ -230,11 +256,11 @@ private const val RETRIES = 2
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (right) Check(Modifier.size(56.dp), fg) else if (!close) Cross(Modifier.size(48.dp), fg)
             Spacer(Modifier.width(12.dp))
-            T(if (right) "對了！" else if (close) "差不多！" else "不對。", 40.sp, FontWeight.Bold, fg)
+            T(if (right) "對了！" else if (close) "差不多！" else if (gentle) "答案是：" else "不對。", 40.sp, FontWeight.Bold, fg)
         }
         Spacer(Modifier.height(8.dp))
         if (!right && checked && !heard.isNullOrBlank()) T("我聽到：「${heard.trim().trimEnd('。', '，', '.', ',')}」", 26.sp, FontWeight.SemiBold, fg)
-        T(if (right) word else "應該是：$word", 52.sp, FontWeight.Bold, fg)
+        T(if (right || (gentle && !close)) word else "應該是：$word", 52.sp, FontWeight.Bold, fg)
     }
 }
 

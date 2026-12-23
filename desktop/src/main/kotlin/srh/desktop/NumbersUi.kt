@@ -142,7 +142,8 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
     var hinted by remember { mutableStateOf(false) }
     val started = remember { System.currentTimeMillis() }
     val right = task.options.indexOfFirst { it.correct }
-    LaunchedEffect(Unit) { app.sound.say(task.spoken) }
+    // The whole question is read: the sum or story first, then what is asked (2026-12-23).
+    LaunchedEffect(Unit) { app.sound.say(task.textSpoken + task.spoken) }
     // Larger, wider-spaced dots for his double vision need room: a little wider than other screens, the anchor line still marking the edge.
     Frame(app.store, "數字和時間：" + task.kind.title, back, width = maxOf(app.store.contentWidth, 0.68f)) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.Top) {
@@ -150,7 +151,7 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
             Spacer(Modifier.width(24.dp))
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 SignTag(task)
-                Question(task.prompt, lead = task.text.ifBlank { null }?.takeIf { !(task.kind == NumKind.ADDSUB && task.dots) }) { app.sound.say(task.spoken) }
+                Question(task.prompt, lead = task.text.ifBlank { null }?.takeIf { !(task.kind == NumKind.ADDSUB && task.dots) }) { app.sound.say(task.textSpoken + task.spoken) }
                 if (hinted && picked == null) { Spacer(Modifier.height(8.dp)); Note("提示：" + task.hint, 22.sp) }
                 if (picked != null) { Spacer(Modifier.height(8.dp)); Note(task.after, 26.sp, bold = true) }
                 Spacer(Modifier.height(12.dp))
@@ -252,7 +253,8 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
  * stops at the bar, then moves down (2026-12-22: "數原點好似比較難數，加返條線會好啲"). With [totals], the running count (4, 8, 12)
  * stands after each row, as in the lesson. Only the first [shown] rows are drawn (the lesson builds them up).
  */
-@Composable private fun DotRows(rows: Int, cols: Int, shown: Int, totals: Boolean, size: Dp? = null) {
+@Composable private fun DotRows(rows: Int, cols: Int, shown: Int, totals: Boolean, size: Dp? = null, groups: Boolean = false) {
+    if (groups) { DotGroups(rows, cols, shown, totals, size); return }
     // As large as fits beside the question: at most 40 dp, smaller only for big arrays.
     val d = size ?: minOf(40.dp, 500.dp / (rows * 1.9f), 380.dp / (cols * 1.8f))
     Column {
@@ -273,12 +275,35 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
 }
 
 /**
+ * Dividing as making groups: each group of [cols] in its own box, numbered on the left ("第 1 組"). The first [grouped] rows are boxed,
+ * the rest are still loose dots waiting to be grouped (the lesson boxes them one by one).
+ */
+@Composable private fun DotGroups(rows: Int, cols: Int, grouped: Int, totals: Boolean, size: Dp?) {
+    val d = size ?: minOf(36.dp, 420.dp / (rows * 2.1f), 300.dp / (cols * 1.8f))
+    val gap = maxOf(6.dp, d * 0.4f)
+    Column {
+        for (r in 0 until rows) {
+            val boxed = r < grouped
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.width(74.dp)) { if (boxed) T("第 ${r + 1} 組", 22.sp, FontWeight.Bold, Pal.muted) }
+                Row(Modifier.clip(RoundedCornerShape(14.dp)).border(if (boxed) 3.dp else 0.dp, if (boxed) Pal.anchor else Color.Transparent, RoundedCornerShape(14.dp)).padding(4.dp)) {
+                    repeat(cols) { Dot(d) }
+                }
+                Spacer(Modifier.width(12.dp))
+                Box(Modifier.width(52.dp)) { if (totals && boxed) T("${(r + 1) * cols}", 26.sp, FontWeight.Bold, Pal.muted) }
+            }
+            Spacer(Modifier.height(gap))
+        }
+    }
+}
+
+/**
  * Which sum this is, before the question: "× 乘數：幾行，每行幾個" or "+ 加數：放在一起" (2026-12-22: after the times-table practice he
  * first took an addition for a multiplication).
  */
 @Composable private fun SignTag(t: NumTask) {
     val (sign, words) = when (t.kind) {
-        NumKind.ARRAY -> if (t.level == 4) "÷" to "除數：平均分" else "×" to "乘數：幾行，每行幾個"
+        NumKind.ARRAY -> if (t.level == 4) "÷" to "除數：分組" else "×" to "乘數：幾行，每行幾個"
         NumKind.ADDSUB -> if (t.subtract) "−" to "減數：拿走" else "+" to "加數：放在一起"
         else -> return
     }
@@ -341,7 +366,7 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
 @Composable private fun Visual(t: NumTask, counted: Boolean = false) {
     if (!t.dots) { Spacer(Modifier.size(1.dp)); return }
     when (t.kind) {
-        NumKind.ARRAY -> DotRows(t.rows, t.cols, t.rows, totals = counted)
+        NumKind.ARRAY -> DotRows(t.rows, t.cols, t.rows, totals = counted, groups = t.level == 4)
         NumKind.ADDSUB -> Equation(t.a, t.b, t.subtract, 3, result = false)
         NumKind.READ -> if (t.listen) Spacer(Modifier.size(1.dp)) else Numeral(t.a, 4)
         NumKind.COMPARE -> if (t.level == 1) Column {
@@ -485,7 +510,7 @@ private fun lineStep(max: Int, level: Int) = when { max == 10 -> 1; max == 100 -
 /** The picture of a lesson step. */
 @Composable private fun PicView(p: Pic) {
     when (p) {
-        is Pic.Dots -> DotRows(p.rows, p.cols, p.shown, totals = true)
+        is Pic.Dots -> DotRows(p.rows, p.cols, p.shown, totals = true, groups = p.groups)
         is Pic.Group -> Group(p.a, p.b, p.subtract)
         is Pic.Numeral -> Numeral(p.value, p.upto)
         is Pic.Equation -> Equation(p.a, p.b, p.subtract, p.upto)

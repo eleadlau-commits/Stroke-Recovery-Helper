@@ -74,12 +74,12 @@ class Keys {
     fun clear(k: Key) { handlers.remove(k) }
     fun handle(e: KeyEvent): Boolean {
         if (e.type != KeyEventType.KeyDown) return false
-        val k = when (e.key) { Key.NumPad1 -> Key.One; Key.NumPad2 -> Key.Two; Key.NumPad3 -> Key.Three; Key.NumPad4 -> Key.Four; Key.NumPad5 -> Key.Five; Key.NumPad6 -> Key.Six; Key.Enter, Key.NumPadEnter -> Key.Spacebar; else -> e.key }
+        val k = when (e.key) { Key.NumPad1 -> Key.One; Key.NumPad2 -> Key.Two; Key.NumPad3 -> Key.Three; Key.NumPad4 -> Key.Four; Key.NumPad5 -> Key.Five; Key.NumPad6 -> Key.Six; Key.NumPad7 -> Key.Seven; Key.Enter, Key.NumPadEnter -> Key.Spacebar; else -> e.key }
         val f = handlers[k] ?: return false
         if (!Click.ok()) return true
         f(); return true
     }
-    companion object { val numbers = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six) }
+    companion object { val numbers = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven) }
 }
 val LocalKeys = staticCompositionLocalOf { Keys() }
 

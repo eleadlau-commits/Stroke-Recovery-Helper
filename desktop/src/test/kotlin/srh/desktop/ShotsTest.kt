@@ -33,6 +33,10 @@ class ShotsTest {
         app.store.setLevel("scan", 1)
         for (lv in 1..srh.desk.Sort.MAX_LEVEL) { app.store.setLevel("sort", lv); shot("16-sort-level-$lv") { SortScreen(app) {} } }
         app.store.setLevel("sort", 1)
+        for (lv in listOf(1, 3)) { app.store.setLevel("sentence", lv); shot("17-sentence-cloze-$lv") { SentencesScreen(app) {} } }
+        app.store.setLevel("sentence", 1)
+        for (lv in listOf(1, 4)) shot("17-sentence-build-$lv") { BuildView(app, srh.desk.Sentences.build(lv, srh.desk.Rng(2)), {}, { _, _, _, _ -> }) {} }
+        for (lv in 1..5) shot("06-num-read-listen-$lv") { NumberTaskView(app, generateSequence { srh.desk.Numbers.read(lv, srh.desk.Rng(System.nanoTime())) }.first { it.listen }, {}, {}) { _, _, _, _ -> } }
         shot("05-numbers") { NumbersScreen(app) {} }
         for (k in NumKind.values()) for (lv in listOf(1, 3, 5)) {
             val t = Numbers.make(k, lv, Rng(11))
@@ -45,7 +49,9 @@ class ShotsTest {
         val clock = srh.desk.Lessons.clock
         for (i in listOf(2, 6, 9, 10)) shot("11-clock-step-$i") { LessonView(app, clock, start = i) {} }
         shot("13-lesson-equation-3") { LessonView(app, srh.desk.Lessons.equation, start = 2) {} }
-        shot("13-lesson-equation-6") { LessonView(app, srh.desk.Lessons.equation, start = 5) {} }
+        shot("13-lesson-equation-5") { LessonView(app, srh.desk.Lessons.equation, start = 4) {} }
+        shot("13-lesson-subtract-2") { LessonView(app, srh.desk.Lessons.subtract, start = 1) {} }
+        for (i in listOf(0, 2, 4)) shot("13-lesson-divide-$i") { LessonView(app, srh.desk.Lessons.divide, start = i) {} }
         shot("13-lesson-read-2") { LessonView(app, srh.desk.Lessons.readNumbers, start = 1) {} }
         shot("13-lessons-list") { NumbersScreenAt(app, "lessons") }
         shot("12-clockplay") { ClockPlay(app) {} }

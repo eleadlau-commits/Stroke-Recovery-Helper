@@ -3,7 +3,7 @@ package srh.desk
 /** What a lesson step shows on the left. Drawn by the Windows app (desktop/Lessons.kt). */
 sealed class Pic {
     /** [rows] rows of [cols] dots; only the first [shown] rows are drawn (rows appear one by one). */
-    class Dots(val rows: Int, val cols: Int, val shown: Int = rows) : Pic()
+    class Dots(val rows: Int, val cols: Int, val shown: Int = rows, val groups: Boolean = false) : Pic()
     /** [a] dots, then [b] more drawn as rings (adding), or the last [b] of [a] crossed out (taking away). */
     class Group(val a: Int, val b: Int, val subtract: Boolean) : Pic()
     /** Bundles of ten and single ones, stacked top to bottom (38: three bundles, eight ones). */
@@ -38,7 +38,8 @@ class Lesson(val id: String, val title: String, val kind: NumKind?, val level: I
  * and left-aligned, like everything else in the app.
  */
 object Lessons {
-    fun all(t: Moment): List<Lesson> = listOf(readNumbers, equation, multiply, divide, addSub, placeValue, numberLine, clock, week(t))
+    /** Adding and multiplying first; taking away and dividing after them (2026-12-23: "先鞏固加數和乘數，再教減數和除數"). */
+    fun all(t: Moment): List<Lesson> = listOf(readNumbers, equation, multiply, subtract, addSub, divide, placeValue, numberLine, clock, week(t))
 
     /** Reading numbers left to right, place by place, to the orange line (he misreads digits; the right field loss hides the last ones). */
     val readNumbers = Lesson("read", "讀數字：由左讀到右", NumKind.READ, 1, listOf(
@@ -51,14 +52,20 @@ object Lessons {
     ))
 
     /** The written sum and the objects side by side, one symbol at a time (objects are easier for him; the link to the sum is what fails). */
-    val equation = Lesson("equation", "算式和實物", NumKind.ADDSUB, 1, listOf(
+    val equation = Lesson("equation", "加數：算式和實物", NumKind.ADDSUB, 1, listOf(
         Step("這裏有 3 個。寫出來就是「3」。", "呢度有三個。寫出嚟就係三。", Pic.Equation(3, 2, false, 1)),
         Step("再放 2 個。「+」的意思是「再放」。寫成「3 + 2」。", "再放兩個。加號嘅意思係再放。寫成三加二。", Pic.Equation(3, 2, false, 2)),
         Step("「=」的意思是「一共有」。數一數：一共 5 個。", "等號嘅意思係一共有。數吓：一共五個。", Pic.Equation(3, 2, false, 3)),
         Step("所以 3 + 2 = 5：3 個，再放 2 個，一共 5 個。", "所以三加二等於五：三個，再放兩個，一共五個。", Pic.Equation(3, 2, false, 3)),
+        Step("再試一次：4 個，再放 3 個，一共 7 個。4 + 3 = 7。", "再試一次：四個，再放三個，一共七個。四加三等於七。", Pic.Equation(4, 3, false, 3)),
+    ))
+
+    /** Taking away, taught only after adding (its own lesson, practice at the first taking-away level). */
+    val subtract = Lesson("subtract", "減數：拿走", NumKind.ADDSUB, 3, listOf(
         Step("現在有 5 個。寫出來是「5」。", "而家有五個。寫出嚟係五。", Pic.Equation(5, 2, true, 1)),
         Step("拿走 2 個（打了交叉）。「−」的意思是「拿走」。寫成「5 − 2」。", "攞走兩個，打咗交叉。減號嘅意思係攞走。寫成五減二。", Pic.Equation(5, 2, true, 2)),
         Step("「=」一共還有多少？3 個。所以 5 − 2 = 3。", "等號：仲有幾多？三個。所以五減二等於三。", Pic.Equation(5, 2, true, 3)),
+        Step("加數，數目變多；減數，數目變少。", "加數，數目變多；減數，數目變少。", Pic.Equation(5, 2, true, 3)),
     ))
 
     val multiply = Lesson("multiply", "乘數是甚麼", NumKind.ARRAY, 1, listOf(
@@ -70,14 +77,17 @@ object Lessons {
         Step("再試一次：2 行，每行 5 個。「二五一十」：一共 10 個。", "再試一次：兩行，每行五個。二五一十，一共十個。", Pic.Dots(2, 5)),
     ))
 
-    val divide = Lesson("divide", "除數：平均分", NumKind.ARRAY, 4, listOf(
-        Step("有 12 個，每行放 4 個。", "有十二個，每行放四個。", Pic.Dots(3, 4, 1)),
-        Step("放了一行，再放一行……", "放咗一行，再放一行。", Pic.Dots(3, 4, 2)),
-        Step("剛好放了 3 行。12 ÷ 4 = 3。", "啱啱好放咗三行。十二除四，等於三。", Pic.Dots(3, 4)),
-        Step("除數就是乘數倒過來：「三四十二」，所以 12 ÷ 4 = 3。", "除數即係乘數倒轉：三四十二，所以十二除四等於三。", Pic.Dots(3, 4)),
+    /** Dividing as making groups ("每 4 個一組，分成幾組？"), taught after multiplying; 2026-12-23: "每行" sharing confused him. */
+    val divide = Lesson("divide", "除數：分組", NumKind.ARRAY, 4, listOf(
+        Step("有 12 個。我們每 4 個放成一組。", "有十二個。我哋每四個放埋一組。", Pic.Dots(3, 4, 0, groups = true)),
+        Step("第 1 組：4 個。", "第一組：四個。", Pic.Dots(3, 4, 1, groups = true)),
+        Step("第 2 組：再 4 個。", "第二組：再四個。", Pic.Dots(3, 4, 2, groups = true)),
+        Step("第 3 組：再 4 個。12 個剛好分完。", "第三組：再四個。十二個啱啱好分晒。", Pic.Dots(3, 4, 3, groups = true)),
+        Step("12 個，每 4 個一組，分成 3 組。寫成「12 ÷ 4 = 3」。", "十二個，每四個一組，分成三組。寫成十二除四等於三。", Pic.Dots(3, 4, 3, groups = true)),
+        Step("檢查：3 組，每組 4 個，「三四十二」，一共 12 個。對了。", "檢查吓：三組，每組四個，三四十二，一共十二個。啱喇。", Pic.Dots(3, 4, 3, groups = true)),
     ))
 
-    val addSub = Lesson("addsub", "加和減", NumKind.ADDSUB, 1, listOf(
+    val addSub = Lesson("addsub", "加和減", NumKind.ADDSUB, 4, listOf(
         Step("這裏有 3 個。", "呢度有三個。", Pic.Group(3, 0, false)),
         Step("再放 2 個（空心的）。", "再放兩個，空心嗰啲。", Pic.Group(3, 2, false)),
         Step("加起來一共 5 個：3 + 2 = 5。加數：放在一起，數目變多。", "加埋一共五個：三加二等於五。加數即係放埋一齊，數目變多。", Pic.Group(3, 2, false)),
