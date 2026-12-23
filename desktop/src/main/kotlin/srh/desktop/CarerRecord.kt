@@ -36,17 +36,32 @@ import srh.desk.NamingSession
         T("按「錄音」，清楚讀出詞語，然後停一停，錄音會自動完成並播放一次。共 ${words.size} 個詞語，已錄 ${app.sound.ownCount()} 個。", 18.sp, color = Pal.muted)
         if (!app.recorder.available()) T("找不到咪高峰。", 18.sp, FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
-        // Search (2026-12-23): type part of the word (中文、粵拼或英文) to find it and record it again.
+        // Search (2026-12-23): type part of the word (中文、粵拼或英文), or say it, to find it and record it again. Chinese matches by
+        // sound as well as by character, so a Simplified or homophone character from the recogniser still finds the word.
         var query by remember { mutableStateOf("") }
+        var hearing by remember { mutableStateOf(false) }
+        val canHear = app.recorder.available() && (app.sound.hasAzure() || Offline.earReady())
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(query, { query = it }, Modifier.width(360.dp), label = { T("搜尋詞語（中文、粵拼或英文）", 16.sp) }, textStyle = txt(22.sp), singleLine = true)
             Spacer(Modifier.width(12.dp))
-            if (query.isNotEmpty()) Act("清除") { query = "" }
+            if (canHear) Act(if (hearing) "正在聽……" else "用說話搜尋", enabled = busy == null && !hearing) {
+                hearing = true; app.sound.stop()
+                scope.launch {
+                    val pcm = withContext(Dispatchers.IO) { app.recorder.record(endSilenceMs = 1200, noSpeechMs = 6000, maxMs = 5000) }
+                    val heard = pcm?.let { p -> withContext(Dispatchers.IO) { runCatching { app.scorer.recognise(p, srh.core.Lang.YUE, emptyList()).text }.getOrNull() } }
+                    query = heard.orEmpty().filter { !it.isWhitespace() && it !in "。，、？！.,?!" }
+                    hearing = false
+                }
+            }
+            if (query.isNotEmpty()) { Spacer(Modifier.width(12.dp)); Act("清除") { query = "" } }
         }
         val q = query.trim().lowercase().replace(Regex("[0-9 ]"), "")
+        val qSounds = remember(q) { app.pron.pronounce(q)?.map { it.initial + it.nucleus + it.coda } }
+        fun soundsOf(jp: String) = srh.core.Jyutping.parse(jp)?.map { it.initial + it.nucleus + it.coda }
         val shown = if (q.isEmpty()) words else words.filter { b ->
             NamingSession.shownWord(b).contains(q) || b.yue.contains(q) || b.english.lowercase().contains(q) ||
-                b.jyutping.replace(Regex("[0-9 ]"), "").contains(q)
+                b.jyutping.replace(Regex("[0-9 ]"), "").contains(q) ||
+                (qSounds != null && soundsOf(b.jyutping)?.let { w -> w.isNotEmpty() && (qSounds.windowed(w.size).any { it == w } || w.windowed(qSounds.size).any { it == qSounds }) } == true)
         }
         if (q.isNotEmpty()) T(if (shown.isEmpty()) "找不到「$query」。" else "找到 ${shown.size} 個。", 18.sp, FontWeight.SemiBold, Pal.muted)
         Spacer(Modifier.height(6.dp))

@@ -38,7 +38,8 @@ class Store(val dir: File = defaultDir()) {
     /** How readily the speech check decides by itself: "loose" (default: fewer self-ratings), "gentle", "standard". */
     var speechStrict get() = get("speech.strict", "loose"); set(v) = set("speech.strict", v)
     var chime get() = bool("sound.chime", true); set(v) = set("sound.chime", v.toString())
-    var fullScreen get() = bool("window.full", true); set(v) = set("window.full", v.toString())
+    /** Off by default (2026-12-23): a normal maximised window keeps the taskbar and the input-method bar in reach. */
+    var fullScreen get() = bool("window.fullscreen", false); set(v) = set("window.fullscreen", v.toString())
     var todayNote get() = get("today.note"); set(v) = set("today.note", v)
     fun level(k: String, d: Int = 1) = int("level.$k", d)
     fun setLevel(k: String, v: Int) = set("level.$k", v.toString())
