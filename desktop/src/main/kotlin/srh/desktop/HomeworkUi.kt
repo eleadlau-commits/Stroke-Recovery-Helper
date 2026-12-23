@@ -29,7 +29,8 @@ fun homework(app: App): List<HomeworkItem> {
     val t = now(); val recs = app.store.records()
     val today = LocalDate.now()
     return Homework.plan(t, recs, { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate() == today }, Lessons.all(t), weakKind(recs)) { l ->
-        l.kind == null || l.level <= app.store.level("num." + l.kind.name, 1)
+        val k = l.kind
+        k == null || l.level <= app.store.level("num." + k.name, 1)
     }
 }
 
