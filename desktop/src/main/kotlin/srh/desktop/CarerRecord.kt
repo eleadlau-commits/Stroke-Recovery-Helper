@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,13 +35,27 @@ import srh.desk.NamingSession
     Frame(app.store, "照顧者錄音", back, width = 0.75f) {
         T("按「錄音」，清楚讀出詞語，然後停一停，錄音會自動完成並播放一次。共 ${words.size} 個詞語，已錄 ${app.sound.ownCount()} 個。", 18.sp, color = Pal.muted)
         if (!app.recorder.available()) T("找不到咪高峰。", 18.sp, FontWeight.Bold)
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(8.dp))
+        // Search (2026-12-23): type part of the word (中文、粵拼或英文) to find it and record it again.
+        var query by remember { mutableStateOf("") }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(query, { query = it }, Modifier.width(360.dp), label = { T("搜尋詞語（中文、粵拼或英文）", 16.sp) }, textStyle = txt(22.sp), singleLine = true)
+            Spacer(Modifier.width(12.dp))
+            if (query.isNotEmpty()) Act("清除") { query = "" }
+        }
+        val q = query.trim().lowercase().replace(Regex("[0-9 ]"), "")
+        val shown = if (q.isEmpty()) words else words.filter { b ->
+            NamingSession.shownWord(b).contains(q) || b.yue.contains(q) || b.english.lowercase().contains(q) ||
+                b.jyutping.replace(Regex("[0-9 ]"), "").contains(q)
+        }
+        if (q.isNotEmpty()) T(if (shown.isEmpty()) "找不到「$query」。" else "找到 ${shown.size} 個。", 18.sp, FontWeight.SemiBold, Pal.muted)
+        Spacer(Modifier.height(6.dp))
         // The list keeps its place after a recording (2026-12-23: it jumped back to the top every time): the scroll state is kept,
         // and only the rows re-read whether a word has a recording.
         val listState = rememberLazyListState()
         run {
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState) {
-                items(words, key = { it.id }) { b ->
+                items(shown, key = { it.id }) { b ->
                     val has = tick >= 0 && app.sound.hasOwn(b.yue)
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(10.dp)).background(if (has) Pal.soft else Pal.card).padding(10.dp),
                         verticalAlignment = Alignment.CenterVertically) {
