@@ -17,7 +17,7 @@ class SentencesTest {
         val rng = Rng(3)
         for (lv in 1..Sentences.MAX_LEVEL) repeat(30) {
             val b = Sentences.build(lv, rng)
-            assertEquals(lv + 2, b.chunks.size); assertNotEquals(b.chunks.indices.toList(), b.tiles)
+            assertEquals(minOf(lv + 2, 5), b.chunks.size); assertNotEquals(b.chunks.indices.toList(), b.tiles)
         }
     }
 

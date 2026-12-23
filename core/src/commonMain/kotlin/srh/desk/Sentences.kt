@@ -13,7 +13,7 @@ class Cloze(val level: Int, val item: BankItem, val shown: String, val spoken: S
 /**
  * 句子練習 (2026-12-23: "組句子的練習很好，可以加多這方面嘅題目。可否加詞語填充題？"): sentence building from chunks, as in the
  * listening activity, with short everyday sentences, and filling a word into a sentence. Levels:
- *  building: 3 chunks, 4, 5, then 6; filling: three pictured choices, three words, then four words.
+ *  building: 3 chunks, 4, then 5; filling: three pictured choices, three words, then four words.
  * The wrong choices in a fill-in always come from a clearly other group, so only one word fits ("我想飲＿＿": 茶, never 咖啡 beside it).
  */
 object Sentences {
@@ -31,12 +31,13 @@ object Sentences {
         "星期日|我們|去|教會|做禮拜。", "我|早上七點|起床|刷牙|洗臉。", "媽媽|在|超市|買了|很多菜。", "我|要記得|每天|按時|吃藥。",
         "吃完飯|我|去|公園|散步。", "天氣很熱，|我|想|吃|雪糕。", "他|坐|地鐵|去|探朋友。", "我|和|太太|一起|去飲茶。",
         "孫仔|來|探|我|和太太。", "我|每天|聽|一段|聖經。",
-        "今天下午|兩點，|我|要|去|覆診。", "醫生|叫|我|每天|多|做運動。", "星期六|早上|我們|一家人|去|飲茶。",
-        "我|吃完|早餐|就|去|散步。", "牧師|在|教會|講|一篇|道。", "我|每天|晚上|十點|上床|睡覺。",
+        "今天下午兩點，|我|要|去|覆診。", "醫生|叫我|每天|多|做運動。", "星期六早上|我們|一家人|去|飲茶。",
+        "我|吃完早餐|就|去|散步。", "牧師|在|教會|講|一篇道。", "我|每天晚上|十點|上床|睡覺。",
     )
 
     fun build(level: Int, rng: Rng): Build {
-        val n = (level.coerceIn(1, MAX_LEVEL) + 2)
+        // at most five tiles: six do not fit the screen; the top level uses the longer five-part sentences again
+        val n = minOf(level.coerceIn(1, MAX_LEVEL) + 2, 5)
         val s = rng.pick(sentences.filter { it.count { c -> c == '|' } + 1 == n })
         val chunks = s.split('|')
         var order = rng.shuffle(chunks.indices.toList()); var tries = 0
