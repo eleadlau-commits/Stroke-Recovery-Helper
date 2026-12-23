@@ -28,7 +28,9 @@ import java.time.ZoneId
 fun homework(app: App): List<HomeworkItem> {
     val t = now(); val recs = app.store.records()
     val today = LocalDate.now()
-    return Homework.plan(t, recs, { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate() == today }, Lessons.all(t), weakKind(recs))
+    return Homework.plan(t, recs, { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate() == today }, Lessons.all(t), weakKind(recs)) { l ->
+        l.kind == null || l.level <= app.store.level("num." + l.kind.name, 1)
+    }
 }
 
 /** The number kind whose last 6 answers were less than half right (the worst), if any. */
@@ -70,6 +72,6 @@ fun weakKind(recs: List<Rec>): NumKind? = NumKind.values().mapNotNull { k ->
 
 /** Where each homework place leads. */
 fun Place.screen(): Screen = when (this) {
-    Place.TODAY -> Screen.TODAY; Place.NAMING -> Screen.NAMING; Place.SORT -> Screen.SORT; Place.NUMBERS, Place.LESSON -> Screen.NUMBERS
+    Place.TODAY -> Screen.TODAY; Place.NAMING -> Screen.NAMING; Place.SORT -> Screen.SORT; Place.SENTENCE -> Screen.SENTENCE; Place.NUMBERS, Place.LESSON -> Screen.NUMBERS
     Place.SCAN -> Screen.SCAN; Place.LISTEN -> Screen.LISTEN
 }

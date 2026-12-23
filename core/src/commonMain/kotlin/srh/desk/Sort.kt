@@ -20,6 +20,8 @@ class SortTask(val level: Int, val category: String, val items: List<BankItem>, 
 object Sort {
     const val MAX_LEVEL = 4
     const val PER_SESSION = 8
+    /** A level goes up only when answers also came without long hesitation (median per question). */
+    const val FAST_MS = 20000L
 
     /** Written (書面語) and spoken name of each group used. */
     val groups: Map<String, Pair<String, String>> = linkedMapOf(
@@ -28,7 +30,7 @@ object Sort {
         "household" to ("家居用品" to "屋企用品"), "nature" to ("大自然" to "大自然"), "place" to ("地方" to "地方"), "people" to ("人物" to "人物"),
     )
     /** Families of groups that are too close to set against each other at levels 1-3 (a knife is kitchen and household). */
-    private val family = mapOf("food" to 0, "drink" to 0, "kitchen" to 1, "household" to 1, "animal" to 2, "nature" to 2,
+    internal val family = mapOf("food" to 0, "drink" to 0, "kitchen" to 1, "household" to 1, "animal" to 2, "nature" to 2,
         "clothes" to 3, "body" to 4, "people" to 5, "transport" to 6, "place" to 7)
     /** Related pairs for level 4: close enough to make him think, never overlapping. */
     private val near = mapOf("food" to "drink", "drink" to "food", "animal" to "nature", "nature" to "animal", "transport" to "place",
@@ -62,9 +64,9 @@ object Sort {
         }
     }
 
-    /** After a session: up a level after [PER_SESSION]-1 or more right, down after half or fewer. */
-    fun nextLevel(level: Int, right: Int, total: Int): Int = when {
-        total >= PER_SESSION && right >= total - 1 -> (level + 1).coerceAtMost(MAX_LEVEL)
+    /** After a session: up a level after [PER_SESSION]-1 or more right with a median time within [FAST_MS], down after half or fewer. */
+    fun nextLevel(level: Int, right: Int, total: Int, medianMs: Long = 0): Int = when {
+        total >= PER_SESSION && right >= total - 1 && medianMs <= FAST_MS -> (level + 1).coerceAtMost(MAX_LEVEL)
         total > 0 && right * 2 <= total -> (level - 1).coerceAtLeast(1)
         else -> level
     }

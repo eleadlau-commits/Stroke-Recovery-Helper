@@ -21,11 +21,12 @@ import srh.desk.SortTask
     var round by remember { mutableStateOf(0) }
     var n by remember(round) { mutableStateOf(0) }
     var right by remember(round) { mutableStateOf(0) }
+    val times = remember(round) { mutableListOf<Long>() }
     val session = remember(round) { app.session() }
     val pool = remember { Sort.pool(app.bank, Pack::hasPicture) }
     val level = remember(round) { app.store.level("sort", 1) }
     if (n >= Sort.PER_SESSION) {
-        LaunchedEffect(round) { app.store.setLevel("sort", Sort.nextLevel(level, right, n)) }
+        LaunchedEffect(round) { app.store.setLevel("sort", Sort.nextLevel(level, right, n, times.sorted().getOrElse(times.size / 2) { 0L })) }
         Done(app.store, "分類", "$n 題都完成了！", again = { round++ }, back = back,
             harder = if (level < Sort.MAX_LEVEL) ({ app.store.setLevel("sort", level + 1) }) else null)
         return
@@ -34,6 +35,7 @@ import srh.desk.SortTask
         val task = remember { Sort.make(level, pool, Rng(System.nanoTime())) }
         SortTaskView(app, task, back, next = { n++ }) { ok, chosen, ms ->
             if (ok) right++
+            times += ms
             app.store.append(listOf(LogLine.of("type" to "desk_sort", "at" to System.currentTimeMillis(), "session" to session, "level" to task.level,
                 "category" to task.category, "right" to ok, "chosen" to chosen, "ms" to ms)))
         }

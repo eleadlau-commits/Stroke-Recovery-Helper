@@ -36,6 +36,10 @@ class NamingSession(items: List<NamingItem>, val session: String, private val no
     val done get() = current == null
     var right = 0; private set
     var total = 0; private set
+    /** Words named on first sight with no hint, and the time each first answer took: they set the next session's level. */
+    var unaided = 0; private set
+    val times = mutableListOf<Long>()
+    private val seen = mutableSetOf<String>()
 
     /** The next hint, or null when the ladder is used up. */
     fun nextHint(): Hint? {
@@ -55,6 +59,7 @@ class NamingSession(items: List<NamingItem>, val session: String, private val no
         total++
         val unaided = hintsUsed == 0
         if (v == Verdict.RIGHT && !modelShown) right++
+        if (seen.add(c.id)) { times += now() - startedAt; if (v == Verdict.RIGHT && unaided) this.unaided++ }
         log += LogLine.of("type" to "desk_naming", "session" to session, "at" to now(), "concept" to c.id, "lang" to "yue",
             "verdict" to v.name, "hints" to hintsUsed, "after_model" to modelShown, "unaided" to unaided, "source" to source,
             "heard" to heard, "ms" to (now() - startedAt))
@@ -64,7 +69,23 @@ class NamingSession(items: List<NamingItem>, val session: String, private val no
 
     fun drainLog(): List<String> = log.toList().also { log.clear() }
 
+    /**
+     * The level for next time, from how many words he named unaided and how quickly (2026-12-23: levels should follow both the
+     * answers and the time taken). Up when nearly all came unaided within [FAST_MS] each (median; his speech is slow, so the bar is
+     * generous); down when fewer than half came unaided.
+     */
+    fun nextLevel(level: Int, max: Int = 3): Int {
+        val n = seen.size; if (n == 0) return level
+        val median = times.sorted()[times.size / 2]
+        return when {
+            unaided >= n - 1 && median <= FAST_MS -> (level + 1).coerceAtMost(max)
+            unaided * 2 < n -> (level - 1).coerceAtLeast(1)
+            else -> level
+        }
+    }
+
     companion object {
+        const val FAST_MS = 15000L
         /** Ladder order, least help first. At most [maxCues] item cues, then the first sound, then the model. */
         private val order = listOf(CueKind.USE, CueKind.PLACE, CueKind.CLUE, CueKind.GROUP, CueKind.CARRIER)
 
@@ -79,6 +100,8 @@ class NamingSession(items: List<NamingItem>, val session: String, private val no
             val model = Hint("MODEL", shownWord(b), b.yue, model = true)
             return cues + listOfNotNull(first) + model
         }
+
+        val ABSTRACT = setOf("social", "phrase", "time")
 
         fun shownWord(b: BankItem): String = Written.swc(b.yue)
 
@@ -100,7 +123,10 @@ class NamingSession(items: List<NamingItem>, val session: String, private val no
          * (no category priming: a block of fruit makes every answer "fruit"). [hasPicture] says whether the pack has a picture for an id.
          */
         fun pick(bank: Bank, hasPicture: (String) -> Boolean, difficulty: Int, recent: Set<String>, n: Int, rng: Rng): List<BankItem> {
-            val pool = bank.words.filter { it.id in bank.trainable.toSet() && hasPicture(it.id) && it.difficulty <= difficulty && ItemCues.known(it.id) }
+            // No words too abstract to picture (2026-12-23: 「你嘅」 could not be told from its picture): greetings, question words,
+            // pronouns and times of day are left to the sentence and listening activities.
+            val pool = bank.words.filter { it.id in bank.trainable.toSet() && hasPicture(it.id) && it.difficulty <= difficulty && ItemCues.known(it.id) &&
+                it.category !in ABSTRACT }
             val fresh = pool.filter { it.id !in recent }.ifEmpty { pool }
             val byCat = rng.shuffle(fresh).groupBy { it.category }.values.map { it.toMutableList() }.toMutableList()
             val out = mutableListOf<BankItem>()

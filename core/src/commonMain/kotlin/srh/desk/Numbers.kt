@@ -21,6 +21,8 @@ class NumTask(
     val dots: Boolean = true,
     /** A sum or a short story shown above the question (書面語), when there is one: "3 + 4 = ?", "每盒 6 隻蛋，3 盒有多少隻？". */
     val text: String = "",
+    /** [text] as said, read before the question so the whole question is heard ("一共八個，每四個一組，可以分成幾多組？"). */
+    val textSpoken: String = "",
     /** READ: the number is heard (options are figures) instead of seen (options are words). */
     val listen: Boolean = false,
     /** LINE: 0..[lineMax] with a marker at [lineValue]. */
@@ -60,8 +62,13 @@ object Numbers {
         if (v >= 10) cands += v / 10 to "right-cut"
         s.reversed().trimStart('0').toIntOrNull()?.let { if (it != v && it in 1..9999) cands += it to "reversed" }
         if (s.contains('0')) { val z = s.indexOf('0'); if (z + 1 < s.length) { val sw = s.toCharArray().also { val t = it[z]; it[z] = it[z + 1]; it[z + 1] = t }.concatToString().toInt(); if (sw != v) cands += sw to "zero" } }
+        // Heard numbers: he says them right but picks other figures, in daily life too (2026-12-23), so half the tasks are heard,
+        // and the tens either side (七十: 60, 70, 80) and the teen swap (十七 and 70) are the distractors.
+        val listen = rng.int(2) == 0
+        if (listen && v >= 10) { cands.add(0, (v - 10).coerceAtLeast(1) to "tens"); cands.add(0, (v + 10).coerceAtMost(9999) to "tens") }
+        if (listen && v in 11..19) cands.add(0, (v % 10) * 10 to "teen")
+        if (listen && v in 20..90 && v % 10 == 0) cands.add(0, 10 + v / 10 to "teen")
         cands += (v + 1) to "near"; cands += (v - 1).coerceAtLeast(1) to "near"; cands += (v + 10).coerceAtMost(9999) to "near"
-        val listen = rng.int(3) == 0
         val seen = mutableSetOf(v); val opts = mutableListOf(Option(if (listen) s else Zh.num(v), Zh.num(v), true))
         for ((x, tag) in cands) { if (opts.size == 4) break; if (x in 1..9999 && seen.add(x)) opts += Option(if (listen) "$x" else Zh.num(x), Zh.num(x), false, tag) }
         val places = when (s.length) { 1 -> "一個位"; 2 -> "兩個位：幾十"; 3 -> "三個位：幾百"; else -> "四個位：幾千" }
@@ -105,13 +112,17 @@ object Numbers {
             hint = "數一數有幾行，每行有幾個，再用乘數表。", hintSpoken = "數吓有幾多行，每行有幾多個，再用乘數表。")
     }
 
-    /** Level 4: division as sharing. [a] x [b] dots shown; "12 個，每行 4 個，有幾行？". The times table read backwards. */
+    /**
+     * Level 4: division as making groups (2026-12-23: "每行" for sharing confused him): "有 12 個，每 4 個一組，可以分成幾組？", each
+     * group of dots in its own box. Only reached once multiplication is secure (levels 1 to 3).
+     */
     private fun share(rng: Rng): NumTask {
-        val a = rng.range(2, 6); val b = rng.range(2, 6); val n = a * b
-        val opts = distinctOpts(a, listOf(b to "other-factor", n - b to "subtract", a + 1 to "near", n to "total"), rng, " 行", "行")
-        return NumTask(NumKind.ARRAY, 4, "有多少行？", "有幾多行？", opts, rows = a, cols = b, text = "一共 $n 個，每行 $b 個",
-            after = "$n ÷ $b = $a：$a 行，每行 $b 個", afterSpoken = "${Zh.num(n)}個，每行${Zh.count(b)}個，即係${Zh.count(a)}行。${chant(a, b)}。",
-            hint = "用乘數表：幾多乘 $b 等於 $n？", hintSpoken = "用乘數表：幾多乘${Zh.num(b)}等於${Zh.num(n)}？")
+        val a = rng.range(2, 5); val b = rng.range(2, 5); val n = a * b
+        val opts = distinctOpts(a, listOf(b to "other-factor", n - b to "subtract", a + 1 to "near", n to "total"), rng, " 組", "組")
+        return NumTask(NumKind.ARRAY, 4, "可以分成多少組？", "可以分成幾多組？", opts, rows = a, cols = b,
+            text = "有 $n 個，每 $b 個一組", textSpoken = "有${Zh.num(n)}個，每${Zh.count(b)}個一組。",
+            after = "$n 個，每 $b 個一組，分成 $a 組：$n ÷ $b = $a", afterSpoken = "${Zh.num(n)}個，每${Zh.count(b)}個一組，分成${Zh.count(a)}組。",
+            hint = "$b 個 $b 個地數，數到 $n，數一數有幾組。", hintSpoken = "${Zh.count(b)}個${Zh.count(b)}個咁數，數到${Zh.num(n)}，數吓有幾多組。")
     }
 
     /** Level 5: an everyday story with no dots ("每盒 6 隻蛋，3 盒有多少隻？"). */
@@ -122,26 +133,28 @@ object Numbers {
         val opts = distinctOpts(right, listOf(a + b to "sum", (a + 1) * b to "row+1", right + 10 to "near"), rng)
         return NumTask(NumKind.ARRAY, 5, "一共有多少？", "一共有幾多？", opts, rows = a, cols = b, dots = false,
             text = "每${s.box} $b ${s.unit}，$a ${s.box}一共有多少${s.unit.drop(1)}？",
+            textSpoken = "每${s.spokenBox}${Zh.count(b)}${s.unit}，${Zh.count(a)}${s.spokenBox}。",
             after = "$a × $b = $right", afterSpoken = "${chant(a, b)}。",
             hint = "每${s.box}一樣多：用乘數表。", hintSpoken = "每${s.spokenBox}一樣多，用乘數表。")
     }
 
     /**
-     * Adding and taking away, tied to dots. Level 1: add within 10 with dots; level 2: take away within 10 (dots crossed out);
-     * level 3: within 20, dots; level 4: two digits, no dots; level 5: change from a note in Hong Kong dollars.
+     * Adding and taking away, tied to dots; adding made secure before taking away (2026-12-23). Level 1: add within 10; level 2: add
+     * within 20; level 3: take away within 10 (dots crossed out); level 4: both within 20, dots; level 5: change from a note in Hong
+     * Kong dollars, or two-digit sums without dots.
      * Distractors: the other operation (adding when it should take away is the usual confusion), one more or less.
      */
     fun addsub(level: Int, rng: Rng): NumTask {
-        if (level >= 5) {
+        if (level >= 5 && rng.int(2) == 0) {
             val note = rng.pick(listOf(10, 20, 50, 100)); val price = rng.range(1, note - 1)
             val right = note - price
             val opts = distinctOpts(right, listOf(note + price to "other-op", right + 1 to "near", right - 1 to "near", price to "price"), rng, " 元", "蚊")
             return NumTask(NumKind.ADDSUB, 5, "要找回多少錢？", "要找返幾多錢？", opts, a = note, b = price, subtract = true, dots = false,
-                text = "用 $note 元買 $price 元的東西", after = "$note − $price = $right 元", afterSpoken = "${Zh.num(note)}蚊減${Zh.num(price)}蚊，找返${Zh.num(right)}蚊。",
+                text = "用 $note 元買 $price 元的東西", textSpoken = "用${Zh.num(note)}蚊買${Zh.num(price)}蚊嘅嘢。", after = "$note − $price = $right 元", afterSpoken = "${Zh.num(note)}蚊減${Zh.num(price)}蚊，找返${Zh.num(right)}蚊。",
                 hint = "找錢就是減數：大的減細的。", hintSpoken = "找錢即係減數，大嘅減細嘅。")
         }
-        val sub = when (level) { 1 -> false; 2 -> true; else -> rng.int(2) == 0 }
-        val top = when (level) { 1, 2 -> 10; 3 -> 20; else -> 99 }
+        val sub = when (level) { 1, 2 -> false; 3 -> true; else -> rng.int(2) == 0 }
+        val top = when (level) { 1, 3 -> 10; 2, 4 -> 20; else -> 99 }
         val a: Int; val b: Int
         if (sub) { a = rng.range(3, top); b = rng.range(1, a - 1) } else { a = rng.range(1, top - 2); b = rng.range(1, top - a) }
         val right = if (sub) a - b else a + b
@@ -149,7 +162,7 @@ object Numbers {
         val sign = if (sub) "−" else "+"
         val opts = distinctOpts(right, listOf(other to "other-op", right + 1 to "near", right - 1 to "near", right + 10 to "near"), rng)
         return NumTask(NumKind.ADDSUB, level, if (sub) "拿走後還有多少？" else "加起來有多少？", if (sub) "攞走之後仲有幾多？" else "加埋有幾多？", opts,
-            a = a, b = b, subtract = sub, dots = level <= 3, text = "$a $sign $b = ?",
+            a = a, b = b, subtract = sub, dots = level <= 4, text = "$a $sign $b = ?", textSpoken = "${Zh.num(a)}${if (sub) "減" else "加"}${Zh.num(b)}。",
             after = "$a $sign $b = $right", afterSpoken = "${Zh.num(a)}${if (sub) "減" else "加"}${Zh.num(b)}，等於${Zh.num(right)}。",
             hint = if (sub) "減數是拿走：數一數剩下的。" else "加數是放在一起：全部一起數。", hintSpoken = if (sub) "減數即係攞走，數吓剩返幾多。" else "加數即係放埋一齊，全部一齊數。")
     }
@@ -213,7 +226,7 @@ object Numbers {
         val out = mutableListOf<Option>(); for (o in cands) if (out.size < 4 && out.none { it.shown == o.shown }) out += o
         val span = when (add) { 30 -> "半小時"; 60 -> "一小時"; 90 -> "一個半小時"; else -> "兩小時" }
         val spanSpoken = when (add) { 30 -> "半個鐘"; 60 -> "一個鐘"; 90 -> "個半鐘"; else -> "兩個鐘" }
-        return NumTask(NumKind.CLOCK, 5, "${span}後是幾點？", "${spanSpoken}之後係幾點？", rng.shuffle(out), hour = h, minute = m, text = "現在是 ${shownClock(h, m)}",
+        return NumTask(NumKind.CLOCK, 5, "${span}後是幾點？", "${spanSpoken}之後係幾點？", rng.shuffle(out), hour = h, minute = m, text = "現在是 ${shownClock(h, m)}", textSpoken = "而家係${spokenClock(h, m)}。",
             after = "${shownClock(h, m)} 再過$span：${shownClock(hh, mm)}", afterSpoken = "${spokenClock(h, m)}，再過${spanSpoken}，係${spokenClock(hh, mm)}。",
             hint = "長針轉一個圈是一小時。", hintSpoken = "長針行一個圈就係一個鐘。")
     }
