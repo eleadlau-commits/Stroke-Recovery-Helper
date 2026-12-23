@@ -49,7 +49,9 @@ class ShotsTest {
         val clock = srh.desk.Lessons.clock
         for (i in listOf(2, 6, 9, 10)) shot("11-clock-step-$i") { LessonView(app, clock, start = i) {} }
         shot("13-lesson-equation-3") { LessonView(app, srh.desk.Lessons.equation, start = 2) {} }
-        shot("13-lesson-equation-6") { LessonView(app, srh.desk.Lessons.equation, start = 5) {} }
+        shot("13-lesson-equation-5") { LessonView(app, srh.desk.Lessons.equation, start = 4) {} }
+        shot("13-lesson-subtract-2") { LessonView(app, srh.desk.Lessons.subtract, start = 1) {} }
+        for (i in listOf(0, 2, 4)) shot("13-lesson-divide-$i") { LessonView(app, srh.desk.Lessons.divide, start = i) {} }
         shot("13-lesson-read-2") { LessonView(app, srh.desk.Lessons.readNumbers, start = 1) {} }
         shot("13-lessons-list") { NumbersScreenAt(app, "lessons") }
         shot("12-clockplay") { ClockPlay(app) {} }
