@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -34,10 +35,13 @@ import srh.desk.NamingSession
         T("按「錄音」，清楚讀出詞語，然後停一停，錄音會自動完成並播放一次。共 ${words.size} 個詞語，已錄 ${app.sound.ownCount()} 個。", 18.sp, color = Pal.muted)
         if (!app.recorder.available()) T("找不到咪高峰。", 18.sp, FontWeight.Bold)
         Spacer(Modifier.height(10.dp))
-        key(tick) {
-            LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
+        // The list keeps its place after a recording (2026-12-23: it jumped back to the top every time): the scroll state is kept,
+        // and only the rows re-read whether a word has a recording.
+        val listState = rememberLazyListState()
+        run {
+            LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState) {
                 items(words, key = { it.id }) { b ->
-                    val has = app.sound.hasOwn(b.yue)
+                    val has = tick >= 0 && app.sound.hasOwn(b.yue)
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(10.dp)).background(if (has) Pal.soft else Pal.card).padding(10.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         T(NamingSession.shownWord(b), 26.sp, FontWeight.Bold, modifier = Modifier.width(200.dp))
