@@ -200,9 +200,9 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
     val s = lesson.steps[i]
     val last = i == lesson.steps.lastIndex
     LaunchedEffect(lesson.id, i) { app.sound.say(s.spoken) }
-    Frame(app.store, "講解：" + lesson.title, back, width = maxOf(app.store.contentWidth, 0.62f)) {
+    Frame(app.store, "講解：" + lesson.title, back, width = maxOf(app.store.contentWidth, 0.72f)) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.Top) {
-            PicView(s.pic)
+            CompositionLocalProvider(LocalPicScale provides 1.3f) { PicView(s.pic) }
             Spacer(Modifier.width(24.dp))
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 T("第 ${i + 1} 步（共 ${lesson.steps.size} 步）", 20.sp, FontWeight.SemiBold, Pal.muted)
@@ -256,7 +256,7 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
 @Composable private fun DotRows(rows: Int, cols: Int, shown: Int, totals: Boolean, size: Dp? = null, groups: Boolean = false) {
     if (groups) { DotGroups(rows, cols, shown, totals, size); return }
     // As large as fits beside the question: at most 40 dp, smaller only for big arrays.
-    val d = size ?: minOf(40.dp, 500.dp / (rows * 1.9f), 380.dp / (cols * 1.8f))
+    val d = size ?: minOf(40.dp * LocalPicScale.current, 500.dp / (rows * 1.9f), 380.dp * LocalPicScale.current / (cols * 1.8f))
     Column {
         for (r in 0 until rows) {
             if (r < shown) {
@@ -279,7 +279,7 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
  * the rest are still loose dots waiting to be grouped (the lesson boxes them one by one).
  */
 @Composable private fun DotGroups(rows: Int, cols: Int, grouped: Int, totals: Boolean, size: Dp?) {
-    val d = size ?: minOf(36.dp, 420.dp / (rows * 2.1f), 300.dp / (cols * 1.8f))
+    val d = size ?: minOf(36.dp * LocalPicScale.current, 420.dp / (rows * 2.1f), 300.dp * LocalPicScale.current / (cols * 1.8f))
     val gap = maxOf(6.dp, d * 0.4f)
     Column {
         for (r in 0 until rows) {
@@ -313,9 +313,12 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
     }
 }
 
-@Composable private fun Fives(n: Int, d: Dp = 30.dp, look: (Int) -> Int = { 0 }) {
+@Composable private fun Fives(n: Int, d: Dp = 30.dp * LocalPicScale.current, look: (Int) -> Int = { 0 }) {
     Column { for (r in 0 until (n + 4) / 5) Row { for (c in 0 until minOf(5, n - r * 5)) Dot(d, look(r * 5 + c)) } }
 }
+
+/** Lesson pictures are drawn larger than practice ones (2026-12-24: "數學教學嘅圖片太細"): every picture size is multiplied by this. */
+val LocalPicScale = compositionLocalOf { 1f }
 
 @Composable private fun Group(a: Int, b: Int, subtract: Boolean) {
     if (subtract) Fives(a) { if (it >= a - b) 2 else 0 }
@@ -326,9 +329,10 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
 @Composable private fun Numeral(value: Int, upto: Int) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         value.toString().forEachIndexed { i, ch ->
-            Box(Modifier.padding(end = 6.dp).size(70.dp, 96.dp).clip(RoundedCornerShape(10.dp)).background(Pal.card)
+            val k = LocalPicScale.current
+            Box(Modifier.padding(end = 6.dp).size(70.dp * k, 96.dp * k).clip(RoundedCornerShape(10.dp)).background(Pal.card)
                 .border(2.dp, if (i < upto) Pal.ink else Pal.hairline, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
-                T("$ch", 64.sp, FontWeight.Bold, if (i < upto) Pal.ink else Pal.hairline)
+                T("$ch", 64.sp * k, FontWeight.Bold, if (i < upto) Pal.ink else Pal.hairline)
             }
         }
         Spacer(Modifier.width(6.dp))
@@ -342,12 +346,13 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
  * then "= 5" (or "= ?" in practice). Every row has the same grid, so the symbols line up under each other.
  */
 @Composable private fun Equation(a: Int, b: Int, subtract: Boolean, upto: Int, result: Boolean = true) {
+    val k = LocalPicScale.current
     @Composable fun Line(sign: String, num: String, dots: @Composable () -> Unit) {
         Row(Modifier.heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.width(44.dp), contentAlignment = Alignment.Center) { T(sign, 48.sp, FontWeight.Bold) }
-            Box(Modifier.width(72.dp), contentAlignment = Alignment.CenterEnd) { T(num, 48.sp, FontWeight.Bold) }
+            Box(Modifier.width(44.dp * k), contentAlignment = Alignment.Center) { T(sign, 48.sp * k, FontWeight.Bold) }
+            Box(Modifier.width(72.dp * k), contentAlignment = Alignment.CenterEnd) { T(num, 48.sp * k, FontWeight.Bold) }
             Spacer(Modifier.width(20.dp))
-            Box(Modifier.width(280.dp)) { dots() }
+            Box(Modifier.width(280.dp * k)) { dots() }
         }
     }
     val r = if (subtract) a - b else a + b
@@ -356,7 +361,7 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
         if (upto >= 2) { Spacer(Modifier.height(8.dp))
             Line(if (subtract) "−" else "+", "$b") { if (subtract) T("拿走 $b 個", 24.sp, FontWeight.SemiBold, Pal.muted) else Fives(b) { 1 } } }
         if (upto >= 3) {
-            Spacer(Modifier.height(8.dp)); Box(Modifier.width(416.dp).height(3.dp).background(Pal.ink)); Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(8.dp)); Box(Modifier.width(416.dp * k).height(3.dp).background(Pal.ink)); Spacer(Modifier.height(8.dp))
             Line("=", if (result) "$r" else "?") { if (result) Fives(r) { if (!subtract && it >= a) 1 else 0 } }
         }
     }
@@ -411,18 +416,19 @@ private fun lineStep(max: Int, level: Int) = when { max == 10 -> 1; max == 100 -
 @Composable private fun Clock(hour: Int, minute: Int, focus: String?, hourOnly: Boolean = false, minuteLabels: Boolean = false, digital: Boolean = false) {
     val tm = rememberTextMeasurer()
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Canvas(Modifier.size(340.dp)) {
-            val c = center; val r = size.minDimension / 2 - if (minuteLabels) 42f else 10f
+        val k = LocalPicScale.current
+        Canvas(Modifier.size(340.dp * k)) {
+            val c = center; val r = size.minDimension / 2 - if (minuteLabels) 42f * k else 10f
             drawCircle(Color.White, r, c); drawCircle(Pal.ink, r, c, style = Stroke(6f))
             drawArc(Pal.anchor, -90f, 180f, false, Offset(c.x - r - 10f, c.y - r - 10f), Size(2 * r + 20f, 2 * r + 20f), style = Stroke(6f))
             for (h in 1..12) {
                 val a = -PI / 2 + h * PI / 6
                 val p = Offset(c.x + (r * 0.8f * cos(a)).toFloat(), c.y + (r * 0.8f * sin(a)).toFloat())
-                val lay = tm.measure("$h", txt(34.sp, FontWeight.Bold))
+                val lay = tm.measure("$h", txt(34.sp * k, FontWeight.Bold))
                 drawText(lay, topLeft = Offset(p.x - lay.size.width / 2, p.y - lay.size.height / 2))
                 if (minuteLabels) {
-                    val q = Offset(c.x + ((r + 26f) * cos(a)).toFloat(), c.y + ((r + 26f) * sin(a)).toFloat())
-                    val ml = tm.measure("${(h % 12) * 5}", txt(18.sp, FontWeight.SemiBold, Pal.muted))
+                    val q = Offset(c.x + ((r + 26f * k) * cos(a)).toFloat(), c.y + ((r + 26f * k) * sin(a)).toFloat())
+                    val ml = tm.measure("${(h % 12) * 5}", txt(18.sp * k, FontWeight.SemiBold, Pal.muted))
                     drawText(ml, topLeft = Offset(q.x - ml.size.width / 2, q.y - ml.size.height / 2))
                 }
             }
@@ -517,11 +523,11 @@ private fun lineStep(max: Int, level: Int) = when { max == 10 -> 1; max == 100 -
         is Pic.Tens -> Column {
             repeat(p.tens) {
                 Row(Modifier.padding(vertical = 3.dp).border(2.dp, Pal.ink, RoundedCornerShape(4.dp)).padding(2.dp)) {
-                    repeat(10) { Box(Modifier.padding(1.dp).size(14.dp).background(Pal.ink)) }
+                    repeat(10) { Box(Modifier.padding(1.dp).size(14.dp * LocalPicScale.current).background(Pal.ink)) }
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Row { repeat(p.ones) { Box(Modifier.padding(3.dp).size(14.dp).background(Pal.ink)) } }
+            Row { repeat(p.ones) { Box(Modifier.padding(3.dp).size(14.dp * LocalPicScale.current).background(Pal.ink)) } }
             Spacer(Modifier.height(10.dp))
             T("${p.tens} 個十，${p.ones} 個一", 22.sp, FontWeight.Bold)
         }

@@ -36,6 +36,8 @@ class Store(val dir: File = defaultDir()) {
     var speechCheck get() = bool("speech.check", true); set(v) = set("speech.check", v.toString())
     var colours get() = bool("feedback.colours", true); set(v) = set("feedback.colours", v.toString())
     /** How readily the speech check decides by itself: "loose" (default: fewer self-ratings), "gentle", "standard". */
+    /** Play the carer's recordings in the exercises (off until the carer has recorded the words and turns it on). */
+    var useOwn get() = bool("own.use", false); set(v) = set("own.use", v.toString())
     var speechStrict get() = get("speech.strict", "loose"); set(v) = set("speech.strict", v)
     var chime get() = bool("sound.chime", true); set(v) = set("sound.chime", v.toString())
     /** Off by default (2026-12-23): a normal maximised window keeps the taskbar and the input-method bar in reach. */

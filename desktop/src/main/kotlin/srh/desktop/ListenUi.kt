@@ -286,7 +286,8 @@ private enum class LStep { PLAY, ASK, BUILD, SAY, DONE }
     val started = remember { System.currentTimeMillis() }
     val rate = app.store.listenRate
     val done = placed.size == b.chunks.size
-    LaunchedEffect(Unit) { app.sound.say("請將呢句砌返出嚟。${b.sentence}", rate = rate) }
+    // The sentence is not read first, only once he has built it (2026-12-24): he works it out from the words.
+    LaunchedEffect(Unit) { app.sound.say("請將啲詞語砌成一句句子。", rate = rate) }
     fun tap(t: Int) {
         if (done || t in placed) return
         if (t == placed.size) {
@@ -303,8 +304,8 @@ private enum class LStep { PLAY, ASK, BUILD, SAY, DONE }
     }
     Frame(app.store, "砌句", back) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            T(if (done) "砌好了！" else "把句子砌回來：按次序按下面的詞語。", 30.sp, FontWeight.Bold, modifier = Modifier.weight(1f))
-            Spacer(Modifier.width(12.dp)); Replay { app.sound.say(b.sentence, rate = rate) }
+            T(if (done) "砌好了！" else "把詞語砌成句子：按次序按下面的詞語。", 30.sp, FontWeight.Bold, modifier = Modifier.weight(1f))
+            if (done) { Spacer(Modifier.width(12.dp)); Replay { app.sound.say(b.sentence, rate = rate) } }
         }
         Spacer(Modifier.height(12.dp))
         val built = buildString { placed.forEach { append(b.chunks[it]) }; repeat(b.chunks.size - placed.size) { append(" ＿＿") } }
@@ -323,7 +324,7 @@ private enum class LStep { PLAY, ASK, BUILD, SAY, DONE }
             }
         }
         Actions {
-            Act("聽這句") { app.sound.say(b.sentence, rate = rate) }
+            if (done) Act("聽這句") { app.sound.say(b.sentence, rate = rate) }
             if (done) { Act("下一步", primary = true) { app.sound.stop(); next() }; KeyAction(Key.Spacebar) { app.sound.stop(); next() } }
         }
     }

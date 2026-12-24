@@ -33,7 +33,13 @@ import srh.desk.NamingSession
     var tick by remember { mutableStateOf(0) }
     val scope = rememberCoroutineScope()
     Frame(app.store, "照顧者錄音", back, width = 0.75f) {
-        T("按「錄音」，清楚讀出詞語，然後停一停，錄音會自動完成並播放一次。共 ${words.size} 個詞語，已錄 ${app.sound.ownCount()} 個。", 18.sp, color = Pal.muted)
+        T("按「錄音」，用廣東話清楚讀出粗體的詞語（口語，例如「食」而不是「吃」），然後停一停，錄音會自動完成並播放一次。共 ${words.size} 個詞語，已錄 ${app.sound.ownCount()} 個。", 18.sp, color = Pal.muted)
+        // Off until the carer has recorded the words: until then every word is in the system voice, so a session never mixes voices.
+        var use by remember { mutableStateOf(app.store.useOwn) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.material3.Switch(use, { use = it; app.store.useOwn = it }); Spacer(Modifier.width(12.dp))
+            T(if (use) "練習中使用我的錄音（沒有錄音的詞語仍用系統聲音）" else "練習中使用我的錄音：未開啟（全部用系統聲音）", 18.sp, FontWeight.SemiBold)
+        }
         if (!app.recorder.available()) T("找不到咪高峰。", 18.sp, FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
         // Search (2026-12-23): type part of the word (中文、粵拼或英文), or say it, to find it and record it again. Chinese matches by
@@ -68,24 +74,30 @@ import srh.desk.NamingSession
         // The list keeps its place after a recording (2026-12-23: it jumped back to the top every time): the scroll state is kept,
         // and only the rows re-read whether a word has a recording.
         val listState = rememberLazyListState()
-        run {
-            LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            androidx.compose.foundation.VerticalScrollbar(androidx.compose.foundation.rememberScrollbarAdapter(listState),
+                Modifier.align(Alignment.CenterEnd).fillMaxHeight(), style = bigScrollbar())
+            LazyColumn(Modifier.fillMaxSize().padding(end = 22.dp), state = listState) {
                 items(shown, key = { it.id }) { b ->
                     val has = tick >= 0 && app.sound.hasOwn(b.yue)
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(10.dp)).background(if (has) Pal.soft else Pal.card).padding(10.dp),
                         verticalAlignment = Alignment.CenterVertically) {
-                        T(NamingSession.shownWord(b), 26.sp, FontWeight.Bold, modifier = Modifier.width(200.dp))
+                        // What to say is the Cantonese word (the app says the word in Cantonese); the written form, when different, beside it.
+                        Column(Modifier.width(220.dp)) {
+                            T(b.yue, 26.sp, FontWeight.Bold)
+                            NamingSession.shownWord(b).takeIf { it != b.yue }?.let { T("書面語：$it", 15.sp, color = Pal.muted) }
+                        }
                         T(if (busy == b.yue) "正在錄音……說完停一停" else if (has) "已錄音" else "", 18.sp, FontWeight.SemiBold, Pal.muted, Modifier.weight(1f))
                         Act(if (has) "重錄" else "錄音", enabled = busy == null) {
                             busy = b.yue; app.sound.stop()
                             scope.launch {
                                 val pcm = withContext(Dispatchers.IO) { app.recorder.record(endSilenceMs = 1200, noSpeechMs = 8000, maxMs = 6000) }
-                                if (pcm != null && pcm.size > 4000) { app.sound.saveOwn(b.yue, trimSilence(pcm)); app.sound.say(b.yue) }
+                                if (pcm != null && pcm.size > 4000) { app.sound.saveOwn(b.yue, trimSilence(pcm)); app.sound.playOwn(b.yue) }
                                 busy = null; tick++
                             }
                         }
                         Spacer(Modifier.width(8.dp))
-                        if (has) { Act("播放") { app.sound.say(b.yue) }; Spacer(Modifier.width(8.dp)); Act("刪除") { app.sound.deleteOwn(b.yue); tick++ } }
+                        if (has) { Act("播放") { app.sound.playOwn(b.yue) }; Spacer(Modifier.width(8.dp)); Act("刪除") { app.sound.deleteOwn(b.yue); tick++ } }
                     }
                 }
             }

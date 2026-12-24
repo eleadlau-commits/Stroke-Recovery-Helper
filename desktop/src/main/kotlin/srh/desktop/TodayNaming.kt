@@ -108,6 +108,7 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
     var message by remember { mutableStateOf<String?>(null) }
     var silences by remember { mutableStateOf(0) }
     var broaderUsed by remember { mutableStateOf(false) }
+    var closeUsed by remember { mutableStateOf(false) }
     var hintAsked by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val speech = app.speechReady()
@@ -151,7 +152,7 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
         scope.launch {
             hintAsked = false
             app.sound.stop(); phase = Phase.LISTEN
-            val pcm = withContext(Dispatchers.IO) { app.recorder.record(endSilenceMs = 2000, noSpeechMs = 7000, maxMs = 12000) }
+            val pcm = withContext(Dispatchers.IO) { app.recorder.record(endSilenceMs = 2000, noSpeechMs = 10000, maxMs = 14000) }
             if (pcm == null) { message = "用不到咪高峰。"; rate(); return@launch }
             if (hintAsked) { if (hintThenListen()) { if (phase != Phase.FEEDBACK) listen() }; return@launch }
             phase = Phase.CHECK
@@ -165,11 +166,18 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
             }
             val broader = if (v != Verdict.RIGHT && !broaderUsed) srh.desk.Broader.said(item.id, item.spoken, out.transcript) else null
             when {
-                v == Verdict.RIGHT || v == Verdict.CLOSE -> feedback(v, "asr")
+                v == Verdict.RIGHT -> feedback(v, "asr")
+                // Near: say so, give the next hint and let him think again, once (2026-12-24: "系統可以說接近並給予指引").
+                v == Verdict.CLOSE && !closeUsed -> {
+                    closeUsed = true
+                    message = "接近了！再想一想。"
+                    if (hintThenListen("接近喇，再諗吓。")) { if (phase != Phase.FEEDBACK) listen() } else feedback(Verdict.CLOSE, "asr")
+                }
+                v == Verdict.CLOSE -> feedback(v, "asr")
                 broader != null -> {
                     broaderUsed = true
-                    message = "是，是一種${broader.written}。是甚麼${broader.written}？"
-                    val lead = "係，係一種${broader.spoken}。係乜嘢${broader.spoken}呢？"
+                    message = "接近了！是一種${broader.written}。是甚麼${broader.written}？"
+                    val lead = "接近喇，係一種${broader.spoken}。係乜嘢${broader.spoken}呢？"
                     if (hintThenListen(lead)) { if (phase != Phase.FEEDBACK) listen() } else feedback(Verdict.NOT_YET, "asr")
                 }
                 out.route == Route.NO_SPEECH || out.route == Route.RETRY -> {
@@ -181,11 +189,11 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
             }
         }
     }
-    // The question, then listening about three seconds after the picture came up.
+    // The question, then listening about a second after the picture came up (2026-12-24), never over the question itself.
     LaunchedEffect(Unit) {
         val t0 = System.currentTimeMillis()
         app.sound.sayAwait(item.question.second, app.store.voiceRate)
-        if (speech) { delay(maxOf(800L, 3000L - (System.currentTimeMillis() - t0))); listen() }
+        if (speech) { delay(maxOf(300L, 1000L - (System.currentTimeMillis() - t0))); listen() }
     }
     fun finish() { s.answer(verdict ?: Verdict.NOT_YET, source, heard); next() }
     fun askHint() {

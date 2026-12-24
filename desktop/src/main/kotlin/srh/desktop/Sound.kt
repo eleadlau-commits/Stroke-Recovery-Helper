@@ -67,13 +67,22 @@ class Sound(private val store: Store) {
     fun saveOwn(word: String, pcm: ShortArray) { ownFile(word).writeBytes(wavOf(pcm, 16000)); ownWords = ownWords + word }
     fun deleteOwn(word: String) { ownFile(word).delete(); ownWords = ownWords - word }
 
-    /** The text cut so each recorded word is played from the carer's recording and the rest by the voice. */
-    private fun segments(text: String): List<Pair<String, Boolean>> {
-        if (ownWords.isEmpty()) return listOf(text to false)
-        if (text in ownWords) return listOf(text to true)
-        val w = ownWords.filter { it.length >= 2 && text.contains(it) }.maxByOrNull { it.length } ?: return listOf(text to false)
-        val i = text.indexOf(w)
-        return segments(text.substring(0, i)).filter { it.first.isNotBlank() } + (w to true) + segments(text.substring(i + w.length)).filter { it.first.isNotBlank() }
+    /**
+     * The carer's recording is used only once the carer turns it on (after recording the words), and only for a word said on its
+     * own, never spliced into a sentence: a sentence half in one voice and half in another is hard to follow (2026-12-24).
+     */
+    private fun segments(text: String): List<Pair<String, Boolean>> =
+        listOf(text to (store.useOwn && text.trim().trimEnd('。', '？', '！') in ownWords))
+    private fun ownKey(text: String) = text.trim().trimEnd('。', '？', '！')
+
+    /** Play the carer's recording of [word] (the recording page's own play button), whatever the setting. */
+    fun playOwn(word: String) {
+        val my = seq.incrementAndGet(); halt()
+        worker.execute {
+            if (my != seq.get()) return@execute
+            playing = true
+            try { playWav(ownFile(word).readBytes(), my) } catch (_: Throwable) {} finally { if (my == seq.get()) playing = false }
+        }
     }
 
     fun creds() = AzureCreds(store.azureKey, store.azureRegion)
@@ -92,7 +101,7 @@ class Sound(private val store: Store) {
             try {
                 for ((part, own) in segments(text)) {
                     if (my != seq.get()) return@execute
-                    val wav = if (own) ownFile(part).readBytes() else voiceWav(part, rate)
+                    val wav = if (own) ownFile(ownKey(part)).readBytes() else voiceWav(part, rate)
                     if (my != seq.get()) return@execute
                     if (wav != null) playWav(wav, my)
                 }
