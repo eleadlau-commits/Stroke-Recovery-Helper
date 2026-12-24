@@ -179,7 +179,7 @@ cablecar|transport|cable car|纜車|laam6 ce1|🚠|go up the mountain|mountain|h
 escalator|transport|escalator|扶手電梯|fu4 sau2 din6 tai1||move between floors|mall, station|moving steps, handrail|building
 trafficlight|transport|traffic light|紅綠燈|hung4 luk6 dang1|🚦|control traffic|road crossing|red, amber, green|road
 octopus|money|Octopus card|八達通|baat3 daat6 tung1||pay for fares and shopping|wallet, gate|card, tap to pay|payment
-typhoon|nature|typhoon|颱風|toi4 fung1|🌀|bring strong wind and rain|sea, sky|windy, dangerous, loud|weather
+typhoon|nature|typhoon|颱風|toi4 fung1||bring strong wind and rain|sea, sky|windy, dangerous, loud|weather
 thunder|nature|thunder|雷|leoi4||make a loud noise in a storm|sky|loud, stormy|weather
 lightning|nature|lightning|閃電|sim2 din6|⚡|flash in a storm|sky|bright, quick|weather
 fog|nature|fog|霧|mou6||make it hard to see|outdoors|grey, damp|weather
@@ -224,11 +224,11 @@ plasticbag|money|plastic bag|膠袋|gaau1 doi2||carry shopping|shop, market|thin
 trolley|money|shopping trolley|手推車|sau2 teoi1 ce1|🛒|carry shopping|supermarket|metal, wheels, basket|shopping
 atm|money|cash machine|櫃員機|gwai6 jyun4 gei1|🏧|take out money|bank, street|screen, buttons, card slot|money
 scales|money|scales|秤|cing3|⚖️|weigh goods|market, kitchen|numbers, balance|shopping
-morning|time|morning|朝早|ziu1 zou2|🌅|||part of the day|time
+morning|time|morning|朝早|ziu1 zou2||||part of the day|time
 noon|time|noon|晏晝|aan3 zau3||||part of the day|time
 afternoon|time|afternoon|下晝|haa6 zau3||||part of the day|time
-evening|time|evening|黃昏|wong4 fan1|🌆|||part of the day|time
-night|time|night|夜晚|je6 maan5|🌙|||part of the day|time
+evening|time|evening|黃昏|wong4 fan1||||part of the day|time
+night|time|night|夜晚|je6 maan5||||part of the day|time
 today|time|today|今日|gam1 jat6||||this day|time
 tomorrow|time|tomorrow|聽日|ting1 jat6||||next day|time
 yesterday|time|yesterday|琴日|kam4 jat6||||the day before|time
@@ -240,7 +240,7 @@ friday|time|Friday|星期五|sing1 kei4 ng5||||day of the week|day
 saturday|time|Saturday|星期六|sing1 kei4 luk6||||day of the week|day
 sunday|time|Sunday|星期日|sing1 kei4 jat6||||day of the week|day
 week|time|week|星期|sing1 kei4||||seven days|time
-birthday|time|birthday|生日|saang1 jat6|🎂|||special day, cake and gifts|event
-newyear|time|Lunar New Year|農曆新年|nung4 lik6 san1 nin4|🧨|||festival, red packets|event
-summer|time|summer|夏天|haa6 tin1|☀️|||hot season|season
-winter|time|winter|冬天|dung1 tin1|❄️|||cold season|season
+birthday|time|birthday|生日|saang1 jat6||||special day, cake and gifts|event
+newyear|time|Lunar New Year|農曆新年|nung4 lik6 san1 nin4||||festival, red packets|event
+summer|time|summer|夏天|haa6 tin1||||hot season|season
+winter|time|winter|冬天|dung1 tin1||||cold season|season

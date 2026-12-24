@@ -243,11 +243,11 @@ chin|chin|下巴|haa6 paa4|n|3|40|P|1|body|71|1
 brain|brain|腦|nou5|n|2|49|P|1|body|71|1
 son|son|仔|zai2|n|1|53|P|0|person|44|1
 daughter|daughter|女|neoi2|n|1|51|P|0|person|26|1
-brother|older brother|哥哥|go4 go1|n|1|51|P|1|person|26|1
-sister|older sister|姐姐|ze4 ze1|n|2|50|P|1|person|26|1
-husband|husband|老公|lou5 gung1|n|1|50|P|1|person|26|1
-wife|wife|老婆|lou5 po4|n|1|52|P|1|person|26|1
-friend|friend|朋友|pang4 jau5|n|1|54|P|1|person|26|1
+brother|older brother|哥哥|go4 go1|n|1|51|P|0|person|26|1
+sister|older sister|姐姐|ze4 ze1|n|2|50|P|0|person|26|1
+husband|husband|老公|lou5 gung1|n|1|50|P|0|person|26|1
+wife|wife|老婆|lou5 po4|n|1|52|P|0|person|26|1
+friend|friend|朋友|pang4 jau5|n|1|54|P|0|person|26|1
 nurse|nurse|護士|wu6 si6|n|3|44|P|1|person|53|1
 teacher|teacher|老師|lou5 si1|n|2|49|P|1|person|13|1
 policeman|police officer|警察|ging2 caat3|n|2|48|P|1|person|6|1
@@ -307,13 +307,13 @@ sing|sing|唱歌|coeng3 go1|v|2|45|P|1|verb|83|0
 dance|dance|跳舞|tiu3 mou5|v|2|49|P|1|verb|83|0
 swim|swim|游水|jau4 seoi2|v|3|42|P|1|verb|47|0
 drive|drive|揸車|zaa1 ce1|v|1|51|P|1|verb|87|0
-open|open|開|hoi1|v|1|55|P|1|verb|77|0
+open|open|開|hoi1|v|1|55|P|0|verb|77|0
 close|close|閂|saan1|v|1|54|P|1|verb|52|0
-give|give|畀|bei2|v|1|57|P|1|verb|89|0
+give|give|畀|bei2|v|1|57|P|0|verb|89|0
 wave|wave|揮手|fai1 sau2|v|2|46|P|1|verb|28|0
-point|point|指|zi2|v|1|55|P|1|verb|71|0
+point|point|指|zi2|v|1|55|P|0|verb|71|0
 clap|clap|拍手|paak3 sau2|v|4|35|P|1|verb|28|0
-think|think|諗|nam2|v|1|61|P|1|verb|16|0
+think|think|諗|nam2|v|1|61|P|0|verb|16|0
 listen|listen|聽|teng1|v|1|51|P|1|verb|28|0
 look|look|睇|tai2|v|1|58|P|1|verb|80|0
 brush_teeth|brush teeth|刷牙|caat3 ngaa4|v|3|41|P|1|artifact|5|0
@@ -321,9 +321,9 @@ happy|happy|開心|hoi1 sam1|n|1|54|P|1|adj|41|0
 sad|sad|傷心|soeng1 sam1|n|2|48|P|1|adj|41|0
 angry|angry|嬲|nau1|n|2|47|P|1|feeling|41|0
 tired|tired|攰|gui6|n|2|47|P|1|adj|41|0
-hungry|hungry|肚餓|tou5 ngo6|n|3|44|P|1|adj|38|0
-thirsty|thirsty|口渴|hau2 hot3|n|4|37|P|1|state|90|0
-cold|cold|凍|dung3|n|1|50|P|1|state|20|0
+hungry|hungry|肚餓|tou5 ngo6|n|3|44|P|0|adj|38|0
+thirsty|thirsty|口渴|hau2 hot3|n|4|37|P|0|state|90|0
+cold|cold|凍|dung3|n|1|50|P|0|state|20|0
 hot|hot|熱|jit6|n|1|52|P|1|adj|20|0
 pain|pain|痛|tung3|n|1|50|P|1|state|41|0
 siumai|siu mai|燒賣|siu1 maai2|n|5|28|P|1|food|7|1
@@ -410,7 +410,7 @@ glue|glue|膠水|gaau1 seoi2|n|4|38|P|1|substance|60|1
 calculator|calculator|計數機|gai3 sou3 gei1|n|4|36|P|1|person|65|1
 printer|printer|打印機|daa2 jan3 gei1|n|4|39|P|1|person|1|1
 desk|desk|書枱|syu1 toi2|n|3|44|P|1|artifact|17|1
-dictionary|dictionary|字典|zi6 din2|n|3|40|P|1|communication|23|1
+dictionary|dictionary|字典|zi6 din2|n|3|40|P|0|communication|23|1
 map|map|地圖|dei6 tou4|n|2|48|P|1|artifact|9|1
 magazine|magazine|雜誌|zaap6 zi3|n|2|47|P|1|communication|23|1
 letter|letter|信|seon3|n|2|50|P|1|communication|57|1
@@ -455,21 +455,21 @@ uncle|father's younger brother|叔叔|suk1 suk1|n|3|41|P|0|person|26|1
 maternalaunt|mother's sister|姨媽|ji4 maa1|n|3|43|P|0|person|26|1
 maternaluncle|mother's brother|舅父|kau5 fu2|n|3|43|P|0|person|26|1
 cousin|cousin|表親|biu2 can1|n|3|44|P|0|person|26|1
-grandson|grandson|孫仔|syun1 zai2|n|4|38|P|1|person|26|1
-granddaughter|granddaughter|孫女|syun1 neoi2|n|4|36|P|1|person|26|1
+grandson|grandson|孫仔|syun1 zai2|n|4|38|P|0|person|26|1
+granddaughter|granddaughter|孫女|syun1 neoi2|n|4|36|P|0|person|26|1
 daughterinlaw|daughter-in-law|新抱|san1 pou5|n|2|49|P|0|person|7|1
 soninlaw|son-in-law|女婿|neoi5 sai3|n|1|51|P|0|person|26|1
 motherinlaw|mother-in-law (husband's mother)|家婆|gaa1 po4|n|1|50|P|0|person|26|1
 fatherinlaw|father-in-law (husband's father)|家公|gaa1 gung1|n|1|50|P|0|person|7|1
 nephew|nephew|姪仔|zat6 zai2|n|3|40|P|0|person|26|1
 niece|niece|姪女|zat6 neoi2|n|4|38|P|0|person|26|1
-neighbour|neighbour|鄰居|leon4 geoi1|n|4|37|P|1|person|26|1
+neighbour|neighbour|鄰居|leon4 geoi1|n|4|37|P|0|person|26|1
 waiter|waiter|侍應|si6 jing3|n|4|36|P|1|person|38|1
 hairdresser|hairdresser|髮型師|faat3 jing4 si1|n|5|32|P|1|person|55|1
 securityguard|security guard|保安|bou2 on1|n|2|46|P|1|person|24|1
 cleaner|cleaner|清潔工人|cing1 git3 gung1 jan4|n|4|39|P|1|artifact|5|1
-carer|carer|看護|hon1 wu6|n|5|29|P|1|person|24|1
-physio|physiotherapist|物理治療師|mat6 lei5 zi6 liu4 si1|n|5|27|P|1|person|53|1
+carer|carer|看護|hon1 wu6|n|5|29|P|0|person|24|1
+physio|physiotherapist|物理治療師|mat6 lei5 zi6 liu4 si1|n|5|27|P|0|person|53|1
 farmer|farmer|農夫|nung4 fu1|n|3|42|P|1|person|8|1
 fireman|firefighter|消防員|siu1 fong4 jyun4|n|5|32|P|1|act|91|1
 postman|postman|郵差|jau4 caai1|n|5|31|P|1|person|57|1
@@ -494,7 +494,7 @@ staircase|staircase|樓梯|lau4 tai1|n|4|36|P|0|artifact|59|1
 balcony|balcony|露台|lou6 toi4|n|4|38|P|1|artifact|59|1
 estate|housing estate|屋邨|uk1 cyun1|n|3|45|P|1|location|63|1
 seniorcentre|elderly centre|長者中心|zoeng2 ze2 zung1 sam1|n|3|41|P|0|location|63|1
-mall|shopping mall|商場|soeng1 coeng4|n|3|41|P|1|artifact|78|1
+mall|shopping mall|商場|soeng1 coeng4|n|3|41|P|0|artifact|78|1
 playground|playground|遊樂場|jau4 lok6 coeng4|n|4|38|P|1|location|39|1
 ward|hospital ward|病房|beng6 fong2|n|3|43|P|1|artifact|53|1
 minibus|minibus|小巴|siu2 baa1|n|5|28|P|1|artifact|87|1
@@ -506,7 +506,7 @@ cablecar|cable car|纜車|laam6 ce1|n|3|45|P|1|artifact|87|1
 escalator|escalator|扶手電梯|fu4 sau2 din6 tai1|n|5|30|P|1|communication|42|1
 trafficlight|traffic light|紅綠燈|hung4 luk6 dang1|n|2|47|P|1|communication|84|1
 octopus|Octopus card|八達通|baat3 daat6 tung1|n|5|34|P|0|artifact|9|0
-typhoon|typhoon|颱風|toi4 fung1|n|4|36|P|1|phenomenon|20|1
+typhoon|typhoon|颱風|toi4 fung1|n|4|36|P|0|phenomenon|20|1
 thunder|thunder|雷|leoi4|n|3|41|P|1|event|28|1
 lightning|lightning|閃電|sim2 din6|n|3|42|P|1|phenomenon|20|1
 fog|fog|霧|mou6|n|4|39|P|1|phenomenon|20|1
@@ -551,14 +551,14 @@ plasticbag|plastic bag|膠袋|gaau1 doi2|n|3|43|P|1|artifact|93|0
 trolley|shopping trolley|手推車|sau2 teoi1 ce1|n|5|34|P|1|artifact|87|0
 atm|cash machine|櫃員機|gwai6 jyun4 gei1|n|2|46|P|1|artifact|45|0
 scales|scales|秤|cing3|n|4|40|P|1|relation|32|0
-morning|morning|朝早|ziu1 zou2|n|1|53|P|1|time|11|0
+morning|morning|朝早|ziu1 zou2|n|1|53|P|0|time|11|0
 noon|noon|晏晝|aan3 zau3|n|3|41|P|0|time|11|0
 afternoon|afternoon|下晝|haa6 zau3|n|2|47|P|0|time|11|0
-evening|evening|黃昏|wong4 fan1|n|2|49|P|1|time|11|0
-night|night|夜晚|je6 maan5|n|1|56|P|1|time|11|0
-today|today|今日|gam1 jat6|n|1|56|P|1|time|11|0
-tomorrow|tomorrow|聽日|ting1 jat6|n|1|50|P|1|time|11|0
-yesterday|yesterday|琴日|kam4 jat6|n|2|49|P|1|time|11|0
+evening|evening|黃昏|wong4 fan1|n|2|49|P|0|time|11|0
+night|night|夜晚|je6 maan5|n|1|56|P|0|time|11|0
+today|today|今日|gam1 jat6|n|1|56|P|0|time|11|0
+tomorrow|tomorrow|聽日|ting1 jat6|n|1|50|P|0|time|11|0
+yesterday|yesterday|琴日|kam4 jat6|n|2|49|P|0|time|11|0
 monday|Monday|星期一|sing1 kei4 jat1|n|2|48|P|1|time|11|0
 tuesday|Tuesday|星期二|sing1 kei4 ji6|n|2|46|P|1|time|11|0
 wednesday|Wednesday|星期三|sing1 kei4 saam1|n|2|46|P|1|time|11|0
@@ -566,11 +566,11 @@ thursday|Thursday|星期四|sing1 kei4 sei3|n|2|46|P|1|time|11|0
 friday|Friday|星期五|sing1 kei4 ng5|n|2|50|P|1|time|11|0
 saturday|Saturday|星期六|sing1 kei4 luk6|n|2|49|P|1|time|11|0
 sunday|Sunday|星期日|sing1 kei4 jat6|n|2|49|P|1|time|11|0
-week|week|星期|sing1 kei4|n|1|56|P|1|time|11|0
-birthday|birthday|生日|saang1 jat6|n|2|48|P|1|time|56|0
-newyear|Lunar New Year|農曆新年|nung4 lik6 san1 nin4|n|4|38|P|1|time|56|0
-summer|summer|夏天|haa6 tin1|n|1|52|P|1|time|56|0
-winter|winter|冬天|dung1 tin1|n|2|49|P|1|time|20|0
+week|week|星期|sing1 kei4|n|1|56|P|0|time|11|0
+birthday|birthday|生日|saang1 jat6|n|2|48|P|0|time|56|0
+newyear|Lunar New Year|農曆新年|nung4 lik6 san1 nin4|n|4|38|P|0|time|56|0
+summer|summer|夏天|haa6 tin1|n|1|52|P|0|time|56|0
+winter|winter|冬天|dung1 tin1|n|2|49|P|0|time|20|0
 pour|pour|倒|dou3|v|3|41|P|1|verb|77|0
 cut|cut|切|cit3|v|1|52|P|1|verb|55|0
 wipe|wipe|抹|maat3|v|3|40|P|1|verb|60|0
@@ -585,9 +585,9 @@ catch|catch|接|zip3|v|2|49|P|0|verb|88|0
 kick|kick|踢|tek3|v|2|47|P|1|verb|39|0
 climb|climb|爬|paa4|v|3|42|P|1|verb|42|0
 fall|fall|跌|dit3|v|1|51|P|1|verb|77|0
-hug|hug|攬|laam2|v|3|41|P|1|verb|89|0
+hug|hug|攬|laam2|v|3|41|P|0|verb|89|0
 kiss|kiss|親嘴|can1 zeoi2|v|2|46|P|1|verb|71|0
-hold|hold|揸|zaa1|v|1|52|P|1|verb|62|0
+hold|hold|揸|zaa1|v|1|52|P|0|verb|62|0
 pay|pay|畀錢|bei2 cin2|v|1|54|P|1|verb|49|0
 buy|buy|買|maai5|v|1|53|P|1|verb|78|0
 sell|sell|賣|maai6|v|2|50|P|0|verb|78|0
@@ -597,8 +597,8 @@ plug_in|plug in|插電|caap3 din6|v|3|41|P|0|verb|43|0
 turn_on|turn on|開燈|hoi1 dang1|v|1|53|P|1|verb|77|0
 turn_off|turn off|熄燈|sik1 dang1|v|1|52|P|1|verb|77|0
 lock|lock the door|鎖門|so2 mun4|v|2|45|P|1|verb|77|0
-unlock|unlock|開鎖|hoi1 so2|v|4|39|P|1|verb|88|0
-wait|wait|等|dang2|v|1|54|P|1|verb|46|0
+unlock|unlock|開鎖|hoi1 so2|v|4|39|P|0|verb|88|0
+wait|wait|等|dang2|v|1|54|P|0|verb|46|0
 bend|bend|彎腰|waan1 jiu1|v|3|41|P|1|verb|77|0
 stretch|stretch|拉筋|laai1 gan1|v|3|44|P|1|verb|77|0
 nod|nod|點頭|dim2 tau4|v|4|37|P|0|verb|28|0
@@ -606,7 +606,7 @@ shake_head|shake head|搖頭|jiu4 tau4|v|3|43|P|0|body|71|0
 shake_hands|shake hands|握手|ak1 sau2|v|3|43|P|1|verb|71|0
 stir|stir|攪|gaau2|v|4|40|P|1|verb|0|0
 peel|peel|剝皮|mok1 pei4|v|4|38|P|1|verb|85|0
-chop|chop|斬|zaam2|v|4|38|P|1|verb|4|0
+chop|chop|斬|zaam2|v|4|38|P|0|verb|4|0
 boil|boil|煲水|bou1 seoi2|v|4|38|P|1|verb|0|0
 fry|fry|煎|zin1|v|4|39|P|1|verb|79|0
 steam|steam|蒸|zing1|v|2|45|P|0|verb|0|0
@@ -616,7 +616,7 @@ hang_clothes|hang clothes|晾衫|long6 saam1|v|3|44|P|1|artifact|29|0
 iron_clothes|iron clothes|燙衫|tong3 saam1|v|3|44|P|0|artifact|29|0
 get_dressed|get dressed|著衫|zoek3 saam1|v|3|44|P|1|verb|29|0
 undress|undress|除衫|ceoi4 saam1|v|5|29|P|1|verb|29|0
-wear|put on (hat, glasses)|戴|daai3|v|2|49|P|1|verb|29|0
+wear|put on (hat, glasses)|戴|daai3|v|2|49|P|0|verb|29|0
 tie_v|tie up|綁|bong2|v|2|45|P|0|verb|52|0
 button|button up|扣鈕|kau3 nau2|v|2|46|P|0|verb|77|0
 scratch|scratch|抓|zaau2|v|3|42|P|1|verb|71|0
@@ -628,119 +628,119 @@ yawn|yawn|打呵欠|daa2 ho1 hin3|v|5|31|P|1|verb|28|0
 breathe|breathe|呼吸|fu1 kap1|v|3|43|P|1|verb|28|0
 smile|smile|微笑|mei4 siu3|v|2|46|P|0|verb|41|0
 shout|shout|嗌|aai3|v|3|41|P|1|verb|28|0
-ask|ask|問|man6|v|1|53|P|1|verb|16|0
-answer|answer|答|daap3|v|1|52|P|1|verb|57|0
-say|say|講|gong2|v|1|59|P|1|verb|16|0
+ask|ask|問|man6|v|1|53|P|0|verb|16|0
+answer|answer|答|daap3|v|1|52|P|0|verb|57|0
+say|say|講|gong2|v|1|59|P|0|verb|16|0
 help|help|幫手|bong1 sau2|v|1|58|P|1|verb|89|0
-learn|learn|學|hok6|v|1|52|P|1|verb|13|0
+learn|learn|學|hok6|v|1|52|P|0|verb|13|0
 teach|teach|教|gaau3|v|2|47|P|1|verb|13|0
-count|count|數數|sou2 sou3|v|2|48|P|1|verb|65|0
+count|count|數數|sou2 sou3|v|2|48|P|0|verb|65|0
 draw|draw|畫畫|waak6 waa2|v|2|48|P|1|verb|10|0
 type|type|打字|daa2 zi6|v|1|53|P|1|verb|72|0
-fix|fix|整|zing2|v|2|48|P|1|verb|88|0
+fix|fix|整|zing2|v|2|48|P|0|verb|88|0
 break|break|打爛|daa2 laan6|v|1|52|P|1|verb|91|0
 pick_up|pick up|執|zap1|v|1|51|P|1|verb|77|0
-put|put|放|fong3|v|1|57|P|1|verb|77|0
-find|find|搵|wan2|v|1|58|P|1|verb|80|0
-choose|choose|揀|gaan2|v|2|49|P|1|verb|34|0
-bring|bring|帶|daai3|v|1|53|P|1|verb|89|0
-follow|follow|跟|gan1|v|1|51|P|1|verb|89|0
-lead|lead|帶路|daai3 lou6|v|1|52|P|1|verb|89|0
-turn|turn|轉|zyun3|v|1|53|P|1|verb|77|0
+put|put|放|fong3|v|1|57|P|0|verb|77|0
+find|find|搵|wan2|v|1|58|P|0|verb|80|0
+choose|choose|揀|gaan2|v|2|49|P|0|verb|34|0
+bring|bring|帶|daai3|v|1|53|P|0|verb|89|0
+follow|follow|跟|gan1|v|1|51|P|0|verb|89|0
+lead|lead|帶路|daai3 lou6|v|1|52|P|0|verb|89|0
+turn|turn|轉|zyun3|v|1|53|P|0|verb|77|0
 jump|jump|跳|tiu3|v|2|47|P|1|verb|77|0
 lie_down|lie down|瞓低|fan3 dai1|v|2|48|P|1|verb|77|0
 get_up|get up|起身|hei2 san1|v|1|60|P|1|verb|77|0
-come|come|嚟|lai4|v|1|58|P|1|verb|77|0
-go|go|去|heoi3|v|1|60|P|1|verb|77|0
+come|come|嚟|lai4|v|1|58|P|0|verb|77|0
+go|go|去|heoi3|v|1|60|P|0|verb|77|0
 enter|enter|入|jap6|v|2|48|P|1|verb|9|0
 go_out|go out|出去|ceot1 heoi3|v|1|59|P|1|verb|77|0
 go_home|go home|返屋企|faan1 uk1 kei2|v|1|56|P|0|verb|59|0
 cross|cross|過馬路|gwo3 maa5 lou6|v|1|50|P|1|verb|95|0
-fly|fly|飛|fei1|v|2|48|P|1|verb|67|0
+fly|fly|飛|fei1|v|2|48|P|0|verb|67|0
 sew|sew|縫衫|fung4 saam1|v|5|34|P|1|verb|29|0
 knit|knit|織冷衫|zik1 laang1 saam1|v|4|37|P|1|verb|29|0
 wake_up|wake up|醒|seng2|v|2|48|P|1|verb|77|0
-play|play|玩|waan2|v|1|56|P|1|verb|39|0
+play|play|玩|waan2|v|1|56|P|0|verb|39|0
 exercise|exercise|做運動|zou6 wan6 dung6|v|2|47|P|1|verb|39|0
 rest|rest|休息|jau1 sik1|v|1|52|P|1|verb|46|0
-worry|worry|擔心|daam1 sam1|v|2|48|P|1|verb|41|0
-like|like|鍾意|zung1 ji3|v|1|64|P|1|verb|16|0
-want|want|想要|soeng2 jiu3|v|1|60|P|1|verb|16|0
+worry|worry|擔心|daam1 sam1|v|2|48|P|0|verb|41|0
+like|like|鍾意|zung1 ji3|v|1|64|P|0|verb|16|0
+want|want|想要|soeng2 jiu3|v|1|60|P|0|verb|16|0
 know|know|知道|zi1 dou3|v|1|61|P|0|verb|16|0
 understand|understand|明白|ming4 baak6|v|1|54|P|0|verb|16|0
-remember|remember|記得|gei3 dak1|v|1|54|P|1|verb|16|0
-forget|forget|唔記得|m4 gei3 dak1|v|1|51|P|1|verb|16|0
+remember|remember|記得|gei3 dak1|v|1|54|P|0|verb|16|0
+forget|forget|唔記得|m4 gei3 dak1|v|1|51|P|0|verb|16|0
 wash_hands|wash hands|洗手|sai2 sau2|v|3|44|P|1|body|5|0
-big|big|大|daai6|a|1|57|P|1|adj|86|0
-small|small|細|sai3|a|1|55|P|1|adj|75|0
-long|long|長|coeng4|a|1|58|P|1|adj|46|0
-short|short|短|dyun2|a|1|53|P|1|adj|46|0
-tall|tall|高|gou1|a|2|45|P|1|adj|75|0
+big|big|大|daai6|a|1|57|P|0|adj|86|0
+small|small|細|sai3|a|1|55|P|0|adj|75|0
+long|long|長|coeng4|a|1|58|P|0|adj|46|0
+short|short|短|dyun2|a|1|53|P|0|adj|46|0
+tall|tall|高|gou1|a|2|45|P|0|adj|75|0
 low|short (height)|矮|ngai2|a|1|53|P|0|adj|77|0
 thick|thick|厚|hau5|a|3|45|P|1|adj|75|0
 thin|thin|薄|bok6|a|3|45|P|1|adj|75|0
-wide|wide|闊|fut3|a|2|50|P|1|adj|32|0
-narrow|narrow|窄|zaak3|a|3|44|P|1|adj|32|0
+wide|wide|闊|fut3|a|2|50|P|0|adj|32|0
+narrow|narrow|窄|zaak3|a|3|44|P|0|adj|32|0
 deep|deep|深|sam1|a|1|50|P|0|adj|27|0
 shallow|shallow|淺|cin2|a|3|40|P|0|adj|47|0
-fat|fat|肥|fei4|a|2|48|P|1|adj|38|0
-skinny|skinny|瘦|sau3|a|4|40|P|1|adj|75|0
-heavy|heavy|重|cung5|a|2|50|P|1|adj|75|0
+fat|fat|肥|fei4|a|2|48|P|0|adj|38|0
+skinny|skinny|瘦|sau3|a|4|40|P|0|adj|75|0
+heavy|heavy|重|cung5|a|2|50|P|0|adj|75|0
 lightweight|lightweight|輕|heng1|a|4|38|P|0|adj|75|0
-near|near|近|kan5|a|1|53|P|1|adj|43|0
-far|far|遠|jyun5|a|1|55|P|1|adj|43|0
-fast|fast|快|faai3|a|1|51|P|1|adj|30|0
+near|near|近|kan5|a|1|53|P|0|adj|43|0
+far|far|遠|jyun5|a|1|55|P|0|adj|43|0
+fast|fast|快|faai3|a|1|51|P|0|adj|30|0
 slow|slow|慢|maan6|a|2|48|P|0|adj|77|0
-warm|warm|暖|nyun5|a|2|47|P|1|adj|20|0
+warm|warm|暖|nyun5|a|2|47|P|0|adj|20|0
 cool|cool|涼|loeng4|a|1|52|P|0|adj|20|0
 sugary|sweet taste|甜|tim4|a|2|45|P|0|cognition|85|0
 sour|sour|酸|syun1|a|4|39|P|0|adj|85|0
-bitter|bitter|苦|fu2|a|3|42|P|1|adj|85|0
-salty|salty|鹹|haam4|a|4|37|P|1|adj|47|0
-spicy|spicy|辣|laat6|a|4|38|P|1|adj|19|0
-soft|soft|軟|jyun5|a|2|47|P|1|adj|75|0
+bitter|bitter|苦|fu2|a|3|42|P|0|adj|85|0
+salty|salty|鹹|haam4|a|4|37|P|0|adj|47|0
+spicy|spicy|辣|laat6|a|4|38|P|0|adj|19|0
+soft|soft|軟|jyun5|a|2|47|P|0|adj|75|0
 hard|hard|硬|ngaang6|a|1|55|P|0|adj|75|0
-smooth|smooth|滑|waat6|a|3|44|P|1|adj|75|0
-rough|rough|粗糙|cou1 cou3|a|3|45|P|1|adj|75|0
-clean|clean|乾淨|gon1 zeng6|a|2|50|P|1|adj|5|0
+smooth|smooth|滑|waat6|a|3|44|P|0|adj|75|0
+rough|rough|粗糙|cou1 cou3|a|3|45|P|0|adj|75|0
+clean|clean|乾淨|gon1 zeng6|a|2|50|P|0|adj|5|0
 dirty|dirty|污糟|wu1 zou1|a|2|46|P|1|adj|5|0
 wet|wet|濕|sap1|a|2|45|P|1|adj|20|0
-dry|dry|乾|gon1|a|2|47|P|1|adj|20|0
-full|full|滿|mun5|a|1|55|P|1|adj|86|0
-empty|empty|空|hung1|a|2|46|P|1|adj|31|0
+dry|dry|乾|gon1|a|2|47|P|0|adj|20|0
+full|full|滿|mun5|a|1|55|P|0|adj|86|0
+empty|empty|空|hung1|a|2|46|P|0|adj|31|0
 full_tummy|full up|飽|baau2|a|1|55|P|0|verb|77|0
 old|old|舊|gau6|a|1|58|P|0|adj|44|0
-new|new|新|san1|a|1|62|P|1|adj|44|0
-old_age|elderly|老|lou5|a|3|42|P|1|adj|26|0
-young|young|後生|hau6 saang1|a|1|54|P|1|adj|44|0
+new|new|新|san1|a|1|62|P|0|adj|44|0
+old_age|elderly|老|lou5|a|3|42|P|0|adj|26|0
+young|young|後生|hau6 saang1|a|1|54|P|0|adj|44|0
 loud|loud|嘈|cou4|a|2|45|P|0|adj|28|0
-quiet|quiet|靜|zing6|a|2|46|P|1|adj|62|0
+quiet|quiet|靜|zing6|a|2|46|P|0|adj|62|0
 cheap|cheap|平|peng4|a|2|47|P|0|adj|30|0
 expensive|expensive|貴|gwai3|a|2|47|P|0|adj|30|0
 good|good|好|hou2|a|1|61|P|1|adj|30|0
-bad|bad|壞|waai6|a|1|55|P|1|adj|14|0
-beautiful|beautiful|靚|leng3|a|1|52|P|1|adj|2|0
+bad|bad|壞|waai6|a|1|55|P|0|adj|14|0
+beautiful|beautiful|靚|leng3|a|1|52|P|0|adj|2|0
 ugly|ugly|醜|cau2|a|3|44|P|0|adj|14|0
-easy|easy|容易|jung4 ji6|a|1|53|P|1|adj|30|0
-difficult|difficult|難|naan4|a|1|51|P|1|adj|75|0
-strong|strong|勁|ging6|a|1|52|P|1|adj|75|0
-weak|weak|冇力|mou5 lik6|a|2|47|P|1|adj|75|0
-sick|sick|病|beng6|a|2|49|P|1|adj|33|0
-healthy|healthy|健康|gin6 hong1|a|2|48|P|1|adj|38|0
+easy|easy|容易|jung4 ji6|a|1|53|P|0|adj|30|0
+difficult|difficult|難|naan4|a|1|51|P|0|adj|75|0
+strong|strong|勁|ging6|a|1|52|P|0|adj|75|0
+weak|weak|冇力|mou5 lik6|a|2|47|P|0|adj|75|0
+sick|sick|病|beng6|a|2|49|P|0|adj|33|0
+healthy|healthy|健康|gin6 hong1|a|2|48|P|0|adj|38|0
 sleepy|sleepy|眼瞓|ngaan5 fan3|a|4|37|P|1|adj|41|0
 scared|scared|驚|geng1|a|2|46|P|1|adj|41|0
 good_night|good night|早抖|zou2 tau2|n|1|55|P|0|communication|11|0
 who|who|邊個|bin1 go3|n|1|63|P|0|group|43|0
-what|what|咩|me1|n|1|64|P|1|verb|16|0
-where|where|邊度|bin1 dou6|n|1|60|P|1|location|43|0
-when|when|幾時|gei2 si4|n|1|64|P|1|time|43|0
-why|why|點解|dim2 gaai2|n|1|59|P|1|motive|16|0
+what|what|咩|me1|n|1|64|P|0|verb|16|0
+where|where|邊度|bin1 dou6|n|1|60|P|0|location|43|0
+when|when|幾時|gei2 si4|n|1|64|P|0|time|43|0
+why|why|點解|dim2 gaai2|n|1|59|P|0|motive|16|0
 how|how|點樣|dim2 joeng2|n|1|62|P|0|verb|16|0
-how_much|how much|幾多錢|gei2 do1 cin2|n|1|58|P|1|quantity|16|0
-here|here|呢度|ni1 dou6|n|1|60|P|1|location|43|0
-there|there|嗰度|go2 dou6|n|1|63|P|1|location|43|0
+how_much|how much|幾多錢|gei2 do1 cin2|n|1|58|P|0|quantity|16|0
+here|here|呢度|ni1 dou6|n|1|60|P|0|location|43|0
+there|there|嗰度|go2 dou6|n|1|63|P|0|location|43|0
 mine|mine|我嘅|ngo5 ge3|n|1|50|P|0|artifact|73|0
-yours|yours|你嘅|nei5 ge3|n|2|48|P|1|adj|26|0
+yours|yours|你嘅|nei5 ge3|n|2|48|P|0|adj|26|0
 w_are|are|公畝|gung1 mau5|n|1|67|W|0|quantity|16|0
 w_have|have|擁有|jung2 jau5|v|1|67|S|0|verb|16|0
 w_but|but|只是|zi2 si6|r|1|66|W|0|verb|43|0

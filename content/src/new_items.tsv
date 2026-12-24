@@ -116,9 +116,9 @@ son|people|son|仔|zai2|||family|male child|family
 daughter|people|daughter|女|neoi2|||family|female child|family
 brother|people|older brother|哥哥|go4 go1|||family|male sibling|family
 sister|people|older sister|姐姐|ze4 ze1|||family|female sibling|family
-husband|people|husband|老公|lou5 gung1|🤵||family|married man|family
-wife|people|wife|老婆|lou5 po4|👰||family|married woman|family
-friend|people|friend|朋友|pang4 jau5|🧑‍🤝‍🧑||anywhere|someone you like|family
+husband|people|husband|老公|lou5 gung1|||family|married man|family
+wife|people|wife|老婆|lou5 po4|||family|married woman|family
+friend|people|friend|朋友|pang4 jau5|||anywhere|someone you like|family
 nurse|people|nurse|護士|wu6 si6|🧑‍⚕️|help patients|hospital|wears a uniform|worker
 teacher|people|teacher|老師|lou5 si1|🧑‍🏫|teach students|school|knows a lot|worker
 policeman|people|police officer|警察|ging2 caat3|👮|keep people safe|street, police station|wears a uniform|worker
@@ -178,13 +178,13 @@ sing|action|sing|唱歌|coeng3 go1|🎤||||action
 dance|action|dance|跳舞|tiu3 mou5|💃||||action
 swim|action|swim|游水|jau4 seoi2|🏊||||action
 drive|action|drive|揸車|zaa1 ce1|🚗||||action
-open|action|open|開|hoi1|🔓||||action
+open|action|open|開|hoi1|||||action
 close|action|close|閂|saan1|🔒||||action
-give|action|give|畀|bei2|🤲||||action
+give|action|give|畀|bei2|||||action
 wave|action|wave|揮手|fai1 sau2|👋||||action
-point|action|point|指|zi2|👉||||action
+point|action|point|指|zi2|||||action
 clap|action|clap|拍手|paak3 sau2|👏||||action
-think|action|think|諗|nam2|🤔||||action
+think|action|think|諗|nam2|||||action
 listen|action|listen|聽|teng1|👂||||action
 look|action|look|睇|tai2|👀||||action
 brush_teeth|action|brush teeth|刷牙|caat3 ngaa4|🪥||||action
@@ -194,6 +194,6 @@ angry|feeling|angry|嬲|nau1|😠||||feeling
 tired|feeling|tired|攰|gui6|😫||||feeling
 hungry|feeling|hungry|肚餓|tou5 ngo6|||||feeling
 thirsty|feeling|thirsty|口渴|hau2 hot3|||||feeling
-cold|feeling|cold|凍|dung3|🥶||||feeling
+cold|feeling|cold|凍|dung3|||||feeling
 hot|feeling|hot|熱|jit6|🥵||||feeling
 pain|feeling|pain|痛|tung3|🤕||||feeling
