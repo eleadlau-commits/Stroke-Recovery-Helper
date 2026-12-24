@@ -16,14 +16,19 @@ import srh.desk.NamingSession
 import srh.desk.Rng
 import srh.desk.Sentences
 
-/** 句子練習: eight questions, filling in a word and building a sentence in turn (see srh.desk.Sentences). */
-@Composable fun SentencesScreen(app: App, back: () -> Unit) {
+/**
+ * 填充 or 砌句: eight questions of one kind (see srh.desk.Sentences). They were one activity taking turns until 2026-12-24, when the
+ * lead found the change of task confused him; each now has its own level, starting from the old shared one.
+ */
+@Composable fun SentencesScreen(app: App, build: Boolean, back: () -> Unit) {
+    val key = if (build) "sentence.build" else "sentence.cloze"
+    val title = if (build) "砌句" else "填充"
     var round by remember { mutableStateOf(0) }
     var n by remember(round) { mutableStateOf(0) }
     var right by remember(round) { mutableStateOf(0) }
     val times = remember(round) { mutableListOf<Long>() }
     val session = remember(round) { app.session() }
-    val level = remember(round) { app.store.level("sentence", 1) }
+    val level = remember(round) { app.store.level(key, app.store.level("sentence", 1)) }
     val pool = remember { Sentences.clozePool(app.bank, Pack::hasPicture) }
     fun record(kind: String, ok: Boolean, ms: Long, vararg extra: Pair<String, Any?>) {
         if (ok) right++; times += ms
@@ -31,13 +36,13 @@ import srh.desk.Sentences
             "kind" to kind, "right" to ok, "ms" to ms, *extra)))
     }
     if (n >= Sentences.PER_SESSION) {
-        val next = remember(round) { Sentences.nextLevel(level, right, n, times.sorted().getOrElse(times.size / 2) { 0L }).also { app.store.setLevel("sentence", it) } }
-        Done(app.store, "句子練習", if (next > level) "完成了！下次會難一點。" else "完成了，做得好！", again = { round++ }, back = back,
-            harder = if (next < Sentences.MAX_LEVEL) ({ app.store.setLevel("sentence", next + 1) }) else null)
+        val next = remember(round) { Sentences.nextLevel(level, right, n, times.sorted().getOrElse(times.size / 2) { 0L }).also { app.store.setLevel(key, it) } }
+        Done(app.store, title, if (next > level) "完成了！下次會難一點。" else "完成了，做得好！", again = { round++ }, back = back,
+            harder = if (next < Sentences.MAX_LEVEL) ({ app.store.setLevel(key, next + 1) }) else null)
         return
     }
     key(round, n) {
-        if (n % 2 == 0 && pool.isNotEmpty()) {
+        if (!build && pool.isNotEmpty()) {
             val c = remember { Sentences.cloze(level, pool, app.bank, Pack::hasPicture, Rng(System.nanoTime())) }
             ClozeView(app, c, back, next = { n++ }) { ok, chosen, ms -> record("cloze", ok, ms, "concept" to c.item.id, "chosen" to chosen) }
         } else {
