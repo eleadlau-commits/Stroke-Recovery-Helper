@@ -15245,7 +15245,7 @@
     "big",
     "sad"
    ],
-   "img": "",
+   "img": "img/open.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -15337,7 +15337,7 @@
     "lightweight",
     "when"
    ],
-   "img": "",
+   "img": "img/give.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -15434,7 +15434,7 @@
     "slow",
     "difficult"
    ],
-   "img": "",
+   "img": "img/point.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -16002,7 +16002,7 @@
     "help",
     "here"
    ],
-   "img": "",
+   "img": "img/cold.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -27355,7 +27355,7 @@
     "egg",
     "pancake"
    ],
-   "img": "",
+   "img": "img/night.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -27965,7 +27965,7 @@
     "centuryegg",
     "microwave"
    ],
-   "img": "",
+   "img": "img/birthday.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -28819,7 +28819,7 @@
     "far",
     "tall"
    ],
-   "img": "",
+   "img": "img/hug.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -29431,7 +29431,7 @@
     "here",
     "deep"
    ],
-   "img": "",
+   "img": "img/wait.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -29813,7 +29813,7 @@
     "thin",
     "cheap"
    ],
-   "img": "",
+   "img": "img/chop.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -31038,7 +31038,7 @@
     "sad",
     "where"
    ],
-   "img": "",
+   "img": "img/learn.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -31132,7 +31132,7 @@
     "where",
     "thirsty"
    ],
-   "img": "",
+   "img": "img/count.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -31276,7 +31276,7 @@
     "thick",
     "rough"
    ],
-   "img": "",
+   "img": "img/fix.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -31420,7 +31420,7 @@
     "small",
     "slow"
    ],
-   "img": "",
+   "img": "img/put.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -31467,7 +31467,7 @@
     "thin",
     "how"
    ],
-   "img": "",
+   "img": "img/find.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -32340,7 +32340,7 @@
     "salty",
     "short"
    ],
-   "img": "",
+   "img": "img/play.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -32857,7 +32857,7 @@
     "shake_head",
     "worry"
    ],
-   "img": "",
+   "img": "img/big.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -32904,7 +32904,7 @@
     "knock",
     "open"
    ],
-   "img": "",
+   "img": "img/small.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -32949,7 +32949,7 @@
     "happy",
     "brush_teeth"
    ],
-   "img": "",
+   "img": "img/long.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -32992,7 +32992,7 @@
     "pay",
     "mop_v"
    ],
-   "img": "",
+   "img": "img/short.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -33407,7 +33407,7 @@
     "help",
     "yawn"
    ],
-   "img": "",
+   "img": "img/fat.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -33453,7 +33453,7 @@
     "cough",
     "scratch"
    ],
-   "img": "",
+   "img": "img/skinny.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -34279,7 +34279,7 @@
     "shout",
     "iron_clothes"
    ],
-   "img": "",
+   "img": "img/clean.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -34420,7 +34420,7 @@
     "when",
     "sew"
    ],
-   "img": "",
+   "img": "img/dry.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -34465,7 +34465,7 @@
     "good_night",
     "angry"
    ],
-   "img": "",
+   "img": "img/full.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -34512,7 +34512,7 @@
     "rest",
     "fix"
    ],
-   "img": "",
+   "img": "img/empty.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -34831,7 +34831,7 @@
     "find",
     "nod"
    ],
-   "img": "",
+   "img": "img/quiet.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -35236,7 +35236,7 @@
     "listen",
     "clap"
    ],
-   "img": "",
+   "img": "img/strong.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,
@@ -35326,7 +35326,7 @@
     "fall",
     "fix"
    ],
-   "img": "",
+   "img": "img/sick.jpg",
    "yue_audio": "tts-chars",
    "en_audio": "tts",
    "sets": null,

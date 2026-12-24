@@ -305,11 +305,11 @@ sing|action|sing|唱歌|coeng3 go1||🎤||||2|299|brush_teeth,clap,close,cook_v|
 dance|action|dance|跳舞|tiu3 mou5||💃||||2|163|brush_teeth,clap,close,cook_v|img/dance.jpg|see LICENSES.tsv
 swim|action|swim|游水|jau4 seoi2||🏊||||2|408|brush_teeth,clap,close,cook_v|img/swim.jpg|see LICENSES.tsv
 drive|action|drive|揸車|zaa1 ce1||🚗||||2|111|brush_teeth,clap,close,cook_v|img/drive.jpg|see LICENSES.tsv
-open|action|open|開|hoi1||||||2|50|brush_teeth,clap,close,cook_v||
+open|action|open|開|hoi1||||||2|50|brush_teeth,clap,close,cook_v|img/open.jpg|see LICENSES.tsv
 close|action|close|閂|saan1||🔒||||2|64|brush_teeth,clap,cook_v,cry|img/close.jpg|see LICENSES.tsv
-give|action|give|畀|bei2||||||2|29|brush_teeth,clap,close,cook_v||
+give|action|give|畀|bei2||||||2|29|brush_teeth,clap,close,cook_v|img/give.jpg|see LICENSES.tsv
 wave|action|wave|揮手|fai1 sau2||👋||||2|281|brush_teeth,clap,close,cook_v|img/wave.jpg|see LICENSES.tsv
-point|action|point|指|zi2||||||2|38|brush_teeth,clap,close,cook_v||
+point|action|point|指|zi2||||||2|38|brush_teeth,clap,close,cook_v|img/point.jpg|see LICENSES.tsv
 clap|action|clap|拍手|paak3 sau2||👏||||2|621|brush_teeth,close,cook_v,cry|img/clap.jpg|see LICENSES.tsv
 think|action|think|諗|nam2||||||2|10|brush_teeth,clap,close,cook_v||
 listen|action|listen|聽|teng1||👂||||2|127|brush_teeth,clap,close,cook_v|img/listen.jpg|see LICENSES.tsv
@@ -321,7 +321,7 @@ angry|feeling|angry|嬲|nau1||😠||||2|260|cold,happy,hot,hungry|img/angry.jpg|
 tired|feeling|tired|攰|gui6||😫||||2|242|angry,cold,happy,hot|img/tired.jpg|see LICENSES.tsv
 hungry|feeling|hungry|肚餓|tou5 ngo6||||||2|339|angry,cold,happy,hot||
 thirsty|feeling|thirsty|口渴|hau2 hot3||||||2|571|angry,cold,happy,hot||
-cold|feeling|cold|凍|dung3||||||2|142|angry,happy,hot,hungry||
+cold|feeling|cold|凍|dung3||||||2|142|angry,happy,hot,hungry|img/cold.jpg|see LICENSES.tsv
 hot|feeling|hot|熱|jit6||🥵||||2|102|angry,cold,happy,hungry|img/hot.jpg|see LICENSES.tsv
 pain|feeling|pain|痛|tung3||🤕||||2|138|angry,cold,happy,hot|img/pain.jpg|see LICENSES.tsv
 siumai|food|siu mai|燒賣|siu1 maai2||||||2|710|hargow,riceroll,springroll,charsiubao|img/siumai.jpg|see LICENSES.tsv
@@ -553,7 +553,7 @@ morning|time|morning|朝早|ziu1 zou2||||||1|70|night,today,tomorrow,week||
 noon|time|noon|晏晝|aan3 zau3||||||2|441|evening,morning,night,today||
 afternoon|time|afternoon|下晝|haa6 zau3||||||2|238|evening,morning,night,today||
 evening|time|evening|黃昏|wong4 fan1||||||2|188|afternoon,noon,morning,night||
-night|time|night|夜晚|je6 maan5||||||1|34|morning,today,tomorrow,week||
+night|time|night|夜晚|je6 maan5||||||1|34|morning,today,tomorrow,week|img/night.jpg|see LICENSES.tsv
 today|time|today|今日|gam1 jat6||||||1|37|morning,night,tomorrow,week||
 tomorrow|time|tomorrow|聽日|ting1 jat6||||||1|144|morning,night,today,week||
 yesterday|time|yesterday|琴日|kam4 jat6||||||1|169|morning,night,today,tomorrow||
@@ -565,7 +565,7 @@ friday|time|Friday|星期五|sing1 kei4 ng5||||||3|158|thursday,monday,saturday,
 saturday|time|Saturday|星期六|sing1 kei4 luk6||||||2|184|monday,sunday,tuesday,wednesday|img/saturday.jpg|see LICENSES.tsv
 sunday|time|Sunday|星期日|sing1 kei4 jat6||||||2|164|monday,saturday,tuesday,wednesday|img/sunday.jpg|see LICENSES.tsv
 week|time|week|星期|sing1 kei4||||||1|36|morning,night,today,tomorrow||
-birthday|time|birthday|生日|saang1 jat6||||||1|216|newyear,morning,night,summer||
+birthday|time|birthday|生日|saang1 jat6||||||1|216|newyear,morning,night,summer|img/birthday.jpg|see LICENSES.tsv
 newyear|time|Lunar New Year|農曆新年|nung4 lik6 san1 nin4||||||3|561|birthday,friday,thursday,afternoon||
 summer|time|summer|夏天|haa6 tin1||||||1|87|winter,birthday,morning,night||
 winter|time|winter|冬天|dung1 tin1||||||1|177|summer,birthday,morning,night||
@@ -583,7 +583,7 @@ catch|action|catch|接|zip3||||||2|183|break,button,carry,choose||
 kick|action|kick|踢|tek3||⚽||||2|237|bring,climb,come,enter|img/kick.jpg|see LICENSES.tsv
 climb|action|climb|爬|paa4||🧗||||2|403|bring,come,enter,fall|img/climb.jpg|CC BY-SA 4.0 (OpenMoji)
 fall|action|fall|跌|dit3||||||2|110|bring,climb,come,enter|img/fall.jpg|see LICENSES.tsv
-hug|action|hug|攬|laam2||||||2|448|buy,help,kiss,like||
+hug|action|hug|攬|laam2||||||2|448|buy,help,kiss,like|img/hug.jpg|see LICENSES.tsv
 kiss|action|kiss|親嘴|can1 zeoi2||💋||||2|291|buy,help,hug,like|img/kiss.jpg|see LICENSES.tsv
 hold|action|hold|揸|zaa1||||||2|95|break,button,catch,choose||
 pay|action|pay|畀錢|bei2 cin2||💳||||2|59|buy,help,hug,kiss|img/pay.jpg|see LICENSES.tsv
@@ -596,7 +596,7 @@ turn_on|action|turn on|開燈|hoi1 dang1||💡||||2|74|bake,boil,chop,cut|img/tu
 turn_off|action|turn off|熄燈|sik1 dang1||||||2|89|bake,boil,chop,cut|img/turn_off.jpg|see LICENSES.tsv
 lock|action|lock the door|鎖門|so2 mun4||🔒||||2|356|bake,boil,chop,cut|img/lock.jpg|see LICENSES.tsv
 unlock|action|unlock|開鎖|hoi1 so2||||||2|517|bake,boil,chop,cut||
-wait|action|wait|等|dang2||||||2|66|buy,help,hug,kiss||
+wait|action|wait|等|dang2||||||2|66|buy,help,hug,kiss|img/wait.jpg|see LICENSES.tsv
 bend|action|bend|彎腰|waan1 jiu1||||||2|436|breathe,comb_hair,cough,get_dressed|img/bend.jpg|see LICENSES.tsv
 stretch|action|stretch|拉筋|laai1 gan1||||||2|376|bend,breathe,comb_hair,cough|img/stretch.jpg|see LICENSES.tsv
 nod|action|nod|點頭|dim2 tau4||||||2|567|bend,breathe,comb_hair,cough||
@@ -604,7 +604,7 @@ shake_head|action|shake head|搖頭|jiu4 tau4||||||2|387|bend,breathe,comb_hair,
 shake_hands|action|shake hands|握手|ak1 sau2||🤝||||2|395|buy,help,hug,kiss|img/shake_hands.jpg|CC BY-SA 4.0 (OpenMoji)
 stir|action|stir|攪|gaau2||🥄||||2|499|bake,boil,chop,cut|img/stir.jpg|see LICENSES.tsv
 peel|action|peel|剝皮|mok1 pei4||||||2|553|bake,boil,chop,cut|img/peel.jpg|see LICENSES.tsv
-chop|action|chop|斬|zaam2||||||2|560|bake,boil,fold,pour||
+chop|action|chop|斬|zaam2||||||2|560|bake,boil,fold,pour|img/chop.jpg|see LICENSES.tsv
 boil|action|boil|煲水|bou1 seoi2||||||2|539|bake,chop,cut,fold|img/boil.jpg|see LICENSES.tsv
 fry|action|fry|煎|zin1||🍳||||2|518|bake,boil,chop,cut|img/fry.jpg|see LICENSES.tsv
 steam|action|steam|蒸|zing1||||||2|309|bake,boil,chop,cut||
@@ -630,16 +630,16 @@ ask|action|ask|問|man6||||||2|67|answer,call,count,forget||
 answer|action|answer|答|daap3||||||2|101|ask,call,count,forget||
 say|action|say|講|gong2||||||2|18|answer,ask,call,count||
 help|action|help|幫手|bong1 sau2||🤲||||2|26|buy,hug,kiss,like|img/help.jpg|see LICENSES.tsv
-learn|action|learn|學|hok6||||||2|99|answer,ask,call,count||
+learn|action|learn|學|hok6||||||2|99|answer,ask,call,count|img/learn.jpg|see LICENSES.tsv
 teach|action|teach|教|gaau3||||||2|257|answer,ask,call,count|img/teach.jpg|see LICENSES.tsv
-count|action|count|數數|sou2 sou3||||||2|201|answer,ask,call,forget||
+count|action|count|數數|sou2 sou3||||||2|201|answer,ask,call,forget|img/count.jpg|see LICENSES.tsv
 draw|action|draw|畫畫|waak6 waa2||🎨||||2|206|break,button,carry,catch|img/draw.jpg|see LICENSES.tsv
 type|action|type|打字|daa2 zi6||⌨️||||2|83|break,button,carry,catch|img/type.jpg|see LICENSES.tsv
-fix|action|fix|整|zing2||||||2|222|break,button,carry,catch||
+fix|action|fix|整|zing2||||||2|222|break,button,carry,catch|img/fix.jpg|see LICENSES.tsv
 break|action|break|打爛|daa2 laan6||💥||||2|98|button,carry,catch,choose|img/break.jpg|see LICENSES.tsv
 pick_up|action|pick up|執|zap1||||||2|130|break,button,catch,choose|img/pick_up.jpg|see LICENSES.tsv
-put|action|put|放|fong3||||||2|31|break,button,carry,catch||
-find|action|find|搵|wan2||||||2|24|break,button,carry,catch||
+put|action|put|放|fong3||||||2|31|break,button,carry,catch|img/put.jpg|see LICENSES.tsv
+find|action|find|搵|wan2||||||2|24|break,button,carry,catch|img/find.jpg|see LICENSES.tsv
 choose|action|choose|揀|gaan2||||||2|168|break,button,carry,catch||
 bring|action|bring|帶|daai3||||||2|82|climb,come,enter,fall||
 follow|action|follow|跟|gan1||||||2|106|bring,climb,come,enter||
@@ -658,7 +658,7 @@ fly|action|fly|飛|fei1||||||2|223|bring,climb,come,enter||
 sew|action|sew|縫衫|fung4 saam1||🧵||||2|637|break,button,carry,catch|img/sew.jpg|see LICENSES.tsv
 knit|action|knit|織冷衫|zik1 laang1 saam1||🧶||||3|590|break,button,carry,catch|img/knit.jpg|see LICENSES.tsv
 wake_up|action|wake up|醒|seng2||||||2|224|bend,breathe,comb_hair,cough|img/wake_up.jpg|see LICENSES.tsv
-play|action|play|玩|waan2||||||2|33|buy,help,hug,kiss||
+play|action|play|玩|waan2||||||2|33|buy,help,hug,kiss|img/play.jpg|see LICENSES.tsv
 exercise|action|exercise|做運動|zou6 wan6 dung6||||||3|255|sneeze,yawn,bend,breathe|img/exercise.jpg|see LICENSES.tsv
 rest|action|rest|休息|jau1 sik1||||||2|88|bend,breathe,comb_hair,cough|img/rest.jpg|see LICENSES.tsv
 worry|action|worry|擔心|daam1 sam1||||||2|196|buy,help,hug,kiss||
@@ -669,10 +669,10 @@ understand|action|understand|明白|ming4 baak6||||||2|63|answer,ask,call,count|
 remember|action|remember|記得|gei3 dak1||||||2|61|answer,ask,call,count||
 forget|action|forget|唔記得|m4 gei3 dak1||||||2|128|answer,ask,call,count||
 wash_hands|action|wash hands|洗手|sai2 sau2||🧼||||2|366|bend,breathe,comb_hair,cough|img/wash_hands.jpg|see LICENSES.tsv
-big|adjective|big|大|daai6||||||1|30|deep,far,cheap,new||
-small|adjective|small|細|sai3||||||1|44|big,deep,far,fat||
-long|adjective|long|長|coeng4||||||1|21|big,deep,far,fat||
-short|adjective|short|短|dyun2||||||1|69|big,deep,far,fat||
+big|adjective|big|大|daai6||||||1|30|deep,far,cheap,new|img/big.jpg|see LICENSES.tsv
+small|adjective|small|細|sai3||||||1|44|big,deep,far,fat|img/small.jpg|see LICENSES.tsv
+long|adjective|long|長|coeng4||||||1|21|big,deep,far,fat|img/long.jpg|see LICENSES.tsv
+short|adjective|short|短|dyun2||||||1|69|big,deep,far,fat|img/short.jpg|see LICENSES.tsv
 tall|adjective|tall|高|gou1||||||1|306|big,deep,far,fat||
 low|adjective|short (height)|矮|ngai2||||||1|329|big,deep,far,fat||
 thick|adjective|thick|厚|hau5||||||1|335|big,deep,far,fat|img/thick.jpg|see LICENSES.tsv
@@ -681,8 +681,8 @@ wide|adjective|wide|闊|fut3||||||2|159|lightweight,shallow,skinny,deep||
 narrow|adjective|narrow|窄|zaak3||||||1|363|big,deep,far,fat||
 deep|adjective|deep|深|sam1||||||1|132|big,far,fat,heavy||
 shallow|adjective|shallow|淺|cin2||||||2|472|lightweight,skinny,wide,big||
-fat|adjective|fat|肥|fei4||||||1|189|big,deep,far,heavy||
-skinny|adjective|skinny|瘦|sau3||||||2|487|lightweight,shallow,wide,big||
+fat|adjective|fat|肥|fei4||||||1|189|big,deep,far,heavy|img/fat.jpg|see LICENSES.tsv
+skinny|adjective|skinny|瘦|sau3||||||2|487|lightweight,shallow,wide,big|img/skinny.jpg|see LICENSES.tsv
 heavy|adjective|heavy|重|cung5||||||1|156|big,deep,far,fat||
 lightweight|adjective|lightweight|輕|heng1||||||2|557|shallow,skinny,wide,big||
 near|adjective|near|近|kan5||||||1|77|big,deep,far,fat||
@@ -700,19 +700,19 @@ soft|adjective|soft|軟|jyun5||||||1|254|hard,rough,smooth,bad||
 hard|adjective|hard|硬|ngaang6||||||1|42|rough,soft,smooth,bad||
 smooth|adjective|smooth|滑|waat6||||||2|360|hard,rough,soft,bitter||
 rough|adjective|rough|粗糙|cou1 cou3||||||1|321|hard,soft,smooth,bad||
-clean|adjective|clean|乾淨|gon1 zeng6||||||1|154|bad,beautiful,cheap,difficult||
+clean|adjective|clean|乾淨|gon1 zeng6||||||1|154|bad,beautiful,cheap,difficult|img/clean.jpg|see LICENSES.tsv
 dirty|adjective|dirty|污糟|wu1 zou1||||||1|297|bad,beautiful,cheap,clean|img/dirty.jpg|see LICENSES.tsv
 wet|adjective|wet|濕|sap1||||||2|301|empty,old_age,weak,bad|img/wet.jpg|see LICENSES.tsv
-dry|adjective|dry|乾|gon1||||||1|229|bad,beautiful,cheap,difficult||
-full|adjective|full|滿|mun5||||||1|39|bad,beautiful,cheap,clean||
-empty|adjective|empty|空|hung1||||||2|289|old_age,weak,wet,bad||
+dry|adjective|dry|乾|gon1||||||1|229|bad,beautiful,cheap,difficult|img/dry.jpg|see LICENSES.tsv
+full|adjective|full|滿|mun5||||||1|39|bad,beautiful,cheap,clean|img/full.jpg|see LICENSES.tsv
+empty|adjective|empty|空|hung1||||||2|289|old_age,weak,wet,bad|img/empty.jpg|see LICENSES.tsv
 full_tummy|adjective|full up|飽|baau2||||||1|51|scared,angry,cold,happy||
 old|adjective|old|舊|gau6||||||1|25|bad,beautiful,cheap,clean||
 new|adjective|new|新|san1||||||1|6|bad,beautiful,cheap,clean||
 old_age|adjective|elderly|老|lou5||||||2|426|empty,weak,wet,bad||
 young|adjective|young|後生|hau6 saang1||||||1|56|bad,beautiful,cheap,clean||
 loud|adjective|loud|嘈|cou4||||||1|303|bad,beautiful,cheap,clean||
-quiet|adjective|quiet|靜|zing6||||||1|267|bad,beautiful,cheap,clean||
+quiet|adjective|quiet|靜|zing6||||||1|267|bad,beautiful,cheap,clean|img/quiet.jpg|see LICENSES.tsv
 cheap|adjective|cheap|平|peng4||||||1|240|bad,beautiful,clean,difficult||
 expensive|adjective|expensive|貴|gwai3||||||1|250|bad,beautiful,cheap,clean||
 good|adjective|good|好|hou2||👍||||1|8|bad,beautiful,cheap,clean|img/good.jpg|CC BY-SA 4.0 (OpenMoji)
@@ -721,9 +721,9 @@ beautiful|adjective|beautiful|靚|leng3||||||1|90|bad,cheap,clean,difficult||
 ugly|adjective|ugly|醜|cau2||||||1|351|bad,beautiful,cheap,clean||
 easy|adjective|easy|容易|jung4 ji6||||||1|78|bad,beautiful,cheap,clean||
 difficult|adjective|difficult|難|naan4||||||1|122|bad,beautiful,cheap,clean||
-strong|adjective|strong|勁|ging6||||||1|91|bad,beautiful,cheap,clean||
+strong|adjective|strong|勁|ging6||||||1|91|bad,beautiful,cheap,clean|img/strong.jpg|see LICENSES.tsv
 weak|adjective|weak|冇力|mou5 lik6||||||2|266|empty,old_age,wet,bad||
-sick|adjective|sick|病|beng6||||||1|180|bad,beautiful,cheap,clean||
+sick|adjective|sick|病|beng6||||||1|180|bad,beautiful,cheap,clean|img/sick.jpg|see LICENSES.tsv
 healthy|adjective|healthy|健康|gin6 hong1||||||1|208|bad,beautiful,cheap,clean||
 sleepy|adjective|sleepy|眼瞓|ngaan5 fan3||😴||||2|585|angry,cold,happy,hot|img/sleepy.jpg|CC BY-SA 4.0 (OpenMoji)
 scared|adjective|scared|驚|geng1||😨||||1|283|full_tummy,angry,cold,happy|img/scared.jpg|CC BY-SA 4.0 (OpenMoji)
