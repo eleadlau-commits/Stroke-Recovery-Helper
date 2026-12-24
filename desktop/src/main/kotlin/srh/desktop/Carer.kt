@@ -69,12 +69,12 @@ import srh.core.Lang
 
             Section("Windows 粵語聲音（不用金鑰，比離線聲音清楚）")
             val wv = app.sound.windowsVoiceName
-            T(when { wv != null -> "已安裝：$wv。沒有金鑰時會用這個聲音。"; !app.sound.windowsVoiceChecked -> "正在檢查……"; else -> "未安裝。" }, 18.sp, FontWeight.Bold)
+            T(when { wv != null -> "已安裝：" + app.sound.windowsVoices.joinToString("、") { it.name + if (it.male) "（男）" else "（女）" } + "。沒有金鑰時會用這個聲音。"; !app.sound.windowsVoiceChecked -> "正在檢查……"; else -> "未安裝。" }, 18.sp, FontWeight.Bold)
             if (wv == null) T("安裝方法：Windows「設定」→「時間與語言」→「語言與地區」→「新增語言」→ 選「中文（香港特別行政區）」→ 勾選「文字轉語音」→ 安裝。完成後關掉再開啟本程式。", 18.sp, color = Pal.muted)
             else Box(Modifier.width(360.dp)) { Btn("試聽 Windows 聲音", height = 56.dp, size = 20.sp) { app.sound.say("你好，今日我哋一齊練習講嘢。") } }
 
             Section("照顧者錄音（用你自己的聲音讀詞語）")
-            T("你錄了音的詞語，程式會優先播放你的聲音。已錄：${app.sound.ownCount()} 個。", 18.sp, color = Pal.muted)
+            T("已錄：${app.sound.ownCount()} 個。在錄音頁開啟「練習中使用我的錄音」後，單獨讀出一個詞語時（例如答對後讀出名稱、按「再聽一次」）會播放你的錄音；整句說話仍然用同一把系統聲音讀出，不會把錄音夾在句子中間。", 18.sp, color = Pal.muted)
             Box(Modifier.width(360.dp)) { Btn("錄製詞語", height = 56.dp, size = 20.sp) { recording = true } }
 
             Section("語音檢查的標準")
@@ -83,6 +83,8 @@ import srh.core.Lang
 
             Section("聲音")
             Choices(NeuralVoice.forLang(Lang.YUE).map { it.id to (if (it.id.contains("WanLung")) "男聲" else if (it.id.contains("HiuGaai")) "女聲二" else "女聲") }, voice) { voice = it; st.voiceId = it }
+            key(voice) { T(app.sound.voiceNow(), 18.sp, FontWeight.Bold) }
+            Box(Modifier.width(360.dp)) { Btn("試聽", height = 56.dp, size = 20.sp) { app.sound.say("你好，今日我哋一齊練習講嘢。") } }
             Spacer(Modifier.height(6.dp))
             Choices(listOf(0 to "正常", -10 to "稍慢", -20 to "慢", -30 to "很慢"), rate) { rate = it; st.voiceRate = it }
 

@@ -124,6 +124,17 @@ class Sound(private val store: Store) {
         if (f.exists() && f.length() > 100) return f.readBytes()
         return offline?.invoke(text, rate)?.also { runCatching { f.writeBytes(it) } }
     }
+    /** Which voice is heard now, in words for the carer screen, and what to do when the chosen male voice is not available. */
+    fun voiceNow(): String {
+        val male = wantsMale()
+        return when {
+            hasAzure() -> "現在用：Azure 自然聲音（" + (if (male) "男聲" else "女聲") + "）。"
+            windowsVoice() != null && windowsVoice()!!.male == male -> "現在用：Windows 粵語聲音 ${windowsVoice()!!.name}（" + (if (male) "男聲" else "女聲") + "）。"
+            male && windowsVoices.isNotEmpty() -> "現在用：Windows 女聲 ${windowsVoice()!!.name}。這部電腦沒有 Windows 男聲 Microsoft Danny。"
+            male -> "現在用：離線聲音（只有女聲）。要男聲：安裝下面的 Windows 粵語聲音（會有男聲 Danny），或輸入 Azure 金鑰。"
+            else -> if (windowsVoices.isNotEmpty()) "現在用：Windows 粵語聲音 ${windowsVoice()!!.name}。" else "現在用：離線聲音。"
+        }
+    }
     /** True when some voice can speak: Azure, the offline voice, or (unknown until tried) Windows' own. */
     fun hasVoice() = hasAzure() || windowsVoiceName != null || Offline.ready(Offline.VOICE)
 
@@ -157,7 +168,14 @@ class Sound(private val store: Store) {
      * The Windows Cantonese voice (zh-HK), found once at start: the newer OneCore voices (Microsoft Tracy, Danny; installed with the
      * "中文（香港特別行政區）" language and its text-to-speech feature) or an older SAPI one. Null when none is installed.
      */
-    @Volatile var windowsVoiceName: String? = null; private set
+    /** Every Windows zh-HK voice found: kind (onecore/sapi), name, and whether it is male (Danny is; Tracy is not). */
+    class WinVoice(val kind: String, val name: String, val male: Boolean)
+    @Volatile var windowsVoices: List<WinVoice> = emptyList(); private set
+    /** The carer chose 男聲 (the Azure WanLung voice); the Windows voice follows the same choice (2026-12-24: "揀選男聲，但仍然出女聲"). */
+    fun wantsMale() = voice().id.contains("WanLung")
+    private fun windowsVoice(): WinVoice? = windowsVoices.firstOrNull { it.male == wantsMale() } ?: windowsVoices.firstOrNull()
+    /** The Windows voice that will be used now, or null. */
+    val windowsVoiceName: String? get() = windowsVoice()?.name
     @Volatile var windowsVoiceChecked = false; private set
     private val isWindows = System.getProperty("os.name").lowercase().contains("win")
 
@@ -166,7 +184,10 @@ class Sound(private val store: Store) {
         Thread {
             runCatching {
                 val out = powershell(WIN_LIST, 20_000)
-                windowsVoiceName = out?.lines()?.map { it.trim() }?.firstOrNull { it.startsWith("onecore:") || it.startsWith("sapi:") }?.substringAfter(':')
+                windowsVoices = out?.lines()?.map { it.trim() }?.filter { it.startsWith("onecore:") || it.startsWith("sapi:") }?.map { l ->
+                    val kind = l.substringBefore(':'); val rest = l.substringAfter(':')
+                    WinVoice(kind, rest.substringBefore('|'), rest.substringAfter('|', "").trim().equals("Male", true) || rest.contains("Danny"))
+                }.orEmpty()
             }
             windowsVoiceChecked = true
         }.apply { isDaemon = true }.start()
@@ -174,15 +195,18 @@ class Sound(private val store: Store) {
 
     /** Text to a WAV with the Windows voice, saved like the others. The text goes in as Base64, so nothing in it is read as a command. */
     private fun windowsWav(text: String, rate: Int): ByteArray? {
-        if (!isWindows || windowsVoiceName == null) return null
-        val f = File(store.voices, "win_" + Tts.cacheKey(voice(), rate, text) + ".wav")
+        val wv = windowsVoice()
+        if (!isWindows || wv == null) return null
+        // Keyed by the Windows voice itself: before 2026-12-24 every choice played the first voice found (Tracy).
+        val f = File(store.voices, "win-" + wv.name.filter { it.isLetterOrDigit() } + "_" + Tts.cacheKey(voice(), rate, text) + ".wav")
         if (f.exists() && f.length() > 100) return f.readBytes()
         val tmp = File.createTempFile("srh", ".wav").apply { deleteOnExit() }
         val b64 = Base64.getEncoder().encodeToString(text.toByteArray(Charsets.UTF_8))
         // Base64 last, so nothing inside it can be taken for one of the other place-holders.
         val script = WIN_SAY.replace("ONERATE", "%.2f".format(java.util.Locale.ROOT, (1.0 + rate / 100.0).coerceIn(0.5, 1.5)))
             .replace("SAPIRATE", (rate / 10).coerceIn(-10, 10).toString())
-            .replace("OUTPATH", tmp.absolutePath.replace("'", "''")).replace("B64", b64)
+            .replace("OUTPATH", tmp.absolutePath.replace("'", "''"))
+            .replace("VNAME", Base64.getEncoder().encodeToString(wv.name.toByteArray(Charsets.UTF_8))).replace("B64", b64)
         powershell(script, 30_000)
         val bytes = tmp.takeIf { it.length() > 100 }?.readBytes()
         tmp.delete()
@@ -246,17 +270,20 @@ fun trimSilence(pcm: ShortArray, rate: Int = 16000): ShortArray {
 // PowerShell for the Windows voice. Written with ¤ for PowerShell's dollar sign (Kotlin would read $ as a template).
 private val WIN_LIST = """
 try { Add-Type -AssemblyName System.Runtime.WindowsRuntime; ¤null = [Windows.Media.SpeechSynthesis.SpeechSynthesizer,Windows.Media.SpeechSynthesis,ContentType=WindowsRuntime]
-  [Windows.Media.SpeechSynthesis.SpeechSynthesizer]::AllVoices | Where-Object { ¤_.Language -eq 'zh-HK' } | ForEach-Object { 'onecore:' + ¤_.DisplayName } } catch {}
+  [Windows.Media.SpeechSynthesis.SpeechSynthesizer]::AllVoices | Where-Object { ¤_.Language -eq 'zh-HK' } | ForEach-Object { 'onecore:' + ¤_.DisplayName + '|' + ¤_.Gender } } catch {}
 try { Add-Type -AssemblyName System.Speech; ¤s = New-Object System.Speech.Synthesis.SpeechSynthesizer
-  ¤s.GetInstalledVoices() | Where-Object { ¤_.VoiceInfo.Culture.Name -eq 'zh-HK' } | ForEach-Object { 'sapi:' + ¤_.VoiceInfo.Name } } catch {}
+  ¤s.GetInstalledVoices() | Where-Object { ¤_.VoiceInfo.Culture.Name -eq 'zh-HK' } | ForEach-Object { 'sapi:' + ¤_.VoiceInfo.Name + '|' + ¤_.VoiceInfo.Gender } } catch {}
 """.replace('¤', '$')
 
 private val WIN_SAY = """
 ¤t = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('B64')); ¤out = 'OUTPATH'; ¤done = ¤false
+¤want = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('VNAME'))
 try {
   Add-Type -AssemblyName System.Runtime.WindowsRuntime
   ¤null = [Windows.Media.SpeechSynthesis.SpeechSynthesizer,Windows.Media.SpeechSynthesis,ContentType=WindowsRuntime]
-  ¤v = [Windows.Media.SpeechSynthesis.SpeechSynthesizer]::AllVoices | Where-Object { ¤_.Language -eq 'zh-HK' } | Select-Object -First 1
+  ¤all = [Windows.Media.SpeechSynthesis.SpeechSynthesizer]::AllVoices | Where-Object { ¤_.Language -eq 'zh-HK' }
+  ¤v = ¤all | Where-Object { ¤_.DisplayName -eq ¤want } | Select-Object -First 1
+  if (-not ¤v) { ¤v = ¤all | Select-Object -First 1 }
   if (¤v) {
     ¤s = New-Object Windows.Media.SpeechSynthesis.SpeechSynthesizer; ¤s.Voice = ¤v; ¤s.Options.SpeakingRate = ONERATE
     ¤m = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { ¤_.Name -eq 'AsTask' -and ¤_.GetParameters().Count -eq 1 -and ¤_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0]
@@ -267,7 +294,9 @@ try {
 } catch {}
 if (-not ¤done) { try {
   Add-Type -AssemblyName System.Speech; ¤s = New-Object System.Speech.Synthesis.SpeechSynthesizer
-  ¤v = ¤s.GetInstalledVoices() | Where-Object { ¤_.VoiceInfo.Culture.Name -eq 'zh-HK' } | Select-Object -First 1
+  ¤all = ¤s.GetInstalledVoices() | Where-Object { ¤_.VoiceInfo.Culture.Name -eq 'zh-HK' }
+  ¤v = ¤all | Where-Object { ¤_.VoiceInfo.Name -eq ¤want } | Select-Object -First 1
+  if (-not ¤v) { ¤v = ¤all | Select-Object -First 1 }
   if (¤v) { ¤s.SelectVoice(¤v.VoiceInfo.Name); ¤s.Rate = SAPIRATE; ¤s.SetOutputToWaveFile(¤out); ¤s.Speak(¤t); ¤s.Dispose() }
 } catch {} }
 """.replace('¤', '$')
