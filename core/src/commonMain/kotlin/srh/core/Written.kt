@@ -128,6 +128,20 @@ object Written {
     private val back = HashMap<String, String>()
 
     /** Standard Written Chinese for [yue]. Cached; safe to call often. */
+    /**
+     * The written pronoun for a word (2026-12-24, the lead: "分清楚男仔他、女仔她、死物它、動物牠"): 他 for a man or boy, 她 for a woman or
+     * girl, 牠 for an animal, 它 for a thing.
+     */
+    fun pronounFor(category: String, id: String): Char = when {
+        category == "animal" -> '牠'
+        category == "people" -> if (id in FEMALE) '她' else '他'
+        else -> '它'
+    }
+    private val FEMALE = setOf("mother", "grandmother", "sister", "wife", "granddaughter", "girl", "old_woman", "aunt", "daughter", "nun")
+
+    /** As [swc], with 佢 written as [who] (他 她 它 牠): use when the sentence is about a known person, animal or thing. */
+    fun swc(yue: String, who: Char): String = if ("佢" !in yue) swc(yue) else swc(yue, person = true).replace('他', who)
+
     fun swc(yue: String, person: Boolean = false): String {
         // Nothing to convert without Chinese characters, except the Cantonese "BB" for a baby. (A character standing alone as a letter in a
         // word game is not a word: those cells are marked verbatim, srh.games.Cell, so 仔 as a choice for 薯＿ never becomes 兒子.)
@@ -283,7 +297,6 @@ BB|嬰兒
 褸|外套
 想點|想怎樣
 煲水|燒水
-佢個名|佢的名字
 阿女|女兒
 阿媽|媽媽
 阿爸|爸爸
@@ -534,7 +547,18 @@ BB|嬰兒
 企鵝|企鵝
 企|站
 揸車|開車
+揸＿＿|駕駛＿＿
+揸〔〕|駕駛〔〕
+揸的士|駕駛的士
+揸巴士|駕駛巴士
 揸|拿
+搞亂晒啲嘢|弄亂了東西
+佢個名|佢的名字
+份禮物佢|一份禮物給佢
+識游水|會游泳
+識學人講嘢|會學人說話
+識＿＿|會＿＿
+佢個名嗎|佢的名字嗎
 嗌|叫
 嘈|吵
 㩒|按
@@ -608,6 +632,7 @@ private const val RULE_TABLE = """
 
 // Whole-string corrections: spoken Cantonese | Standard Written Chinese.
 private const val FIX_TABLE = """
+電梯|升降機
 好呀|好的
 植物嚟嘅|是植物
 驚|怕

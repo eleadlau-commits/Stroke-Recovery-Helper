@@ -92,7 +92,11 @@ class NamingSession(items: List<NamingItem>, val session: String, private val no
         fun hintsFor(b: BankItem, maxCues: Int = 3): List<Hint> {
             val cues = ItemCues.of(b.id).sortedBy { order.indexOf(it.kind) }.take(maxCues).map { c ->
                 val q = ItemCues.question(c.kind, c.key, Lang.YUE)
-                Hint(c.kind.name, Written.swc(q) + "　" + Written.swc(c.yue), q + c.yue)
+                // 佢 in a cue: the animal (牠) or person (他/她) itself; in a sentence to finish, or about an action or feeling, a person (他);
+                // otherwise the thing itself (它: "佢做乜？一直跳" for the heart)
+                val own = Written.pronounFor(b.category, b.id)
+                val who = if (own == '它' && (c.kind == CueKind.CARRIER || b.category in setOf("action", "adjective", "feeling"))) '他' else own
+                Hint(c.kind.name, Written.swc(q, who) + "　" + Written.swc(c.yue, who), q + c.yue)
             }
             val fs = ItemCues.firstSound(b.yue, Lang.YUE, b.jyutping, carerPresent = false)
             val first = if (fs.isBlank()) null else if (ItemCues.isSoundAlikeCue(fs)) Hint("FIRST_SOUND", "讀音好像「${fs.removePrefix("好似「").removeSuffix("」")}」", "讀音$fs")
