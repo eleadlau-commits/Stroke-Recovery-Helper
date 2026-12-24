@@ -37,6 +37,7 @@ class Store(val dir: File = defaultDir()) {
     var colours get() = bool("feedback.colours", true); set(v) = set("feedback.colours", v.toString())
     /** How readily the speech check decides by itself: "loose" (default: fewer self-ratings), "gentle", "standard". */
     /** Play the carer's recordings in the exercises (off until the carer has recorded the words and turns it on). */
+    var microphone get() = get("mic.name", "").ifBlank { null }; set(v) = set("mic.name", v.orEmpty())
     var useOwn get() = bool("own.use", false); set(v) = set("own.use", v.toString())
     var speechStrict get() = get("speech.strict", "loose"); set(v) = set("speech.strict", v)
     var chime get() = bool("sound.chime", true); set(v) = set("sound.chime", v.toString())

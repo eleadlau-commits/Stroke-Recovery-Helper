@@ -110,6 +110,8 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
     var broaderUsed by remember { mutableStateOf(false) }
     var closeUsed by remember { mutableStateOf(false) }
     var hintAsked by remember { mutableStateOf(false) }
+    var replayAsked by remember { mutableStateOf(false) }
+    var wrongUsed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val speech = app.speechReady()
     val modelShown = hint?.model == true
@@ -150,11 +152,13 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
     lateinit var listen: () -> Unit
     listen = {
         scope.launch {
-            hintAsked = false
+            hintAsked = false; replayAsked = false
             app.sound.stop(); phase = Phase.LISTEN
-            val pcm = withContext(Dispatchers.IO) { app.recorder.record(endSilenceMs = 2000, noSpeechMs = 10000, maxMs = 14000) }
-            if (pcm == null) { message = "用不到咪高峰。"; rate(); return@launch }
+            // 2.5 s of quiet ends an answer: he pauses mid-word, and a 2 s gap cut him off (2026-12-24 "收音不清楚")
+            val pcm = withContext(Dispatchers.IO) { app.recorder.record(endSilenceMs = 2500, noSpeechMs = 10000, maxMs = 15000) }
+            if (pcm == null) { message = "用不到咪高峰。請照顧者在「照顧者設定」→「咪高峰」選另一個。"; rate(); return@launch }
             if (hintAsked) { if (hintThenListen()) { if (phase != Phase.FEEDBACK) listen() }; return@launch }
+            if (replayAsked) { app.sound.sayAwait(item.question.second, app.store.voiceRate); delay(300); listen(); return@launch }
             phase = Phase.CHECK
             val out = withContext(Dispatchers.IO) { runCatching { app.judge().judge(audioOfPcm16(pcm), Task(item.id, Lang.YUE)) }.getOrNull() }
             heard = out?.transcript; message = null
@@ -182,19 +186,30 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
                 }
                 out.route == Route.NO_SPEECH || out.route == Route.RETRY -> {
                     silences++
+                    // he spoke, but too softly to be sure: say so (on screen), as that is not a wrong answer
+                    if (app.recorder.lastPeak in 0.01f..0.05f) message = "聲音有點細，可以大聲一點。"
                     if (silences == 1 && hintThenListen()) { if (phase != Phase.FEEDBACK) listen() } else feedback(Verdict.NOT_YET, "asr")
                 }
                 v == null -> rate()
+                // Not the word: the first time, a hint and another try instead of the answer (2026-12-24: "盡量讓使用者思考再作答").
+                // When he said another word of the same everyday group (梨 for 蘋果), the hint says so: he is near.
+                !wrongUsed -> {
+                    wrongUsed = true
+                    val same = sameGroup(app, item.id, out.transcript)
+                    message = if (same != null) "接近了，都是${same.first}。再想一想。" else "再想一想。"
+                    val lead = if (same != null) "接近喇，都係${same.second}。再諗吓。" else "再諗吓。"
+                    if (hintThenListen(lead)) { if (phase != Phase.FEEDBACK) listen() } else feedback(Verdict.NOT_YET, "asr")
+                }
                 else -> feedback(Verdict.NOT_YET, "asr")
             }
         }
     }
-    // The question, then listening about a second after the picture came up (2026-12-24), never over the question itself.
+    // Listening starts as soon as the picture is up (2026-12-24: "顯示圖片後，請立即收音"). The question is on screen and is not
+    // read first, so the computer's own voice is never recorded as his answer; the replay button pauses listening to read it.
     LaunchedEffect(Unit) {
-        val t0 = System.currentTimeMillis()
-        app.sound.sayAwait(item.question.second, app.store.voiceRate)
-        if (speech) { delay(maxOf(300L, 1000L - (System.currentTimeMillis() - t0))); listen() }
+        if (speech) listen() else app.sound.sayAwait(item.question.second, app.store.voiceRate)
     }
+    fun replay() { if (phase == Phase.LISTEN) { replayAsked = true; app.recorder.stop() } else app.sound.say(item.question.second) }
     fun finish() { s.answer(verdict ?: Verdict.NOT_YET, source, heard); next() }
     fun askHint() {
         if (phase == Phase.LISTEN) { hintAsked = true; app.recorder.stop(); return }
@@ -212,7 +227,7 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
                 else if (showWord) {
                     T(item.shown, 56.sp, FontWeight.Bold)
                     T("聽一聽，和你說的一樣嗎？", 26.sp, FontWeight.SemiBold, Pal.muted)
-                } else Question(item.question.first, if (item.category == "adjective") "說出樣子，不是物件的名稱。" else null) { app.sound.say(item.question.second) }
+                } else Question(item.question.first, if (item.category == "adjective") "說出樣子，不是物件的名稱。" else null) { replay() }
                 Spacer(Modifier.height(10.dp))
                 message?.takeIf { phase != Phase.FEEDBACK }?.let { T(it, 26.sp, FontWeight.Bold); Spacer(Modifier.height(6.dp)) }
                 hint?.takeIf { !it.model && phase != Phase.FEEDBACK && phase != Phase.RATE }?.let { Note("提示：" + it.shown, 26.sp, bold = true) }
@@ -283,4 +298,14 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
             Box(Modifier.fillMaxWidth(lv.coerceIn(0.02f, 1f)).fillMaxHeight().background(Pal.ink, androidx.compose.foundation.shape.RoundedCornerShape(7.dp)))
         }
     }
+}
+
+/** A bank word of the same everyday group as [id] said in [transcript] (another fruit for an apple): the group's written and spoken name. */
+internal fun sameGroup(app: App, id: String, transcript: String): Pair<String, String>? {
+    val target = app.bank.words.firstOrNull { it.id == id } ?: return null
+    val g = srh.desk.Sort.groupOf(target) ?: return null
+    val t = transcript.trim().trimEnd('。', '？', '！', '，')
+    if (t.isEmpty()) return null
+    val said = app.bank.words.filter { it.id != id && srh.desk.Sort.groupOf(it) == g && (it.yue == t || (it.yue.length >= 2 && t.contains(it.yue))) }
+    return if (said.isEmpty()) null else srh.desk.Sort.groups[g]
 }

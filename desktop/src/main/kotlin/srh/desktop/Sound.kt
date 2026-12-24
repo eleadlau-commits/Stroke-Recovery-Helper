@@ -85,6 +85,12 @@ class Sound(private val store: Store) {
         }
     }
 
+    /** Play a recording (the microphone test). */
+    fun playPcm(pcm: ShortArray) {
+        val my = seq.incrementAndGet(); halt()
+        worker.execute { if (my == seq.get()) { playing = true; try { playWav(wavOf(pcm, 16000), my) } catch (_: Throwable) {} finally { if (my == seq.get()) playing = false } } }
+    }
+
     fun creds() = AzureCreds(store.azureKey, store.azureRegion)
     fun hasAzure() = creds().valid()
 
@@ -308,33 +314,70 @@ if (-not ¤done) { try {
 class Recorder {
     @Volatile private var stopFlag = false
     @Volatile var level = 0f; private set
+    /** The carer's chosen microphone (a Java Sound mixer name), or null for Windows' default. */
+    @Volatile var microphone: String? = null
+    /** Loudest 20 ms of the last recording (0..1 of full scale) and whether speech was found in it: to tell "too quiet" from silence. */
+    @Volatile var lastPeak = 0f; private set
+    @Volatile var lastSpoke = false; private set
     fun stop() { stopFlag = true }
 
-    fun available(): Boolean = runCatching { AudioSystem.isLineSupported(DataLine.Info(TargetDataLine::class.java, FORMAT)) }.getOrDefault(false)
+    private val info = DataLine.Info(TargetDataLine::class.java, FORMAT)
+    fun available(): Boolean = runCatching { AudioSystem.isLineSupported(info) }.getOrDefault(false)
+    /** Every input that can record (names as Windows gives them). */
+    fun microphones(): List<String> = AudioSystem.getMixerInfo().filter { runCatching { AudioSystem.getMixer(it).isLineSupported(info) }.getOrDefault(false) }
+        .map { it.name }.distinct()
+    private fun open(): TargetDataLine? {
+        microphone?.let { name ->
+            val mi = AudioSystem.getMixerInfo().firstOrNull { it.name == name }
+            if (mi != null) runCatching { val m = AudioSystem.getMixer(mi); if (m.isLineSupported(info)) return m.getLine(info) as TargetDataLine }
+        }
+        return runCatching { AudioSystem.getLine(info) as TargetDataLine }.getOrNull()
+    }
 
-    /** Blocking: call on a background thread. Returns the samples, or null if the microphone could not be opened. */
+    /**
+     * Blocking: call on a background thread. Returns the samples, or null if the microphone could not be opened.
+     * Speech is told from the room by a noise floor learnt as it goes (the quietest tenth of the frames so far), not from the first
+     * 200 ms alone: he may start speaking at once, and the old fixed floor then hid his voice. The threshold is low (about -42 dBFS),
+     * as his voice is quiet and many laptop microphones are too. Quiet recordings are raised to a normal level before the
+     * recogniser hears them (at most 10 times), which helps it most with soft, slurred speech (2026-12-24: "收音不清楚").
+     */
     fun record(endSilenceMs: Int = 2500, noSpeechMs: Int = 15000, maxMs: Int = 12000): ShortArray? {
         stopFlag = false
-        val line = runCatching { AudioSystem.getLine(DataLine.Info(TargetDataLine::class.java, FORMAT)) as TargetDataLine }.getOrNull() ?: return null
+        val line = open() ?: return null
         return try {
             line.open(FORMAT); line.start()
             val out = ArrayList<Short>(16000 * 8); val buf = ByteArray(640)   // 20 ms frames
-            var ms = 0; var spoke = false; var quiet = 0; var noise = 0.0; var frames = 0
+            val levels = ArrayList<Double>(800)
+            var ms = 0; var spoke = false; var quiet = 0; var floor = 0.0; var peak = 0.0; var loud = 0
             while (!stopFlag && ms < maxOf(maxMs, noSpeechMs)) {
                 val n = line.read(buf, 0, buf.size); if (n <= 0) continue
                 var sum = 0.0
                 for (i in 0 until n / 2) { val s = ((buf[2 * i + 1].toInt() shl 8) or (buf[2 * i].toInt() and 0xff)).toShort(); out += s; sum += s.toDouble() * s }
-                val rms = sqrt(sum / (n / 2)); ms += 20; frames++
-                level = (rms / 6000.0).coerceAtMost(1.0).toFloat()
-                if (frames <= 10) noise = maxOf(noise, rms)
-                val speech = rms > maxOf(500.0, noise * 3)
-                if (speech) { spoke = true; quiet = 0 } else quiet += 20
+                val rms = sqrt(sum / (n / 2)); ms += 20
+                if (ms <= 60) continue   // the first frames after opening are often clicks or zeros
+                levels += rms
+                if (levels.size % 10 == 1) floor = levels.sorted()[levels.size / 10]
+                level = (rms / 4000.0).coerceAtMost(1.0).toFloat()
+                peak = maxOf(peak, rms)
+                // three frames in a row above the threshold: a click or a knock is not speech
+                if (rms > maxOf(260.0, floor * 3.0)) loud++ else loud = 0
+                if (loud >= 3) { spoke = true; quiet = 0 } else if (loud == 0) quiet += 20
                 if (spoke && quiet >= endSilenceMs) break
                 if (!spoke && ms >= noSpeechMs) break
                 if (spoke && ms >= maxMs) break
             }
-            out.toShortArray()
+            lastPeak = (peak / 32768.0).toFloat(); lastSpoke = spoke
+            louder(out.toShortArray())
         } catch (_: Throwable) { null } finally { runCatching { line.stop(); line.close() }; level = 0f }
+    }
+
+    /** Raise a quiet recording so its loudest part is at about 70% of full scale (gain at most 10). */
+    private fun louder(pcm: ShortArray): ShortArray {
+        val peak = pcm.maxOfOrNull { kotlin.math.abs(it.toInt()) } ?: return pcm
+        if (peak < 200) return pcm
+        val g = (23000.0 / peak).coerceIn(1.0, 10.0)
+        if (g < 1.2) return pcm
+        return ShortArray(pcm.size) { (pcm[it] * g).toInt().coerceIn(-32768, 32767).toShort() }
     }
 
     companion object { val FORMAT = AudioFormat(16000f, 16, 1, true, false) }

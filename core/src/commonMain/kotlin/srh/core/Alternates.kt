@@ -34,7 +34,7 @@ object Alternates {
         "sofa" to listOf("沙發" to "saa1 faat3", "梳化椅" to "so1 faa2 ji2"),
         "toilet" to listOf("洗手間" to "sai2 sau2 gaan1"),
         "nappy" to listOf("尿布" to "niu6 bou3"),
-        "lift" to listOf("𨋢" to "lip1"),
+        "lift" to listOf("𨋢" to "lip1", "升降機" to "sing1 gong3 gei1"),
         "rubbishbin" to listOf("垃圾筒" to "laap6 saap3 tung2"),
         "shop" to listOf("舖" to "pou3", "商店" to "soeng1 dim3"),
         "chair" to listOf("櫈" to "dang3"),

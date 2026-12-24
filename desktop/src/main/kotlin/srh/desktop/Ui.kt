@@ -82,7 +82,7 @@ class Keys {
         if (!Click.ok()) return true
         f(); return true
     }
-    companion object { val numbers = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven) }
+    companion object { val numbers = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight) }
 }
 val LocalKeys = staticCompositionLocalOf { Keys() }
 

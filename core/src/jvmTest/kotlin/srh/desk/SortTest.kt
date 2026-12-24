@@ -19,12 +19,19 @@ class SortTest {
         for (lv in 1..Sort.MAX_LEVEL) repeat(200) {
             val t = Sort.make(lv, pool, rng)
             assertEquals(4, t.items.size); assertEquals(4, t.items.map { it.id }.toSet().size, "level $lv: repeated picture")
-            val inGroup = t.items.count { it.category == t.category }
-            if (lv == 1) assertEquals(1, inGroup) else { assertEquals(3, inGroup); assertNotEquals(t.category, t.items[t.answer].category) }
-            if (lv == 1) assertEquals(t.category, t.items[t.answer].category)
-            // the others never come from a close group below level 4 (a drink is not "not food" by accident)
-            if (lv < 4) for (o in t.items.filter { it.category != t.category }) assertFalse(setOf(o.category, t.category) == setOf("food", "drink"), "level $lv")
+            val inGroup = t.items.count { Sort.groupOf(it) == t.category }
+            if (lv == 1) assertEquals(1, inGroup) else { assertEquals(3, inGroup); assertNotEquals(t.category, Sort.groupOf(t.items[t.answer])) }
+            if (lv == 1) assertEquals(t.category, Sort.groupOf(t.items[t.answer]))
+            // below level 4 the others never come from a close group (a drink is not "not fruit" by accident), nor from one another's
+            if (lv < 4) for (o in t.items.filter { Sort.groupOf(it) != t.category }) assertFalse(Sort.close(Sort.groupOf(o)!!, t.category), "level $lv ${o.id}")
+            if (lv == 1) { val g = t.items.map { Sort.groupOf(it)!! }; for (i in g.indices) for (j in g.indices) if (i != j) assertFalse(Sort.close(g[i], g[j]), "$g") }
         }
+        // every listed word exists, is in one group only, and the lift and escalator are in none
+        val ids = bank.words.map { it.id }.toSet()
+        Sort.members.values.flatten().forEach { assertTrue(it in ids, it) }
+        assertEquals(Sort.members.values.flatten().size, Sort.members.values.flatten().toSet().size)
+        assertTrue(listOf("lift", "escalator", "trafficlight").none { id -> Sort.members.values.any { id in it } })
+        assertTrue(pool.size >= 12, "${pool.keys}")
         assertEquals(2, Sort.nextLevel(1, 8, 8)); assertEquals(1, Sort.nextLevel(2, 4, 8)); assertEquals(2, Sort.nextLevel(2, 6, 8))
     }
 }

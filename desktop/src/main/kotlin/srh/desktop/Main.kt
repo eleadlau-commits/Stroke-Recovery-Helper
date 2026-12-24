@@ -27,7 +27,7 @@ import java.time.LocalDateTime
 /** What every screen needs. Built once at start. */
 class App(val store: Store) {
     val sound = Sound(store)
-    val recorder = Recorder()
+    val recorder = Recorder().also { it.microphone = store.microphone }
     val bank: Bank = Pack.bank()
     val lexicon: Lexicon by lazy { bank.lexicon() }
     val pron: CharPron by lazy { CharPron.parse(Pack.text("chars_jyutping.tsv").orEmpty()) }
@@ -51,7 +51,7 @@ class App(val store: Store) {
 
 fun now(): Moment = LocalDateTime.now().let { Moment(it.year, it.monthValue, it.dayOfMonth, it.dayOfWeek.value, it.hour, it.minute) }
 
-enum class Screen { HOME, HOMEWORK, TODAY, NAMING, SORT, SENTENCE, SCAN, NUMBERS, LISTEN, CARER }
+enum class Screen { HOME, HOMEWORK, TODAY, NAMING, SORT, CLOZE, BUILD, SCAN, NUMBERS, LISTEN, CARER }
 
 fun main() = application {
     val app = remember { App(Store()) }
@@ -74,7 +74,8 @@ fun main() = application {
                     Screen.TODAY -> TodayScreen(app, home)
                     Screen.NAMING -> NamingScreen(app, home)
                     Screen.SORT -> SortScreen(app, home)
-                    Screen.SENTENCE -> SentencesScreen(app, home)
+                    Screen.CLOZE -> SentencesScreen(app, build = false, back = home)
+                    Screen.BUILD -> SentencesScreen(app, build = true, back = home)
                     Screen.SCAN -> ScanScreen(app, home)
                     Screen.NUMBERS -> { val st = remember { app.numbersStart.also { app.numbersStart = "menu" } }; NumbersScreenAt(app, st, home) }
                     Screen.LISTEN -> ListenScreen(app, home)
@@ -99,9 +100,9 @@ fun main() = application {
         Btn(if (left == 0) "今日功課：全部完成" else "今日功課（還有 $left 項）", look = if (left == 0) Look.RIGHT else Look.PRIMARY, height = 76.dp, size = 30.sp) { go(Screen.HOMEWORK) }
         KeyAction(androidx.compose.ui.input.key.Key.Spacebar) { go(Screen.HOMEWORK) }
         Spacer(Modifier.height(16.dp))
-        val items = listOf("今天" to Screen.TODAY, "找字：說出名稱" to Screen.NAMING, "分類：哪些是同一類" to Screen.SORT, "句子：砌句和填充" to Screen.SENTENCE, "掃描：找到橙線" to Screen.SCAN, "數字和時間" to Screen.NUMBERS, "聽新聞和經文" to Screen.LISTEN)
+        val items = listOf("今天" to Screen.TODAY, "找字：說出名稱" to Screen.NAMING, "分類：哪些是同一類" to Screen.SORT, "填充：把詞語填進句子" to Screen.CLOZE, "砌句：把詞語砌成句子" to Screen.BUILD, "掃描：找到橙線" to Screen.SCAN, "數字和時間" to Screen.NUMBERS, "聽新聞和經文" to Screen.LISTEN)
         items.forEachIndexed { i, (label, s) ->
-            Btn(label, height = 50.dp, size = 25.sp) { go(s) }
+            Btn(label, height = 46.dp, size = 24.sp) { go(s) }
             KeyAction(Keys.numbers[i]) { go(s) }
             Spacer(Modifier.height(6.dp))
         }
