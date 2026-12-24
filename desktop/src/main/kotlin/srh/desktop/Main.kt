@@ -27,7 +27,7 @@ import java.time.LocalDateTime
 /** What every screen needs. Built once at start. */
 class App(val store: Store) {
     val sound = Sound(store)
-    val recorder = Recorder()
+    val recorder = Recorder().also { it.microphone = store.microphone }
     val bank: Bank = Pack.bank()
     val lexicon: Lexicon by lazy { bank.lexicon() }
     val pron: CharPron by lazy { CharPron.parse(Pack.text("chars_jyutping.tsv").orEmpty()) }

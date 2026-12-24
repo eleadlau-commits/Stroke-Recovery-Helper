@@ -1,5 +1,8 @@
 package srh.desktop
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -76,6 +79,36 @@ import srh.core.Lang
             Section("照顧者錄音（用你自己的聲音讀詞語）")
             T("已錄：${app.sound.ownCount()} 個。在錄音頁開啟「練習中使用我的錄音」後，單獨讀出一個詞語時（例如答對後讀出名稱、按「再聽一次」）會播放你的錄音；整句說話仍然用同一把系統聲音讀出，不會把錄音夾在句子中間。", 18.sp, color = Pal.muted)
             Box(Modifier.width(360.dp)) { Btn("錄製詞語", height = 56.dp, size = 20.sp) { recording = true } }
+
+            Section("咪高峰")
+            // 2026-12-24 ("收音不清楚"): choose the microphone and hear a test recording, to check his voice is picked up well.
+            var mic by remember { mutableStateOf(st.microphone ?: "") }
+            var test by remember { mutableStateOf("") }
+            val scope = rememberCoroutineScope()
+            val mics = remember { app.recorder.microphones() }
+            (listOf("" to "Windows 預設") + mics.map { it to it }).forEach { (v, l) ->
+                Box(Modifier.fillMaxWidth(0.8f).padding(bottom = 6.dp)) {
+                    Btn(l, look = if (v == mic) Look.PRIMARY else Look.NORMAL, height = 48.dp, size = 18.sp) { mic = v; st.microphone = v.ifBlank { null }; app.recorder.microphone = v.ifBlank { null } }
+                }
+            }
+            T("按「試錄」，請他說「蘋果」，然後會播放錄音。聲音應該清楚、不太細。如果太細：坐近咪高峰（約一個手掌距離）、減少背景聲音，或在 Windows「設定」→「系統」→「聲音」→ 輸入裝置 → 把「音量」調高。耳筒咪通常比手提電腦內置咪清楚。", 16.sp, color = Pal.muted)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.width(360.dp)) { Btn("試錄（5 秒）", height = 56.dp, size = 20.sp) {
+                    scope.launch {
+                        test = "正在錄音，請說話……"
+                        val pcm = withContext(Dispatchers.IO) { app.recorder.record(endSilenceMs = 1500, noSpeechMs = 5000, maxMs = 5000) }
+                        val peak = app.recorder.lastPeak
+                        test = when {
+                            pcm == null -> "用不到這個咪高峰。"
+                            !app.recorder.lastSpoke && peak < 0.02f -> "聽不到聲音。請檢查咪高峰是否接好，或選另一個。"
+                            !app.recorder.lastSpoke || peak < 0.05f -> "聲音太細（${(peak * 100).toInt()}%）。請坐近一點或調高輸入音量。"
+                            else -> "收音正常（最大音量 ${(peak * 100).toInt()}%）。"
+                        }
+                        if (pcm != null) app.sound.playPcm(pcm)
+                    }
+                } }
+                Spacer(Modifier.width(16.dp)); T(test, 18.sp, FontWeight.Bold)
+            }
 
             Section("語音檢查的標準")
             Choices(listOf("loose" to "寬鬆", "gentle" to "中等", "standard" to "嚴格"), strict) { strict = it; st.speechStrict = it }
