@@ -119,7 +119,7 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
         val kind = ORDER[(start + n) % ORDER.size]
         val cur = levels.getValue(kind)
         val task = remember { Numbers.make(kind, Tracker.practiceLevel(cur, n), Rng(System.nanoTime())) }
-        NumberTaskView(app, task, back, next = { n++ }, skip = {
+        CompositionLocalProvider(LocalProgress provides progressText(n + 1, TASKS)) { NumberTaskView(app, task, back, next = { n++ }, skip = {
             val up = (levels.getValue(kind) + 1).coerceAtMost(srh.desk.NUM_MAX_LEVEL)
             levels[kind] = up; app.store.setLevel("num." + kind.name, up)
             app.store.append(listOf(LogLine.of("type" to "desk_skip", "at" to System.currentTimeMillis(), "kind" to kind.name, "level" to up)))
@@ -130,7 +130,7 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
             recs += Rec("desk_number", kind.name, task.level, right, hinted, ms, tag, System.currentTimeMillis())
             val next = Tracker.nextLevel(recs, kind, cur)
             levels[kind] = next; app.store.setLevel("num." + kind.name, next)
-        }
+        } }
     }
 }
 

@@ -31,7 +31,8 @@ class ShotsTest {
         shot("04-scan") { ScanScreen(app) {} }
         for (lv in listOf(3, 6)) { app.store.setLevel("scan", lv); shot("04-scan-level-$lv") { ScanScreen(app) {} } }
         app.store.setLevel("scan", 1)
-        for (lv in 1..srh.desk.Sort.MAX_LEVEL) { app.store.setLevel("sort", lv); shot("16-sort-level-$lv") { SortScreen(app) {} } }
+        for (lv in 1..srh.desk.Sort.MAX_LEVEL) { app.store.setLevel("sort", lv); shot("16-sort-level-$lv") { SortPractice(app) {} } }
+        shot("16-sort-lesson") { SortLesson(app, {}) {} }
         app.store.setLevel("sort", 1)
         for (lv in listOf(1, 3)) { app.store.setLevel("sentence.cloze", lv); shot("17-sentence-cloze-$lv") { SentencesScreen(app, build = false) {} } }
         app.store.setLevel("sentence", 1)

@@ -41,7 +41,7 @@ import srh.desk.Sentences
             harder = if (next < Sentences.MAX_LEVEL) ({ app.store.setLevel(key, next + 1) }) else null)
         return
     }
-    key(round, n) {
+    key(round, n) { CompositionLocalProvider(LocalProgress provides progressText(n + 1, Sentences.PER_SESSION)) {
         if (!build && pool.isNotEmpty()) {
             val c = remember { Sentences.cloze(level, pool, app.bank, Pack::hasPicture, Rng(System.nanoTime())) }
             ClozeView(app, c, back, next = { n++ }) { ok, chosen, ms -> record("cloze", ok, ms, "concept" to c.item.id, "chosen" to chosen) }
@@ -49,7 +49,7 @@ import srh.desk.Sentences
             val b = remember { Sentences.build(level, Rng(System.nanoTime())) }
             BuildView(app, b, back, { ok, hinted, misses, ms -> record("build", ok && !hinted, ms, "misses" to misses, "chunks" to b.chunks.size) }) { n++ }
         }
-    }
+    } }
 }
 
 @Composable private fun ClozeView(app: App, c: Cloze, back: () -> Unit, next: () -> Unit, record: (Boolean, String, Long) -> Unit) {

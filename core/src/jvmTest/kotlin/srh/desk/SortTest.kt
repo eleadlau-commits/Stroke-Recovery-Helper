@@ -34,4 +34,11 @@ class SortTest {
         assertTrue(pool.size >= 12, "${pool.keys}")
         assertEquals(2, Sort.nextLevel(1, 8, 8)); assertEquals(1, Sort.nextLevel(2, 4, 8)); assertEquals(2, Sort.nextLevel(2, 6, 8))
     }
+
+    @Test fun teachingCoversEveryGroup() {
+        assertEquals(Sort.groups.keys, Sort.explain.keys)
+        assertEquals(Sort.groups.keys, Sort.steps.flatMap { it.groups }.toSet())
+        Sort.steps.forEach { st -> st.groups.forEach { assertTrue((pool[it]?.size ?: 0) >= 4, it) } }
+        assertEquals(Sort.LESSON_STEPS, Sort.lesson(Sort.steps.size - 2).size)
+    }
 }

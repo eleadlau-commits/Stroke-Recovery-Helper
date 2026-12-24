@@ -16,8 +16,61 @@ import srh.desk.Rng
 import srh.desk.Sort
 import srh.desk.SortTask
 
-/** 分類: eight questions on which words belong together, each with four pictures and names in one column (see srh.desk.Sort). */
+/**
+ * 分類: a short menu (practice, or the teaching), as for numbers. The teaching walks through the everyday groups with pictures
+ * (2026-12-24: "可以設立分類教學嗎？"); the first time he comes here it opens by itself.
+ */
 @Composable fun SortScreen(app: App, back: () -> Unit) {
+    var page by remember { mutableStateOf(if (app.store.records().none { it.type == "desk_sort" } && app.store.int("sort.lesson", -1) < 0) "lesson" else "menu") }
+    when (page) {
+        "practice" -> SortPractice(app) { page = "menu" }
+        "lesson" -> SortLesson(app, back = { page = "menu" }) { page = "practice" }
+        else -> Frame(app.store, "分類", back) {
+            Btn("練習", look = Look.PRIMARY, height = 84.dp, size = 30.sp) { page = "practice" }
+            KeyAction(Key.Spacebar) { page = "practice" }
+            Spacer(Modifier.height(14.dp))
+            Btn("講解：認識分類", height = 84.dp, size = 30.sp) { page = "lesson" }
+        }
+    }
+}
+
+/** The teaching: [Sort.LESSON_STEPS] steps a time, carrying on where the last one stopped. Each step: the group, four of its pictures, a sentence. */
+@Composable fun SortLesson(app: App, back: () -> Unit, practise: () -> Unit) {
+    val start = remember { app.store.int("sort.lesson", 0).coerceAtLeast(0).also { app.store.set("sort.lesson", ((it + Sort.LESSON_STEPS) % Sort.steps.size).toString()) } }
+    val steps = remember { Sort.lesson(start) }
+    val pool = remember { Sort.pool(app.bank, Pack::hasPicture) }
+    var i by remember { mutableStateOf(0) }
+    val st = steps[i]
+    val pics = remember(i) { st.groups.associateWith { g -> Rng(System.nanoTime()).shuffle(pool[g].orEmpty()).take(if (st.groups.size > 1) 3 else 4) } }
+    LaunchedEffect(i) {
+        app.sound.sayAwait(st.spoken + "。" + st.groups.joinToString("") { g -> pics.getValue(g).joinToString("、") { it.yue } + "都係" + Sort.groups.getValue(g).second + "。" }, app.store.voiceRate)
+    }
+    CompositionLocalProvider(LocalProgress provides "第 ${i + 1} 步／共 ${steps.size} 步") {
+        Frame(app.store, "講解：分類", back, width = maxOf(app.store.contentWidth, 0.72f)) {
+            T(st.shown, 30.sp, FontWeight.Bold)
+            Spacer(Modifier.height(14.dp))
+            for (g in st.groups) {
+                T(Sort.groups.getValue(g).first, 34.sp, FontWeight.Bold)
+                Spacer(Modifier.height(6.dp))
+                Row {
+                    pics.getValue(g).forEach { b ->
+                        Column(Modifier.padding(end = 16.dp)) { Picture(b.id, if (st.groups.size > 1) 120.dp else 150.dp); T(NamingSession.shownWord(b), 26.sp, FontWeight.SemiBold) }
+                    }
+                }
+                Spacer(Modifier.height(14.dp))
+            }
+            Actions {
+                Replay { app.sound.say(st.spoken) }
+                if (i > 0) Act("上一步") { i-- }
+                if (i < steps.size - 1) { Act("下一步", primary = true) { i++ }; KeyAction(Key.Spacebar) { i++ } }
+                else { Act("做練習", primary = true) { practise() }; KeyAction(Key.Spacebar) { practise() } }
+            }
+        }
+    }
+}
+
+/** Eight questions on which words belong together, each with four pictures and names in one column (see srh.desk.Sort). */
+@Composable internal fun SortPractice(app: App, back: () -> Unit) {
     var round by remember { mutableStateOf(0) }
     var n by remember(round) { mutableStateOf(0) }
     var right by remember(round) { mutableStateOf(0) }
@@ -33,12 +86,12 @@ import srh.desk.SortTask
     }
     key(round, n) {
         val task = remember { Sort.make(level, pool, Rng(System.nanoTime())) }
-        SortTaskView(app, task, back, next = { n++ }) { ok, chosen, ms ->
+        CompositionLocalProvider(LocalProgress provides progressText(n + 1, Sort.PER_SESSION)) { SortTaskView(app, task, back, next = { n++ }) { ok, chosen, ms ->
             if (ok) right++
             times += ms
             app.store.append(listOf(LogLine.of("type" to "desk_sort", "at" to System.currentTimeMillis(), "session" to session, "level" to task.level,
                 "category" to task.category, "right" to ok, "chosen" to chosen, "ms" to ms)))
-        }
+        } }
     }
 }
 

@@ -34,6 +34,8 @@ class NamingSession(items: List<NamingItem>, val session: String, private val no
     var hintsUsed = 0; private set
     private var startedAt = now()
     val done get() = current == null
+    /** Words still to answer, this one included (a missed word comes back once, so this can grow). */
+    val left get() = queue.size + (if (current != null) 1 else 0)
     var right = 0; private set
     var total = 0; private set
     /** Words named on first sight with no hint, and the time each first answer took: they set the next session's level. */

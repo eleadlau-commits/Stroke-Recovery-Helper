@@ -99,6 +99,45 @@ object Sort {
         }
     }
 
+    /** What each group is, in a sentence (書面語 shown, Cantonese said): the teaching (2026-12-24: "可以設立分類教學嗎？"). */
+    val explain: Map<String, Pair<String, String>> = mapOf(
+        "fruit" to ("水果：樹上長出來的果實，多數甜甜的，洗乾淨就可以直接吃。" to "生果：喺樹上面生出嚟，多數甜甜哋，洗乾淨就可以直接食。"),
+        "vegetable" to ("蔬菜：青菜和瓜，多數要煮熟才吃，例如炒菜、煲湯。" to "菜：青菜同瓜，多數要煮熟先食，例如炒菜、煲湯。"),
+        "drink" to ("飲品：可以喝的東西，倒在杯裏喝。" to "飲品：可以飲嘅嘢，倒喺杯入面飲。"),
+        "animal" to ("動物：會走、會飛或會游泳的生物。" to "動物：會行、會飛，或者會游水嘅生物。"),
+        "clothes" to ("衣服鞋襪：穿在身上、腳上，或戴在頭上的東西。" to "衫褲鞋襪：著喺身上、腳上，或者戴喺頭上嘅嘢。"),
+        "body" to ("身體部位：我們身體的一部分。" to "身體部位：我哋身體嘅一部分。"),
+        "transport" to ("交通工具：載人去不同地方的車、船和飛機。" to "交通工具：車、船、飛機，載人去唔同地方。"),
+        "place" to ("地方：我們可以去的地方，例如醫院、公園。" to "地方：我哋可以去嘅地方，例如醫院、公園。"),
+        "furniture" to ("家具：家裏用來坐、睡和放東西的大件東西，不用插電。" to "傢俬：屋企用嚟坐、瞓、放嘢嘅大件嘢，唔使插電。"),
+        "appliance" to ("電器：要插電才可以用的機器。" to "電器：要插電先用得嘅機器。"),
+        "tableware" to ("餐具：吃飯時用的碗、碟和筷子。" to "餐具：食飯嗰陣用嘅碗、碟、筷子。"),
+        "stationery" to ("文具：寫字和讀書時用的東西。" to "文具：寫字、讀書用嘅嘢。"),
+        "family" to ("家人：和我們有親屬關係的人，例如爸爸、媽媽。" to "屋企人：同我哋有親戚關係嘅人，例如爸爸、媽媽。"),
+        "job" to ("職業：人們做的工作，例如醫生、老師。" to "職業：人做嘅工作，例如醫生、老師。"),
+        "weather" to ("天氣：天空的變化，例如下雨、颳風。" to "天氣：天上面嘅變化，例如落雨、打風。"),
+    )
+
+    /** One teaching step: one group with some of its words, or two close groups side by side with how to tell them apart. */
+    class Step(val groups: List<String>, val shown: String, val spoken: String)
+    private val contrast = mapOf(
+        listOf("fruit", "vegetable") to ("水果多數甜，可以直接吃；蔬菜多數要煮熟才吃。" to "生果多數甜，可以直接食；菜多數要煮熟先食。"),
+        listOf("furniture", "appliance") to ("家具不用插電；電器要插電才可以用。" to "傢俬唔使插電；電器要插電先用得。"),
+        listOf("family", "job") to ("家人是我們的親人；職業是人做的工作。" to "屋企人係我哋嘅親人；職業係人做嘅工作。"),
+    )
+    /** The teaching, in order: close groups next to each other, each pair followed by the step that tells them apart. */
+    val steps: List<Step> = run {
+        val order = listOf("fruit", "vegetable", "+fruit,vegetable", "drink", "animal", "clothes", "body", "transport", "place",
+            "furniture", "appliance", "+furniture,appliance", "tableware", "stationery", "family", "job", "+family,job", "weather")
+        order.map { k ->
+            if (k.startsWith("+")) { val g = k.drop(1).split(','); val (w, y) = contrast.getValue(g); Step(g, w, y) }
+            else { val (w, y) = explain.getValue(k); Step(listOf(k), w, y) }
+        }
+    }
+    /** One lesson: [LESSON_STEPS] steps from [start], going round. */
+    const val LESSON_STEPS = 6
+    fun lesson(start: Int): List<Step> = List(LESSON_STEPS) { steps[(start + it).mod(steps.size)] }
+
     /** After a session: up a level after [PER_SESSION]-1 or more right with a median time within [FAST_MS], down after half or fewer. */
     fun nextLevel(level: Int, right: Int, total: Int, medianMs: Long = 0): Int = when {
         total >= PER_SESSION && right >= total - 1 && medianMs <= FAST_MS -> (level + 1).coerceAtMost(MAX_LEVEL)

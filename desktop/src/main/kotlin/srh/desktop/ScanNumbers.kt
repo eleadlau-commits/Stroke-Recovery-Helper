@@ -63,7 +63,7 @@ fun DrawScope.shape(s: Shape, color: Color, stroke: Float) {
         harder = if (app.store.level("scan", 1) < Scan.maxLevel) ({ app.store.setLevel("scan", app.store.level("scan", 1) + 1) }) else null); return }
     key(round, boardNo) {
         val board = remember { Scan.make(app.store.level("scan", 1), Rng(System.nanoTime())) }
-        ScanBoardView(app, board, session, back) { boardNo++ }
+        CompositionLocalProvider(LocalProgress provides "第 ${boardNo + 1} 版／共 3 版") { ScanBoardView(app, board, session, back) { boardNo++ } }
     }
 }
 

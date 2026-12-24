@@ -96,7 +96,11 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
         Done(app.store, "找字", if (next > level) "完成了，做得好！下次會難一點。" else "完成了，做得好！", again = { round++ }, back = back,
             harder = if (next < 3) ({ app.store.setLevel("naming", next + 1) }) else null); return
     }
-    key(round, step) { NamingItemView(app, session, item, back) { app.store.append(session.drainLog()); step++ } }
+    key(round, step) {
+        CompositionLocalProvider(LocalProgress provides progressText(session.total + 1, session.total + session.left)) {
+            NamingItemView(app, session, item, back) { app.store.append(session.drainLog()); step++ }
+        }
+    }
 }
 
 @Composable private fun NamingItemView(app: App, s: NamingSession, item: NamingItem, back: () -> Unit, next: () -> Unit) {
@@ -116,12 +120,15 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
     val speech = app.speechReady()
     val modelShown = hint?.model == true
 
-    fun feedback(v: Verdict, src: String) {
+    // The answer in a whole sentence (2026-12-24: "說出，呢個係乜乜，呢個表示乜乜"): an action, a look or a feeling is "表示".
+    val answerLine = if (item.category in setOf("action", "adjective", "feeling", "social", "time")) "呢個表示${item.spoken}。" else "呢個係${item.spoken}。"
+    /** [v] null: nothing could be judged (unclear, or no speech check); the answer is said and shown without right or wrong. */
+    fun feedback(v: Verdict?, src: String) {
         verdict = v; source = src; phase = Phase.FEEDBACK
         when (v) {
             Verdict.RIGHT -> { app.sound.chime(); app.sound.say(item.spoken) }
-            Verdict.CLOSE -> { app.sound.chime(near = true); app.sound.say("差唔多。係${item.spoken}。") }
-            else -> app.sound.say("呢個係${item.spoken}。")
+            Verdict.CLOSE -> { app.sound.chime(near = true); app.sound.say("差唔多。$answerLine") }
+            else -> app.sound.say(answerLine)
         }
     }
     /**
@@ -139,7 +146,8 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
         val sameSounds = want.size >= 2 && got.windowed(want.size).any { it == want }
         return when { heardIt || sameSounds || out.targetSim >= 0.8 -> Verdict.RIGHT; out.targetSim >= 0.45 -> Verdict.CLOSE; else -> null }
     }
-    fun rate() { phase = Phase.RATE; app.sound.say("聽吓：${item.spoken}。同你講嘅一唔一樣？") }
+    /** Nothing to judge by: the answer, said and shown, neither right nor wrong (he cannot rate himself: 2026-12-24). */
+    fun rate() = feedback(null, if (speech) "unclear" else "self")
     /** Show and say the next hint, then (with a speech check) listen again. False when the ladder is used up. */
     suspend fun hintThenListen(lead: String = ""): Boolean {
         val h = s.nextHint() ?: return false
@@ -204,10 +212,11 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
             }
         }
     }
-    // Listening starts as soon as the picture is up (2026-12-24: "顯示圖片後，請立即收音"). The question is on screen and is not
-    // read first, so the computer's own voice is never recorded as his answer; the replay button pauses listening to read it.
+    // The question is read, and listening starts the moment it ends (2026-12-24: "讀完問題才立即收音"), so the computer's own voice
+    // is never recorded as his answer; the replay button pauses listening to read it again.
     LaunchedEffect(Unit) {
-        if (speech) listen() else app.sound.sayAwait(item.question.second, app.store.voiceRate)
+        app.sound.sayAwait(item.question.second, app.store.voiceRate)
+        if (speech) listen()
     }
     fun replay() { if (phase == Phase.LISTEN) { replayAsked = true; app.recorder.stop() } else app.sound.say(item.question.second) }
     fun finish() { s.answer(verdict ?: Verdict.NOT_YET, source, heard); next() }
@@ -273,17 +282,19 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
  */
 @Composable internal fun VerdictPanel(v: Verdict?, word: String, heard: String?, checked: Boolean, gentle: Boolean = false) {
     val right = v == Verdict.RIGHT; val close = v == Verdict.CLOSE
-    val bg = if (!Pal.colours) Pal.soft else if (right) Pal.good else if (close) Pal.near else Pal.bad
-    val fg = if (Pal.colours) Color.White else Pal.ink
+    // null: nothing was judged (unclear): the answer alone, in plain colours, never a cross
+    val plain = v == null
+    val bg = if (!Pal.colours || plain) Pal.soft else if (right) Pal.good else if (close) Pal.near else Pal.bad
+    val fg = if (Pal.colours && !plain) Color.White else Pal.ink
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(bg).padding(18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (right) Check(Modifier.size(56.dp), fg) else if (!close) Cross(Modifier.size(48.dp), fg)
+            if (right) Check(Modifier.size(56.dp), fg) else if (!close && !plain) Cross(Modifier.size(48.dp), fg)
             Spacer(Modifier.width(12.dp))
-            T(if (right) "對了！" else if (close) "差不多！" else if (gentle) "答案是：" else "不對。", 40.sp, FontWeight.Bold, fg)
+            T(if (right) "對了！" else if (close) "差不多！" else if (gentle || plain) "答案是：" else "不對。", 40.sp, FontWeight.Bold, fg)
         }
         Spacer(Modifier.height(8.dp))
         if (!right && checked && !heard.isNullOrBlank()) T("我聽到：「${heard.trim().trimEnd('。', '，', '.', ',')}」", 26.sp, FontWeight.SemiBold, fg)
-        T(if (right || (gentle && !close)) word else "應該是：$word", 52.sp, FontWeight.Bold, fg)
+        T(if (right || plain || (gentle && !close)) word else "應該是：$word", 52.sp, FontWeight.Bold, fg)
     }
 }
 
