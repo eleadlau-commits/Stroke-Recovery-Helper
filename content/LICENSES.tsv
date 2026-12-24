@@ -8,7 +8,6 @@ dumpling|img/dumpling.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/F
 pancake|img/pancake.jpg|Open Images V7 photo 80fc1336a990da13 (https://www.flickr.com/photos/danzen/6143082938), cut out on white with its Open Images segmentation mask|CC BY 2.0|Dan Zen
 pill|img/pill.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:FlattenedRoundPills.jpg, centre square|CC BY-SA 3.0|David Richfield
 card|img/card.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Piraeus_Bank_Visa_Debit_Card_(Front).png, trimmed and centred on white|CC BY-SA 4.0|Filippos Fragkogiannis
-cold|img/cold.jpg|OpenMoji 17.0.0 (openmoji.org) 1F976.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
 mooncake|img/mooncake.jpg|OpenMoji 17.0.0 (openmoji.org) 1F96E.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
 popcorn|img/popcorn.jpg|Open Images V7 photo e1ba780681e83040 (https://www.flickr.com/photos/magdav/3300003467), cut out on white with its Open Images segmentation mask|CC BY 2.0|David Flores
 lettuce|img/lettuce.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Head_of_lettuce_(3010140038).jpg, centre square|CC BY 2.0|Geoff Peters from Vancouver, BC, Canada
@@ -27,7 +26,6 @@ tram|img/tram.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Hong
 motorbike|img/motorbike.jpg|Open Images V7 photo 83c9d4d675bae768 (https://www.flickr.com/photos/sparker/4525823647), cut out on white with its Open Images segmentation mask|CC BY 2.0|Steve Parker
 cablecar|img/cablecar.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Ngong_Ping_360_Cable_Car_No_107_09-11-2018.jpg, centre square|CC BY-SA 4.0|LN9267
 trafficlight|img/trafficlight.jpg|Open Images V7 photo 829649ac44569208 (https://www.flickr.com/photos/pyth110/20705932435), cut out on white with its Open Images segmentation mask|CC BY 2.0|A.J.____
-typhoon|img/typhoon.jpg|OpenMoji 17.0.0 (openmoji.org) 1F300.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
 lightning|img/lightning.jpg|OpenMoji 17.0.0 (openmoji.org) 26A1.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
 island|img/island.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:A_small_island_near_Gumbostrand_in_Sipoo,_Finland,_March_2021.jpg, centre square|CC BY-SA 3.0|Ximonic (Simo Räsänen)
 bamboo|img/bamboo.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Bamboo_stalks_2908.jpg, centre square|CC BY-SA 4.0|Chris Light
@@ -61,35 +59,14 @@ banknote|img/banknote.jpg|OpenMoji 17.0.0 (openmoji.org) 1F4B5.svg|CC BY-SA 4.0|
 receipt|img/receipt.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:HK_TKO_%E5%B0%87%E8%BB%8D%E6%BE%B3_Tseung_Kwan_O_%E5%9D%91%E5%8F%A3_Hang_Hau_%E5%8D%97%E8%B1%90%E5%BB%A3%E5%A0%B4_Nan_Fung_Plaza_shop_%E7%A8%BB%E9%A6%99%E8%B6%85%E7%B4%9A%E6%BC%81%E6%B8%AF_Tao_Heung_Chinese_Restaurant_diner_paper_billl_receipt_October_2026_N13P.jpg, trimmed and centred on white|CC0|Lsu MIN oTihew 338
 trolley|img/trolley.jpg|Amazon Berkeley Objects (ABO) dataset, product B081Q8BFZY image 81fM3SPk8tL (amazon-berkeley-objects.s3.amazonaws.com), trimmed and centred on white|CC BY 4.0|Amazon.com (ABO dataset)
 atm|img/atm.jpg|OpenMoji 17.0.0 (openmoji.org) 1F3E7.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
-morning|img/morning.jpg|OpenMoji 17.0.0 (openmoji.org) 1F305.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
-evening|img/evening.jpg|OpenMoji 17.0.0 (openmoji.org) 1F306.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
-night|img/night.jpg|OpenMoji 17.0.0 (openmoji.org) 1F319.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
-birthday|img/birthday.jpg|OpenMoji 17.0.0 (openmoji.org) 1F382.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
-newyear|img/newyear.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9E8.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
-summer|img/summer.jpg|OpenMoji 17.0.0 (openmoji.org) 2600.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
-winter|img/winter.jpg|OpenMoji 17.0.0 (openmoji.org) 2744.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
 pour|img/pour.jpg|OpenMoji 17.0.0 (openmoji.org) 1FAD7.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
 throw|img/throw.jpg|OpenMoji 17.0.0 (openmoji.org) 1F93E.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
 climb|img/climb.jpg|OpenMoji 17.0.0 (openmoji.org) 1F9D7.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
-hug|img/hug.jpg|OpenMoji 17.0.0 (openmoji.org) 1F917.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
-unlock|img/unlock.jpg|OpenMoji 17.0.0 (openmoji.org) 1F513.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
-wait|img/wait.jpg|OpenMoji 17.0.0 (openmoji.org) 23F3.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
 shake_hands|img/shake_hands.jpg|OpenMoji 17.0.0 (openmoji.org) 1F91D.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
 yawn|img/yawn.jpg|OpenMoji 17.0.0 (openmoji.org) 1F971.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
-ask|img/ask.jpg|OpenMoji 17.0.0 (openmoji.org) 2753.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
-say|img/say.jpg|OpenMoji 17.0.0 (openmoji.org) 1F5E3.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
-count|img/count.jpg|OpenMoji 17.0.0 (openmoji.org) 1F522.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
-find|img/find.jpg|OpenMoji 17.0.0 (openmoji.org) 1F50D.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
-fly|img/fly.jpg|OpenMoji 17.0.0 (openmoji.org) 1F54A.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
-play|img/play.jpg|OpenMoji 17.0.0 (openmoji.org) 1F3AE.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
-clean|img/clean.jpg|OpenMoji 17.0.0 (openmoji.org) 2728.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
 good|img/good.jpg|OpenMoji 17.0.0 (openmoji.org) 1F44D.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
-bad|img/bad.jpg|OpenMoji 17.0.0 (openmoji.org) 1F44E.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
-strong|img/strong.jpg|OpenMoji 17.0.0 (openmoji.org) 1F4AA.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
-sick|img/sick.jpg|OpenMoji 17.0.0 (openmoji.org) 1F912.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
 sleepy|img/sleepy.jpg|OpenMoji 17.0.0 (openmoji.org) 1F634.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
 scared|img/scared.jpg|OpenMoji 17.0.0 (openmoji.org) 1F628.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
-here|img/here.jpg|OpenMoji 17.0.0 (openmoji.org) 1F4CD.svg|CC BY-SA 4.0|OpenMoji contributors / HfG Schwäbisch Gmünd
 toe|img/toe.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Naked_Feet_(3614115861).jpg, centre square|CC BY 2.0|Nicola Romagna
 apple|img/apple.jpg|Open Images V7 photo 105433f9d808d18e (https://www.flickr.com/photos/pancakeplan/5880502739), cut out on white with its Open Images segmentation mask|CC BY 2.0|nachans
 orange|img/orange.jpg|Open Images V7 photo 5610993743722818 (https://www.flickr.com/photos/free-stock/6827887132), cut out on white with its Open Images segmentation mask|CC BY 2.0|Emilian Robert Vicol
@@ -289,9 +266,6 @@ tongue|img/tongue.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:
 lips|img/lips.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Close_up_man_lips.jpg, centre square|CC BY-SA 4.0|Kajoovi
 chin|img/chin.jpg|ARASAAC pictogram 2991|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 brain|img/brain.jpg|ARASAAC pictogram 2696|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-husband|img/husband.jpg|ARASAAC pictogram 8111|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-wife|img/wife.jpg|ARASAAC pictogram 8110|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-friend|img/friend.jpg|ARASAAC pictogram 8486|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 nurse|img/nurse.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Nurse_administering_medicine_using_a_spoon_in_a_healthcare_setting_during_the_day.jpg, trimmed and centred on white|CC BY 2.0|Shixart1985
 teacher|img/teacher.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:A_classroom_at_the_American_High_School_in_Herzliya_(FL45740754).jpg, trimmed and centred on white|CC BY 4.0|IPPA photographer
 policeman|img/policeman.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Hong_Kong_Policeman.jpg, trimmed and centred on white|CC BY-SA 4.0|Chintunglee
@@ -338,11 +312,7 @@ sing|img/sing.jpg|ARASAAC pictogram 2315|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC,
 dance|img/dance.jpg|ARASAAC pictogram 2652|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 swim|img/swim.jpg|ARASAAC pictogram 6568|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 drive|img/drive.jpg|ARASAAC pictogram 2712|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-open|img/open.jpg|ARASAAC pictogram 4549|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-give|img/give.jpg|ARASAAC pictogram 17038|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-point|img/point.jpg|ARASAAC pictogram 6612|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 clap|img/clap.jpg|ARASAAC pictogram 4563|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-think|img/think.jpg|ARASAAC pictogram 8662|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 listen|img/listen.jpg|ARASAAC pictogram 2381|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 look|img/look.jpg|ARASAAC pictogram 2474|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 brush_teeth|img/brush_teeth.jpg|ARASAAC pictogram 2326|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
@@ -350,8 +320,6 @@ happy|img/happy.jpg|ARASAAC pictogram 3245|CC BY-NC-SA 4.0|Sergio Palao / ARASAA
 sad|img/sad.jpg|ARASAAC pictogram 2606|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 angry|img/angry.jpg|ARASAAC pictogram 2374|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 tired|img/tired.jpg|ARASAAC pictogram 2314|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-hungry|img/hungry.jpg|ARASAAC pictogram 4962|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-thirsty|img/thirsty.jpg|ARASAAC pictogram 4963|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 hot|img/hot.jpg|ARASAAC pictogram 2300|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 pain|img/pain.jpg|ARASAAC pictogram 2367|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 pot|img/pot.jpg|Open Images V7 photo c0ba4b78463a5582 (https://www.flickr.com/photos/lafoodie/8553005904), cut out on white with its Open Images segmentation mask|CC BY 2.0|L.A. Foodie
@@ -392,7 +360,6 @@ eraser|img/eraser.jpg|Open Images V7 photo 10a79e15508daa7d (https://www.flickr.
 stapler|img/stapler.jpg|Open Images V7 photo 0d6a8342d3437742 (https://www.flickr.com/photos/ecastro/2868168916), cut out on white with its Open Images segmentation mask|CC BY 2.0|Eric E Castro
 glue|img/glue.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Stick_Glue_(51999232280).jpg, trimmed and centred on white|CC BY 2.0|Reza Almanda from Bogor, Indonesia
 calculator|img/calculator.jpg|Open Images V7 photo 20fe395448007dfd (https://www.flickr.com/photos/creative_tools/4332829944), cut out on white with its Open Images segmentation mask|CC BY 2.0|Creative Tools
-dictionary|img/dictionary.jpg|ARASAAC pictogram 7024|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 magazine|img/magazine.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Cycling_magazines_-_bike_magazines.jpg, centre square|CC BY-SA 4.0|Alextredz
 tie|img/tie.jpg|Open Images V7 photo 329dc05e38c7741a (https://www.flickr.com/photos/85546319@N04/20517358713), cut out on white with its Open Images segmentation mask|CC BY 2.0|Robert  Sheie
 vest|img/vest.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Ashirt.jpg, trimmed and centred on white|Public domain|User:scepia
@@ -417,14 +384,9 @@ bloodpressuremonitor|img/bloodpressuremonitor.jpg|Wikimedia Commons https://comm
 ointment|img/ointment.jpg|ARASAAC pictogram 3376|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 eyedrops|img/eyedrops.jpg|ARASAAC pictogram 26757|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 walkingframe|img/walkingframe.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Walker._frame.jpg, centre square|Public domain|The original uploader was High Plains Drifter at English Wikipedia.
-grandson|img/grandson.jpg|ARASAAC pictogram 10343|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-granddaughter|img/granddaughter.jpg|ARASAAC pictogram 10342|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-neighbour|img/neighbour.jpg|ARASAAC pictogram 37228|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 waiter|img/waiter.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Butler_style_service.jpg, centre square|CC BY-SA 2.0|Simon Pielow
 hairdresser|img/hairdresser.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Cutting_hair_-_haircuts.jpg, centre square|CC BY 2.0|geehairimages
 cleaner|img/cleaner.jpg|ARASAAC pictogram 3238|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-carer|img/carer.jpg|ARASAAC pictogram 14662|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-physio|img/physio.jpg|ARASAAC pictogram 2395|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 farmer|img/farmer.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Farmer_working_in_a_field,_Bangladesh.jpg, centre square|CC BY-SA 4.0|Md.Alamgir kobir
 fireman|img/fireman.jpg|ARASAAC pictogram 2664|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 tailor|img/tailor.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Tailors_working_in_Tanzania.jpg, centre square|CC BY-SA 4.0|Thukuk
@@ -436,7 +398,6 @@ station|img/station.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/Fil
 airport|img/airport.jpg|ARASAAC pictogram 3053|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 lift|img/lift.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Elevator_Doors_(Empire_Building).jpg, centre square|CC BY-SA 4.0|Tamanoeconomico
 balcony|img/balcony.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Apartment_balcony_at_Broadstairs_Kent_England.jpg, centre square|CC BY-SA 4.0|Acabashi
-mall|img/mall.jpg|ARASAAC pictogram 15551|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 playground|img/playground.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Playground_slide_(1).jpg, centre square|Public domain|Andrew McMillan
 ward|img/ward.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:A_hospital_ward_in_Assam_in_response_to_the_2020_COVID-19_pandemic.jpg, centre square|CC BY-SA 4.0|AnjanBorah
 escalator|img/escalator.jpg|ARASAAC pictogram 21830|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
@@ -444,13 +405,8 @@ fog|img/fog.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Put_va
 pond|img/pond.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Faches_etang_des_periseaux.jpg, centre square|CC BY-SA 4.0|Velvet
 rock|img/rock.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Letipea_hiidrahn.jpg, centre square|CC BY-SA 3.0|Zosma
 sand|img/sand.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Cromer_beach_sand_2016_01.JPG, centre square|CC0|Annajohepworth
-today|img/today.jpg|ARASAAC pictogram 7131|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-tomorrow|img/tomorrow.jpg|ARASAAC pictogram 7152|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-yesterday|img/yesterday.jpg|ARASAAC pictogram 6926|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-week|img/week.jpg|ARASAAC pictogram 7244|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 push|img/push.jpg|ARASAAC pictogram 4638|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 fall|img/fall.jpg|ARASAAC pictogram 4582|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-hold|img/hold.jpg|ARASAAC pictogram 7271|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 bend|img/bend.jpg|ARASAAC pictogram 9003|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 peel|img/peel.jpg|ARASAAC pictogram 5537|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 boil|img/boil.jpg|ARASAAC pictogram 5485|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
@@ -460,73 +416,25 @@ scratch|img/scratch.jpg|ARASAAC pictogram 11356|CC BY-NC-SA 4.0|Sergio Palao / A
 shave|img/shave.jpg|ARASAAC pictogram 5361|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 cough|img/cough.jpg|ARASAAC pictogram 3406|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 breathe|img/breathe.jpg|ARASAAC pictogram 34377|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-answer|img/answer.jpg|ARASAAC pictogram 9030|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-learn|img/learn.jpg|ARASAAC pictogram 8029|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 teach|img/teach.jpg|ARASAAC pictogram 26809|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 pick_up|img/pick_up.jpg|ARASAAC pictogram 6452|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-put|img/put.jpg|ARASAAC pictogram 5447|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-bring|img/bring.jpg|ARASAAC pictogram 7280|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-follow|img/follow.jpg|ARASAAC pictogram 7037|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-lead|img/lead.jpg|ARASAAC pictogram 8994|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-turn|img/turn.jpg|ARASAAC pictogram 6006|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 jump|img/jump.jpg|ARASAAC pictogram 2804|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 lie_down|img/lie_down.jpg|ARASAAC pictogram 6027|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 get_up|img/get_up.jpg|ARASAAC pictogram 6548|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-come|img/come.jpg|ARASAAC pictogram 11708|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-go|img/go.jpg|ARASAAC pictogram 2432|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 enter|img/enter.jpg|ARASAAC pictogram 2742|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 go_out|img/go_out.jpg|ARASAAC pictogram 2806|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 cross|img/cross.jpg|ARASAAC pictogram 5976|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 wake_up|img/wake_up.jpg|ARASAAC pictogram 8988|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 exercise|img/exercise.jpg|ARASAAC pictogram 10156|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 rest|img/rest.jpg|ARASAAC pictogram 3299|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-worry|img/worry.jpg|ARASAAC pictogram 26985|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-want|img/want.jpg|ARASAAC pictogram 5441|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-forget|img/forget.jpg|ARASAAC pictogram 26258|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-long|img/long.jpg|ARASAAC pictogram 4675|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-short|img/short.jpg|ARASAAC pictogram 4571|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-tall|img/tall.jpg|ARASAAC pictogram 4557|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-wide|img/wide.jpg|ARASAAC pictogram 4559|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-narrow|img/narrow.jpg|ARASAAC pictogram 4643|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-fat|img/fat.jpg|ARASAAC pictogram 4656|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-skinny|img/skinny.jpg|ARASAAC pictogram 25048|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-heavy|img/heavy.jpg|ARASAAC pictogram 27025|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-near|img/near.jpg|ARASAAC pictogram 5367|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-far|img/far.jpg|ARASAAC pictogram 30385|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-warm|img/warm.jpg|ARASAAC pictogram 8521|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-bitter|img/bitter.jpg|ARASAAC pictogram 30928|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-salty|img/salty.jpg|ARASAAC pictogram 4739|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-soft|img/soft.jpg|ARASAAC pictogram 4578|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-smooth|img/smooth.jpg|ARASAAC pictogram 4685|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-rough|img/rough.jpg|ARASAAC pictogram 4568|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 dirty|img/dirty.jpg|ARASAAC pictogram 4750|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 wet|img/wet.jpg|ARASAAC pictogram 4697|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-dry|img/dry.jpg|ARASAAC pictogram 2566|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-full|img/full.jpg|ARASAAC pictogram 4688|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-empty|img/empty.jpg|ARASAAC pictogram 4767|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-new|img/new.jpg|ARASAAC pictogram 4705|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-old_age|img/old_age.jpg|ARASAAC pictogram 25796|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-young|img/young.jpg|ARASAAC pictogram 4673|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-quiet|img/quiet.jpg|ARASAAC pictogram 38050|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-beautiful|img/beautiful.jpg|ARASAAC pictogram 4660|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-easy|img/easy.jpg|ARASAAC pictogram 4645|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-difficult|img/difficult.jpg|ARASAAC pictogram 4629|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-weak|img/weak.jpg|ARASAAC pictogram 4620|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-healthy|img/healthy.jpg|ARASAAC pictogram 12293|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-what|img/what.jpg|ARASAAC pictogram 22620|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-where|img/where.jpg|ARASAAC pictogram 7764|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-when|img/when.jpg|ARASAAC pictogram 22621|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-why|img/why.jpg|ARASAAC pictogram 24763|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-there|img/there.jpg|ARASAAC pictogram 5375|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-yours|img/yours.jpg|ARASAAC pictogram 12281|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 money|img/money.jpg|ARASAAC pictogram 5091|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 bank|img/bank.jpg|ARASAAC pictogram 36830|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 temple|img/temple.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Man_Mo_Temple,_Mui_Wo_2.JPG, centre square|CC BY-SA 3.0|Underwaterbuffalo
 postoffice|img/postoffice.jpg|ARASAAC pictogram 36233|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 wave|img/wave.jpg|ARASAAC pictogram 6009|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-chop|img/chop.jpg|ARASAAC pictogram 10185|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 kitchen_room|img/kitchen_room.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Modern_kitchen_and_dining_area_in_a_simple_home_setting_showing_light_colors_and_minimal_decor.jpg, centre square|CC BY 2.0|Shixart1985
-remember|img/remember.jpg|ARASAAC pictogram 37369|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 monday|img/monday.jpg|drawn for this app (Hong Kong weekday strip, after the ARASAAC design)|CC BY-NC-SA 4.0|this project, adapted from ARASAAC
 tuesday|img/tuesday.jpg|drawn for this app (Hong Kong weekday strip, after the ARASAAC design)|CC BY-NC-SA 4.0|this project, adapted from ARASAAC
 wednesday|img/wednesday.jpg|drawn for this app (Hong Kong weekday strip, after the ARASAAC design)|CC BY-NC-SA 4.0|this project, adapted from ARASAAC
@@ -543,7 +451,6 @@ supermarket|img/supermarket.jpg|Wikimedia Commons https://commons.wikimedia.org/
 wash|img/wash.jpg|ARASAAC pictogram 2371|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 wash_hands|img/wash_hands.jpg|ARASAAC pictogram 8975|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 turn_off|img/turn_off.jpg|ARASAAC pictogram 8027|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-choose|img/choose.jpg|ARASAAC pictogram 30510|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 mop_v|img/mop_v.jpg|ARASAAC pictogram 3323|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 lamp|img/lamp.jpg|Amazon Berkeley Objects (ABO) dataset, product B075X2NLKP image 81QcHahdExL (amazon-berkeley-objects.s3.amazonaws.com), trimmed and centred on white|CC BY 4.0|Amazon.com (ABO dataset)
 turn_on|img/turn_on.jpg|ARASAAC pictogram 8103|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
@@ -565,16 +472,10 @@ call|img/call.jpg|ARASAAC pictogram 4691|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC,
 text|img/text.jpg|ARASAAC pictogram 37867|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 stir|img/stir.jpg|ARASAAC pictogram 5981|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 sew|img/sew.jpg|ARASAAC pictogram 2722|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-like|img/like.jpg|ARASAAC pictogram 21917|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 get_dressed|img/get_dressed.jpg|ARASAAC pictogram 2781|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 draw|img/draw.jpg|ARASAAC pictogram 8088|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 type|img/type.jpg|ARASAAC pictogram 21851|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-fix|img/fix.jpg|ARASAAC pictogram 39983|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 break|img/break.jpg|ARASAAC pictogram 9033|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-big|img/big.jpg|ARASAAC pictogram 4658|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-small|img/small.jpg|ARASAAC pictogram 4716|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-fast|img/fast.jpg|ARASAAC pictogram 37850|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-spicy|img/spicy.jpg|ARASAAC pictogram 4719|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 fry|img/fry.jpg|ARASAAC pictogram 39477|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 fish|img/fish.jpg|Open Images V7 photo 24d4a3add7e48875 (https://www.flickr.com/photos/briangratwicke/4891704291), cut out on white with its Open Images segmentation mask|CC BY 2.0|Brian Gratwicke
 comb|img/comb.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Plastic_comb,_2015-06-07.jpg, trimmed and centred on white|CC BY-SA 4.0|Crisco 1492
@@ -596,11 +497,8 @@ scales|img/scales.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:
 stretch|img/stretch.jpg|ARASAAC pictogram 36637|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 fold|img/fold.jpg|ARASAAC pictogram 16861|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 hang_clothes|img/hang_clothes.jpg|ARASAAC pictogram 11384|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-wear|img/wear.jpg|ARASAAC pictogram 28587|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 lorry|img/lorry.jpg|Open Images V7 photo 5c2b79d8007c4cda (https://www.flickr.com/photos/97930879@N02/9425022025), cut out on white with its Open Images segmentation mask|CC BY 2.0|tommy japan
 sandwich|img/sandwich.jpg|Open Images V7 photo c7f4db10658885c4 (https://www.flickr.com/photos/scottfeldstein/86588034), cut out on white with its Open Images segmentation mask|CC BY 2.0|scott feldstein
-brother|img/brother.jpg|ARASAAC pictogram 2423|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
-sister|img/sister.jpg|ARASAAC pictogram 2422|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 cake|img/cake.jpg|Open Images V7 photo 5036c21f4506a3bb (https://www.flickr.com/photos/kellymcpherson/20739394835), cut out on white with its Open Images segmentation mask|CC BY 2.0|Kelly Parker McPherson
 chicken|img/chicken.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Max%27s_Roasted_Chicken_-_Evan_Swigart.jpg, trimmed and centred on white|CC BY 2.0|Evan Swigart from Chicago, USA
 ruler|img/ruler.jpg|Open Images V7 photo 2977aaf374b49f04 (https://www.flickr.com/photos/nanoprobe67/11243184944), cut out on white with its Open Images segmentation mask|CC BY 2.0|Doug Wertman
@@ -619,7 +517,6 @@ letter|img/letter.jpg|ARASAAC pictogram 2688 (address and stamp value removed)|C
 bakery|img/bakery.jpg|ARASAAC pictograms 6576 and 36501 (buns instead of a baguette)|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
 bus|img/bus.jpg|Open Images V7 photo 10949bc00db96f67 (https://www.flickr.com/photos/didbygraham/5492288241), cut out on white with its Open Images segmentation mask|CC BY 2.0|Graham Richardson
 chess|img/chess.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Escacs_Xinesos.jpg, centre square|CC BY-SA 4.0|Francesc Fort
-how_much|img/how_much.jpg|drawn for this app: a dollar sign and a question mark|CC BY-NC-SA 4.0|this project
 plug|img/plug.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:AC_Power_Plug_BS_1363.jpg, trimmed and centred on white|CC BY-SA 2.0 de|User:C.Löser (de:Benutzer:C.Löser)
 apple|audio/apple.yue.m4a|espeak-ng 1.51 offline synthesis (tts-chars)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
 apple|audio/apple.en.m4a|espeak-ng 1.51 offline synthesis (tts)|GPL-3.0 tool; output is the user's own, no restriction asserted|generated
@@ -2313,3 +2210,31 @@ plasticbag|img/plasticbag.jpg|Wikimedia Commons https://commons.wikimedia.org/wi
 wintermelon|img/wintermelon.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:A_winter_melon.jpg, centre square|CC0|GTSPACE
 spatula|img/spatula.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Fishslice1.jpg, background whitened and centred on white|CC BY-SA 3.0|FreeDigitalPhotos.net
 goldfish|img/goldfish.jpg|Wikimedia Commons https://commons.wikimedia.org/wiki/File:Goldfish3.jpg, trimmed and centred on white|Public domain|Heptagon (assumed)
+birthday|img/birthday.jpg|ARASAAC pictogram 28492|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
+chop|img/chop.jpg|ARASAAC pictogram 6224|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
+cold|img/cold.jpg|ARASAAC pictogram 35557|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
+count|img/count.jpg|ARASAAC pictogram 2714|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
+sick|img/sick.jpg|ARASAAC pictogram 28742|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
+night|img/night.jpg|ARASAAC pictogram 26997|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
+open|img/open.jpg|ARASAAC pictogram 7020|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
+play|img/play.jpg|ARASAAC pictogram 2439|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
+hug|img/hug.jpg|ARASAAC pictogram 4550|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
+quiet|img/quiet.jpg|ARASAAC pictogram 5936|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
+wait|img/wait.jpg|ARASAAC pictogram 39062|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
+find|img/find.jpg|ARASAAC pictogram 21466|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
+fix|img/fix.jpg|ARASAAC pictogram 7263|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
+point|img/point.jpg|ARASAAC pictogram 36964|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
+give|img/give.jpg|ARASAAC pictogram 28431|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
+put|img/put.jpg|ARASAAC pictogram 5514|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
+strong|img/strong.jpg|ARASAAC pictogram 4655|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
+dry|img/dry.jpg|ARASAAC pictogram 4741|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
+learn|img/learn.jpg|ARASAAC pictogram 2387|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
+big|img/big.jpg|drawn for this app: the same apple photo, big in an orange frame, small and faded below|CC BY 2.0|nachans (apple photo: Open Images V7 photo 105433f9d808d18e, by nachans)
+small|img/small.jpg|drawn for this app: the same apple photo, small in an orange frame, big and faded below|CC BY 2.0|nachans (apple photo: Open Images V7 photo 105433f9d808d18e, by nachans)
+full|img/full.jpg|drawn for this app: a full glass of water in an orange frame, an empty glass faded below|CC BY-NC-SA 4.0|this project
+empty|img/empty.jpg|drawn for this app: an empty glass in an orange frame, a full glass faded below|CC BY-NC-SA 4.0|this project
+long|img/long.jpg|drawn for this app: a long pencil in an orange frame, a short pencil faded below|CC BY-NC-SA 4.0|this project
+short|img/short.jpg|drawn for this app: a short pencil in an orange frame, a long pencil faded below|CC BY-NC-SA 4.0|this project
+fat|img/fat.jpg|drawn for this app: a fat man in an orange frame, a thin man faded below (ARASAAC 4656, widened and narrowed)|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
+skinny|img/skinny.jpg|drawn for this app: a thin man in an orange frame, a fat man faded below (ARASAAC 4656, narrowed and widened)|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon
+clean|img/clean.jpg|drawn for this app: a clean sock (ARASAAC 4680) in an orange frame, the dirty sock faded below|CC BY-NC-SA 4.0|Sergio Palao / ARASAAC, Government of Aragon

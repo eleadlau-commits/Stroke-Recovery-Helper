@@ -105,6 +105,11 @@ def drop(i):
         if lic.exists():
             lines = [l for l in lic.read_text(encoding="utf-8").splitlines() if not l.startswith(f"{i}|img/")]
             lic.write_text("\n".join(lines) + "\n", encoding="utf-8")
+# 2026-12-24 (lead: "three stars do not show 乾淨"): every remaining drawing was checked for whether a viewer would say
+# the target word. These would not (an abstract word, or the picture names something else: stars, a moon for night, a
+# bottle for full, a magnifier for find, arrows on squares for big and small). They leave picture exercises; then
+# tools/clearer_pictures.py gives 28 of them a clearer picture (a scene, an action, or an opposite pair).
+DROP += ['answer', 'ask', 'bad', 'beautiful', 'big', 'birthday', 'bitter', 'bring', 'brother', 'carer', 'choose', 'chop', 'clean', 'cold', 'come', 'count', 'dictionary', 'difficult', 'dry', 'easy', 'empty', 'evening', 'far', 'fast', 'fat', 'find', 'fix', 'fly', 'follow', 'forget', 'friend', 'full', 'give', 'go', 'granddaughter', 'grandson', 'healthy', 'heavy', 'here', 'hold', 'how_much', 'hug', 'hungry', 'husband', 'lead', 'learn', 'like', 'long', 'mall', 'morning', 'narrow', 'near', 'neighbour', 'new', 'newyear', 'night', 'old_age', 'open', 'physio', 'play', 'point', 'put', 'quiet', 'remember', 'rough', 'salty', 'say', 'short', 'sick', 'sister', 'skinny', 'small', 'smooth', 'soft', 'spicy', 'strong', 'summer', 'tall', 'there', 'think', 'thirsty', 'today', 'tomorrow', 'turn', 'typhoon', 'unlock', 'wait', 'want', 'warm', 'weak', 'wear', 'week', 'what', 'when', 'where', 'why', 'wide', 'wife', 'winter', 'worry', 'yesterday', 'young', 'yours']
 for i in DROP: drop(i); print("dropped", i)
 for i, pid in SWAP2.items():
     save(i, fetch(pid), f"ARASAAC pictogram {pid}|{LIC}"); print("swapped", i, pid)
