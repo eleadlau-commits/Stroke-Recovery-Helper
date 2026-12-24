@@ -355,7 +355,12 @@ private enum class SPhase { READY, LISTEN, CHECK, RATE, RESULT }
         app.sound.say(if (v == "RIGHT") "啱喇。" else "再聽一次：${t.text}", rate = rate)
         log(v, modelHeard && !t.isWord, source, heard, score, System.currentTimeMillis() - started)
     }
-    fun rateSelf() { phase = SPhase.RATE; app.sound.say("聽吓：${t.text}。同你講嘅一唔一樣？", rate = rate) }
+    /** Nothing to judge by: say it once more and show it, neither right nor wrong (he cannot rate himself: 2026-12-24). */
+    fun rateSelf() {
+        verdict = "UNCLEAR"; phase = SPhase.RESULT; checked = false
+        app.sound.say("聽吓：${t.text}", rate = rate)
+        log("UNCLEAR", modelHeard && !t.isWord, if (speech) "unclear" else "self", heard, null, System.currentTimeMillis() - started)
+    }
     fun speak() {
         if (!speech) { rateSelf(); return }
         app.sound.stop(); phase = SPhase.LISTEN; message = null
@@ -391,7 +396,8 @@ private enum class SPhase { READY, LISTEN, CHECK, RATE, RESULT }
             SPhase.LISTEN -> ListenBadge(app)
             SPhase.CHECK -> T("正在檢查……", 28.sp, FontWeight.Bold)
             SPhase.RATE -> Options(listOf("一樣", "差不多", "不一樣／說不出"), null, null, height = 60.dp) { i -> result(listOf("RIGHT", "CLOSE", "NOT_YET")[i], "self", null) }
-            SPhase.RESULT -> if (t.isWord) VerdictPanel(Verdict.valueOf(verdict!!), t.text, heard, checked) else ReadVerdict(verdict!!, heard, checked)
+            SPhase.RESULT -> if (verdict == "UNCLEAR") Note("聽一聽，再跟着說一次。", 26.sp, bold = true)
+                else if (t.isWord) VerdictPanel(Verdict.valueOf(verdict!!), t.text, heard, checked) else ReadVerdict(verdict!!, heard, checked)
             SPhase.READY -> {}
         }
         Actions {

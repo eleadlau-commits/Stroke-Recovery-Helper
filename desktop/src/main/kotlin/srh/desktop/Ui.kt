@@ -242,6 +242,13 @@ enum class Look { PRIMARY, NORMAL, RIGHT, CHOSEN, DIM }
  * Every patient screen: a content column from the left edge (the carer sets how wide, 60 % by default), then the orange anchor line,
  * then empty paper. Nothing to look at or press is ever placed right of the line. [emphasis] thickens the line once, as a cue to look right.
  */
+/**
+ * How far through a set he is, e.g. "第 3 題／共 8 題", shown at the right end of the title row on every page of the set (2026-12-24:
+ * "在右上角列出做題數目，讓使用者知道還有多少題要做"). Provided by the screen that runs the set.
+ */
+val LocalProgress = androidx.compose.runtime.compositionLocalOf<String?> { null }
+fun progressText(n: Int, of: Int) = "第 ${minOf(n, of)} 題／共 $of 題"
+
 @Composable fun Frame(store: Store, title: String, onBack: (() -> Unit)?, emphasis: Boolean = false, width: Float? = null, content: @Composable ColumnScope.() -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().background(Pal.paper)) {
         // Never wider than leaves room for the anchor line: at full width the line went off screen (2026-12-22, scanning).
@@ -254,7 +261,8 @@ enum class Look { PRIMARY, NORMAL, RIGHT, CHOSEN, DIM }
                         KeyAction(Key.Escape) { onBack() }
                         Spacer(Modifier.width(20.dp))
                     }
-                    T(title, 26.sp, FontWeight.Bold, Pal.muted)
+                    T(title, 26.sp, FontWeight.Bold, Pal.muted, modifier = Modifier.weight(1f))
+                    LocalProgress.current?.let { T(it, 28.sp, FontWeight.Bold) }
                 }
                 Spacer(Modifier.height(12.dp))
                 ScrollArea(content)
