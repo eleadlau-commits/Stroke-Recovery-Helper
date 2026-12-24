@@ -98,6 +98,10 @@ class NamingSession(items: List<NamingItem>, val session: String, private val no
             val first = if (fs.isBlank()) null else if (ItemCues.isSoundAlikeCue(fs)) Hint("FIRST_SOUND", "讀音好像「${fs.removePrefix("好似「").removeSuffix("」")}」", "讀音$fs")
                 else Hint("FIRST_SOUND", "第一個字是「$fs」", "第一個字係$fs")
             val model = Hint("MODEL", shownWord(b), b.yue, model = true)
+            // A word of two or more characters: its first character is the first hint (2026-12-24: "多於一個字的答案系統可以說出第一個
+            // 字作為提示"); the Cantonese character, as that is the word he says.
+            val han = b.yue.filter { srh.core.isHan(it) }
+            if (han.length >= 2) return listOf(Hint("FIRST_SOUND", "第一個字是「${han[0]}」", "第一個字係${han[0]}")) + cues + model
             return cues + listOfNotNull(first) + model
         }
 

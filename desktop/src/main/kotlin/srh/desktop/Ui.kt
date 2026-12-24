@@ -11,6 +11,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -254,12 +257,36 @@ enum class Look { PRIMARY, NORMAL, RIGHT, CHOSEN, DIM }
                     T(title, 26.sp, FontWeight.Bold, Pal.muted)
                 }
                 Spacer(Modifier.height(12.dp))
-                content()
+                ScrollArea(content)
             }
             Anchor(emphasis)
         }
     }
 }
+
+/**
+ * The page body. When it fits the window it is laid out exactly as before (actions at the bottom); when it does not, it scrolls,
+ * with a wide scroll bar at its right edge, inside the anchor line (2026-12-24: "一個版面的資料太多，可否有碌上碌落嘅 bar").
+ * The body's natural height is asked first; a body with a list that cannot say its height keeps the window height (its list scrolls).
+ */
+@Composable private fun ColumnScope.ScrollArea(content: @Composable ColumnScope.() -> Unit) {
+    val scroll = rememberScrollState()
+    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+        val view = constraints.maxHeight
+        Column(Modifier.fillMaxWidth().verticalScroll(scroll).layout { m, c ->
+            val need = try { m.minIntrinsicHeight(c.maxWidth) } catch (_: Throwable) { 0 }
+            val h = maxOf(view, need)
+            val p = m.measure(c.copy(minHeight = h, maxHeight = h))
+            layout(p.width, p.height) { p.place(0, 0) }
+        }, content = content)
+        if (scroll.maxValue > 0) androidx.compose.foundation.VerticalScrollbar(androidx.compose.foundation.rememberScrollbarAdapter(scroll),
+            Modifier.align(Alignment.CenterEnd).offset(x = 16.dp).fillMaxHeight(), style = bigScrollbar())
+    }
+}
+
+/** A scroll bar wide and dark enough to see and to drag with a mouse. */
+fun bigScrollbar() = androidx.compose.foundation.ScrollbarStyle(minimalHeight = 48.dp, thickness = 14.dp, shape = RoundedCornerShape(7.dp),
+    hoverDurationMillis = 0, unhoverColor = Pal.ink.copy(alpha = 0.45f), hoverColor = Pal.ink.copy(alpha = 0.8f))
 
 @Composable fun Anchor(emphasis: Boolean) {
     Box(Modifier.width(if (emphasis) 18.dp else 8.dp).fillMaxHeight().padding(vertical = 12.dp).clip(RoundedCornerShape(4.dp)).background(Pal.anchor))

@@ -35,6 +35,7 @@ object Broader {
         g("杯", "杯", "glass mug"),
         g("車", "車", "bus taxi ambulance minibus lorry"),
         g("船", "船", "ferry"),
+        g("錢", "錢", "banknote coin"), g("銀紙", "錢", "coin"),
         g("動物", "動物", "dog cat bird fish horse cow pig rabbit rat duck tiger elephant monkey frog snake turtle sheep lion panda bear deer giraffe dolphin"),
         g("生物", "動物", "dog cat horse cow pig rabbit tiger elephant monkey sheep lion panda bear deer giraffe"),
         g("嘢食", "食物", "rice noodles bread egg cake biscuit $fruit $dimsum"),
