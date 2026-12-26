@@ -5,7 +5,11 @@ import srh.core.BankItem
 
 /** One sorting question: four pictured words in one column, one of them the answer; [category] is the group (Sort.groups). */
 class SortTask(val level: Int, val category: String, val items: List<BankItem>, val answer: Int,
-               val shown: String, val spoken: String, val after: String, val afterSpoken: String)
+               val shown: String, val spoken: String, val after: String, val afterSpoken: String,
+               /** Level 5: then say why. [same]: three of one group, no picking: "what do they have in common?" */
+               val why: Boolean = false, val same: Boolean = false, val whyShown: String = "", val whySpoken: String = "",
+               /** The groups whose name (or a word for it) in his answer shows he knows why. */
+               val reasonGroups: List<String> = emptyList())
 
 /**
  * 分類 (sorting words into groups), for the semantic system behind word-finding (2026-12-22: he is unsure what belongs together).
@@ -18,7 +22,7 @@ class SortTask(val level: Int, val category: String, val items: List<BankItem>, 
  * and never at all where one word could sit in both.
  */
 object Sort {
-    const val MAX_LEVEL = 4
+    const val MAX_LEVEL = 5
     const val PER_SESSION = 8
     /** A level goes up only when answers also came without long hesitation (median per question). */
     const val FAST_MS = 20000L
@@ -73,8 +77,39 @@ object Sort {
     fun pool(bank: Bank, hasPicture: (String) -> Boolean): Map<String, List<BankItem>> =
         bank.words.filter { it.id in groupOfId && hasPicture(it.id) }.groupBy { groupOfId.getValue(it.id) }.filterValues { it.size >= 4 }
 
+    /** Words that name a group, or say what it is for, in his answer to "why" (spoken Cantonese and written forms). */
+    val keywords: Map<String, List<String>> = mapOf(
+        "fruit" to listOf("水果", "生果"), "vegetable" to listOf("蔬菜", "青菜", "菜", "瓜"), "drink" to listOf("飲品", "飲", "喝"),
+        "animal" to listOf("動物", "生物"), "clothes" to listOf("衫", "褲", "鞋", "襪", "衣服", "著", "穿", "戴"),
+        "body" to listOf("身體", "身"), "transport" to listOf("交通", "車", "坐", "搭", "載人"),
+        "furniture" to listOf("傢俬", "家具", "傢具", "傢私"), "appliance" to listOf("電器", "插電", "用電", "電"),
+        "tableware" to listOf("餐具", "食飯", "吃飯", "碗", "筷"), "stationery" to listOf("文具", "寫字", "讀書", "寫"),
+        "family" to listOf("屋企人", "家人", "親人", "親戚", "屋企"), "job" to listOf("職業", "工作", "做嘢", "返工", "份工"),
+        "place" to listOf("地方", "場所"), "weather" to listOf("天氣", "落雨", "打風"),
+    )
+    /** True when [transcript] names one of [groups] (or says what it is): his reason is right. */
+    fun reasonHeard(groups: List<String>, transcript: String): Boolean =
+        groups.any { g -> (keywords[g].orEmpty() + listOfNotNull(Sort.groups[g]?.first, Sort.groups[g]?.second)).any { transcript.contains(it) } }
+
     fun make(level: Int, pool: Map<String, List<BankItem>>, rng: Rng): SortTask {
         val lv = level.coerceIn(1, MAX_LEVEL)
+        if (lv == 5) {
+            // 2026-12-26: "讓使用者說出為何該類不同，又或者為何該類相同". Half: three of one group, "what is the same?"; half: the odd one
+            // out, then "why is it different?". The reason is said for him when he cannot say it.
+            val base = make(3, pool, rng)
+            val (gw, gs) = groups.getValue(base.category)
+            if (rng.int(2) == 0) {
+                val three = rng.shuffle(pool.getValue(base.category)).take(3)
+                val (ew, es) = explain.getValue(base.category)
+                return SortTask(5, base.category, three, -1, "這三樣有甚麼相同？", "呢三樣有乜嘢相同？",
+                    "它們都是$gw。$ew", "佢哋都係$gs。$es", why = true, same = true, whyShown = "這三樣有甚麼相同？說出來。",
+                    whySpoken = "呢三樣有乜嘢相同？講出嚟。", reasonGroups = listOf(base.category))
+            }
+            val odd = base.items[base.answer]
+            return SortTask(5, base.category, base.items, base.answer, base.shown, base.spoken, base.after, base.afterSpoken, why = true,
+                whyShown = "為甚麼${NamingSession.shownWord(odd)}不同類？說出來。", whySpoken = "點解${odd.yue}唔同類？講出嚟。",
+                reasonGroups = listOf(base.category, groupOfId.getValue(odd.id)))
+        }
         val cats = pool.keys.toList()
         val cat = rng.pick(if (lv == 4) cats.filter { near[it] in pool } else cats)
         val (gw, gs) = groups.getValue(cat)

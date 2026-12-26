@@ -82,7 +82,7 @@ class Keys {
         if (!Click.ok()) return true
         f(); return true
     }
-    companion object { val numbers = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight) }
+    companion object { val numbers = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight, Key.Nine) }
 }
 val LocalKeys = staticCompositionLocalOf { Keys() }
 
@@ -309,8 +309,10 @@ fun bigScrollbar() = androidx.compose.foundation.ScrollbarStyle(minimalHeight = 
 
 private val pictures = HashMap<String, ImageBitmap?>()
 fun picture(id: String): ImageBitmap? = pictures.getOrPut(id) {
-    Pack.bytes("img/$id.jpg")?.let { runCatching { org.jetbrains.skia.Image.makeFromEncoded(it).toComposeImageBitmap() }.getOrNull() }
+    (Pack.customPicture(id)?.readBytes() ?: Pack.bytes("img/$id.jpg"))?.let { runCatching { org.jetbrains.skia.Image.makeFromEncoded(it).toComposeImageBitmap() }.getOrNull() }
 }
+/** Forget a loaded picture (after the carer changes it). */
+fun forgetPicture(id: String) { pictures.remove(id) }
 
 /** A picture on a white card with a plain background. */
 @Composable fun Picture(id: String, size: Dp) {

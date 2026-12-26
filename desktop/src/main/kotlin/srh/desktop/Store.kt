@@ -66,7 +66,15 @@ class Store(val dir: File = defaultDir()) {
 object Pack {
     fun text(path: String): String? = Pack::class.java.getResourceAsStream("/pack/$path")?.use { it.readBytes().toString(Charsets.UTF_8) }
     fun bytes(path: String): ByteArray? = Pack::class.java.getResourceAsStream("/pack/$path")?.use { it.readBytes() }
-    fun hasPicture(id: String) = Pack::class.java.getResource("/pack/img/$id.jpg") != null
+    /**
+     * The carer's own pictures (2026-12-26: "可否讓我自己尋找影相加入？"): one file per word in %APPDATA%\StrokeRecoveryHelper\pictures,
+     * named <id>.img (any format the app can read: JPEG, PNG, WebP, BMP). One there is used instead of the built-in picture, and
+     * brings a word without a picture into the activities.
+     */
+    @Volatile var customDir: java.io.File? = null
+    fun customPicture(id: String): java.io.File? = customDir?.let { java.io.File(it, "$id.img") }?.takeIf { it.isFile && it.length() > 0 }
+    fun builtInPicture(id: String) = Pack::class.java.getResource("/pack/img/$id.jpg") != null
+    fun hasPicture(id: String) = customPicture(id) != null || builtInPicture(id)
     val build: String by lazy { Pack::class.java.getResourceAsStream("/build.txt")?.use { it.readBytes().toString(Charsets.UTF_8).trim() } ?: "local" }
 
     /** The word bank, with the pack's probe and baseline lists (probe words are never practised). Falls back to the built-in bank. */

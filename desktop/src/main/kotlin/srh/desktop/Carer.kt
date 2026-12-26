@@ -39,6 +39,8 @@ import srh.core.Lang
     var strict by remember { mutableStateOf(st.speechStrict) }
     var recording by remember { mutableStateOf(false) }
     if (recording) { OwnRecordings(app) { recording = false }; return }
+    var picturesOpen by remember { mutableStateOf(false) }
+    if (picturesOpen) { CarerPictures(app) { picturesOpen = false }; return }
     Frame(st, "照顧者設定", back, width = 0.75f) {
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
             Section("進度（由練習記錄自動分析）")
@@ -79,6 +81,10 @@ import srh.core.Lang
             Section("照顧者錄音（用你自己的聲音讀詞語）")
             T("已錄：${app.sound.ownCount()} 個。在錄音頁開啟「練習中使用我的錄音」後，單獨讀出一個詞語時（例如答對後讀出名稱、按「再聽一次」）會播放你的錄音；整句說話仍然用同一把系統聲音讀出，不會把錄音夾在句子中間。", 18.sp, color = Pal.muted)
             Box(Modifier.width(360.dp)) { Btn("錄製詞語", height = 56.dp, size = 20.sp) { recording = true } }
+
+            Section("圖片（換上你自己的相片）")
+            T("圖片不清楚或不好看時，可以為該詞語換上你自己的相片。", 18.sp, color = Pal.muted)
+            Box(Modifier.width(360.dp)) { Btn("更換詞語圖片", height = 56.dp, size = 20.sp) { picturesOpen = true } }
 
             Section("咪高峰")
             // 2026-12-24 ("收音不清楚"): choose the microphone and hear a test recording, to check his voice is picked up well.

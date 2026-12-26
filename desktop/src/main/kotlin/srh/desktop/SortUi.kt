@@ -1,5 +1,8 @@
 package srh.desktop
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -54,7 +57,7 @@ import srh.desk.SortTask
                 Spacer(Modifier.height(6.dp))
                 Row {
                     pics.getValue(g).forEach { b ->
-                        Column(Modifier.padding(end = 16.dp)) { Picture(b.id, if (st.groups.size > 1) 120.dp else 150.dp); T(NamingSession.shownWord(b), 26.sp, FontWeight.SemiBold) }
+                        Column(Modifier.padding(end = 16.dp)) { Picture(b.id, if (st.groups.size > 1) 150.dp else 190.dp); T(NamingSession.shownWord(b), 26.sp, FontWeight.SemiBold) }
                     }
                 }
                 Spacer(Modifier.height(14.dp))
@@ -97,33 +100,77 @@ import srh.desk.SortTask
 
 @Composable private fun SortTaskView(app: App, t: SortTask, back: () -> Unit, next: () -> Unit, record: (Boolean, String, Long) -> Unit) {
     var picked by remember { mutableStateOf<Int?>(null) }
+    // Level 5: after the pick (or straight away for "what is the same"), he says why; "ask" → "listen" → "done"
+    var why by remember { mutableStateOf(if (t.same) "ask" else "") }
+    var heard by remember { mutableStateOf<String?>(null) }
+    var whyRight by remember { mutableStateOf<Boolean?>(null) }
     val started = remember { System.currentTimeMillis() }
-    LaunchedEffect(Unit) { app.sound.say(t.spoken) }
+    val scope = rememberCoroutineScope()
+    val speech = app.speechReady()
+    /** The reason: said as praise when he gave it, otherwise said for him (never marked wrong: he cannot judge it himself). */
+    fun reason(ok: Boolean?) {
+        whyRight = ok; why = "done"
+        if (t.same) record(ok == true, "why", System.currentTimeMillis() - started)
+        if (ok == true) app.sound.chime()
+        app.sound.say((if (ok == true) "啱喇！" else "") + t.afterSpoken)
+        app.store.append(listOf(LogLine.of("type" to "desk_sort_why", "at" to System.currentTimeMillis(), "category" to t.category,
+            "same" to t.same, "right" to (ok == true), "heard" to heard)))
+    }
+    fun askWhy() {
+        why = "ask"
+        scope.launch {
+            app.sound.sayAwait(t.whySpoken, app.store.voiceRate)
+            if (!speech) return@launch
+            why = "listen"
+            val pcm = withContext(Dispatchers.IO) { app.recorder.record(endSilenceMs = 2500, noSpeechMs = 10000, maxMs = 15000) }
+            if (pcm == null) { reason(null); return@launch }
+            why = "check"
+            val text = withContext(Dispatchers.IO) { runCatching { app.scorer.recognise(pcm, srh.core.Lang.YUE, emptyList()).text }.getOrNull() }.orEmpty()
+            heard = text.ifBlank { null }
+            reason(if (text.isBlank()) null else Sort.reasonHeard(t.reasonGroups, text))
+        }
+    }
+    LaunchedEffect(Unit) { if (t.same) askWhy() else app.sound.say(t.spoken) }
     Frame(app.store, "分類", back) {
-        Question(t.shown, if (picked != null) t.after else null) { app.sound.say(t.spoken) }
+        when {
+            why == "done" -> Note((if (whyRight == true) "對了！" else "原因：") + t.after, 26.sp, bold = true)
+            why != "" -> Question(t.whyShown) { app.sound.say(t.whySpoken) }
+            else -> Question(t.shown, if (picked != null) t.after else null) { app.sound.say(t.spoken) }
+        }
+        if (why == "listen") { Spacer(Modifier.height(8.dp)); ListenBadge(app) }
+        if (why == "check") { Spacer(Modifier.height(8.dp)); T("正在聽……", 28.sp, FontWeight.Bold) }
+        heard?.takeIf { why == "done" }?.let { Spacer(Modifier.height(6.dp)); T("我聽到：「$it」", 22.sp, FontWeight.SemiBold, Pal.muted) }
         Spacer(Modifier.height(10.dp))
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pal.soft).padding(12.dp)) {
-            T("請選擇答案（共 ${t.items.size} 個）", 20.sp, FontWeight.SemiBold, Pal.muted)
-            Spacer(Modifier.height(8.dp))
+            if (!t.same) { T("請選擇答案（共 ${t.items.size} 個）", 20.sp, FontWeight.SemiBold, Pal.muted); Spacer(Modifier.height(8.dp)) }
             t.items.forEachIndexed { i, b ->
-                val look = when { picked == null -> Look.NORMAL; i == t.answer -> Look.RIGHT; i == picked -> Look.CHOSEN; else -> Look.DIM }
+                val look = when { t.same -> Look.NORMAL; picked == null -> Look.NORMAL; i == t.answer -> Look.RIGHT; i == picked -> Look.CHOSEN; else -> Look.DIM }
                 val pick = {
                     picked = i
                     val ok = i == t.answer
-                    if (ok) app.sound.chime()
-                    app.sound.say((if (ok) "啱喇。" else "") + t.afterSpoken)
                     record(ok, b.id, System.currentTimeMillis() - started)
+                    if (t.why) { if (ok) app.sound.chime(); askWhy() }
+                    else {
+                        if (ok) app.sound.chime()
+                        app.sound.say((if (ok) "啱喇。" else "") + t.afterSpoken)
+                    }
                 }
-                Btn(NamingSession.shownWord(b), look = look, enabled = picked == null, height = 82.dp, size = 28.sp, leading = { Picture(b.id, 64.dp) }) { pick() }
-                KeyAction(Keys.numbers[i], picked == null) { pick() }
+                Btn(NamingSession.shownWord(b), look = look, enabled = picked == null && !t.same, height = 112.dp, size = 30.sp, leading = { Picture(b.id, 100.dp) }) { pick() }
+                if (!t.same) KeyAction(Keys.numbers[i], picked == null) { pick() }
                 if (i < t.items.lastIndex) Spacer(Modifier.height(8.dp))
             }
         }
         Actions {
-            if (picked != null) {
-                Act("下一題", primary = true) { next() }
-                KeyAction(Key.Spacebar) { next() }
-            } else Act("再聽一次") { app.sound.say(t.spoken) }
+            when {
+                why == "ask" && !speech -> { Act("我說了", primary = true) { reason(null) }; KeyAction(Key.Spacebar) { reason(null) } }
+                why == "ask" || why == "check" -> {}
+                why == "listen" -> { Act("說完了", primary = true) { app.recorder.stop() }; KeyAction(Key.Spacebar) { app.recorder.stop() } }
+                (picked != null && !t.why) || why == "done" -> {
+                    Act("下一題", primary = true) { next() }
+                    KeyAction(Key.Spacebar) { next() }
+                }
+                else -> Act("再聽一次") { app.sound.say(t.spoken) }
+            }
         }
     }
 }

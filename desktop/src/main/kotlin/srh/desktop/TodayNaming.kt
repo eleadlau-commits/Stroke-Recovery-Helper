@@ -227,9 +227,9 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
     fun model() { app.recorder.stop(); while (hint?.model != true) { val h = s.nextHint() ?: break; hint = h }; feedback(Verdict.NOT_YET, if (speech) "asr" else "self") }
 
     val showWord = phase == Phase.FEEDBACK || phase == Phase.RATE
-    Frame(app.store, "找字：說出名稱", back) {
+    Frame(app.store, "找字：說出名稱", back, width = maxOf(app.store.contentWidth, 0.75f)) {
         Row(verticalAlignment = Alignment.Top) {
-            Picture(item.id, 250.dp)
+            Picture(item.id, 360.dp)
             Spacer(Modifier.width(20.dp))
             Column(Modifier.weight(1f)) {
                 if (phase == Phase.FEEDBACK) VerdictPanel(verdict, item.shown, heard, source == "asr", gentle = true)
