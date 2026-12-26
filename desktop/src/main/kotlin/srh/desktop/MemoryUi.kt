@@ -31,7 +31,8 @@ import srh.desk.Sort
         "pairs" -> PairsGame(app) { page = "menu" }
         "number" -> NumberGame(app) { page = "menu" }
         "said" -> SaidGame(app) { page = "menu" }
-        else -> Frame(app.store, "記憶遊戲", back) {
+        "wordsearch" -> WordSearchScreen(app) { page = "menu" }
+        else -> Frame(app.store, "記憶和找字遊戲", back) {
             // what he forgets most (2026-12-26): numbers, new things, what was just said
             Btn("記數字：看完再選出來", look = Look.PRIMARY, height = 76.dp, size = 28.sp) { page = "number" }
             KeyAction(Key.Spacebar) { page = "number" }
@@ -41,6 +42,8 @@ import srh.desk.Sort
             Btn("記住圖片：看完再找出來", height = 76.dp, size = 28.sp) { page = "recall" }
             Spacer(Modifier.height(12.dp))
             Btn("翻牌配對：找出兩張一樣的", height = 76.dp, size = 28.sp) { page = "pairs" }
+            Spacer(Modifier.height(12.dp))
+            Btn("找字遊戲：在字格裏找詞語", height = 76.dp, size = 28.sp) { page = "wordsearch" }
         }
     }
 }
@@ -136,7 +139,7 @@ private fun memoryLog(app: App, session: String, game: String, level: Int, right
                             else { wrong += b.id; app.sound.say("${b.yue}冇出現過。"); if (wrong.size >= 2) finish() }
                         }
                         Btn(NamingSession.shownWord(b) + if (miss) "（沒有出現）" else "", look = look, enabled = phase == "pick" && !hit && !miss,
-                            height = 96.dp, size = 28.sp, leading = { Picture(b.id, 84.dp) }) { pick() }
+                            height = 84.dp, size = 28.sp, leading = { Picture(b.id, 72.dp) }) { pick() }
                         if (i < Keys.numbers.size) KeyAction(Keys.numbers[i], phase == "pick" && !hit && !miss) { pick() }
                         if (i < r.options.lastIndex) Spacer(Modifier.height(8.dp))
                     }
@@ -200,8 +203,10 @@ private fun memoryLog(app: App, session: String, game: String, level: Int, right
             } else { delay(1800); up.clear() }
         }
     }
-    val rows = p.cards.size / 2
-    val card = minOf(170, 600 / rows).dp
+    // two narrow columns; three once there are more than eight cards, so the cards stay large and the board needs no scrolling
+    val cols = if (p.cards.size > 8) 3 else 2
+    val rows = (p.cards.size + cols - 1) / cols
+    val card = minOf(140, 480 / rows - 12).dp
     Frame(app.store, "翻牌配對", back) {
         Question("找出兩張一樣的卡。", sub = "一次翻兩張") { app.sound.say("每張卡都有另一張一樣嘅。一次翻兩張，搵出一對一對。") }
         Spacer(Modifier.height(12.dp))
@@ -209,8 +214,9 @@ private fun memoryLog(app: App, session: String, game: String, level: Int, right
             Column {
                 for (r in 0 until rows) {
                     Row {
-                        for (c in 0..1) {
-                            val i = r * 2 + c
+                        for (c in 0 until cols) {
+                            val i = r * cols + c
+                            if (i >= p.cards.size) continue
                             val b = p.cards[i]
                             val open = i in up || i in matched
                             Box(Modifier.padding(end = 14.dp, bottom = 12.dp).size(card * 1.25f, card).clip(RoundedCornerShape(14.dp))
