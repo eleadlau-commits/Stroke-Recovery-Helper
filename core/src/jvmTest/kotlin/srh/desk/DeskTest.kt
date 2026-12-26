@@ -152,7 +152,7 @@ class TrackerTest {
         val hw = Homework.plan(t, Tracker.parse(lines.asSequence()), { it >= 50 }, Lessons.all(t), NumKind.CLOCK)
         assertEquals(3, hw.first { it.place == Place.NAMING }.done)
         assertTrue(hw.first { it.place == Place.LESSON }.let { it.lessonId == "clock" && it.finished })
-        assertEquals(7, hw.size)
+        assertEquals(8, hw.size)
     }
 
     @Test fun insightsNameErrorPatterns() {

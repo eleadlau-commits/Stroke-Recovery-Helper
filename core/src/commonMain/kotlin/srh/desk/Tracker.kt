@@ -27,6 +27,7 @@ object Tracker {
             "desk_scan" -> Rec(t, "scan", n("level").toInt(), n("found") == n("total") && !b("cued"), b("cued"), n("ms"), "", n("at"),
                 missedLeft = n("missed_left").toInt(), missedRight = n("missed_right").toInt(), found = n("found").toInt(), total = n("total").toInt())
             "desk_sentence" -> Rec(t, s("kind"), n("level").toInt(), b("right"), false, n("ms"), "", n("at"), concept = s("concept"))
+            "desk_clear" -> Rec(t, "clear", 1, b("right"), false, n("ms"), "", n("at"), concept = s("line"))
             "desk_sort" -> Rec(t, "sort", n("level").toInt(), b("right"), false, n("ms"), s("chosen"), n("at"), concept = s("category"))
             "desk_listen" -> Rec(t, s("kind"), n("level").toInt(), b("right"), b("hinted"), n("ms"), s("passage"), n("at"), concept = s("genre"))
             else -> null
