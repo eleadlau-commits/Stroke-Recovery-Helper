@@ -188,13 +188,18 @@ private enum class CPhase { MODEL, PACE, CHECK, RESULT }
         }
         heard?.let { Spacer(Modifier.height(8.dp)); T("我聽到：「$it」", 26.sp, FontWeight.SemiBold, if (good == true) Pal.ink else Pal.muted) }
         if (good == true) { Spacer(Modifier.height(8.dp)); T("講得很清楚！", 32.sp, FontWeight.Bold) }
-        if (showModel || phase == "self") { Spacer(Modifier.height(10.dp)); Note("可以這樣說：$model", 30.sp, bold = true) }
+        if (showModel) { Spacer(Modifier.height(10.dp)); Note("可以這樣說：$model", 30.sp, bold = true) }
         Actions {
             when (phase) {
                 "listen" -> { Act("說完了", primary = true) { app.recorder.stop() }; KeyAction(Key.Spacebar) { app.recorder.stop() } }
-                "done", "self" -> {
+                // without a speech check: he answers first, then the model is shown and said
+                "self" -> {
+                    val said = { showModel = true; phase = "done"; app.sound.say(model, rate = slow); log("SELF", null, System.currentTimeMillis() - started) }
+                    Act("我說了", primary = true) { said() }; KeyAction(Key.Spacebar) { said() }
+                }
+                "done" -> {
                     Act("再聽一次") { app.sound.say(model, rate = slow) }
-                    val go = { if (phase == "self") log("SELF", null, System.currentTimeMillis() - started); next() }
+                    val go = { next() }
                     Act("下一句", primary = true) { go() }
                     KeyAction(Key.Spacebar) { go() }
                 }
