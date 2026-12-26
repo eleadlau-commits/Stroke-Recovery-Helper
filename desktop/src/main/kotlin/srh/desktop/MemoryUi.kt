@@ -29,11 +29,18 @@ import srh.desk.Sort
     when (page) {
         "recall" -> RecallGame(app) { page = "menu" }
         "pairs" -> PairsGame(app) { page = "menu" }
+        "number" -> NumberGame(app) { page = "menu" }
+        "said" -> SaidGame(app) { page = "menu" }
         else -> Frame(app.store, "記憶遊戲", back) {
-            Btn("記住圖片：看完再找出來", look = Look.PRIMARY, height = 84.dp, size = 30.sp) { page = "recall" }
-            KeyAction(Key.Spacebar) { page = "recall" }
-            Spacer(Modifier.height(14.dp))
-            Btn("翻牌配對：找出兩張一樣的", height = 84.dp, size = 30.sp) { page = "pairs" }
+            // what he forgets most (2026-12-26): numbers, new things, what was just said
+            Btn("記數字：看完再選出來", look = Look.PRIMARY, height = 76.dp, size = 28.sp) { page = "number" }
+            KeyAction(Key.Spacebar) { page = "number" }
+            Spacer(Modifier.height(12.dp))
+            Btn("剛才說了甚麼：聽完再答", height = 76.dp, size = 28.sp) { page = "said" }
+            Spacer(Modifier.height(12.dp))
+            Btn("記住圖片：看完再找出來", height = 76.dp, size = 28.sp) { page = "recall" }
+            Spacer(Modifier.height(12.dp))
+            Btn("翻牌配對：找出兩張一樣的", height = 76.dp, size = 28.sp) { page = "pairs" }
         }
     }
 }
@@ -225,6 +232,176 @@ private fun memoryLog(app: App, session: String, game: String, level: Int, right
         }
         Actions {
             if (over) { Act("下一題", primary = true) { next() }; KeyAction(Key.Spacebar) { next() } }
+        }
+    }
+}
+
+// ---- 記數字 ----
+
+/** Digits spaced apart, for his double vision: 2917 → "2 9 1 7". */
+private fun spaced(v: String) = v.toList().joinToString(" ")
+
+@Composable private fun NumberGame(app: App, back: () -> Unit) {
+    var round by remember { mutableStateOf(0) }
+    var n by remember(round) { mutableStateOf(0) }
+    var right by remember(round) { mutableStateOf(0) }
+    val session = remember(round) { app.session() }
+    val level = remember(round) { app.store.level("memory.number", 1) }
+    if (n >= Memory.NUMBER_ROUNDS) {
+        LaunchedEffect(round) { app.store.setLevel("memory.number", Memory.nextLevel(level, right.toDouble() / n)) }
+        Done(app.store, "記數字", "完成了，做得好！", again = { round++ }, back = back,
+            harder = if (level < Memory.MAX_LEVEL) ({ app.store.setLevel("memory.number", level + 1) }) else null)
+        return
+    }
+    key(round, n) {
+        val r = remember { Memory.number(level, Rng(System.nanoTime())) }
+        CompositionLocalProvider(LocalProgress provides progressText(n + 1, Memory.NUMBER_ROUNDS)) {
+            NumberRoundView(app, r, back, next = { n++ }) { ok ->
+                if (ok) right++
+                memoryLog(app, session, "number", r.level, ok, mapOf("value" to r.value))
+            }
+        }
+    }
+}
+
+/**
+ * The number large, digit by digit and spaced (or only heard at level 5), said aloud; he says it back (saying it helps it stay).
+ * Then it is hidden, after a wait at the higher levels, and he picks it from four.
+ */
+@Composable internal fun NumberRoundView(app: App, r: Memory.NumberRound, back: () -> Unit, next: () -> Unit, startPhase: String = "show", done: (Boolean) -> Unit) {
+    var phase by remember { mutableStateOf(startPhase) }   // show → wait → pick → over
+    var picked by remember { mutableStateOf<Int?>(null) }
+    var shows by remember { mutableStateOf(0) }
+    LaunchedEffect(shows) {
+        if (phase != "show") return@LaunchedEffect
+        app.sound.sayAwait((if (r.heardOnly) "聽住，記住個號碼。" else "記住個號碼。") + r.spoken + "。跟住講一次。", app.store.voiceRate)
+        delay(3500)
+        app.sound.sayAwait(r.spoken + "。", app.store.voiceRate)
+        delay(1500)
+        if (r.delayMs > 0) { phase = "wait"; delay(r.delayMs) }
+        phase = "pick"; app.sound.say(r.askSpoken)
+    }
+    Frame(app.store, "記數字", back) {
+        when (phase) {
+            "show" -> {
+                Question(if (r.heardOnly) "聽一聽，記住號碼，跟着說一次。" else "記住這個號碼，跟着說一次。")
+                Spacer(Modifier.height(20.dp))
+                if (r.heardOnly) T("（只聽，不看）", 30.sp, FontWeight.SemiBold, Pal.muted)
+                else Box(Modifier.clip(RoundedCornerShape(16.dp)).background(Pal.card).border(2.dp, Pal.ink, RoundedCornerShape(16.dp)).padding(horizontal = 28.dp, vertical = 16.dp)) {
+                    T(r.shown.replace(r.value, spaced(r.value)), 56.sp, FontWeight.Bold)
+                }
+            }
+            "wait" -> { Question("記住它……"); Spacer(Modifier.height(20.dp)); T("等一等，然後選出來。", 30.sp, FontWeight.SemiBold, Pal.muted) }
+            else -> {
+                Question(r.ask, sub = if (picked != null) "號碼是 ${r.value}" else null) { app.sound.say(r.askSpoken) }
+                Spacer(Modifier.height(10.dp))
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pal.soft).padding(12.dp)) {
+                    T("請選擇答案（共 ${r.options.size} 個）", 20.sp, FontWeight.SemiBold, Pal.muted); Spacer(Modifier.height(8.dp))
+                    r.options.forEachIndexed { i, o ->
+                        val look = when { picked == null -> Look.NORMAL; o == r.value -> Look.RIGHT; i == picked -> Look.CHOSEN; else -> Look.DIM }
+                        val pick = {
+                            picked = i; phase = "over"
+                            val ok = o == r.value
+                            done(ok)
+                            if (ok) { app.sound.chime(); app.sound.say("啱喇，" + r.spoken + "。") } else app.sound.say("係" + r.spoken + "。")
+                        }
+                        Btn(spaced(o), look = look, enabled = picked == null, height = 84.dp, size = 44.sp) { pick() }
+                        KeyAction(Keys.numbers[i], picked == null) { pick() }
+                        if (i < r.options.lastIndex) Spacer(Modifier.height(8.dp))
+                    }
+                }
+            }
+        }
+        Actions {
+            if (phase == "over") { Act("下一題", primary = true) { next() }; KeyAction(Key.Spacebar) { next() } }
+        }
+    }
+}
+
+// ---- 剛才說了甚麼 ----
+
+@Composable private fun SaidGame(app: App, back: () -> Unit) {
+    var round by remember { mutableStateOf(0) }
+    var n by remember(round) { mutableStateOf(0) }
+    var right by remember(round) { mutableStateOf(0) }
+    var asked by remember(round) { mutableStateOf(0) }
+    val session = remember(round) { app.session() }
+    val level = remember(round) { app.store.level("memory.said", 1) }
+    if (n >= Memory.SAID_ROUNDS) {
+        LaunchedEffect(round) { app.store.setLevel("memory.said", Memory.nextLevel(level, if (asked == 0) 0.0 else right.toDouble() / asked)) }
+        Done(app.store, "剛才說了甚麼", "完成了，做得好！", again = { round++ }, back = back,
+            harder = if (level < Memory.MAX_LEVEL) ({ app.store.setLevel("memory.said", level + 1) }) else null)
+        return
+    }
+    key(round, n) {
+        val r = remember { Memory.said(level, Rng(System.nanoTime())) }
+        CompositionLocalProvider(LocalProgress provides progressText(n + 1, Memory.SAID_ROUNDS)) {
+            SaidRoundView(app, r, back, next = { n++ }) { ok ->
+                asked++; if (ok) right++
+                memoryLog(app, session, "said", r.level, ok, emptyMap())
+            }
+        }
+    }
+}
+
+/**
+ * The sentence is said (and shown too at level 1); then, after a wait at the higher levels, one question at a time with four
+ * answers in one column. At the end the sentence is shown in writing with what he answered.
+ */
+@Composable internal fun SaidRoundView(app: App, r: Memory.SaidRound, back: () -> Unit, next: () -> Unit, startPhase: String = "hear", done: (Boolean) -> Unit) {
+    var phase by remember { mutableStateOf(startPhase) }   // hear → wait → ask → over
+    var q by remember { mutableStateOf(0) }
+    var picked by remember { mutableStateOf<Int?>(null) }
+    var hears by remember { mutableStateOf(0) }
+    val spoken = r.items.joinToString("") { it.spoken }
+    LaunchedEffect(hears) {
+        if (phase != "hear") return@LaunchedEffect
+        app.sound.sayAwait("聽住。", app.store.voiceRate)
+        for (it in r.items) { app.sound.sayAwait(it.spoken, app.store.voiceRate); delay(900) }
+        if (r.delayMs > 0) { phase = "wait"; delay(r.delayMs) }
+        phase = "ask"; app.sound.say(r.asks[0].first.spoken)
+    }
+    val (ask, opts) = r.asks[q.coerceAtMost(r.asks.lastIndex)]
+    val answer = ask.options[0]
+    Frame(app.store, "剛才說了甚麼", back) {
+        when (phase) {
+            "hear" -> {
+                Question("聽一聽，記住說了甚麼。")
+                Spacer(Modifier.height(16.dp))
+                if (r.shownWhileHeard) Note(r.items.joinToString("") { it.shown }, 32.sp, bold = true)
+                else T("（只聽，不看）", 30.sp, FontWeight.SemiBold, Pal.muted)
+            }
+            "wait" -> { Question("記住它……"); Spacer(Modifier.height(20.dp)); T("等一等，然後回答。", 30.sp, FontWeight.SemiBold, Pal.muted) }
+            else -> {
+                Question(ask.shown, sub = if (r.asks.size > 1) "第 ${q + 1} 條問題（共 ${r.asks.size} 條）" else null) { app.sound.say(ask.spoken) }
+                if (phase == "over" && picked != null && q == r.asks.lastIndex) { Spacer(Modifier.height(8.dp)); Note("剛才說：" + r.items.joinToString("") { it.shown }, 26.sp, bold = true) }
+                Spacer(Modifier.height(10.dp))
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pal.soft).padding(12.dp)) {
+                    T("請選擇答案（共 ${opts.size} 個）", 20.sp, FontWeight.SemiBold, Pal.muted); Spacer(Modifier.height(8.dp))
+                    opts.forEachIndexed { i, o ->
+                        val look = when { picked == null -> Look.NORMAL; o == answer -> Look.RIGHT; i == picked -> Look.CHOSEN; else -> Look.DIM }
+                        val pick = {
+                            picked = i
+                            val ok = o == answer
+                            done(ok)
+                            if (ok) app.sound.chime()
+                            app.sound.say((if (ok) "啱喇，" else "係") + answer + "。")
+                            if (q == r.asks.lastIndex) phase = "over"
+                        }
+                        Btn(o, look = look, enabled = picked == null, height = 76.dp, size = 30.sp) { pick() }
+                        KeyAction(Keys.numbers[i], picked == null) { pick() }
+                        if (i < opts.lastIndex) Spacer(Modifier.height(8.dp))
+                    }
+                }
+            }
+        }
+        Actions {
+            when {
+                phase == "ask" && picked != null -> { val go = { q++; picked = null; app.sound.say(r.asks[q].first.spoken) }
+                    Act("下一條", primary = true) { go() }; KeyAction(Key.Spacebar) { go() } }
+                phase == "over" -> { Act("再聽一次") { app.sound.say(spoken) }; Act("下一題", primary = true) { next() }; KeyAction(Key.Spacebar) { next() } }
+                else -> {}
+            }
         }
     }
 }

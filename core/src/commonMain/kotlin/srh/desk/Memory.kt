@@ -61,6 +61,91 @@ object Memory {
         return Pairs(level, rng.shuffle(words + words))
     }
 
+    // ---- 記數字: see and hear a number, then pick it out (2026-12-26: "通常忘記數字, 新學嘅知識, 剛說過的説話") ----
+
+    /**
+     * One number to remember, in an everyday frame ("巴士 68 號"): [shown] and [spoken] while he looks and says it back, then it is
+     * hidden and he picks [value] from [options]. [heardOnly]: heard, not seen (what was just said); [delayMs]: a wait first.
+     */
+    class NumberRound(val level: Int, val value: String, val shown: String, val spoken: String, val options: List<String>,
+                      val heardOnly: Boolean, val delayMs: Long, val ask: String, val askSpoken: String)
+
+    const val NUMBER_ROUNDS = 6
+    private val d = listOf("零", "一", "二", "三", "四", "五", "六", "七", "八", "九")
+    /** A number said digit by digit, as phone numbers and codes are: 2917 二九一七. */
+    fun digits(v: String) = v.map { d[it - '0'] }.joinToString("")
+
+    /**
+     * Level 1: two digits (a bus, a counter); 2: three (a room, a flat); 3: four, said digit by digit (the end of a phone number);
+     * 4: four, then a wait; 5: four, heard only, then a wait. The other options are the usual slips: digits swapped, one digit
+     * changed, the number next to it.
+     */
+    fun number(level: Int, rng: Rng): NumberRound {
+        val lv = level.coerceIn(1, MAX_LEVEL)
+        val len = when (lv) { 1 -> 2; 2 -> 3; else -> 4 }
+        fun make(): String { val a = rng.range(1, 9); return (listOf(a) + List(len - 1) { rng.range(0, 9) }).joinToString("") }
+        var v = make(); while (v.toSet().size < 2) v = make()
+        val frames = when (len) {
+            2 -> listOf("巴士 %s 號" to "%s號巴士", "%s 號櫃位" to "%s號櫃位", "%s 號車位" to "%s號車位")
+            3 -> listOf("房間 %s 號" to "%s號房", "%s 號巴士" to "%s號巴士", "床位 %s 號" to "%s號床")
+            else -> listOf("電話尾四個字：%s" to "電話尾四個字係%s", "密碼：%s" to "密碼係%s", "門牌：%s 號" to "門牌%s號")
+        }
+        val (fs, fy) = rng.pick(frames)
+        val said = if (len == 4) digits(v) else Zh.num(v.toInt())
+        val cands = mutableListOf<String>()
+        if (v[0] != v[1] && v[1] != '0') cands += "" + v[1] + v[0] + v.drop(2)
+        if (len > 2 && v[len - 1] != v[len - 2]) cands += v.dropLast(2) + v[len - 1] + v[len - 2]
+        for (k in 1 until len) for (off in listOf(1, 9, rng.range(2, 8))) cands += v.substring(0, k) + ((v[k] - '0' + off) % 10) + v.substring(k + 1)
+        cands += (v.toInt() + 1).toString(); cands += (v.toInt() - 1).toString(); cands += (v.toInt() + 10).toString()
+        val opts = mutableListOf(v)
+        for (c in rng.shuffle(cands)) if (opts.size < 4 && c.length == len && c[0] != '0' && c !in opts) opts += c
+        val heard = lv == 5
+        return NumberRound(lv, v, fs.format(v), fy.format(said), rng.shuffle(opts), heard, when (lv) { 4, 5 -> 5000L; else -> 0L },
+            "剛才的號碼是哪一個？", "頭先個號碼係邊個？")
+    }
+
+    // ---- 剛才說了甚麼: hear a sentence, then answer about it ----
+
+    /** A question about a heard sentence: the right answer first in [options] (shuffled when asked). */
+    class Ask(val shown: String, val spoken: String, val options: List<String>)
+    /** An everyday sentence (said in Cantonese, shown in 書面語 after the questions) and questions about it. */
+    class Said(val spoken: String, val shown: String, val asks: List<Ask>)
+
+    /**
+     * Everyday things someone might tell him: where, when, who, what. Each has two questions; the wrong options are of the same
+     * kind (another place, another day), so the answer comes from what he heard, not from sense alone.
+     */
+    val said: List<Said> = listOf(
+        Said("聽日朝早我哋去街市買魚。", "明天早上我們去街市買魚。", listOf(Ask("去哪裏？", "去邊度？", listOf("街市", "醫院", "公園", "銀行")), Ask("買甚麼？", "買乜嘢？", listOf("魚", "雞", "菜", "生果")))),
+        Said("星期三下晝要去醫院覆診。", "星期三下午要去醫院覆診。", listOf(Ask("星期幾？", "星期幾？", listOf("星期三", "星期一", "星期五", "星期日")), Ask("去哪裏？", "去邊度？", listOf("醫院", "街市", "教會", "公園")))),
+        Said("你個仔今晚七點會打電話嚟。", "你的兒子今晚七時會打電話來。", listOf(Ask("誰會打電話來？", "邊個會打電話嚟？", listOf("兒子", "女兒", "醫生", "朋友")), Ask("幾點？", "幾點？", listOf("七時", "五時", "九時", "三時")))),
+        Said("今日食晏食咗叉燒飯。", "今天午飯吃了叉燒飯。", listOf(Ask("吃了甚麼？", "食咗乜嘢？", listOf("叉燒飯", "雞飯", "麵", "粥")), Ask("哪一餐？", "邊一餐？", listOf("午飯", "早餐", "晚飯", "下午茶")))),
+        Said("星期日朝早我哋一齊去教會。", "星期日早上我們一起去教會。", listOf(Ask("去哪裏？", "去邊度？", listOf("教會", "醫院", "街市", "茶樓")), Ask("星期幾？", "星期幾？", listOf("星期日", "星期六", "星期三", "星期一")))),
+        Said("把遮放咗喺門口。", "雨傘放了在門口。", listOf(Ask("甚麼東西？", "乜嘢嘢？", listOf("雨傘", "鎖匙", "銀包", "眼鏡")), Ask("放在哪裏？", "放咗喺邊？", listOf("門口", "床上", "廚房", "枱上")))),
+        Said("你副眼鏡喺梳化上面。", "你的眼鏡在沙發上面。", listOf(Ask("甚麼東西？", "乜嘢嘢？", listOf("眼鏡", "雨傘", "電話", "鎖匙")), Ask("在哪裏？", "喺邊度？", listOf("沙發上面", "床上面", "枱上面", "門口")))),
+        Said("今晚嫲嫲嚟屋企食飯。", "今晚嫲嫲來家裏吃飯。", listOf(Ask("誰來？", "邊個嚟？", listOf("嫲嫲", "醫生", "姐姐", "朋友")), Ask("甚麼時候？", "幾時？", listOf("今晚", "明天", "今早", "星期日")))),
+        Said("聽日落雨，記得帶遮。", "明天下雨，記得帶雨傘。", listOf(Ask("明天天氣怎樣？", "聽日天氣點？", listOf("下雨", "天晴", "颳風", "好凍")), Ask("要帶甚麼？", "要帶乜嘢？", listOf("雨傘", "外套", "帽", "水")))),
+        Said("醫生話每日行半個鐘。", "醫生說每天走路半小時。", listOf(Ask("誰說的？", "邊個講嘅？", listOf("醫生", "姑娘", "兒子", "朋友")), Ask("每天走多久？", "每日行幾耐？", listOf("半小時", "一小時", "十分鐘", "兩小時")))),
+        Said("我哋坐巴士去公園散步。", "我們坐巴士去公園散步。", listOf(Ask("坐甚麼去？", "坐乜嘢去？", listOf("巴士", "的士", "地鐵", "小巴")), Ask("去哪裏？", "去邊度？", listOf("公園", "街市", "醫院", "教會")))),
+        Said("食完早餐要食藥。", "吃完早餐要吃藥。", listOf(Ask("要吃甚麼？", "要食乜嘢？", listOf("藥", "生果", "麵包", "粥")), Ask("甚麼時候？", "幾時？", listOf("吃完早餐", "吃完晚飯", "睡覺前", "中午")))),
+        Said("下個禮拜五係你生日。", "下星期五是你的生日。", listOf(Ask("哪一天？", "邊一日？", listOf("星期五", "星期二", "星期日", "星期四")), Ask("那天是甚麼日子？", "嗰日係乜嘢日子？", listOf("生日", "覆診", "放假", "結婚")))),
+        Said("姐姐今朝買咗橙同蘋果。", "姐姐今天早上買了橙和蘋果。", listOf(Ask("誰買的？", "邊個買嘅？", listOf("姐姐", "哥哥", "媽媽", "朋友")), Ask("買了甚麼？", "買咗乜嘢？", listOf("橙和蘋果", "香蕉和梨", "魚和菜", "麵包和奶")))),
+        Said("我哋三點鐘去飲茶。", "我們三時去飲茶。", listOf(Ask("幾點？", "幾點？", listOf("三時", "八時", "五時", "十二時")), Ask("去做甚麼？", "去做乜嘢？", listOf("飲茶", "買餸", "睇醫生", "散步")))),
+        Said("物理治療師星期二上嚟屋企。", "物理治療師星期二上來家裏。", listOf(Ask("誰上來？", "邊個上嚟？", listOf("物理治療師", "醫生", "兒子", "鄰居")), Ask("星期幾？", "星期幾？", listOf("星期二", "星期四", "星期六", "星期一")))),
+    )
+
+    const val SAID_ROUNDS = 5
+
+    /** One round: the sentence and the questions for [level]. 1: shown and heard, one question; 2: heard only, one question; 3: heard only, both questions; 4: as 3 after a wait; 5: two sentences, one question on each. */
+    class SaidRound(val level: Int, val items: List<Said>, val asks: List<Pair<Ask, List<String>>>, val shownWhileHeard: Boolean, val delayMs: Long)
+
+    fun said(level: Int, rng: Rng): SaidRound {
+        val lv = level.coerceIn(1, MAX_LEVEL)
+        val pick = rng.shuffle(said).take(if (lv == 5) 2 else 1)
+        val asks = when (lv) { 1, 2 -> listOf(rng.pick(pick[0].asks)); 3, 4 -> pick[0].asks; else -> pick.map { rng.pick(it.asks) } }
+        return SaidRound(lv, pick, asks.map { it to rng.shuffle(it.options) }, lv == 1, if (lv >= 4) 5000L else 0L)
+    }
+
     /**
      * The level after a session, from the share of picks or turns that went right: up when nearly everything went right, down when
      * half or less did. [score] 0..1.

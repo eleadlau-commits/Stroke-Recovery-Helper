@@ -36,3 +36,25 @@ class MemoryTest {
         assertEquals(2, Memory.nextLevel(1, Memory.pairsScore(3, 6))); assertEquals(1, Memory.nextLevel(2, Memory.pairsScore(3, 14)))
     }
 }
+
+class MemoryNumbersTest {
+    @Test fun numberRoundsOfferTheNumberAndDistinctSlips() {
+        val rng = Rng(5)
+        for (lv in 1..Memory.MAX_LEVEL) repeat(300) {
+            val r = Memory.number(lv, rng)
+            assertEquals(4, r.options.size, "$lv ${r.options}"); assertEquals(4, r.options.toSet().size)
+            assertTrue(r.value in r.options); assertTrue(r.options.all { it.length == r.value.length && it[0] != '0' })
+            assertTrue(r.value in r.shown)
+        }
+        assertEquals("二九一七", Memory.digits("2917"))
+    }
+
+    @Test fun saidQuestionsHaveDistinctOptionsAndTheAnswerInTheSentence() {
+        for (s in Memory.said) for (a in s.asks) {
+            assertEquals(4, a.options.toSet().size)
+            assertTrue(a.options[0] in s.shown, "${a.options[0]} in ${s.shown}")
+            assertTrue(a.options.drop(1).none { it in s.shown }, s.shown)
+        }
+        for (lv in 1..Memory.MAX_LEVEL) { val r = Memory.said(lv, Rng(lv.toLong())); assertTrue(r.asks.isNotEmpty()) }
+    }
+}
