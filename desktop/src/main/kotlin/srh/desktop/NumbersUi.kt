@@ -60,7 +60,7 @@ private val ORDER = listOf(NumKind.READ, NumKind.ARRAY, NumKind.CLOCK, NumKind.A
         "lessons" -> Frame(app.store, "數字和時間：講解", { page = "menu" }) {
             Lessons.all(t, stage).forEach { l ->
                 Btn(l.title, height = 52.dp, size = 24.sp) { lesson = l }; Spacer(Modifier.height(6.dp))
-                if (l.id == "clock") { Btn(if (stage <= 2) "撥鐘練習（自己移動短針）" else "撥鐘練習（自己移動長針和短針）", height = 52.dp, size = 24.sp) { page = "clockplay" }; Spacer(Modifier.height(6.dp)) }
+                if (l.id == "clock") { Btn(if (stage <= 1) "撥鐘練習（自己移動短針）" else "撥鐘練習（自己移動長針和短針）", height = 52.dp, size = 24.sp) { page = "clockplay" }; Spacer(Modifier.height(6.dp)) }
             }
         }
         else -> Frame(app.store, "數字和時間", back) {
@@ -441,7 +441,8 @@ private val LONG_HAND = Color(0xFF00897B)
 @Composable private fun Clock(hour: Int, minute: Int, focus: String? = null, hourOnly: Boolean = false, minuteLabels: Boolean = false,
                               digital: Boolean = false, part: String? = null, legend: Boolean = false) {
     val tm = rememberTextMeasurer()
-    val p = part ?: if (hourOnly) "hourOnly" else focus ?: "both"
+    // both hands always: a short hand alone on 3 is not 3 o'clock (2026-12-26); the hand not being read is faded instead
+    val p = (part ?: focus ?: "both").let { if (it == "hourOnly") "hour" else it }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         val k = LocalPicScale.current
         Canvas(Modifier.size(380.dp * k)) {
@@ -501,7 +502,7 @@ private val LONG_HAND = Color(0xFF00897B)
     if (k >= targets.size) { Done(app.store, "撥鐘練習", "完成了，做得好！", again = { k = -1; total = 0; checked = null }, back = back); return }
     val target = targets.getOrNull(k)
     LaunchedEffect(k) {
-        if (target == null) app.sound.say(if (stage <= 2) "試吓撳短針向前，睇吓短針點樣行。" else "試吓撳長針向前一個字，睇吓兩支針點樣行。")
+        if (target == null) app.sound.say(if (stage <= 1) "試吓撳短針向前，睇吓短針點樣行。" else "試吓撳長針向前一個字，睇吓兩支針點樣行。")
         else app.sound.say("請將個鐘撥到${Numbers.spokenClock(target.first, target.second)}。")
     }
     val h = Lessons.ClockSet.hour(total); val m = Lessons.ClockSet.minute(total)
@@ -515,14 +516,14 @@ private val LONG_HAND = Color(0xFF00897B)
         if (ok) { app.sound.chime(); app.sound.say("啱喇！${Numbers.spokenClock(h, m)}。") }
         else { misses++; app.sound.say("未啱。而家係${Numbers.spokenClock(h, m)}。" + if (h != t.first) "睇吓短針。" else "睇吓長針指住幾多個字。") }
     }
-    fun nextTarget() { k++; checked = null; misses = 0; if (stage == 4) total = 0 }
+    fun nextTarget() { k++; checked = null; misses = 0; if (stage == 3) total = 0 }
     Frame(app.store, "撥鐘練習", back, width = maxOf(app.store.contentWidth, 0.62f)) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.Top) {
-            Clock(h, m, part = if (stage <= 2) "hourOnly" else "both", legend = true, digital = target == null || checked != null)
+            Clock(h, m, part = "both", legend = true, digital = target == null || checked != null)
             Spacer(Modifier.width(24.dp))
             Column(Modifier.weight(1f).fillMaxHeight()) {
-                if (target == null) Question(if (stage <= 2) "先試試：按按鈕，看短針怎樣走。" else "先試試：按按鈕，看兩支針怎樣走。") {
-                    app.sound.say(if (stage <= 2) "試吓撳短針向前，睇吓短針點樣行。" else "試吓撳長針向前一個字，睇吓兩支針點樣行。") }
+                if (target == null) Question(if (stage <= 1) "先試試：按按鈕，看短針怎樣走。" else "先試試：按按鈕，看兩支針怎樣走。") {
+                    app.sound.say(if (stage <= 1) "試吓撳短針向前，睇吓短針點樣行。" else "試吓撳長針向前一個字，睇吓兩支針點樣行。") }
                 else Question("請把鐘撥到：${Numbers.shownClock(target.first, target.second)}", sub = "第 ${k + 1} 題（共 ${targets.size} 題）") {
                     app.sound.say("請將個鐘撥到${Numbers.spokenClock(target.first, target.second)}。") }
                 Spacer(Modifier.height(10.dp))
@@ -536,9 +537,9 @@ private val LONG_HAND = Color(0xFF00897B)
                 if (checked != true) Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pal.soft).padding(14.dp)) {
                     T("撥鐘", 20.sp, FontWeight.SemiBold, Pal.muted); Spacer(Modifier.height(8.dp))
                     // short hand first, as it is read; the long hand only from the stage that reads it
-                    if (stage != 4) { Btn("短針　向前 1 點", height = 54.dp, size = 24.sp) { move(60) }; Spacer(Modifier.height(8.dp))
+                    if (stage != 3) { Btn("短針　向前 1 點", height = 54.dp, size = 24.sp) { move(60) }; Spacer(Modifier.height(8.dp))
                         Btn("短針　向後 1 點", height = 54.dp, size = 24.sp) { move(-60) }; Spacer(Modifier.height(8.dp)) }
-                    if (stage >= 3) { Btn("長針　向前 1 個字", height = 54.dp, size = 24.sp) { move(5) }; Spacer(Modifier.height(8.dp))
+                    if (stage >= 2) { Btn("長針　向前 1 個字", height = 54.dp, size = 24.sp) { move(5) }; Spacer(Modifier.height(8.dp))
                         Btn("長針　向後 1 個字", height = 54.dp, size = 24.sp) { move(-5) } }
                 }
                 Actions {

@@ -230,18 +230,18 @@ object Numbers {
     fun spokenClock(h: Int, m: Int) = when (m) { 0 -> Zh.num(h) + "點"; 30 -> Zh.num(h) + "點半"; else -> Zh.num(h) + "點" + Zh.num(m / 5) + "個字" }
 
     /** The clock stages, one idea each, for the carer and the lessons (Tracker.levelName). */
-    val clockStages = listOf("短針：幾點", "整點（長針在 12）", "半點（長針在 6）", "長針：幾個字", "幾點幾個字")
+    val clockStages = listOf("整點（長針在 12）", "半點（長針在 6）", "長針：幾個字", "先短針、後長針", "一次讀出幾點幾個字")
 
-    /** The hour hand's question: "短針指着幾點？" (the long hand faint or absent). Distractors: mirror hour, the hours either side, the long hand's number. */
+    /** The hour hand's question: "短針指着幾點？" (the long hand faint, never missing). Distractors: mirror hour, the hours either side, the long hand's number. */
     private fun hourTask(level: Int, h: Int, m: Int, rng: Rng, show: Int = level): NumTask {
         fun opt(x: Int, tag: String) = Option("$x 點", Zh.num(x) + "點", x == h, tag)
         val longAt = if (m == 0) 12 else m / 5
         val mirror = (12 - h).let { if (it == 0) 12 else it }
-        val cands = listOf(opt(mirror, "mirror"), opt(if (level == 1) h else longAt, "swapped"), opt(h % 12 + 1, "near"), opt((h + 10) % 12 + 1, "near"), opt((h + 1) % 12 + 1, "near"))
+        val cands = listOf(opt(mirror, "mirror"), opt(longAt, "swapped"), opt(h % 12 + 1, "near"), opt((h + 10) % 12 + 1, "near"), opt((h + 1) % 12 + 1, "near"))
         val out = mutableListOf(opt(h, "target")); for (o in cands) if (out.size < 4 && out.none { it.shown == o.shown }) out += o
         val between = m >= 10
         return NumTask(NumKind.CLOCK, show, "短針指着幾點？", "短針指住幾點？", rng.shuffle(out), hour = h, minute = m,
-            part = if (level == 1) "hourOnly" else "hour",
+            part = "hour",
             after = "短針指着 $h：$h 點", afterSpoken = "短針指住${Zh.num(h)}，${Zh.num(h)}點。",
             hint = if (between) "短針在兩個數字中間：讀剛剛走過的那個（較小的）。" else "只看短針（粗、短）：指着哪個數字，就是幾點。",
             hintSpoken = if (between) "短針喺兩個數字中間：讀啱啱行過嗰個，細啲嗰個。" else "淨係睇短針，粗粗短短嗰支：指住邊個數字，就係幾點。")
@@ -254,35 +254,45 @@ object Numbers {
         val cands = listOf(12 - n to "mirror", n + 1 to "near", n - 1 to "near", n + 2 to "near", n - 2 to "near").filter { it.first in 1..11 }.map { opt(it.first, it.second) }
         val out = mutableListOf(opt(n, "target")); for (o in cands) if (out.size < 4 && out.none { it.shown == o.shown }) out += o
         return NumTask(NumKind.CLOCK, level, "長針指着幾個字？", "長針指住幾多個字？", rng.shuffle(out), hour = h, minute = m, part = "minute",
-            after = if (level >= 5) shownClock(h, m) else "長針指着 $n：$n 個字", afterSpoken = if (level >= 5) "短針指住${Zh.num(h)}，長針指住${Zh.num(n)}：${spokenClock(h, m)}。" else "長針指住${Zh.num(n)}，${Zh.num(n)}個字。",
+            after = if (level >= 4) shownClock(h, m) else "長針指着 $n：$n 個字", afterSpoken = if (level >= 4) "短針指住${Zh.num(h)}，長針指住${Zh.num(n)}：${spokenClock(h, m)}。" else "長針指住${Zh.num(n)}，${Zh.num(n)}個字。",
             hint = "只看長針（幼、長、綠色）：指着哪個數字，就是幾個字。不用計分鐘。", hintSpoken = "淨係睇長針，幼幼長長嗰支綠色：指住邊個數字，就係幾多個字。唔使計分鐘。")
     }
 
     /**
      * The clock, one hand at a time (2026-12-26: he could not grasp that one 字 is five minutes, and mixed the hands up once the long
      * hand followed the short one). Time is read in 字, the number the long hand points at, as said in Cantonese (八點三個字), so there
-     * is nothing to multiply. Level 1: the short hand alone (no long hand). 2: o'clock, the long hand fixed at 12. 3: half past, the
-     * long hand at 12 or 6. 4: the long hand alone (幾個字), the short hand faint and always at 12, so only the long hand changes.
-     * 5: both, in a fixed order: first the short hand ([lead]), then the long hand.
+     * is nothing to multiply. Every clock has both hands, the short hand where it really is for the minutes (2026-12-26: a short hand
+     * on 3 with no long hand is not 3 o'clock). Level 1: o'clock, the long hand at 12. 2: half past, the long hand at 12 or 6. 3: the
+     * long hand read alone (幾個字), the short hand faint near 12, so only the long hand changes. 4: both, in a fixed order: first the
+     * short hand ([lead]), then the long hand. 5: the whole time in one answer (八點三個字).
      */
     fun clock(level: Int, rng: Rng): NumTask {
         val h = rng.range(1, 12)
         return when (level) {
-            1 -> hourTask(1, h, 0, rng)
-            2 -> hourTask(2, h, 0, rng).let { t -> NumTask(NumKind.CLOCK, 2, "這個鐘是幾點？", "呢個鐘係幾點？", t.options.map { Option(it.shown, it.spoken, it.correct, it.tag) }, hour = h, minute = 0,
+            1 -> hourTask(1, h, 0, rng).let { t -> NumTask(NumKind.CLOCK, 1, "這個鐘是幾點？", "呢個鐘係幾點？", t.options.map { Option(it.shown, it.spoken, it.correct, it.tag) }, hour = h, minute = 0,
                 part = "hour", after = "長針指着 12：就是 $h 點正", afterSpoken = "長針指住十二，係${Zh.num(h)}點正。",
                 hint = "長針指着 12，不用理會。只看短針：指着哪個數字，就是幾點。", hintSpoken = "長針指住十二，唔使理佢。淨係睇短針：指住邊個數字，就係幾點。") }
-            3 -> {
+            2 -> {
                 val m = rng.pick(listOf(0, 30, 30))
                 fun opt(x: Int, y: Int, tag: String) = Option(shownClock(x, y), spokenClock(x, y), x == h && y == m, tag)
                 val cands = listOf(opt(h, 30 - m, "half"), opt(h % 12 + 1, m, "near"), opt(6, if (m == 30) 0 else 30, "swapped"), opt((12 - h).let { if (it == 0) 12 else it }, m, "mirror"))
                 val out = mutableListOf(opt(h, m, "target")); for (o in cands) if (out.size < 4 && out.none { it.shown == o.shown }) out += o
-                NumTask(NumKind.CLOCK, 3, "這個鐘是幾點？", "呢個鐘係幾點？", rng.shuffle(out), hour = h, minute = m, part = "both",
+                NumTask(NumKind.CLOCK, 2, "這個鐘是幾點？", "呢個鐘係幾點？", rng.shuffle(out), hour = h, minute = m, part = "both",
                     after = if (m == 30) "長針指着 6：$h 點半" else "長針指着 12：$h 點正", afterSpoken = if (m == 30) "長針指住六，係${Zh.num(h)}點半。" else "長針指住十二，係${Zh.num(h)}點正。",
                     hint = "先看短針是幾點。再看長針：指着 12 是「正」，指着 6 是「半」。", hintSpoken = "先睇短針係幾點。再睇長針：指住十二係正，指住六係半。")
             }
-            4 -> minuteTask(4, 12, rng.range(1, 11) * 5, rng)
-            else -> { val m = rng.range(1, 11) * 5; minuteTask(5, h, m, rng).withLead(hourTask(5, h, m, rng)) }
+            3 -> minuteTask(3, 12, rng.range(1, 11) * 5, rng)
+            4 -> { val m = rng.range(1, 11) * 5; minuteTask(4, h, m, rng).withLead(hourTask(4, h, m, rng)) }
+            else -> {
+                val m = rng.range(1, 11) * 5; val n = m / 5
+                fun opt(x: Int, y: Int, tag: String) = Option(shownClock(x, y), spokenClock(x, y), x == h && y == m, tag)
+                // the hands swapped (the long hand's number read as the hour), the next hour (short hand nearly there), the mirror 字
+                val cands = listOf(opt(n, h * 5 % 60, "swapped"), opt(h % 12 + 1, m, "near"), opt(h, (12 - n) * 5, "mirror"), opt(h, (n % 11 + 1) * 5, "near"), opt((12 - h).let { if (it == 0) 12 else it }, m, "mirror"))
+                val out = mutableListOf(opt(h, m, "target")); for (o in cands) if (out.size < 4 && out.none { it.shown == o.shown }) out += o
+                NumTask(NumKind.CLOCK, 5, "這個鐘是幾點？", "呢個鐘係幾點？", rng.shuffle(out), hour = h, minute = m, part = "both",
+                    after = shownClock(h, m), afterSpoken = "短針指住${Zh.num(h)}，長針指住${Zh.num(n)}：${spokenClock(h, m)}。",
+                    hint = "先看短針是幾點，再看長針是幾個字。", hintSpoken = "先睇短針係幾點，再睇長針係幾多個字。")
+            }
         }
     }
 }
