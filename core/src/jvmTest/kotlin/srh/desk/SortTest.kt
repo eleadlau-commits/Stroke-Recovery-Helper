@@ -16,7 +16,7 @@ class SortTest {
     @Test fun everyLevelHasOneClearAnswer() {
         assertTrue(pool.size >= 8, "groups with pictures: ${pool.keys}")
         val rng = Rng(11)
-        for (lv in 1..Sort.MAX_LEVEL) repeat(200) {
+        for (lv in 1..4) repeat(200) {
             val t = Sort.make(lv, pool, rng)
             assertEquals(4, t.items.size); assertEquals(4, t.items.map { it.id }.toSet().size, "level $lv: repeated picture")
             val inGroup = t.items.count { Sort.groupOf(it) == t.category }
@@ -40,5 +40,18 @@ class SortTest {
         assertEquals(Sort.groups.keys, Sort.steps.flatMap { it.groups }.toSet())
         Sort.steps.forEach { st -> st.groups.forEach { assertTrue((pool[it]?.size ?: 0) >= 4, it) } }
         assertEquals(Sort.LESSON_STEPS, Sort.lesson(Sort.steps.size - 2).size)
+    }
+
+    @Test fun levelFiveAsksWhy() {
+        val rng = Rng(5)
+        repeat(100) {
+            val t = Sort.make(5, pool, rng)
+            assertTrue(t.why); assertTrue(t.whyShown.isNotBlank())
+            if (t.same) { assertEquals(3, t.items.size); assertTrue(t.items.all { Sort.groupOf(it) == t.category }); assertEquals(listOf(t.category), t.reasonGroups) }
+            else { assertEquals(4, t.items.size); assertEquals(2, t.reasonGroups.size) }
+        }
+        assertTrue(Sort.reasonHeard(listOf("fruit"), "因為佢哋都係生果"))
+        assertTrue(Sort.reasonHeard(listOf("appliance"), "要插電㗎"))
+        assertFalse(Sort.reasonHeard(listOf("fruit"), "唔知"))
     }
 }

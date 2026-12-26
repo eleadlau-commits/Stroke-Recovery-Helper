@@ -259,14 +259,14 @@ private enum class LStep { PLAY, ASK, BUILD, SAY, DONE }
 
 @Composable private fun PicOptions(q: LQuestion, answered: Int?, onPick: (Int) -> Unit) {
     val pics = q.pictures.any { it != null }
-    val h = if (pics) 84.dp else 72.dp
+    val h = if (pics) 112.dp else 72.dp
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pal.soft).padding(16.dp)) {
         T("請選擇答案（共 ${q.options.size} 個）", 20.sp, FontWeight.SemiBold, Pal.muted)
         Spacer(Modifier.height(10.dp))
         q.options.forEachIndexed { i, o ->
             val look = when { answered == null -> Look.NORMAL; i == q.rightIndex -> Look.RIGHT; i == answered -> Look.CHOSEN; else -> Look.DIM }
             val pic = q.pictures.getOrNull(i)
-            Btn(o.shown, null, look, enabled = answered == null, height = h, size = 28.sp, leading = if (pic != null) ({ Picture(pic, 68.dp) }) else null) { onPick(i) }
+            Btn(o.shown, null, look, enabled = answered == null, height = h, size = 28.sp, leading = if (pic != null) ({ Picture(pic, 100.dp) }) else null) { onPick(i) }
             KeyAction(Keys.numbers[i], answered == null) { onPick(i) }
             if (i < q.options.lastIndex) Spacer(Modifier.height(10.dp))
         }
@@ -380,7 +380,7 @@ private enum class SPhase { READY, LISTEN, CHECK, RATE, RESULT }
     Frame(app.store, if (t.isWord) "說出來" else "讀出來", back) {
         if (t.isWord && t.picture != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Picture(t.picture!!, 200.dp); Spacer(Modifier.width(20.dp))
+                Picture(t.picture!!, 300.dp); Spacer(Modifier.width(20.dp))
                 Column { T(t.text, 56.sp, FontWeight.Bold); T("聽清楚，跟着說。", 26.sp, FontWeight.SemiBold, Pal.muted) }
             }
         } else {

@@ -71,8 +71,8 @@ import srh.desk.Sentences
                     app.sound.say(c.fullSpoken)
                     record(ok, b.id, System.currentTimeMillis() - started)
                 }
-                Btn(NamingSession.shownWord(b), look = look, enabled = picked == null, height = if (c.pictures) 82.dp else 64.dp, size = 30.sp,
-                    leading = if (c.pictures) ({ Picture(b.id, 64.dp) }) else null) { pick() }
+                Btn(NamingSession.shownWord(b), look = look, enabled = picked == null, height = if (c.pictures) 112.dp else 64.dp, size = 30.sp,
+                    leading = if (c.pictures) ({ Picture(b.id, 100.dp) }) else null) { pick() }
                 KeyAction(Keys.numbers[i], picked == null) { pick() }
                 if (i < c.options.lastIndex) Spacer(Modifier.height(8.dp))
             }

@@ -26,6 +26,7 @@ import java.time.LocalDateTime
 
 /** What every screen needs. Built once at start. */
 class App(val store: Store) {
+    init { Pack.customDir = java.io.File(store.dir, "pictures").apply { mkdirs() } }
     val sound = Sound(store)
     val recorder = Recorder().also { it.microphone = store.microphone }
     val bank: Bank = Pack.bank()
