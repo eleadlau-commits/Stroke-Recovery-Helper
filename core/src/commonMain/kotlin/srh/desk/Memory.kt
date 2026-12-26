@@ -48,10 +48,13 @@ object Memory {
 
     // ---- 翻牌配對: turn two cards, find the pairs ----
 
-    /** Cards for [pairs] pairs in two columns, left to right then down; each word appears twice. */
+    /** Cards for [pairs] pairs, left to right then down; each word appears twice. All are shown face up first. */
     class Pairs(val level: Int, val cards: List<BankItem>) { val pairs get() = cards.size / 2 }
 
-    fun pairsCount(level: Int): Int = when (level.coerceIn(1, MAX_LEVEL)) { 1 -> 2; 2 -> 3; 3 -> 4; 4 -> 5; else -> 6 }
+    /** More cards (2026-12-26: "可否給予更多張數"): 3, 4, 6, 8, then 10 pairs. */
+    fun pairsCount(level: Int): Int = when (level.coerceIn(1, MAX_LEVEL)) { 1 -> 3; 2 -> 4; 3 -> 6; 4 -> 8; else -> 10 }
+    /** Columns of the board: rows of at most five, as square as fits. */
+    fun pairsColumns(cards: Int): Int = when { cards <= 6 -> 3; cards <= 16 -> 4; else -> 5 }
     const val PAIRS_ROUNDS = 3
 
     /** Words from different groups, so no two cards look alike unless they are a pair. */
@@ -64,44 +67,38 @@ object Memory {
     // ---- 記數字: see and hear a number, then pick it out (2026-12-26: "通常忘記數字, 新學嘅知識, 剛說過的説話") ----
 
     /**
-     * One number to remember, in an everyday frame ("巴士 68 號"): [shown] and [spoken] while he looks and says it back, then it is
-     * hidden and he picks [value] from [options]. [heardOnly]: heard, not seen (what was just said); [delayMs]: a wait first.
+     * One number to remember, in an everyday frame ("房間 305 號"): [shown] and [spoken] while he looks and says it back, then it is
+     * hidden and he types [value] on a keypad, seeing and correcting what he typed before it is checked (he sometimes says a number
+     * right and presses the wrong key). [heardOnly]: heard, not seen; [delayMs]: a wait first.
      */
-    class NumberRound(val level: Int, val value: String, val shown: String, val spoken: String, val options: List<String>,
-                      val heardOnly: Boolean, val delayMs: Long, val ask: String, val askSpoken: String)
+    class NumberRound(val level: Int, val value: String, val shown: String, val spoken: String, val heardOnly: Boolean, val delayMs: Long,
+                      val ask: String, val askSpoken: String)
 
     const val NUMBER_ROUNDS = 6
     private val d = listOf("零", "一", "二", "三", "四", "五", "六", "七", "八", "九")
     /** A number said digit by digit, as phone numbers and codes are: 2917 二九一七. */
     fun digits(v: String) = v.map { d[it - '0'] }.joinToString("")
+    /** Digits per level (2026-12-26: "一個三位數或更長的號碼"): 3 to 7. */
+    fun numberLength(level: Int) = level.coerceIn(1, MAX_LEVEL) + 2
 
     /**
-     * Level 1: two digits (a bus, a counter); 2: three (a room, a flat); 3: four, said digit by digit (the end of a phone number);
-     * 4: four, then a wait; 5: four, heard only, then a wait. The other options are the usual slips: digits swapped, one digit
-     * changed, the number next to it.
+     * Level 1: three digits (a room, a bus); 2: four (the end of a phone number); 3: five; 4: six; 5: seven, each a little longer, with
+     * a wait before typing from level 3. Three digits are said as a number (三百零五), longer ones digit by digit, as people say them.
      */
     fun number(level: Int, rng: Rng): NumberRound {
         val lv = level.coerceIn(1, MAX_LEVEL)
-        val len = when (lv) { 1 -> 2; 2 -> 3; else -> 4 }
+        val len = numberLength(lv)
         fun make(): String { val a = rng.range(1, 9); return (listOf(a) + List(len - 1) { rng.range(0, 9) }).joinToString("") }
-        var v = make(); while (v.toSet().size < 2) v = make()
+        var v = make(); while (v.toSet().size < 2 || v.zipWithNext().any { (x, y) -> x == y && v.count { it == x } > 2 }) v = make()
         val frames = when (len) {
-            2 -> listOf("巴士 %s 號" to "%s號巴士", "%s 號櫃位" to "%s號櫃位", "%s 號車位" to "%s號車位")
             3 -> listOf("房間 %s 號" to "%s號房", "%s 號巴士" to "%s號巴士", "床位 %s 號" to "%s號床")
-            else -> listOf("電話尾四個字：%s" to "電話尾四個字係%s", "密碼：%s" to "密碼係%s", "門牌：%s 號" to "門牌%s號")
+            4 -> listOf("電話尾四個字：%s" to "電話尾四個字係%s", "密碼：%s" to "密碼係%s", "門牌：%s 號" to "門牌%s號")
+            else -> listOf("號碼：%s" to "號碼係%s", "編號：%s" to "編號係%s", "會員號碼：%s" to "會員號碼係%s")
         }
         val (fs, fy) = rng.pick(frames)
-        val said = if (len == 4) digits(v) else Zh.num(v.toInt())
-        val cands = mutableListOf<String>()
-        if (v[0] != v[1] && v[1] != '0') cands += "" + v[1] + v[0] + v.drop(2)
-        if (len > 2 && v[len - 1] != v[len - 2]) cands += v.dropLast(2) + v[len - 1] + v[len - 2]
-        for (k in 1 until len) for (off in listOf(1, 9, rng.range(2, 8))) cands += v.substring(0, k) + ((v[k] - '0' + off) % 10) + v.substring(k + 1)
-        cands += (v.toInt() + 1).toString(); cands += (v.toInt() - 1).toString(); cands += (v.toInt() + 10).toString()
-        val opts = mutableListOf(v)
-        for (c in rng.shuffle(cands)) if (opts.size < 4 && c.length == len && c[0] != '0' && c !in opts) opts += c
-        val heard = lv == 5
-        return NumberRound(lv, v, fs.format(v), fy.format(said), rng.shuffle(opts), heard, when (lv) { 4, 5 -> 5000L; else -> 0L },
-            "剛才的號碼是哪一個？", "頭先個號碼係邊個？")
+        val said = if (len == 3) Zh.num(v.toInt()) else digits(v)
+        return NumberRound(lv, v, fs.format(v), fy.format(said), false, when (lv) { 1, 2 -> 0L; 3, 4 -> 3000L; else -> 5000L },
+            "剛才的號碼是甚麼？用數字鍵輸入。", "頭先個號碼係乜嘢？用數字鍵打出嚟。")
     }
 
     // ---- 剛才說了甚麼: hear a sentence, then answer about it ----

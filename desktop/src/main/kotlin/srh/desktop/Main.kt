@@ -64,7 +64,8 @@ fun main() = application {
             var fromHomework by remember { mutableStateOf(false) }
             // Back from an activity: to today's homework when it was opened from there, else home.
             val home = { app.sound.stop(); screen = if (fromHomework) Screen.HOMEWORK else Screen.HOME }
-            Box(Modifier.fillMaxSize().background(Pal.paper)) {
+            BoxWithConstraints(Modifier.fillMaxSize().background(Pal.paper)) {
+              CompositionLocalProvider(LocalScreen provides DpSize(maxWidth, maxHeight)) {
                 when (screen) {
                     Screen.HOME -> Home(app, exit = ::exitApplication) { fromHomework = false; screen = it }
                     Screen.HOMEWORK -> HomeworkScreen(app, open = { h ->
@@ -85,6 +86,7 @@ fun main() = application {
                     Screen.LISTEN -> ListenScreen(app, home)
                     Screen.CARER -> CarerScreen(app, onFullScreen = { state.placement = if (it) WindowPlacement.Fullscreen else WindowPlacement.Maximized }, close = ::exitApplication, back = home)
                 }
+              }
             }
         }
     }

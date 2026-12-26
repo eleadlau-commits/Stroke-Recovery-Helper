@@ -38,13 +38,11 @@ class MemoryTest {
 }
 
 class MemoryNumbersTest {
-    @Test fun numberRoundsOfferTheNumberAndDistinctSlips() {
+    @Test fun numbersHaveThreeOrMoreDigits() {
         val rng = Rng(5)
         for (lv in 1..Memory.MAX_LEVEL) repeat(300) {
             val r = Memory.number(lv, rng)
-            assertEquals(4, r.options.size, "$lv ${r.options}"); assertEquals(4, r.options.toSet().size)
-            assertTrue(r.value in r.options); assertTrue(r.options.all { it.length == r.value.length && it[0] != '0' })
-            assertTrue(r.value in r.shown)
+            assertEquals(lv + 2, r.value.length); assertTrue(r.value[0] != '0'); assertTrue(r.value in r.shown)
         }
         assertEquals("二九一七", Memory.digits("2917"))
     }

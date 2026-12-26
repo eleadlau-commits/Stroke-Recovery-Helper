@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -70,41 +71,46 @@ import srh.desk.WordSearch
             if (found.size == g.words.size) { done(found.size, hinted.size, System.currentTimeMillis() - started); app.sound.say("全部都搵到喇！") }
         }
     }
-    val cell = when (g.size) { 4 -> 92.dp; 5 -> 80.dp; else -> 70.dp }
+    // centred and as large as the window allows (2026-12-26: "可否置中並變大螢幕"): the words to find on the left, the grid beside them
+    val screen = LocalScreen.current
+    val listW = 270.dp
+    val cell = minOf((screen.width - 120.dp - listW - 40.dp) / g.size, (screen.height - 290.dp) / g.size, 170.dp) - 10.dp
+    val fontSize = with(LocalDensity.current) { (cell * 0.56f).toSp() }
     val foundCells = g.words.filter { it.text in found }.flatMap { it.cells }.toSet()
-    Frame(app.store, "找字遊戲", back, width = maxOf(app.store.contentWidth, 0.72f)) {
-        Question("找出下面的詞語。", sub = if (WordSearch.downAllowed(g.level)) "詞語由左到右，或由上到下" else "詞語都是由左到右") { app.sound.say(say) }
+    Frame(app.store, "找字遊戲", back, width = 1f) {
+        Question("找出這些詞語。", sub = if (WordSearch.downAllowed(g.level)) "詞語由左到右，或由上到下" else "詞語都是由左到右") { app.sound.say(say) }
         Spacer(Modifier.height(12.dp))
-        Row(verticalAlignment = Alignment.Top) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.Top) {
+            // the words to find, top to bottom
+            Column(Modifier.width(listW)) {
+                T("要找的詞語（共 ${g.words.size} 個）", 20.sp, FontWeight.SemiBold, Pal.muted); Spacer(Modifier.height(8.dp))
+                for (w in g.words) {
+                    val got = w.text in found
+                    Row(Modifier.padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Picture(w.item.id, 80.dp); Spacer(Modifier.width(12.dp))
+                        T(w.text, 34.sp, FontWeight.Bold, if (got) Pal.good else Pal.ink)
+                        if (got) { Spacer(Modifier.width(8.dp)); Check(Modifier.size(30.dp), Pal.good) }
+                    }
+                }
+            }
+            Spacer(Modifier.width(40.dp))
             Row(Modifier.height(IntrinsicSize.Min)) {
                 Column {
                     for (r in 0 until g.size) Row {
                         for (c in 0 until g.size) {
                             val k = r * g.size + c
                             val bg = when { k in foundCells -> Pal.good; k in sel -> Pal.soft; else -> Pal.card }
-                            Box(Modifier.padding(5.dp).size(cell).clip(RoundedCornerShape(10.dp)).background(bg)
-                                .border(if (k in sel || k == hint) 4.dp else 1.dp, if (k == hint) Pal.anchor else if (k in sel) Pal.ink else Pal.hairline, RoundedCornerShape(10.dp))
+                            Box(Modifier.padding(5.dp).size(cell).clip(RoundedCornerShape(12.dp)).background(bg)
+                                .border(if (k in sel || k == hint) 5.dp else 1.dp, if (k == hint) Pal.anchor else if (k in sel) Pal.ink else Pal.hairline, RoundedCornerShape(12.dp))
                                 .clickable(enabled = !over && k !in foundCells) { if (Click.ok()) click(k) }, contentAlignment = Alignment.Center) {
-                                T("${g.chars[k]}", if (g.size <= 4) 48.sp else 42.sp, FontWeight.Bold, if (k in foundCells) Color.White else Pal.ink)
+                                T("${g.chars[k]}", fontSize, FontWeight.Bold, if (k in foundCells) Color.White else Pal.ink)
                             }
                         }
                     }
                 }
                 Spacer(Modifier.width(6.dp))
+                // the orange line: the grid ends here
                 Box(Modifier.width(6.dp).fillMaxHeight().background(Pal.anchor))
-            }
-            Spacer(Modifier.width(28.dp))
-            // the words to find, top to bottom
-            Column {
-                T("要找的詞語（共 ${g.words.size} 個）", 20.sp, FontWeight.SemiBold, Pal.muted); Spacer(Modifier.height(8.dp))
-                for (w in g.words) {
-                    val got = w.text in found
-                    Row(Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Picture(w.item.id, 72.dp); Spacer(Modifier.width(12.dp))
-                        T(w.text, 32.sp, FontWeight.Bold, if (got) Pal.good else Pal.ink)
-                        if (got) { Spacer(Modifier.width(8.dp)); Check(Modifier.size(30.dp), Pal.good) }
-                    }
-                }
             }
         }
         Actions {
