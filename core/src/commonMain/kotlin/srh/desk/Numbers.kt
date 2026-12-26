@@ -29,11 +29,19 @@ class NumTask(
     val lineMax: Int = 0, val lineValue: Int = 0,
     /** CLOCK: the time on the face. */
     val hour: Int = 0, val minute: Int = 0,
+    /** CLOCK: which hand the question is about ("hourOnly" draws no long hand; "hour" or "minute" fades the other; "both"). */
+    val part: String = "both",
+    /** A question answered first, on the same picture (the clock: the short hand before the long hand). */
+    val lead: NumTask? = null,
     /** Shown and said after the answer: the fact tied to what he saw ("3 × 4 = 12", 三四十二). */
     val after: String = "", val afterSpoken: String = "",
     /** A strategy hint (never the answer itself): shown and said on "給我提示". */
     val hint: String = "", val hintSpoken: String = "",
 )
+
+/** The same task with [lead] asked first. */
+fun NumTask.withLead(first: NumTask) = NumTask(kind, level, prompt, spoken, options, rows, cols, a, b, subtract, dots, text, textSpoken, listen,
+    lineMax, lineValue, hour, minute, part, first, after, afterSpoken, hint, hintSpoken)
 
 object Numbers {
     fun make(kind: NumKind, level: Int, rng: Rng): NumTask = when (kind) {
@@ -216,48 +224,65 @@ object Numbers {
             hint = "由下面的 0 開始，一格一格向上數。", hintSpoken = "由下面嘅零開始，一格一格向上數。")
     }
 
-    /** Level 5 of the clock: time passing. The face shows now; "半小時後是幾點？". */
-    private fun later(rng: Rng): NumTask {
-        val h = rng.range(1, 12); val m = rng.pick(listOf(0, 30)); val add = rng.pick(listOf(30, 60, 90, 120))
-        val t = h * 60 + m + add; val hh = ((t / 60 - 1) % 12) + 1; val mm = t % 60
-        fun opt(x: Int, y: Int, tag: String) = Option(shownClock(x, y), spokenClock(x, y), x == hh && y == mm, tag)
-        val back = h * 60 + m - add + 12 * 60; val bh = ((back / 60 - 1) % 12) + 1; val bm = back % 60
-        val cands = listOf(opt(hh, mm, "target"), opt(bh, bm, "earlier"), opt(h, m, "now"), opt(hh % 12 + 1, mm, "near"), opt(hh, (mm + 30) % 60, "half"))
-        val out = mutableListOf<Option>(); for (o in cands) if (out.size < 4 && out.none { it.shown == o.shown }) out += o
-        val span = when (add) { 30 -> "半小時"; 60 -> "一小時"; 90 -> "一個半小時"; else -> "兩小時" }
-        val spanSpoken = when (add) { 30 -> "半個鐘"; 60 -> "一個鐘"; 90 -> "個半鐘"; else -> "兩個鐘" }
-        return NumTask(NumKind.CLOCK, 5, "${span}後是幾點？", "${spanSpoken}之後係幾點？", rng.shuffle(out), hour = h, minute = m, text = "現在是 ${shownClock(h, m)}", textSpoken = "而家係${spokenClock(h, m)}。",
-            after = "${shownClock(h, m)} 再過$span：${shownClock(hh, mm)}", afterSpoken = "${spokenClock(h, m)}，再過${spanSpoken}，係${spokenClock(hh, mm)}。",
-            hint = "長針轉一個圈是一小時。", hintSpoken = "長針行一個圈就係一個鐘。")
+    /** Said and shown time, in 字 (the number the long hand points at), never in minutes: 3 點, 3 點半, 3 點 3 個字. */
+    fun shownClock(h: Int, m: Int) = when (m) { 0 -> "$h 點"; 30 -> "$h 點半"; else -> "$h 點 ${m / 5} 個字" }
+    /** Cantonese said time: 三點, 三點半, 三點三個字. */
+    fun spokenClock(h: Int, m: Int) = when (m) { 0 -> Zh.num(h) + "點"; 30 -> Zh.num(h) + "點半"; else -> Zh.num(h) + "點" + Zh.num(m / 5) + "個字" }
+
+    /** The clock stages, one idea each, for the carer and the lessons (Tracker.levelName). */
+    val clockStages = listOf("短針：幾點", "整點（長針在 12）", "半點（長針在 6）", "長針：幾個字", "幾點幾個字")
+
+    /** The hour hand's question: "短針指着幾點？" (the long hand faint or absent). Distractors: mirror hour, the hours either side, the long hand's number. */
+    private fun hourTask(level: Int, h: Int, m: Int, rng: Rng, show: Int = level): NumTask {
+        fun opt(x: Int, tag: String) = Option("$x 點", Zh.num(x) + "點", x == h, tag)
+        val longAt = if (m == 0) 12 else m / 5
+        val mirror = (12 - h).let { if (it == 0) 12 else it }
+        val cands = listOf(opt(mirror, "mirror"), opt(if (level == 1) h else longAt, "swapped"), opt(h % 12 + 1, "near"), opt((h + 10) % 12 + 1, "near"), opt((h + 1) % 12 + 1, "near"))
+        val out = mutableListOf(opt(h, "target")); for (o in cands) if (out.size < 4 && out.none { it.shown == o.shown }) out += o
+        val between = m >= 10
+        return NumTask(NumKind.CLOCK, show, "短針指着幾點？", "短針指住幾點？", rng.shuffle(out), hour = h, minute = m,
+            part = if (level == 1) "hourOnly" else "hour",
+            after = "短針指着 $h：$h 點", afterSpoken = "短針指住${Zh.num(h)}，${Zh.num(h)}點。",
+            hint = if (between) "短針在兩個數字中間：讀剛剛走過的那個（較小的）。" else "只看短針（粗、短）：指着哪個數字，就是幾點。",
+            hintSpoken = if (between) "短針喺兩個數字中間：讀啱啱行過嗰個，細啲嗰個。" else "淨係睇短針，粗粗短短嗰支：指住邊個數字，就係幾點。")
     }
 
-    /** Written (書面語) time: 3 時正, 3 時半, 3 時 15 分. */
-    fun shownClock(h: Int, m: Int) = when (m) { 0 -> "$h 時正"; 30 -> "$h 時半"; else -> "$h 時 $m 分" }
-    /** Cantonese said time: 三點, 三點半, 三點三 (15 min = 3 字), 三點九. */
-    fun spokenClock(h: Int, m: Int) = when (m) { 0 -> Zh.num(h) + "點"; 30 -> Zh.num(h) + "點半"; else -> Zh.num(h) + "點" + Zh.num(m / 5) }
+    /** The long hand's question: "長針指着幾個字？" (the short hand faint). Distractors: the mirror number and the numbers either side. */
+    private fun minuteTask(level: Int, h: Int, m: Int, rng: Rng): NumTask {
+        val n = m / 5
+        fun opt(x: Int, tag: String) = Option("$x 個字", Zh.num(x) + "個字", x == n, tag)
+        val cands = listOf(12 - n to "mirror", n + 1 to "near", n - 1 to "near", n + 2 to "near", n - 2 to "near").filter { it.first in 1..11 }.map { opt(it.first, it.second) }
+        val out = mutableListOf(opt(n, "target")); for (o in cands) if (out.size < 4 && out.none { it.shown == o.shown }) out += o
+        return NumTask(NumKind.CLOCK, level, "長針指着幾個字？", "長針指住幾多個字？", rng.shuffle(out), hour = h, minute = m, part = "minute",
+            after = if (level >= 5) shownClock(h, m) else "長針指着 $n：$n 個字", afterSpoken = if (level >= 5) "短針指住${Zh.num(h)}，長針指住${Zh.num(n)}：${spokenClock(h, m)}。" else "長針指住${Zh.num(n)}，${Zh.num(n)}個字。",
+            hint = "只看長針（幼、長、綠色）：指着哪個數字，就是幾個字。不用計分鐘。", hintSpoken = "淨係睇長針，幼幼長長嗰支綠色：指住邊個數字，就係幾多個字。唔使計分鐘。")
+    }
 
     /**
-     * An analogue clock face. Level 1: o'clock; level 2: o'clock and half past; level 3: quarters. Distractors are diagnostic:
-     * the mirror hour (3 and 9: the right half of the face is where he may not look), the hands swapped, and the hour next to it.
+     * The clock, one hand at a time (2026-12-26: he could not grasp that one 字 is five minutes, and mixed the hands up once the long
+     * hand followed the short one). Time is read in 字, the number the long hand points at, as said in Cantonese (八點三個字), so there
+     * is nothing to multiply. Level 1: the short hand alone (no long hand). 2: o'clock, the long hand fixed at 12. 3: half past, the
+     * long hand at 12 or 6. 4: the long hand alone (幾個字), the short hand faint and always at 12, so only the long hand changes.
+     * 5: both, in a fixed order: first the short hand ([lead]), then the long hand.
      */
     fun clock(level: Int, rng: Rng): NumTask {
         val h = rng.range(1, 12)
-        if (level >= 5) return later(rng)
-        val m = when (level) { 1 -> 0; 2 -> rng.pick(listOf(0, 30)); 3 -> rng.pick(listOf(0, 15, 30, 45)); else -> rng.range(1, 11) * 5 }
-        fun opt(hh: Int, mm: Int, tag: String) = Option(shownClock(hh, mm), spokenClock(hh, mm), hh == h && mm == m, tag)
-        val mirror = (12 - h).let { if (it == 0) 12 else it }
-        val swapped = (m / 5).let { if (it == 0) 12 else it } to (h % 12) * 5   // hour hand read as the minute hand and the other way round
-        val cands = listOf(opt(mirror, m, "mirror"), opt(swapped.first, swapped.second, "swapped"), opt(h % 12 + 1, m, "near"), opt((h + 10) % 12 + 1, m, "near"), opt(h, (m + 30) % 60, "half"))
-        val out = mutableListOf(opt(h, m, "target")); val seen = mutableSetOf(h to m)
-        for (o in cands) { if (out.size == 4) break; val key = o.shown; if (out.none { it.shown == key }) out += o }
-        seen.clear()
-        return NumTask(NumKind.CLOCK, level, "這個鐘是幾點？", "呢個鐘係幾點？", rng.shuffle(out), hour = h, minute = m,
-            after = "現在是 ${shownClock(h, m)}" + fiveRule(m), afterSpoken = spokenClock(h, m) + fiveRuleSpoken(m),
-            hint = if (m == 0) "先只看短針：它指着哪個數字，就是幾點。記得看鐘的右邊。" else "先看短針是幾點；再看長針指着的數字，用「五」的乘數表算分鐘。",
-            hintSpoken = if (m == 0) "先淨係睇短針：佢指住邊個數字，就係幾點。記住睇埋個鐘嘅右邊。" else "先睇短針係幾點；再睇長針指住邊個數字，用五嘅乘數表計幾多分鐘。")
+        return when (level) {
+            1 -> hourTask(1, h, 0, rng)
+            2 -> hourTask(2, h, 0, rng).let { t -> NumTask(NumKind.CLOCK, 2, "這個鐘是幾點？", "呢個鐘係幾點？", t.options.map { Option(it.shown, it.spoken, it.correct, it.tag) }, hour = h, minute = 0,
+                part = "hour", after = "長針指着 12：就是 $h 點正", afterSpoken = "長針指住十二，係${Zh.num(h)}點正。",
+                hint = "長針指着 12，不用理會。只看短針：指着哪個數字，就是幾點。", hintSpoken = "長針指住十二，唔使理佢。淨係睇短針：指住邊個數字，就係幾點。") }
+            3 -> {
+                val m = rng.pick(listOf(0, 30, 30))
+                fun opt(x: Int, y: Int, tag: String) = Option(shownClock(x, y), spokenClock(x, y), x == h && y == m, tag)
+                val cands = listOf(opt(h, 30 - m, "half"), opt(h % 12 + 1, m, "near"), opt(6, if (m == 30) 0 else 30, "swapped"), opt((12 - h).let { if (it == 0) 12 else it }, m, "mirror"))
+                val out = mutableListOf(opt(h, m, "target")); for (o in cands) if (out.size < 4 && out.none { it.shown == o.shown }) out += o
+                NumTask(NumKind.CLOCK, 3, "這個鐘是幾點？", "呢個鐘係幾點？", rng.shuffle(out), hour = h, minute = m, part = "both",
+                    after = if (m == 30) "長針指着 6：$h 點半" else "長針指着 12：$h 點正", afterSpoken = if (m == 30) "長針指住六，係${Zh.num(h)}點半。" else "長針指住十二，係${Zh.num(h)}點正。",
+                    hint = "先看短針是幾點。再看長針：指着 12 是「正」，指着 6 是「半」。", hintSpoken = "先睇短針係幾點。再睇長針：指住十二係正，指住六係半。")
+            }
+            4 -> minuteTask(4, 12, rng.range(1, 11) * 5, rng)
+            else -> { val m = rng.range(1, 11) * 5; minuteTask(5, h, m, rng).withLead(hourTask(5, h, m, rng)) }
+        }
     }
-
-    /** The minutes tied to the five times table he can recite: 長針指着 3：三五十五. */
-    private fun fiveRule(m: Int) = if (m == 0) "" else "（長針指着 ${m / 5}：${m / 5} × 5 = $m）"
-    private fun fiveRuleSpoken(m: Int) = if (m == 0) "" else "。長針指住${Zh.num(m / 5)}，" + (if (m / 5 <= 9) chant(minOf(m / 5, 5), maxOf(m / 5, 5)) else "${Zh.num(m / 5)}乘五，${Zh.num(m)}") + "。"
 }

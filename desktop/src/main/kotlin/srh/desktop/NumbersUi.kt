@@ -23,6 +23,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import srh.desk.Lesson
 import srh.desk.Lessons
 import srh.desk.LogLine
@@ -50,15 +51,16 @@ private val ORDER = listOf(NumKind.READ, NumKind.ARRAY, NumKind.CLOCK, NumKind.A
 @Composable internal fun NumbersScreenAt(app: App, start: String, back: () -> Unit = {}) {
     var page by remember { mutableStateOf(start) }
     val t = remember { now() }
-    var lesson by remember { mutableStateOf(if (start.startsWith("lesson:")) Lessons.all(t).firstOrNull { it.id == start.removePrefix("lesson:") } else null) }
+    val stage = remember(page) { clockStage(app) }
+    var lesson by remember { mutableStateOf(if (start.startsWith("lesson:")) Lessons.all(t, stage).firstOrNull { it.id == start.removePrefix("lesson:") } else null) }
     lesson?.let { l -> LessonView(app, l) { if (start.startsWith("lesson:")) back() else lesson = null }; return }
     when (page) {
         "clockplay" -> ClockPlay(app) { page = "lessons" }
         "practice" -> Practice(app, back = { page = "menu" }) { lesson = it; page = "lessons" }
         "lessons" -> Frame(app.store, "數字和時間：講解", { page = "menu" }) {
-            Lessons.all(t).forEach { l ->
+            Lessons.all(t, stage).forEach { l ->
                 Btn(l.title, height = 52.dp, size = 24.sp) { lesson = l }; Spacer(Modifier.height(6.dp))
-                if (l.id == "clock") { Btn("撥鐘練習（自己移動長針和短針）", height = 52.dp, size = 24.sp) { page = "clockplay" }; Spacer(Modifier.height(6.dp)) }
+                if (l.id == "clock") { Btn(if (stage <= 2) "撥鐘練習（自己移動短針）" else "撥鐘練習（自己移動長針和短針）", height = 52.dp, size = 24.sp) { page = "clockplay" }; Spacer(Modifier.height(6.dp)) }
             }
         }
         else -> Frame(app.store, "數字和時間", back) {
@@ -68,7 +70,7 @@ private val ORDER = listOf(NumKind.READ, NumKind.ARRAY, NumKind.CLOCK, NumKind.A
             Spacer(Modifier.height(14.dp))
             Btn("講解課程", height = 84.dp, size = 30.sp) { page = "lessons" }
             if (weak != null) {
-                val l = Lessons.forKind(weak, t)
+                val l = Lessons.forKind(weak, t, stage)
                 Spacer(Modifier.height(28.dp))
                 Note("「${weak.title}」最近答錯較多。建議先看講解：", 24.sp)
                 Spacer(Modifier.height(10.dp))
@@ -94,6 +96,7 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
     var n by remember(round) { mutableStateOf(0) }
     val session = remember(round) { app.session() }
     val recs = remember(round) { app.store.records().toMutableList() }
+    remember(round) { clockStage(app) }
     val levels = remember(round) { NumKind.values().associateWith { Tracker.nextLevel(recs, it, app.store.level("num." + it.name, 1)) }.toMutableMap() }
     val start = remember(round) { app.store.int("num.next", 0).also { app.store.set("num.next", ((it + TASKS) % ORDER.size).toString()) } }
     val wrong = remember(round) { mutableMapOf<NumKind, Int>() }
@@ -104,7 +107,7 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
             Check(Modifier.size(120.dp), animate = true)
             Spacer(Modifier.height(12.dp))
             T("完成了，做得好！", 36.sp, FontWeight.Bold)
-            val l = weak?.let { Lessons.forKind(it, now()) }
+            val l = weak?.let { Lessons.forKind(it, now(), clockStage(app)) }
             if (weak != null && l != null) { Spacer(Modifier.height(16.dp)); Note("「${weak.title}」答錯了幾題。可以看講解：${l.title}。", 24.sp) }
             Actions {
                 if (l != null) Act("看講解") { openLesson(l) }
@@ -137,6 +140,21 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
 /** One task: the picture on the left; the question, the answer area and the actions beside it, each in its own band. */
 @Composable internal fun NumberTaskView(app: App, task: NumTask, back: () -> Unit, next: () -> Unit, skip: (() -> Unit)? = null,
                                         record: (Boolean, Boolean, String, Long) -> Unit) {
+    // A task with a lead (the clock: short hand, then long hand) is two questions on one picture, logged once: right only if both were.
+    val lead = task.lead
+    if (lead != null) {
+        var first by remember { mutableStateOf<Triple<Boolean, Boolean, String>?>(null) }
+        val f = first
+        if (f == null) key("lead") { OneTask(app, lead, back, next = {}, skip = null, then = true) { ok, h, tag, _ -> first = Triple(ok, h, tag) } }
+        else key("main") { OneTask(app, task, back, next, skip) { ok, h, tag, ms -> record(ok && f.first, h || f.second, if (!f.first) "hour-" + f.third else tag, ms) } }
+        return
+    }
+    OneTask(app, task, back, next, skip, record = record)
+}
+
+/** One question. [then]: a lead question; its answer moves straight on to the main question after a moment. */
+@Composable private fun OneTask(app: App, task: NumTask, back: () -> Unit, next: () -> Unit, skip: (() -> Unit)?, then: Boolean = false,
+                                record: (Boolean, Boolean, String, Long) -> Unit) {
     var picked by remember { mutableStateOf<Int?>(null) }
     var skipped by remember { mutableStateOf(false) }
     var hinted by remember { mutableStateOf(false) }
@@ -160,13 +178,15 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
                     val ok = task.options[i].correct
                     if (ok) app.sound.chime()
                     app.sound.say((if (ok) "啱喇。" else "") + task.afterSpoken)
-                    record(ok, hinted, task.options[i].tag, System.currentTimeMillis() - started)
+                    if (!then) record(ok, hinted, task.options[i].tag, System.currentTimeMillis() - started)
                 }
+                // a lead question goes on to the main one once its answer has been heard
+                if (then && picked != null) LaunchedEffect(Unit) { delay(2600); record(task.options[picked!!].correct, hinted, task.options[picked!!].tag, System.currentTimeMillis() - started) }
                 Actions {
                     if (picked == null) {
                         Act("提示") { hinted = true; app.sound.say(task.hintSpoken) }
                         KeyAction(Key.Zero) { hinted = true; app.sound.say(task.hintSpoken) }
-                    } else {
+                    } else if (!then) {
                         // "Too easy": after a right answer he (or the carer) can move this kind up a level at once.
                         if (skip != null && picked == right && task.level < srh.desk.NUM_MAX_LEVEL)
                             if (!skipped) Act("太容易，跳級") { skipped = true; skip() } else T("下一題會難一點。", 22.sp, FontWeight.SemiBold, Pal.muted)
@@ -381,7 +401,7 @@ val LocalPicScale = compositionLocalOf { 1f }
             }
         } else Spacer(Modifier.size(1.dp))
         NumKind.LINE -> NumberLine(t.lineMax, lineStep(t.lineMax, t.level), t.lineValue, labelAll = false)
-        NumKind.CLOCK -> Clock(t.hour, t.minute, null)
+        NumKind.CLOCK -> Clock(t.hour, t.minute, part = t.part, legend = true)
     }
 }
 
@@ -409,39 +429,56 @@ private fun lineStep(max: Int, level: Int) = when { max == 10 -> 1; max == 100 -
     }
 }
 
+/** The long hand's colour: green, never used for anything else on the clock, so the two hands cannot be taken for each other. */
+private val LONG_HAND = Color(0xFF00897B)
+
 /**
- * A clock face. The right half of the rim, where 1 to 5 are, is orange: look there too. [focus] draws that hand orange; [hourOnly]
- * leaves the minute hand out; [minuteLabels] writes 0, 5, 10 ... 55 outside the rim; [digital] shows the time in figures underneath.
+ * A clock face, as large as fits (he has double vision). The right half of the rim, where 1 to 5 are, is orange: look there too.
+ * The hands look nothing alike: the short hand thick, short and dark blue; the long hand thin, long and green (2026-12-26: he mixed
+ * them up). [part] says which hand is being read: "hourOnly" draws no long hand; "hour" or "minute" fades the other hand; "both"
+ * draws both in full. [focus] (lessons) is the same as [part]. [legend] names the hands under the face. [digital]: the time below.
  */
-@Composable private fun Clock(hour: Int, minute: Int, focus: String?, hourOnly: Boolean = false, minuteLabels: Boolean = false, digital: Boolean = false) {
+@Composable private fun Clock(hour: Int, minute: Int, focus: String? = null, hourOnly: Boolean = false, minuteLabels: Boolean = false,
+                              digital: Boolean = false, part: String? = null, legend: Boolean = false) {
     val tm = rememberTextMeasurer()
+    val p = part ?: if (hourOnly) "hourOnly" else focus ?: "both"
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         val k = LocalPicScale.current
-        Canvas(Modifier.size(340.dp * k)) {
-            val c = center; val r = size.minDimension / 2 - if (minuteLabels) 42f * k else 10f
+        Canvas(Modifier.size(380.dp * k)) {
+            val c = center; val r = size.minDimension / 2 - 12f
             drawCircle(Color.White, r, c); drawCircle(Pal.ink, r, c, style = Stroke(6f))
             drawArc(Pal.anchor, -90f, 180f, false, Offset(c.x - r - 10f, c.y - r - 10f), Size(2 * r + 20f, 2 * r + 20f), style = Stroke(6f))
             for (h in 1..12) {
                 val a = -PI / 2 + h * PI / 6
-                val p = Offset(c.x + (r * 0.8f * cos(a)).toFloat(), c.y + (r * 0.8f * sin(a)).toFloat())
-                val lay = tm.measure("$h", txt(34.sp * k, FontWeight.Bold))
-                drawText(lay, topLeft = Offset(p.x - lay.size.width / 2, p.y - lay.size.height / 2))
-                if (minuteLabels) {
-                    val q = Offset(c.x + ((r + 26f * k) * cos(a)).toFloat(), c.y + ((r + 26f * k) * sin(a)).toFloat())
-                    val ml = tm.measure("${(h % 12) * 5}", txt(18.sp * k, FontWeight.SemiBold, Pal.muted))
-                    drawText(ml, topLeft = Offset(q.x - ml.size.width / 2, q.y - ml.size.height / 2))
-                }
+                val q = Offset(c.x + (r * 0.82f * cos(a)).toFloat(), c.y + (r * 0.82f * sin(a)).toFloat())
+                val lay = tm.measure("$h", txt(40.sp * k, FontWeight.Bold))
+                drawText(lay, topLeft = Offset(q.x - lay.size.width / 2, q.y - lay.size.height / 2))
             }
             val ha = -PI / 2 + ((hour % 12) + minute / 60.0) * PI / 6
             val ma = -PI / 2 + minute * PI / 30
-            drawLine(if (focus == "hour") Pal.anchor else Pal.ink, c, Offset(c.x + (r * 0.48f * cos(ha)).toFloat(), c.y + (r * 0.48f * sin(ha)).toFloat()), 12f, StrokeCap.Round)
-            if (!hourOnly) drawLine(if (focus == "minute") Pal.anchor else Pal.ink, c, Offset(c.x + (r * 0.72f * cos(ma)).toFloat(), c.y + (r * 0.72f * sin(ma)).toFloat()), 6f, StrokeCap.Round)
-            drawCircle(Pal.ink, 10f, c)
+            val faint = 0.22f
+            if (p != "hourOnly") drawLine(LONG_HAND.copy(alpha = if (p == "hour") faint else 1f), c,
+                Offset(c.x + (r * 0.74f * cos(ma)).toFloat(), c.y + (r * 0.74f * sin(ma)).toFloat()), 9f, StrokeCap.Round)
+            drawLine(Pal.ink.copy(alpha = if (p == "minute") faint else 1f), c,
+                Offset(c.x + (r * 0.46f * cos(ha)).toFloat(), c.y + (r * 0.46f * sin(ha)).toFloat()), 24f, StrokeCap.Round)
+            drawCircle(Pal.ink, 12f, c)
+        }
+        if (legend) {
+            Spacer(Modifier.height(6.dp))
+            @Composable fun HandKey(color: Color, w: Dp, len: Dp, label: String, on: Boolean) = Row(verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(vertical = 3.dp)) {
+                Box(Modifier.size(len, w).clip(RoundedCornerShape(w / 2)).background(color.copy(alpha = if (on) 1f else 0.3f)))
+                Spacer(Modifier.width(12.dp)); T(label, 24.sp, if (on) FontWeight.Bold else FontWeight.Normal, if (on) Pal.ink else Pal.muted)
+            }
+            Column {
+                HandKey(Pal.ink, 14.dp, 46.dp, "短針：幾點", p != "minute")
+                if (p != "hourOnly") HandKey(LONG_HAND, 6.dp, 74.dp, "長針：幾個字", p != "hour")
+            }
         }
         if (digital) {
             Spacer(Modifier.height(8.dp))
             Box(Modifier.clip(RoundedCornerShape(10.dp)).background(Pal.ink).padding(horizontal = 18.dp, vertical = 6.dp)) {
-                T(if (hourOnly) "$hour 點" else "%d:%02d".format(hour, minute), 34.sp, FontWeight.Bold, Color.White)
+                T(when { p == "hourOnly" || (minute == 0 && p == "hour") -> "$hour 點"; else -> Numbers.shownClock(hour, minute) }, 34.sp, FontWeight.Bold, Color.White)
             }
         }
     }
@@ -453,7 +490,8 @@ private fun lineStep(max: Int, level: Int) = when { max == 10 -> 1; max == 100 -
  * checked with "核對" (green tick or red cross). The time in figures is shown while he plays, hidden while he sets a target.
  */
 @Composable fun ClockPlay(app: App, back: () -> Unit) {
-    val targets = remember { Lessons.ClockSet.targets(Rng(System.nanoTime())) }
+    val stage = remember { clockStage(app) }
+    val targets = remember { Lessons.ClockSet.targets(Rng(System.nanoTime()), stage) }
     var k by remember { mutableStateOf(-1) }   // -1: free turn
     var total by remember { mutableStateOf(0) }
     var checked by remember { mutableStateOf<Boolean?>(null) }
@@ -463,7 +501,7 @@ private fun lineStep(max: Int, level: Int) = when { max == 10 -> 1; max == 100 -
     if (k >= targets.size) { Done(app.store, "撥鐘練習", "完成了，做得好！", again = { k = -1; total = 0; checked = null }, back = back); return }
     val target = targets.getOrNull(k)
     LaunchedEffect(k) {
-        if (target == null) app.sound.say("試吓撳長針向前五分鐘，睇吓兩支針點樣行。")
+        if (target == null) app.sound.say(if (stage <= 2) "試吓撳短針向前，睇吓短針點樣行。" else "試吓撳長針向前一個字，睇吓兩支針點樣行。")
         else app.sound.say("請將個鐘撥到${Numbers.spokenClock(target.first, target.second)}。")
     }
     val h = Lessons.ClockSet.hour(total); val m = Lessons.ClockSet.minute(total)
@@ -475,31 +513,33 @@ private fun lineStep(max: Int, level: Int) = when { max == 10 -> 1; max == 100 -
         app.store.append(listOf(LogLine.of("type" to "desk_clockset", "session" to session, "at" to System.currentTimeMillis(), "target_h" to t.first,
             "target_m" to t.second, "set_h" to h, "set_m" to m, "right" to ok, "ms" to (System.currentTimeMillis() - started))))
         if (ok) { app.sound.chime(); app.sound.say("啱喇！${Numbers.spokenClock(h, m)}。") }
-        else { misses++; app.sound.say("未啱。而家係${Numbers.spokenClock(h, m)}。" + if (h != t.first) "睇吓短針。" else "睇吓長針，用五嘅乘數表。") }
+        else { misses++; app.sound.say("未啱。而家係${Numbers.spokenClock(h, m)}。" + if (h != t.first) "睇吓短針。" else "睇吓長針指住幾多個字。") }
     }
-    fun nextTarget() { k++; checked = null; misses = 0 }
+    fun nextTarget() { k++; checked = null; misses = 0; if (stage == 4) total = 0 }
     Frame(app.store, "撥鐘練習", back, width = maxOf(app.store.contentWidth, 0.62f)) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.Top) {
-            Clock(h, m, null, minuteLabels = true, digital = target == null || checked != null)
+            Clock(h, m, part = if (stage <= 2) "hourOnly" else "both", legend = true, digital = target == null || checked != null)
             Spacer(Modifier.width(24.dp))
             Column(Modifier.weight(1f).fillMaxHeight()) {
-                if (target == null) Question("先試試：按按鈕，看兩支針怎樣走。") { app.sound.say("試吓撳長針向前五分鐘，睇吓兩支針點樣行。") }
+                if (target == null) Question(if (stage <= 2) "先試試：按按鈕，看短針怎樣走。" else "先試試：按按鈕，看兩支針怎樣走。") {
+                    app.sound.say(if (stage <= 2) "試吓撳短針向前，睇吓短針點樣行。" else "試吓撳長針向前一個字，睇吓兩支針點樣行。") }
                 else Question("請把鐘撥到：${Numbers.shownClock(target.first, target.second)}", sub = "第 ${k + 1} 題（共 ${targets.size} 題）") {
                     app.sound.say("請將個鐘撥到${Numbers.spokenClock(target.first, target.second)}。") }
                 Spacer(Modifier.height(10.dp))
                 when (checked) {
                     true -> VerdictPanel(srh.core.Verdict.RIGHT, Numbers.shownClock(h, m), null, false)
                     false -> Note(if (misses >= 2 && target != null) "提示：短針指着 ${target.first}；長針指着 ${if (target.second == 0) 12 else target.second / 5}。"
-                        else if (h != target?.first) "未對。先看短針。" else "未對。看長針：用「五」的乘數表。", 24.sp, bold = true)
+                        else if (h != target?.first) "未對。先看短針。" else "未對。看長針：指着幾，就是幾個字。", 24.sp, bold = true)
                     null -> {}
                 }
                 Spacer(Modifier.height(10.dp))
                 if (checked != true) Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pal.soft).padding(14.dp)) {
                     T("撥鐘", 20.sp, FontWeight.SemiBold, Pal.muted); Spacer(Modifier.height(8.dp))
-                    Btn("長針　向前 5 分鐘", height = 54.dp, size = 24.sp) { move(5) }; Spacer(Modifier.height(8.dp))
-                    Btn("長針　向後 5 分鐘", height = 54.dp, size = 24.sp) { move(-5) }; Spacer(Modifier.height(8.dp))
-                    Btn("短針　向前 1 小時", height = 54.dp, size = 24.sp) { move(60) }; Spacer(Modifier.height(8.dp))
-                    Btn("短針　向後 1 小時", height = 54.dp, size = 24.sp) { move(-60) }
+                    // short hand first, as it is read; the long hand only from the stage that reads it
+                    if (stage != 4) { Btn("短針　向前 1 點", height = 54.dp, size = 24.sp) { move(60) }; Spacer(Modifier.height(8.dp))
+                        Btn("短針　向後 1 點", height = 54.dp, size = 24.sp) { move(-60) }; Spacer(Modifier.height(8.dp)) }
+                    if (stage >= 3) { Btn("長針　向前 1 個字", height = 54.dp, size = 24.sp) { move(5) }; Spacer(Modifier.height(8.dp))
+                        Btn("長針　向後 1 個字", height = 54.dp, size = 24.sp) { move(-5) } }
                 }
                 Actions {
                     when {
@@ -532,7 +572,7 @@ private fun lineStep(max: Int, level: Int) = when { max == 10 -> 1; max == 100 -
             T("${p.tens} 個十，${p.ones} 個一", 22.sp, FontWeight.Bold)
         }
         is Pic.Line -> NumberLine(p.max, p.step, p.value, labelAll = p.max / p.step <= 10)
-        is Pic.Clock -> Clock(p.hour, p.minute, p.focus, p.hourOnly, p.minuteLabels, p.digital)
+        is Pic.Clock -> Clock(p.hour, p.minute, p.focus, p.hourOnly, p.minuteLabels, p.digital, legend = true)
         is Pic.Week -> Column(Modifier.width(260.dp)) {
             Orientation.weekdays.forEachIndexed { k, d ->
                 val day = k + 1
