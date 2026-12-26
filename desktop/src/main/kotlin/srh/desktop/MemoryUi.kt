@@ -10,6 +10,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -34,7 +36,7 @@ import srh.desk.Sort
         "wordsearch" -> WordSearchScreen(app) { page = "menu" }
         else -> Frame(app.store, "記憶和找字遊戲", back) {
             // what he forgets most (2026-12-26): numbers, new things, what was just said
-            Btn("記數字：看完再選出來", look = Look.PRIMARY, height = 76.dp, size = 28.sp) { page = "number" }
+            Btn("記數字：看完再輸入", look = Look.PRIMARY, height = 76.dp, size = 28.sp) { page = "number" }
             KeyAction(Key.Spacebar) { page = "number" }
             Spacer(Modifier.height(12.dp))
             Btn("剛才說了甚麼：聽完再答", height = 76.dp, size = 28.sp) { page = "said" }
@@ -184,15 +186,18 @@ private fun memoryLog(app: App, session: String, game: String, level: Int, right
 }
 
 /**
- * Cards in two narrow columns on the left, face down. A click turns a card over and says its name; two that match stay up with a
- * tick, two that do not turn back after a moment. No count of turns is shown.
+ * All the cards face up first, with their names (2026-12-26: "先讓使用者閲覽圖片才反轉"); he looks as long as he likes (clicking a
+ * card says its name) and turns them over with "記住了，反轉". Then a click turns a card over and says its name; two that match stay
+ * up with a tick, two that do not turn back after a moment. The board is centred and as large as the window allows. No count of
+ * turns is shown.
  */
 @Composable internal fun PairsBoard(app: App, p: Memory.Pairs, back: () -> Unit, next: () -> Unit, done: (Int) -> Unit) {
     val up = remember { mutableStateListOf<Int>() }
     val matched = remember { mutableStateListOf<Int>() }
     var turns by remember { mutableStateOf(0) }
     var over by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { app.sound.say("每張卡都有另一張一樣嘅。一次翻兩張，搵出一對一對。") }
+    var preview by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) { app.sound.say("先睇清楚啲卡，記住佢哋喺邊。記住咗就撳反轉。") }
     LaunchedEffect(up.size) {
         if (up.size == 2) {
             turns++
@@ -203,41 +208,50 @@ private fun memoryLog(app: App, session: String, game: String, level: Int, right
             } else { delay(1800); up.clear() }
         }
     }
-    // two narrow columns; three once there are more than eight cards, so the cards stay large and the board needs no scrolling
-    val cols = if (p.cards.size > 8) 3 else 2
+    val cols = Memory.pairsColumns(p.cards.size)
     val rows = (p.cards.size + cols - 1) / cols
-    val card = minOf(140, 480 / rows - 12).dp
-    Frame(app.store, "翻牌配對", back) {
-        Question("找出兩張一樣的卡。", sub = "一次翻兩張") { app.sound.say("每張卡都有另一張一樣嘅。一次翻兩張，搵出一對一對。") }
+    val screen = LocalScreen.current
+    val card = minOf((screen.height - 300.dp) / rows, (screen.width - 200.dp) / (cols * 1.25f), 190.dp) - 12.dp
+    val fontSize = with(LocalDensity.current) { (card * 0.17f).toSp() }
+    Frame(app.store, "翻牌配對", back, width = 1f) {
+        if (preview) Question("先看清楚，記住每張卡在哪裏。", sub = "記住了就按「反轉」") { app.sound.say("先睇清楚啲卡，記住佢哋喺邊。記住咗就撳反轉。") }
+        else Question("找出兩張一樣的卡。", sub = "一次翻兩張") { app.sound.say("每張卡都有另一張一樣嘅。一次翻兩張，搵出一對一對。") }
         Spacer(Modifier.height(12.dp))
-        Row(verticalAlignment = Alignment.Top) {
-            Column {
-                for (r in 0 until rows) {
-                    Row {
-                        for (c in 0 until cols) {
-                            val i = r * cols + c
-                            if (i >= p.cards.size) continue
-                            val b = p.cards[i]
-                            val open = i in up || i in matched
-                            Box(Modifier.padding(end = 14.dp, bottom = 12.dp).size(card * 1.25f, card).clip(RoundedCornerShape(14.dp))
-                                .background(if (open) Pal.card else Pal.soft)
-                                .border(if (i in matched) 4.dp else 2.dp, if (i in matched) Pal.good else Pal.ink, RoundedCornerShape(14.dp))
-                                .clickable(enabled = !open && up.size < 2 && !over) { if (Click.ok()) { up += i; app.sound.say(b.yue) } },
-                                contentAlignment = Alignment.Center) {
-                                if (open) Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Picture(b.id, card * 0.66f)
-                                    T(NamingSession.shownWord(b), if (card >= 140.dp) 24.sp else 20.sp, FontWeight.Bold)
-                                } else T("?", 48.sp, FontWeight.Bold, Pal.muted)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+            Row(Modifier.height(IntrinsicSize.Min)) {
+                Column {
+                    for (r in 0 until rows) {
+                        Row {
+                            for (c in 0 until cols) {
+                                val i = r * cols + c
+                                if (i >= p.cards.size) continue
+                                val b = p.cards[i]
+                                val open = preview || i in up || i in matched
+                                Box(Modifier.padding(end = 12.dp, bottom = 12.dp).size(card * 1.25f, card).clip(RoundedCornerShape(14.dp))
+                                    .background(if (open) Pal.card else Pal.soft)
+                                    .border(if (i in matched) 4.dp else 2.dp, if (i in matched) Pal.good else Pal.ink, RoundedCornerShape(14.dp))
+                                    .clickable(enabled = preview || (!open && up.size < 2 && !over)) {
+                                        if (Click.ok()) { if (!preview) up += i; app.sound.say(b.yue) } },
+                                    contentAlignment = Alignment.Center) {
+                                    if (open) Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Picture(b.id, card * 0.68f)
+                                        T(NamingSession.shownWord(b), fontSize, FontWeight.Bold)
+                                    } else T("?", 48.sp, FontWeight.Bold, Pal.muted)
+                                }
                             }
                         }
                     }
                 }
+                // the orange line: the board ends here
+                Box(Modifier.width(6.dp).fillMaxHeight().padding(bottom = 12.dp).background(Pal.anchor))
             }
-            // the orange line: the board ends here
-            Box(Modifier.width(6.dp).height(card * rows + 12.dp * rows).background(Pal.anchor))
         }
         Actions {
-            if (over) { Act("下一題", primary = true) { next() }; KeyAction(Key.Spacebar) { next() } }
+            when {
+                preview -> { val turn = { preview = false; app.sound.say("一次翻兩張，搵出一對一對。") }
+                    Act("記住了，反轉", primary = true) { turn() }; KeyAction(Key.Spacebar) { turn() } }
+                over -> { Act("下一題", primary = true) { next() }; KeyAction(Key.Spacebar) { next() } }
+            }
         }
     }
 }
@@ -271,55 +285,84 @@ private fun spaced(v: String) = v.toList().joinToString(" ")
 }
 
 /**
- * The number large, digit by digit and spaced (or only heard at level 5), said aloud; he says it back (saying it helps it stay).
- * Then it is hidden, after a wait at the higher levels, and he picks it from four.
+ * The number large and spaced, said aloud; he says it back (saying it helps it stay). Then it is hidden, after a wait at the higher
+ * levels, and he types it on a large keypad (or the number keys): what he has typed stands in boxes, he can rub out and change it,
+ * and only "核對" checks it (he sometimes says a number right and presses the wrong key). Each box turns green or stays plain, and
+ * the number is shown and said.
  */
-@Composable internal fun NumberRoundView(app: App, r: Memory.NumberRound, back: () -> Unit, next: () -> Unit, startPhase: String = "show", done: (Boolean) -> Unit) {
-    var phase by remember { mutableStateOf(startPhase) }   // show → wait → pick → over
-    var picked by remember { mutableStateOf<Int?>(null) }
-    var shows by remember { mutableStateOf(0) }
-    LaunchedEffect(shows) {
+@Composable internal fun NumberRoundView(app: App, r: Memory.NumberRound, back: () -> Unit, next: () -> Unit, startPhase: String = "show",
+                                         startTyped: String = "", done: (Boolean) -> Unit) {
+    var phase by remember { mutableStateOf(startPhase) }   // show → wait → type → over
+    var typed by remember { mutableStateOf(startTyped) }
+    LaunchedEffect(Unit) {
         if (phase != "show") return@LaunchedEffect
-        app.sound.sayAwait((if (r.heardOnly) "聽住，記住個號碼。" else "記住個號碼。") + r.spoken + "。跟住講一次。", app.store.voiceRate)
+        app.sound.sayAwait("記住個號碼。" + r.spoken + "。跟住講一次。", app.store.voiceRate)
         delay(3500)
         app.sound.sayAwait(r.spoken + "。", app.store.voiceRate)
         delay(1500)
         if (r.delayMs > 0) { phase = "wait"; delay(r.delayMs) }
-        phase = "pick"; app.sound.say(r.askSpoken)
+        phase = "type"; app.sound.say(r.askSpoken)
+    }
+    val len = r.value.length
+    fun press(dg: Char) { if (phase == "type" && typed.length < len) { typed += dg; app.sound.say(Memory.digits(dg.toString())) } }
+    fun rub() { if (phase == "type" && typed.isNotEmpty()) typed = typed.dropLast(1) }
+    fun check() {
+        if (phase != "type" || typed.length < len) return
+        phase = "over"
+        val ok = typed == r.value
+        done(ok)
+        if (ok) { app.sound.chime(); app.sound.say("啱喇，" + r.spoken + "。") } else app.sound.say("係" + r.spoken + "。")
     }
     Frame(app.store, "記數字", back) {
         when (phase) {
             "show" -> {
-                Question(if (r.heardOnly) "聽一聽，記住號碼，跟着說一次。" else "記住這個號碼，跟着說一次。")
+                Question("記住這個號碼，跟着說一次。")
                 Spacer(Modifier.height(20.dp))
-                if (r.heardOnly) T("（只聽，不看）", 30.sp, FontWeight.SemiBold, Pal.muted)
-                else Box(Modifier.clip(RoundedCornerShape(16.dp)).background(Pal.card).border(2.dp, Pal.ink, RoundedCornerShape(16.dp)).padding(horizontal = 28.dp, vertical = 16.dp)) {
+                Box(Modifier.clip(RoundedCornerShape(16.dp)).background(Pal.card).border(2.dp, Pal.ink, RoundedCornerShape(16.dp)).padding(horizontal = 28.dp, vertical = 16.dp)) {
                     T(r.shown.replace(r.value, spaced(r.value)), 56.sp, FontWeight.Bold)
                 }
             }
-            "wait" -> { Question("記住它……"); Spacer(Modifier.height(20.dp)); T("等一等，然後選出來。", 30.sp, FontWeight.SemiBold, Pal.muted) }
+            "wait" -> { Question("記住它……"); Spacer(Modifier.height(20.dp)); T("等一等，然後輸入。", 30.sp, FontWeight.SemiBold, Pal.muted) }
             else -> {
-                Question(r.ask, sub = if (picked != null) "號碼是 ${r.value}" else null) { app.sound.say(r.askSpoken) }
-                Spacer(Modifier.height(10.dp))
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pal.soft).padding(12.dp)) {
-                    T("請選擇答案（共 ${r.options.size} 個）", 20.sp, FontWeight.SemiBold, Pal.muted); Spacer(Modifier.height(8.dp))
-                    r.options.forEachIndexed { i, o ->
-                        val look = when { picked == null -> Look.NORMAL; o == r.value -> Look.RIGHT; i == picked -> Look.CHOSEN; else -> Look.DIM }
-                        val pick = {
-                            picked = i; phase = "over"
-                            val ok = o == r.value
-                            done(ok)
-                            if (ok) { app.sound.chime(); app.sound.say("啱喇，" + r.spoken + "。") } else app.sound.say("係" + r.spoken + "。")
+                Question(r.ask, sub = if (phase == "over") "號碼是 ${spaced(r.value)}" else "共 $len 個數字") { app.sound.say(r.askSpoken) }
+                Spacer(Modifier.height(12.dp))
+                // what he has typed: one box per digit, then the orange end line
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    for (i in 0 until len) {
+                        val ch = typed.getOrNull(i)
+                        val good = phase == "over" && ch == r.value[i]
+                        Box(Modifier.padding(end = 8.dp).size(64.dp, 84.dp).clip(RoundedCornerShape(10.dp)).background(if (good) Pal.good else Pal.card)
+                            .border(if (phase == "type" && i == typed.length) 4.dp else 2.dp, Pal.ink, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+                            T(ch?.toString() ?: "", 52.sp, FontWeight.Bold, if (good) Color.White else Pal.ink)
                         }
-                        Btn(spaced(o), look = look, enabled = picked == null, height = 84.dp, size = 44.sp) { pick() }
-                        KeyAction(Keys.numbers[i], picked == null) { pick() }
-                        if (i < r.options.lastIndex) Spacer(Modifier.height(8.dp))
                     }
+                    Spacer(Modifier.width(4.dp)); Box(Modifier.size(8.dp, 90.dp).background(Pal.anchor))
+                }
+                if (phase == "over" && typed != r.value) { Spacer(Modifier.height(8.dp)); Row {
+                    for (ch in r.value) Box(Modifier.padding(end = 8.dp).size(64.dp, 70.dp), contentAlignment = Alignment.Center) { T("$ch", 44.sp, FontWeight.Bold, Pal.muted) } } }
+                Spacer(Modifier.height(14.dp))
+                // the keypad, laid out like a phone's, keys large and apart
+                if (phase == "type") Column {
+                    for (row in listOf("123", "456", "789")) Row {
+                        for (ch in row) { Box(Modifier.padding(end = 10.dp, bottom = 10.dp).width(110.dp)) { Btn("$ch", height = 70.dp, size = 40.sp) { press(ch) } } }
+                    }
+                    Row {
+                        Box(Modifier.padding(end = 10.dp).width(110.dp)) { Btn("⌫", height = 70.dp, size = 34.sp, enabled = typed.isNotEmpty()) { rub() } }
+                        Box(Modifier.padding(end = 10.dp).width(110.dp)) { Btn("0", height = 70.dp, size = 40.sp) { press('0') } }
+                    }
+                }
+                if (phase == "type") {
+                    for ((i, k) in Keys.numbers.withIndex()) KeyAction(k) { press(if (i == 9) '0' else '1' + i) }
+                    KeyAction(Key.Backspace) { rub() }
                 }
             }
         }
         Actions {
-            if (phase == "over") { Act("下一題", primary = true) { next() }; KeyAction(Key.Spacebar) { next() } }
+            when (phase) {
+                "type" -> { Act("核對", primary = true, enabled = typed.length == len) { check() }; KeyAction(Key.Spacebar) { check() } }
+                "over" -> { Act("下一題", primary = true) { next() }; KeyAction(Key.Spacebar) { next() } }
+                else -> {}
+            }
         }
     }
 }

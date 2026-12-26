@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -313,6 +314,9 @@ fun picture(id: String): ImageBitmap? = pictures.getOrPut(id) {
 }
 /** Forget a loaded picture (after the carer changes it). */
 fun forgetPicture(id: String) { pictures.remove(id) }
+
+/** The window's size, for screens that fill it (the word search, the card game). Set in main; the screenshot size by default. */
+val LocalScreen = compositionLocalOf { DpSize(1366.dp, 768.dp) }
 
 /** A picture on a white card with a plain background. */
 @Composable fun Picture(id: String, size: Dp) {
