@@ -33,6 +33,7 @@ class ShotsTest {
         app.store.setLevel("scan", 1)
         for (lv in 1..srh.desk.Sort.MAX_LEVEL) { app.store.setLevel("sort", lv); shot("16-sort-level-$lv") { SortPractice(app) {} } }
         shot("16-sort-lesson") { SortLesson(app, {}) {} }
+        shot("18-clear-own") { OwnAnswerView(app, srh.desk.ClearSpeech.asks[0], srh.desk.ClearSpeech.chains[0][2], {}, {}) { _, _, _ -> } }
         shot("18-clear-speech") { ClearLineView(app, srh.desk.ClearSpeech.chains[0][2], {}) { _, _, _ -> } }
         app.store.setLevel("sort", 1)
         for (lv in listOf(1, 3)) { app.store.setLevel("sentence.cloze", lv); shot("17-sentence-cloze-$lv") { SentencesScreen(app, build = false) {} } }

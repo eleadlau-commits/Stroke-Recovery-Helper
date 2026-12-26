@@ -20,12 +20,45 @@ object ClearSpeech {
         "洗手|先洗手|吃飯之前要先洗手。", "睡覺|早點睡覺|今晚我要早點睡覺。", "生日|生日快樂|祝你生日快樂，身體健康。",
     ).map { it.split('|') }
 
+    /**
+     * After copying a chain, he answers a question about it in his own words (2026-12-26: he copies tones, words and 「我想飲茶」 well;
+     * his speech breaks down when he must find the words himself). [keys]: words in an answer that show he said it (Cantonese or
+     * written); the chain's sentence is the model, offered only after his own try.
+     */
+    class Ask(val shown: String, val spoken: String, val keys: List<String>)
+    val asks: List<Ask> = listOf(
+        Ask("你想喝甚麼？", "你想飲乜嘢？", listOf("茶")),
+        Ask("你早上去哪裏散步？", "你朝早去邊度散步？", listOf("公園")),
+        Ask("明天下午你去哪裏？", "聽日下晝你去邊度？", listOf("醫生")),
+        Ask("晚上你和太太做甚麼？", "夜晚你同太太做乜嘢？", listOf("電視")),
+        Ask("你怎樣去醫院？", "你點樣去醫院？", listOf("巴士")),
+        Ask("你幾點起床吃早餐？", "你幾點起身食早餐？", listOf("早餐", "點")),
+        Ask("你每天喜歡聽甚麼？", "你每日鍾意聽乜嘢？", listOf("新聞")),
+        Ask("星期日你們去哪裏？", "星期日你哋去邊度？", listOf("教會", "禮拜")),
+        Ask("下雨要記得帶甚麼？", "落雨要記得帶乜嘢？", listOf("遮", "雨傘")),
+        Ask("你怎樣找你的兒子？", "你點樣搵你個仔？", listOf("電話")),
+        Ask("姐姐去街市買甚麼？", "姐姐去街市買乜嘢？", listOf("水果", "生果")),
+        Ask("吃完飯你們做甚麼？", "食完飯你哋做乜嘢？", listOf("散步", "行")),
+        Ask("有人來探望你，你對他說甚麼？", "有人嚟探你，你同佢講乜嘢？", listOf("多謝", "謝謝", "唔該")),
+        Ask("今天天氣怎樣？", "今日天氣點樣？", listOf("好", "熱", "凍", "冷", "落雨", "下雨", "天氣")),
+        Ask("你每晚讀甚麼？", "你每晚讀乜嘢？", listOf("聖經")),
+        Ask("吃飯之前要做甚麼？", "食飯之前要做乜嘢？", listOf("洗手")),
+        Ask("今晚你要早點做甚麼？", "今晚你要早啲做乜嘢？", listOf("瞓", "睡")),
+        Ask("朋友生日，你對他說甚麼？", "朋友生日，你同佢講乜嘢？", listOf("生日快樂", "快樂")),
+    )
+    /** One thing to say: a line to copy, or (with [ask]) a question to answer, [line] being the model answer. */
+    class Item(val line: String, val ask: Ask? = null)
+    fun saidIt(ask: Ask, heard: String) = ask.keys.any { heard.contains(it) }
+
     const val CHAINS_PER_SESSION = 2
     /** Milliseconds per syllable while the characters light up: slow and even. */
     const val BEAT_MS = 900L
 
-    /** A session: [CHAINS_PER_SESSION] chains from [start], each word, phrase, sentence in turn. */
-    fun session(start: Int): List<String> = List(CHAINS_PER_SESSION) { chains[(start + it).mod(chains.size)] }.flatten()
+    /** A session: [CHAINS_PER_SESSION] chains from [start], each word, phrase, sentence in turn, then his own answer. */
+    fun session(start: Int): List<Item> = List(CHAINS_PER_SESSION) { k ->
+        val i = (start + k).mod(chains.size)
+        chains[i].map { Item(it) } + Item(chains[i][2], asks[i])
+    }.flatten()
 
     /** The syllables to light, one per Han character, with their place in the line (punctuation is shown, not lit). */
     fun beats(line: String): List<Int> = line.indices.filter { isHan(line[it]) }

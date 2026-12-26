@@ -34,10 +34,14 @@ import srh.desk.LogLine
     if (n >= lines.size) { Done(app.store, "說清楚", "完成了，讀得好！", again = { round++ }, back = back); return }
     key(round, n) {
         CompositionLocalProvider(LocalProgress provides progressText(n + 1, lines.size)) {
-            ClearLineView(app, lines[n], back, next = { n++ }) { verdict, heard, ms ->
+            val item = lines[n]
+            val log = { verdict: String, heard: String?, ms: Long ->
                 app.store.append(listOf(LogLine.of("type" to "desk_clear", "at" to System.currentTimeMillis(), "session" to session,
-                    "line" to lines[n], "verdict" to verdict, "right" to (verdict == "RIGHT"), "heard" to heard, "ms" to ms)))
+                    "line" to item.line, "own" to (item.ask != null), "verdict" to verdict, "right" to (verdict == "RIGHT"), "heard" to heard, "ms" to ms)))
             }
+            val ask = item.ask
+            if (ask != null) OwnAnswerView(app, ask, item.line, back, next = { n++ }, log = log)
+            else ClearLineView(app, item.line, back, next = { n++ }, log = log)
         }
     }
 }
@@ -135,6 +139,65 @@ private enum class CPhase { MODEL, PACE, CHECK, RESULT }
                     KeyAction(Key.Spacebar) { go() }
                 }
                 CPhase.PACE -> if (speech) { Act("讀完了") { app.recorder.stop() } }
+                else -> {}
+            }
+        }
+    }
+}
+
+/**
+ * His own words: a question about the chain he just copied; listening starts when it has been read. An answer with the word in it
+ * gets praise; otherwise (or nothing clear) the model answer is said slowly and he may say it once more. Never marked wrong.
+ */
+@Composable fun OwnAnswerView(app: App, ask: ClearSpeech.Ask, model: String, back: () -> Unit, next: () -> Unit, log: (String, String?, Long) -> Unit) {
+    var phase by remember { mutableStateOf("ask") }
+    var heard by remember { mutableStateOf<String?>(null) }
+    var good by remember { mutableStateOf<Boolean?>(null) }
+    var showModel by remember { mutableStateOf(false) }
+    var tries by remember { mutableStateOf(0) }
+    val started = remember { System.currentTimeMillis() }
+    val scope = rememberCoroutineScope()
+    val speech = app.speechReady()
+    val slow = minOf(app.store.voiceRate, -30)
+    fun listen() {
+        scope.launch {
+            phase = "listen"
+            val pcm = kotlinx.coroutines.withContext(Dispatchers.IO) { app.recorder.record(endSilenceMs = 2500, noSpeechMs = 10000, maxMs = 15000) }
+            phase = "check"
+            val text = pcm?.let { p -> kotlinx.coroutines.withContext(Dispatchers.IO) { runCatching { app.scorer.recognise(p, Lang.YUE, emptyList()).text }.getOrNull() } }.orEmpty()
+            tries++
+            heard = text.ifBlank { null }
+            val ok = text.isNotBlank() && ClearSpeech.saidIt(ask, text)
+            good = ok
+            if (ok) { app.sound.chime(); app.sound.say("講得好清楚！"); phase = "done"; log("RIGHT", heard, System.currentTimeMillis() - started) }
+            else {
+                showModel = true
+                app.sound.sayAwait("可以咁講：", app.store.voiceRate); app.sound.sayAwait(model, slow)
+                if (tries < 2) { delay(400); listen() } else { phase = "done"; log(if (text.isBlank()) "UNCLEAR" else "MODEL", heard, System.currentTimeMillis() - started) }
+            }
+        }
+    }
+    LaunchedEffect(Unit) { app.sound.sayAwait(ask.spoken, app.store.voiceRate); if (speech) listen() else phase = "self" }
+    Frame(app.store, "說清楚：用自己的話說", back, width = maxOf(app.store.contentWidth, 0.75f)) {
+        Question(ask.shown, "用自己的話回答。") { app.sound.say(ask.spoken) }
+        Spacer(Modifier.height(12.dp))
+        when (phase) {
+            "listen" -> ListenBadge(app)
+            "check" -> T("正在聽……", 28.sp, FontWeight.Bold)
+            else -> {}
+        }
+        heard?.let { Spacer(Modifier.height(8.dp)); T("我聽到：「$it」", 26.sp, FontWeight.SemiBold, if (good == true) Pal.ink else Pal.muted) }
+        if (good == true) { Spacer(Modifier.height(8.dp)); T("講得很清楚！", 32.sp, FontWeight.Bold) }
+        if (showModel || phase == "self") { Spacer(Modifier.height(10.dp)); Note("可以這樣說：$model", 30.sp, bold = true) }
+        Actions {
+            when (phase) {
+                "listen" -> { Act("說完了", primary = true) { app.recorder.stop() }; KeyAction(Key.Spacebar) { app.recorder.stop() } }
+                "done", "self" -> {
+                    Act("再聽一次") { app.sound.say(model, rate = slow) }
+                    val go = { if (phase == "self") log("SELF", null, System.currentTimeMillis() - started); next() }
+                    Act("下一句", primary = true) { go() }
+                    KeyAction(Key.Spacebar) { go() }
+                }
                 else -> {}
             }
         }
