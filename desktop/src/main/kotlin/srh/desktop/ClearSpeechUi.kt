@@ -89,7 +89,7 @@ private enum class CPhase { MODEL, PACE, CHECK, RESULT }
                     app.sound.sayAwait(when { toneOff > 0 -> "差唔多。橙色嘅字，聲調再準啲。再聽一次。"; v == "CLOSE" -> "差唔多，再慢慢讀一次。"; else -> "再聽一次，慢慢讀。" }, app.store.voiceRate)
                     delay(1200); model(); pace()
                 }
-                else -> { phase = CPhase.RESULT; app.sound.say("聽吓：$line", slow); log(v ?: "UNCLEAR", heard, System.currentTimeMillis() - started) }
+                else -> { phase = CPhase.RESULT; app.sound.say("聽吓：$line", rate = slow); log(v ?: "UNCLEAR", heard, System.currentTimeMillis() - started) }
             }
         }
     }
@@ -128,7 +128,7 @@ private enum class CPhase { MODEL, PACE, CHECK, RESULT }
         Actions {
             when (phase) {
                 CPhase.RESULT -> {
-                    Act("再聽一次") { app.sound.say(line, slow) }
+                    Act("再聽一次") { app.sound.say(line, rate = slow) }
                     Act("再讀一次") { tries = 0; verdict = null; scope.launch { model(); pace() } }
                     val go = { if (!speech) log("SELF", null, System.currentTimeMillis() - started); next() }
                     Act("下一句", primary = true) { go() }
