@@ -40,11 +40,29 @@ class DeskTest {
                     else if (!t.dots && t.text.startsWith("用")) assertEquals("${t.a - t.b} 元", t.options.first { it.correct }.shown)
                     else assertEquals(if (t.subtract) t.a - t.b else t.a + t.b, t.options.first { it.correct }.shown.toInt())
                 NumKind.LINE -> assertTrue(t.lineValue in 1 until t.lineMax)
-                NumKind.CLOCK -> if (lv < 5) assertEquals(Numbers.shownClock(t.hour, t.minute), t.options.first { it.correct }.shown)
+                NumKind.CLOCK -> {
+                    val right = t.options.first { it.correct }.shown
+                    when (lv) {
+                        1, 2 -> { assertEquals(0, t.minute); assertEquals("${t.hour} 點", right) }
+                        3 -> { assertTrue(t.minute == 0 || t.minute == 30); assertEquals(Numbers.shownClock(t.hour, t.minute), right) }
+                        else -> {
+                            assertEquals("${t.minute / 5} 個字", right); assertTrue(t.minute / 5 in 1..11)
+                            if (lv == 4) { assertEquals(12, t.hour); assertNull(t.lead) }
+                            else { val l = assertNotNull(t.lead); assertEquals("${t.hour} 點", l.options.first { it.correct }.shown); assertEquals(1, l.options.count { it.correct }) }
+                        }
+                    }
+                    // never minutes or the five times table: the time is read in 字
+                    assertTrue(t.options.none { "分" in it.shown } && "×" !in t.after && "五" !in t.hintSpoken.replace("五點", ""))
+                }
                 else -> {}
             }
         }
-        assertEquals("三點三", Numbers.spokenClock(3, 15)); assertEquals("三點半", Numbers.spokenClock(3, 30))
+        assertEquals("三點三個字", Numbers.spokenClock(3, 15)); assertEquals("三點半", Numbers.spokenClock(3, 30)); assertEquals("8 點 3 個字", Numbers.shownClock(8, 15))
+        // clock-setting targets never go past his stage
+        for (st in 1..5) for (x in Lessons.ClockSet.targets(Rng(st.toLong()), st)) when (st) {
+            1, 2 -> assertEquals(0, x.second); 3 -> assertTrue(x.second == 0 || x.second == 30); 4 -> assertEquals(12, x.first); else -> {}
+        }
+        for (st in 1..5) assertEquals(st, Lessons.clock(st).level)
     }
 
     @Test fun clockOffersTheMirrorHour() {
@@ -140,7 +158,7 @@ class TrackerTest {
         assertTrue(Numbers.read(2, Rng(3)).options.any { it.tag == "right-cut" })
         assertEquals(0, Lessons.ClockSet.minute(Lessons.ClockSet.step(715, 5)))   // 11:55 + 5 minutes = 12:00
         assertEquals(12, Lessons.ClockSet.hour(Lessons.ClockSet.step(715, 5))); assertEquals(715, Lessons.ClockSet.step(0, -5))
-        assertTrue(Numbers.clock(3, Rng(5)).let { it.minute == 0 || it.after.contains("× 5") })
+        assertTrue(Numbers.clock(3, Rng(5)).let { "×" !in it.after && (it.minute == 0 || it.after.contains("半")) })
         assertEquals(1, Tracker.practiceLevel(2, 3)); assertEquals(2, Tracker.practiceLevel(2, 2)); assertEquals(1, Tracker.practiceLevel(1, 3))
     }
 

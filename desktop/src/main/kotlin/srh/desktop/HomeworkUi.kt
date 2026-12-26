@@ -28,10 +28,19 @@ import java.time.ZoneId
 fun homework(app: App): List<HomeworkItem> {
     val t = now(); val recs = app.store.records()
     val today = LocalDate.now()
-    return Homework.plan(t, recs, { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate() == today }, Lessons.all(t), weakKind(recs)) { l ->
+    return Homework.plan(t, recs, { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate() == today }, Lessons.all(t, clockStage(app)), weakKind(recs)) { l ->
         val k = l.kind
         k == null || l.level <= app.store.level("num." + k.name, 1)
     }
+}
+
+/**
+ * His clock stage (the clock level). The stages were rebuilt on 2026-12-26 (one hand at a time, read in 字), so the old level means
+ * something else: once, the clock starts again at stage 1 (the short hand alone) and earns its way up from there.
+ */
+fun clockStage(app: App): Int {
+    if (app.store.int("clock.v2", 0) == 0) { app.store.setLevel("num.CLOCK", 1); app.store.set("clock.v2", "1") }
+    return app.store.level("num.CLOCK", 1)
 }
 
 /** The number kind whose last 6 answers were less than half right (the worst), if any. */

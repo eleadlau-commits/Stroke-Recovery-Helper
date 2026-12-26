@@ -66,7 +66,7 @@ object Tracker {
         NumKind.ADDSUB -> listOf("10 以內加數", "10 以內減數", "20 以內加減", "兩位數加減", "買東西找錢")
         NumKind.COMPARE -> listOf("1 至 9（有圓點）", "兩位數", "三位數", "位數不同", "乘數和數字比較")
         NumKind.LINE -> listOf("0 至 10", "0 至 100（每格 10）", "0 至 100（每格 5）", "0 至 1000（每格 100）", "0 至 1000（每格 50）")
-        NumKind.CLOCK -> listOf("整點", "整點和半點", "十五分鐘", "五分鐘", "時間經過")
+        NumKind.CLOCK -> Numbers.clockStages
     }[(level - 1).coerceIn(0, 4)]
 
     class Insight(val title: String, val lines: List<String>)

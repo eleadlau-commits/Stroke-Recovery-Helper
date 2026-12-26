@@ -39,7 +39,7 @@ class Lesson(val id: String, val title: String, val kind: NumKind?, val level: I
  */
 object Lessons {
     /** Adding and multiplying first; taking away and dividing after them (2026-12-23: "先鞏固加數和乘數，再教減數和除數"). */
-    fun all(t: Moment): List<Lesson> = listOf(readNumbers, equation, multiply, subtract, addSub, divide, placeValue, numberLine, clock, week(t))
+    fun all(t: Moment, clockStage: Int = 1): List<Lesson> = listOf(readNumbers, equation, multiply, subtract, addSub, divide, placeValue, numberLine, clock(clockStage), week(t))
 
     /** Reading numbers left to right, place by place, to the orange line (he misreads digits; the right field loss hides the last ones). */
     val readNumbers = Lesson("read", "讀數字：由左讀到右", NumKind.READ, 1, listOf(
@@ -111,35 +111,62 @@ object Lessons {
     ))
 
     /**
-     * Reading a clock, rebuilt for him (2026-12-21: the lead explained the clock and he still did not follow; he studied physics but
-     * time, dates and arithmetic are confused). One hand at a time: first the short hand alone (a one-handed clock), then the long
-     * hand alone, read with the five times table he can still recite (長針指着 3 → 三五十五 → 15 分), then both. The digital time is
-     * shown beside the face throughout, as a bridge. One step links to what a physicist knows (angles and rates), and the last puts
-     * the right half of the face, which his field loss hides, back in view. Then he sets the clock himself with buttons.
+     * Reading a clock, one stage at a time (2026-12-26: "難於理解一個字等於5分鐘。當理解完時針，再講分針，結果又混淆了"). Each lesson
+     * teaches only the stage he has reached ([stage], his clock level): show, say, let him say it, with little explanation (talking
+     * him through it did not help). Time is read in 字, the number the long hand points at, so there is no five times table. The short
+     * hand is thick, short and dark; the long hand thin, long and green; the hand being read is the one drawn in colour.
      */
-    val clock = Lesson("clock", "認鐘（一步一步）", NumKind.CLOCK, 1, listOf(
-        Step("鐘有兩支針。我們一次只看一支。先看短針。", "個鐘有兩支針。我哋一次淨係睇一支。先睇短針。", Pic.Clock(3, 0, "hour", hourOnly = true)),
-        Step("短針指着 3，就是 3 點。", "短針指住三，就係三點。", Pic.Clock(3, 0, "hour", hourOnly = true, digital = true)),
-        Step("短針指着 7，就是 7 點。", "短針指住七，就係七點。", Pic.Clock(7, 0, "hour", hourOnly = true, digital = true)),
-        Step("短針在 3 和 4 中間：還是 3 點多，未到 4 點。", "短針喺三同四中間：即係三點幾，未到四點。", Pic.Clock(3, 30, "hour", hourOnly = true)),
-        Step("現在看長針。長針講分鐘。鐘面外面的小數字是 5、10、15……就是「五」的乘數表。", "而家睇長針。長針講幾多分鐘。鐘面外面嘅細數字係五、十、十五，即係五嘅乘數表。", Pic.Clock(12, 5, "minute", minuteLabels = true)),
-        Step("長針指着 1：一五得五，就是 5 分鐘。", "長針指住一：一五得五，即係五分鐘。", Pic.Clock(12, 5, "minute", minuteLabels = true)),
-        Step("長針指着 3：三五十五，就是 15 分鐘。", "長針指住三：三五十五，即係十五分鐘。", Pic.Clock(12, 15, "minute", minuteLabels = true)),
-        Step("長針指着 6：五六三十，就是 30 分鐘，也叫「半」。", "長針指住六：五六三十，即係三十分鐘，又叫半。", Pic.Clock(12, 30, "minute", minuteLabels = true)),
-        Step("長針指着 12：剛好一個圈，就是「正」（0 分鐘）。", "長針指住十二：啱啱行完一個圈，就係正，零分鐘。", Pic.Clock(12, 0, "minute", minuteLabels = true)),
-        Step("合起來：短針指着 7 → 7 點；長針指着 3 → 三五十五 → 15 分。所以是 7:15。", "合埋一齊：短針指住七，係七點；長針指住三，三五十五，係十五分。所以係七點十五分。", Pic.Clock(7, 15, minuteLabels = true, digital = true)),
-        Step("用物理的角度看：長針每小時轉 360°（每分鐘 6°）；短針每小時只轉 30°。所以長針轉一個圈，短針只走一格。", "用物理嘅角度睇：長針每個鐘轉三百六十度，每分鐘六度；短針每個鐘只係轉三十度。所以長針行一個圈，短針先行一格。", Pic.Clock(4, 0, "hour", digital = true)),
-        Step("1 至 5 在鐘的右邊，容易看漏。看鐘時，把頭轉向右邊，看到橙色線為止。", "一至五喺個鐘嘅右邊，好容易睇漏。睇鐘嘅時候，將個頭轉去右邊，睇到橙色線為止。", Pic.Clock(2, 10, minuteLabels = true)),
-        Step("現在你自己撥鐘：按按鈕移動長針和短針。", "而家你自己撥個鐘：撳掣郁長針同短針。", Pic.Clock(12, 0, minuteLabels = true, digital = true)),
-    ), clockPlay = true)
+    fun clock(stage: Int): Lesson = when (stage.coerceIn(1, NUM_MAX_LEVEL)) {
+        1 -> Lesson("clock", "認鐘 1：短針", NumKind.CLOCK, 1, listOf(
+            Step("這個鐘只有一支針：短針。", "呢個鐘淨係得一支針：短針。", Pic.Clock(3, 0, "hour", hourOnly = true)),
+            Step("短針指着 3：3 點。", "短針指住三：三點。", Pic.Clock(3, 0, "hour", hourOnly = true, digital = true)),
+            Step("短針指着 7：7 點。", "短針指住七：七點。", Pic.Clock(7, 0, "hour", hourOnly = true, digital = true)),
+            Step("短針指着 10：10 點。", "短針指住十：十點。", Pic.Clock(10, 0, "hour", hourOnly = true, digital = true)),
+            Step("1 至 5 在右邊。把頭轉向右邊，看到橙色線。", "一至五喺右邊。將個頭轉去右邊，睇到橙色線。", Pic.Clock(2, 0, "hour", hourOnly = true, digital = true)),
+        ))
+        2 -> Lesson("clock", "認鐘 2：整點", NumKind.CLOCK, 2, listOf(
+            Step("現在有兩支針。長針指着 12，不用理會。", "而家有兩支針。長針指住十二，唔使理佢。", Pic.Clock(12, 0, "minute")),
+            Step("只看短針：指着 3。3 點。", "淨係睇短針：指住三。三點。", Pic.Clock(3, 0, "hour", digital = true)),
+            Step("只看短針：指着 8。8 點。", "淨係睇短針：指住八。八點。", Pic.Clock(8, 0, "hour", digital = true)),
+            Step("只看短針：指着 5。5 點。", "淨係睇短針：指住五。五點。", Pic.Clock(5, 0, "hour", digital = true)),
+        ))
+        3 -> Lesson("clock", "認鐘 3：半點", NumKind.CLOCK, 3, listOf(
+            Step("長針指着 12：「正」。3 點正。", "長針指住十二：正。三點正。", Pic.Clock(3, 0, "minute", digital = true)),
+            Step("長針指着 6：「半」。3 點半。", "長針指住六：半。三點半。", Pic.Clock(3, 30, "minute", digital = true)),
+            Step("先看短針：在 8 和 9 中間，讀 8。", "先睇短針：喺八同九中間，讀八。", Pic.Clock(8, 30, "hour")),
+            Step("再看長針：指着 6，「半」。8 點半。", "再睇長針：指住六，半。八點半。", Pic.Clock(8, 30, "minute", digital = true)),
+        ))
+        4 -> Lesson("clock", "認鐘 4：長針幾個字", NumKind.CLOCK, 4, listOf(
+            Step("現在只看長針。長針指着幾，就是幾個字。", "而家淨係睇長針。長針指住幾，就係幾多個字。", Pic.Clock(12, 5, "minute")),
+            Step("長針指着 1：1 個字。", "長針指住一：一個字。", Pic.Clock(12, 5, "minute")),
+            Step("長針指着 3：3 個字。", "長針指住三：三個字。", Pic.Clock(12, 15, "minute")),
+            Step("長針指着 9：9 個字。", "長針指住九：九個字。", Pic.Clock(12, 45, "minute")),
+            Step("長針指着 4：4 個字。", "長針指住四：四個字。", Pic.Clock(12, 20, "minute")),
+        ))
+        else -> Lesson("clock", "認鐘 5：幾點幾個字", NumKind.CLOCK, 5, listOf(
+            Step("每次都是先看短針，再看長針。", "每次都係先睇短針，再睇長針。", Pic.Clock(8, 15, null)),
+            Step("先看短針：指着 8。8 點。", "先睇短針：指住八。八點。", Pic.Clock(8, 15, "hour")),
+            Step("再看長針：指着 3。3 個字。", "再睇長針：指住三。三個字。", Pic.Clock(8, 15, "minute")),
+            Step("合起來：8 點 3 個字。", "合埋：八點三個字。", Pic.Clock(8, 15, null, digital = true)),
+            Step("先看短針：4 點。再看長針：2 個字。4 點 2 個字。", "先睇短針：四點。再睇長針：兩個字。四點兩個字。", Pic.Clock(4, 10, null, digital = true)),
+        ))
+    }
 
     /**
-     * Setting the clock by buttons (no dragging, for the dyspraxia): the short hand one hour at a time, the long hand five minutes at a
-     * time; the long hand going past 12 moves the short hand on, as on a real clock. Targets start with o'clock and grow to five minutes.
+     * Setting the clock by buttons (no dragging, for the dyspraxia): the short hand one hour at a time, the long hand one 字 at a
+     * time; the long hand going past 12 moves the short hand on, as on a real clock.
      */
     object ClockSet {
-        fun targets(rng: Rng): List<Pair<Int, Int>> = listOf(3 to 0, 7 to 0, 2 to 30, 3 to 15) +
-            listOf(rng.range(1, 12) to rng.pick(listOf(15, 45)), rng.range(1, 12) to rng.range(1, 11) * 5)
+        /** Times to set, never past his stage: whole hours (stages 1 and 2), then half past, then 字. */
+        fun targets(rng: Rng, stage: Int = 5): List<Pair<Int, Int>> {
+            fun hours(n: Int) = rng.shuffle((1..12).toList()).take(n)
+            return when {
+                stage <= 2 -> hours(5).map { it to 0 }
+                stage == 3 -> hours(5).mapIndexed { i, h -> h to if (i % 2 == 0) 30 else 0 }
+                stage == 4 -> rng.shuffle((1..11).toList()).take(5).map { 12 to it * 5 }
+                else -> hours(5).map { it to rng.range(1, 11) * 5 }
+            }
+        }
         /** Minutes since 12:00 (0 until 720) after a step of [delta] minutes. */
         fun step(total: Int, delta: Int) = ((total + delta) % 720 + 720) % 720
         fun hour(total: Int) = (total / 60).let { if (it == 0) 12 else it }
@@ -158,7 +185,7 @@ object Lessons {
     }
 
     /** The lesson that explains a kind (for "看講解" offered when answers go wrong). */
-    fun forKind(k: NumKind, t: Moment): Lesson = when (k) {
-        NumKind.READ -> readNumbers; NumKind.ARRAY -> multiply; NumKind.ADDSUB -> equation; NumKind.COMPARE -> placeValue; NumKind.LINE -> numberLine; NumKind.CLOCK -> clock
+    fun forKind(k: NumKind, t: Moment, clockStage: Int = 1): Lesson = when (k) {
+        NumKind.READ -> readNumbers; NumKind.ARRAY -> multiply; NumKind.ADDSUB -> equation; NumKind.COMPARE -> placeValue; NumKind.LINE -> numberLine; NumKind.CLOCK -> clock(clockStage)
     }
 }
