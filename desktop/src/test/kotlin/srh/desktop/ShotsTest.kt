@@ -58,6 +58,11 @@ class ShotsTest {
         shot("13-lesson-read-2") { LessonView(app, srh.desk.Lessons.readNumbers, start = 1) {} }
         shot("13-lessons-list") { NumbersScreenAt(app, "lessons") }
         shot("12-clockplay") { ClockPlay(app) {} }
+        val mpool = srh.desk.Sort.pool(app.bank, Pack::hasPicture)
+        shot("19-memory-menu") { MemoryScreen(app) {} }
+        shot("19-memory-show") { RecallRound(app, srh.desk.Memory.recall(2, mpool, Rng(4)), {}, {}) { _, _ -> } }
+        shot("19-memory-pick") { RecallRound(app, srh.desk.Memory.recall(3, mpool, Rng(4)), {}, {}, startPhase = "pick") { _, _ -> } }
+        shot("19-memory-pairs") { PairsBoard(app, srh.desk.Memory.pairs(3, mpool, Rng(4)), {}, {}) { } }
         // Listening (聽新聞和經文): menu, listening at the shortest and the longest passage, each question kind, sentence building, speaking.
         shot("09-listen-menu") { ListenMenu(app, {}, {}) {} }
         val L = srh.desk.Listening
