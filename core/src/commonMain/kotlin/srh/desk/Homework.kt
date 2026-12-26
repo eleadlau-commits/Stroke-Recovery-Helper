@@ -33,7 +33,7 @@ object Homework {
         out += if (dayNo % 2 == 0) HomeworkItem(Place.CLOZE, "填充：${Sentences.PER_SESSION} 題", Sentences.PER_SESSION, n("desk_sentence") { it.kind == "cloze" })
             else HomeworkItem(Place.BUILD, "砌句：${Sentences.PER_SESSION} 題", Sentences.PER_SESSION, n("desk_sentence") { it.kind == "build" })
         // Clear speech every day (2026-12-26: his talk is slurred though single words are clear)
-        val lines = ClearSpeech.CHAINS_PER_SESSION * 3
+        val lines = ClearSpeech.CHAINS_PER_SESSION * 4
         out += HomeworkItem(Place.CLEAR, "說清楚：$lines 句", lines, n("desk_clear"))
         out += if (dayNo % 2 == 0) HomeworkItem(Place.SCAN, "掃描：3 版", 3, n("desk_scan")) else HomeworkItem(Place.LISTEN, "聽新聞或經文：1 篇", 1, n("desk_listen"))
         return out.map { if (it.done > it.target) HomeworkItem(it.place, it.title, it.target, it.target, it.lessonId) else it }

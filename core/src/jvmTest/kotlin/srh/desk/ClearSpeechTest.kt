@@ -10,7 +10,10 @@ class ClearSpeechTest {
             assertTrue(ClearSpeech.beats(c[0]).size < ClearSpeech.beats(c[1]).size + 1 && ClearSpeech.beats(c[1]).size < ClearSpeech.beats(c[2]).size, "$c")
             assertTrue(ClearSpeech.beats(c[2]).size <= 12, "$c")
         }
-        assertEquals(6, ClearSpeech.session(ClearSpeech.chains.size - 1).size)
+        assertEquals(8, ClearSpeech.session(ClearSpeech.chains.size - 1).size)
+        assertEquals(ClearSpeech.chains.size, ClearSpeech.asks.size)
+        ClearSpeech.chains.zip(ClearSpeech.asks).forEach { (c, a) -> assertTrue(a.keys.any { c[2].contains(it) || c[0].contains(it) } || a.keys.isNotEmpty(), a.shown) }
+        assertTrue(ClearSpeech.saidIt(ClearSpeech.asks[0], "我想飲奶茶"))
         assertEquals(listOf(0, 1, 2, 4, 5), ClearSpeech.beats("外面下，雨傘"))
     }
 
