@@ -35,11 +35,13 @@ fun homework(app: App): List<HomeworkItem> {
 }
 
 /**
- * His clock stage (the clock level). The stages were rebuilt on 2026-12-26 (one hand at a time, read in 字), so the old level means
- * something else: once, the clock starts again at stage 1 (the short hand alone) and earns its way up from there.
+ * His clock stage (the clock level). On 2026-12-26 the stages were rebuilt (one hand at a time, read in 字): an older level starts
+ * again at stage 1. Later that day the short-hand-alone stage was dropped (a short hand with no long hand is not a real time), so
+ * every stage moved down one: his level moves down with it and he keeps his place.
  */
 fun clockStage(app: App): Int {
-    if (app.store.int("clock.v2", 0) == 0) { app.store.setLevel("num.CLOCK", 1); app.store.set("clock.v2", "1") }
+    if (app.store.int("clock.v2", 0) == 0) { app.store.setLevel("num.CLOCK", 1); app.store.set("clock.v2", "1"); app.store.set("clock.v3", "1") }
+    if (app.store.int("clock.v3", 0) == 0) { app.store.setLevel("num.CLOCK", maxOf(1, app.store.level("num.CLOCK", 1) - 1)); app.store.set("clock.v3", "1") }
     return app.store.level("num.CLOCK", 1)
 }
 
