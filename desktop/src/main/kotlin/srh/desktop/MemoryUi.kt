@@ -36,7 +36,8 @@ import srh.desk.Zh
         "number" -> NumberGame(app) { page = "menu" }
         "said" -> SaidGame(app) { page = "menu" }
         "wordsearch" -> WordSearchScreen(app) { page = "menu" }
-        else -> Frame(app.store, "記憶和找字遊戲", back) {
+        "gapring" -> GapRingScreen(app) { page = "menu" }
+        else -> Frame(app.store, "遊戲", back) {
             // what he forgets most (2026-12-26): numbers, new things, what was just said
             Btn("記數字：看完再輸入", look = Look.PRIMARY, height = 76.dp, size = 28.sp) { page = "number" }
             KeyAction(Key.Spacebar) { page = "number" }
@@ -48,6 +49,8 @@ import srh.desk.Zh
             Btn("翻牌配對：找出兩張一樣的", height = 76.dp, size = 28.sp) { page = "pairs" }
             Spacer(Modifier.height(12.dp))
             Btn("找字遊戲：在字格裏找詞語", height = 76.dp, size = 28.sp) { page = "wordsearch" }
+            Spacer(Modifier.height(12.dp))
+            Btn("缺口向哪邊：眼睛跟着圓圈向右看", height = 76.dp, size = 28.sp) { page = "gapring" }
         }
     }
 }
