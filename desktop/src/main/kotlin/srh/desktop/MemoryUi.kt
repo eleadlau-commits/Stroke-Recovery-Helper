@@ -21,6 +21,8 @@ import srh.desk.Memory
 import srh.desk.NamingSession
 import srh.desk.Rng
 import srh.desk.Sort
+import srh.desk.Timing
+import srh.desk.Zh
 
 /**
  * 記憶遊戲 (2026-12-26: "可否加入幫助記憶遊戲？"): remember pictures and pick them out, or turn cards to find pairs. Pictures always
@@ -177,9 +179,9 @@ private fun memoryLog(app: App, session: String, game: String, level: Int, right
     key(round, n) {
         val p = remember { Memory.pairs(level, pool, Rng(System.nanoTime())) }
         CompositionLocalProvider(LocalProgress provides progressText(n + 1, Memory.PAIRS_ROUNDS)) {
-            PairsBoard(app, p, back, next = { n++ }) { turns ->
+            PairsBoard(app, p, back, next = { n++ }) { turns, ms ->
                 val s = Memory.pairsScore(p.pairs, turns); scores += s
-                memoryLog(app, session, "pairs", p.level, s >= 0.9, mapOf("turns" to turns, "pairs" to p.pairs))
+                memoryLog(app, session, "pairs", p.level, s >= 0.9, mapOf("turns" to turns, "pairs" to p.pairs, "ms" to ms))
             }
         }
     }
@@ -191,20 +193,36 @@ private fun memoryLog(app: App, session: String, game: String, level: Int, right
  * up with a tick, two that do not turn back after a moment. The board is centred and as large as the window allows. No count of
  * turns is shown.
  */
-@Composable internal fun PairsBoard(app: App, p: Memory.Pairs, back: () -> Unit, next: () -> Unit, done: (Int) -> Unit) {
+@Composable internal fun PairsBoard(app: App, p: Memory.Pairs, back: () -> Unit, next: () -> Unit, done: (Int, Long) -> Unit) {
     val up = remember { mutableStateListOf<Int>() }
     val matched = remember { mutableStateListOf<Int>() }
     var turns by remember { mutableStateOf(0) }
     var over by remember { mutableStateOf(false) }
     var preview by remember { mutableStateOf(true) }
-    LaunchedEffect(Unit) { app.sound.say("先睇清楚啲卡，記住佢哋喺邊。記住咗就撳反轉。") }
+    // the look is timed (2026-12-28: "限定時間看，然後自動反轉"): 3 seconds a pair, counted down, then the cards turn by themselves
+    var left by remember { mutableStateOf(Memory.previewMs(p.pairs) / 1000) }
+    var started by remember { mutableStateOf(0L) }
+    var elapsed by remember { mutableStateOf(0L) }
+    var result by remember { mutableStateOf<String?>(null) }
+    val before = remember { Timing.earlier(app.store.records(), "desk_memory", "pairs", p.level) }
+    fun turn() { if (!preview) return; preview = false; started = System.currentTimeMillis(); app.sound.say("反轉喇。一次翻兩張，搵出一對一對。") }
+    LaunchedEffect(Unit) {
+        app.sound.say("先睇清楚啲卡，記住佢哋喺邊。${Zh.num(left.toInt())}秒之後會自動反轉。")
+        while (preview && left > 0) { delay(1000); left-- }
+        turn()
+    }
+    LaunchedEffect(preview, over) { while (!preview && !over) { elapsed = System.currentTimeMillis() - started; delay(1000) } }
     LaunchedEffect(up.size) {
         if (up.size == 2) {
             turns++
             val (a, b) = up[0] to up[1]
             if (p.cards[a].id == p.cards[b].id) {
                 delay(700); matched += a; matched += b; up.clear(); app.sound.chime()
-                if (matched.size == p.cards.size) { over = true; done(turns); app.sound.say("全部配對好喇！") }
+                if (matched.size == p.cards.size) {
+                    val ms = System.currentTimeMillis() - started; elapsed = ms; over = true; done(turns, ms)
+                    val (shown, said) = Timing.compare(ms, before); result = shown
+                    app.sound.say("全部配對好喇！$said")
+                }
             } else { delay(1800); up.clear() }
         }
     }
@@ -214,8 +232,9 @@ private fun memoryLog(app: App, session: String, game: String, level: Int, right
     val card = minOf((screen.height - 300.dp) / rows, (screen.width - 200.dp) / (cols * 1.25f), 190.dp) - 12.dp
     val fontSize = with(LocalDensity.current) { (card * 0.17f).toSp() }
     Frame(app.store, "翻牌配對", back, width = 1f) {
-        if (preview) Question("先看清楚，記住每張卡在哪裏。", sub = "記住了就按「反轉」") { app.sound.say("先睇清楚啲卡，記住佢哋喺邊。記住咗就撳反轉。") }
-        else Question("找出兩張一樣的卡。", sub = "一次翻兩張") { app.sound.say("每張卡都有另一張一樣嘅。一次翻兩張，搵出一對一對。") }
+        if (preview) Question("先看清楚，記住每張卡在哪裏。", sub = "還有 $left 秒自動反轉") { app.sound.say("先睇清楚啲卡，記住佢哋喺邊。") }
+        else Question("找出兩張一樣的卡。", sub = "一次翻兩張　　時間：" + Timing.say(elapsed)) { app.sound.say("每張卡都有另一張一樣嘅。一次翻兩張，搵出一對一對。") }
+        result?.let { Spacer(Modifier.height(8.dp)); Note(it, 26.sp, bold = true) }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             Row(Modifier.height(IntrinsicSize.Min)) {
@@ -248,8 +267,7 @@ private fun memoryLog(app: App, session: String, game: String, level: Int, right
         }
         Actions {
             when {
-                preview -> { val turn = { preview = false; app.sound.say("一次翻兩張，搵出一對一對。") }
-                    Act("記住了，反轉", primary = true) { turn() }; KeyAction(Key.Spacebar) { turn() } }
+                preview -> { Act("記住了，現在反轉", primary = true) { turn() }; KeyAction(Key.Spacebar) { turn() } }
                 over -> { Act("下一題", primary = true) { next() }; KeyAction(Key.Spacebar) { next() } }
             }
         }

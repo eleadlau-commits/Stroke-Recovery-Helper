@@ -29,6 +29,8 @@ object Tracker {
             "desk_sentence" -> Rec(t, s("kind"), n("level").toInt(), b("right"), false, n("ms"), "", n("at"), concept = s("concept"))
             "desk_clear" -> Rec(t, "clear", 1, b("right"), false, n("ms"), "", n("at"), concept = s("line"))
             "desk_sort" -> Rec(t, "sort", n("level").toInt(), b("right"), false, n("ms"), s("chosen"), n("at"), concept = s("category"))
+            "desk_wordsearch" -> Rec(t, "wordsearch", n("level").toInt(), b("right"), n("hinted") > 0, n("ms"), "", n("at"), total = n("words").toInt())
+            "desk_memory" -> Rec(t, s("game"), n("level").toInt(), b("right"), false, n("ms"), "", n("at"), total = n("pairs").toInt())
             "desk_listen" -> Rec(t, s("kind"), n("level").toInt(), b("right"), b("hinted"), n("ms"), s("passage"), n("at"), concept = s("genre"))
             else -> null
         }

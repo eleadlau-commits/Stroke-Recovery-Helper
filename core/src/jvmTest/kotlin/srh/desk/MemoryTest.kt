@@ -56,3 +56,19 @@ class MemoryNumbersTest {
         for (lv in 1..Memory.MAX_LEVEL) { val r = Memory.said(lv, Rng(lv.toLong())); assertTrue(r.asks.isNotEmpty()) }
     }
 }
+
+class TimingTest {
+    @Test fun comparesWithEarlierBoardsOfTheSameLevel() {
+        assertEquals("1 分 20 秒", Timing.say(80_000)); assertEquals("45 秒", Timing.say(45_000)); assertEquals("一分二十秒", Timing.spoken(80_000))
+        assertTrue(Timing.compare(60_000, emptyList()).first.startsWith("這次用了 1 分 0 秒"))
+        assertTrue("新紀錄" in Timing.compare(50_000, listOf(70_000, 60_000)).first)
+        assertTrue("快了 10 秒" in Timing.compare(80_000, listOf(70_000, 90_000)).first)
+        assertTrue("差不多" in Timing.compare(80_300, listOf(70_000, 80_000)).first)
+        val recs = Tracker.parse(sequenceOf(
+            """{"type":"desk_memory","game":"pairs","level":2,"right":true,"ms":40000,"pairs":4,"at":1}""",
+            """{"type":"desk_memory","game":"pairs","level":3,"right":true,"ms":50000,"pairs":6,"at":2}""",
+            """{"type":"desk_wordsearch","level":2,"right":true,"ms":30000,"words":3,"hinted":0,"at":3}"""))
+        assertEquals(listOf(40_000L), Timing.earlier(recs, "desk_memory", "pairs", 2))
+        assertEquals(listOf(30_000L), Timing.earlier(recs, "desk_wordsearch", "wordsearch", 2))
+    }
+}
