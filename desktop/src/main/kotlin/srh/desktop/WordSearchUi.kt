@@ -19,6 +19,8 @@ import srh.desk.LogLine
 import srh.desk.NamingSession
 import srh.desk.Rng
 import srh.desk.Sort
+import srh.desk.Timing
+import kotlinx.coroutines.delay
 import srh.desk.WordSearch
 
 /** 找字遊戲: [WordSearch.ROUNDS] grids; the level moves by the share of words found without a hint. */
@@ -61,6 +63,11 @@ import srh.desk.WordSearch
     var hint by remember { mutableStateOf<Int?>(null) }
     val started = remember { System.currentTimeMillis() }
     val over = found.size == g.words.size
+    // the timer (2026-12-28): his earlier boards at this level, the clock while he looks, and the comparison at the end
+    val before = remember { Timing.earlier(app.store.records(), "desk_wordsearch", "wordsearch", g.level) }
+    var elapsed by remember { mutableStateOf(0L) }
+    var result by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(over) { while (!over) { elapsed = System.currentTimeMillis() - started; delay(1000) } }
     val say = "搵出呢${g.words.size}個詞語：" + g.words.joinToString("、") { it.item.yue } + "。" + if (WordSearch.downAllowed(g.level)) "詞語由左向右，或者由上向下。" else "詞語都係由左向右。"
     LaunchedEffect(Unit) { app.sound.say(say) }
     fun click(k: Int) {
@@ -68,7 +75,12 @@ import srh.desk.WordSearch
         sel = WordSearch.extend(sel, k, g.size); hint = null
         WordSearch.matched(g, sel, found.toSet())?.let { w ->
             found += w.text; sel = emptyList(); app.sound.chime(); app.sound.say(w.item.yue)
-            if (found.size == g.words.size) { done(found.size, hinted.size, System.currentTimeMillis() - started); app.sound.say("全部都搵到喇！") }
+            if (found.size == g.words.size) {
+                val ms = System.currentTimeMillis() - started; elapsed = ms
+                done(found.size, hinted.size, ms)
+                val (shown, said) = Timing.compare(ms, before); result = shown
+                app.sound.say("全部都搵到喇！$said")
+            }
         }
     }
     // centred and as large as the window allows (2026-12-26: "可否置中並變大螢幕"): the words to find on the left, the grid beside them
@@ -78,7 +90,8 @@ import srh.desk.WordSearch
     val fontSize = with(LocalDensity.current) { (cell * 0.56f).toSp() }
     val foundCells = g.words.filter { it.text in found }.flatMap { it.cells }.toSet()
     Frame(app.store, "找字遊戲", back, width = 1f) {
-        Question("找出這些詞語。", sub = if (WordSearch.downAllowed(g.level)) "詞語由左到右，或由上到下" else "詞語都是由左到右") { app.sound.say(say) }
+        Question("找出這些詞語。", sub = (if (WordSearch.downAllowed(g.level)) "詞語由左到右，或由上到下" else "詞語都是由左到右") + "　　時間：" + Timing.say(elapsed)) { app.sound.say(say) }
+        result?.let { Spacer(Modifier.height(8.dp)); Note(it, 26.sp, bold = true) }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.Top) {
             // the words to find, top to bottom

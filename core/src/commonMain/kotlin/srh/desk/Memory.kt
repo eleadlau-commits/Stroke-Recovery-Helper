@@ -155,4 +155,40 @@ object Memory {
 
     /** A pairs board's score: about two turns a pair (the luck of first looks included) over the turns he took, at most 1. */
     fun pairsScore(pairs: Int, turns: Int): Double = if (turns <= 0) 0.0 else minOf(1.0, pairs * 2.0 / turns)
+
+    /** How long the open cards stay up before they turn over by themselves (2026-12-28: "限定時間看，然後自動反轉"): 3 s a pair. */
+    fun previewMs(pairs: Int): Long = pairs * 3000L
+}
+
+/**
+ * Timed games (2026-12-28: "加設計時器？看看使用者有否比之前更快完成"): the time a board took, set against his earlier boards of the same
+ * game and level (the same size of board), so a faster time means faster, not an easier board.
+ */
+object Timing {
+    /** His earlier times (ms) for [type]/[kind] at [level], oldest first; boards of no time are left out. */
+    fun earlier(recs: List<Rec>, type: String, kind: String, level: Int): List<Long> =
+        recs.filter { it.type == type && it.kind == kind && it.level == level && it.ms > 0 }.map { it.ms }
+
+    /** 1 分 20 秒, 45 秒. */
+    fun say(ms: Long): String { val s = ((ms + 500) / 1000).toInt(); return if (s >= 60) "${s / 60} 分 ${s % 60} 秒" else "$s 秒" }
+    /** The same, as said: 一分二十秒. */
+    fun spoken(ms: Long): String { val s = ((ms + 500) / 1000).toInt(); return if (s >= 60) Zh.num(s / 60) + "分" + (if (s % 60 > 0) Zh.num(s % 60) + "秒" else "鐘") else Zh.num(s) + "秒" }
+
+    /**
+     * The line shown (and said) after a board: this time, and how it compares with the last board at the same level and with his
+     * best there. Slower is said plainly, never as a failure.
+     */
+    fun compare(ms: Long, before: List<Long>): Pair<String, String> {
+        val now = "這次用了 ${say(ms)}。"; val nowS = "今次用咗${spoken(ms)}。"
+        if (before.isEmpty()) return now + "下次可以比較。" to nowS
+        val last = before.last(); val best = before.min()
+        val diff = last - ms
+        val vs = when {
+            ms < best -> "比之前最快的 ${say(best)} 還要快，是新紀錄！" to "比之前最快仲要快，新紀錄！"
+            diff >= 1000 -> "比上次（${say(last)}）快了 ${say(diff)}。" to "比上次快咗${spoken(diff)}。"
+            diff <= -1000 -> "上次用了 ${say(last)}。" to ""
+            else -> "和上次差不多。" to "同上次差唔多。"
+        }
+        return now + vs.first to nowS + vs.second
+    }
 }

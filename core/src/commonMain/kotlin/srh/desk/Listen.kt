@@ -115,7 +115,7 @@ object Listening {
         // True or false.
         if (p.statements.isNotEmpty()) {
             val (s, t) = rng.pick(p.statements)
-            out += LQuestion("tf", "剛才說的，對不對？", listOf(Option("對", "對", t, "true"), Option("不對", "不對", !t, "false")), lead = s)
+            out += LQuestion("tf", "以下說的，對不對？", listOf(Option("對", "對", t, "true"), Option("不對", "不對", !t, "false")), lead = s)
         }
         // The carer's texts: "was X mentioned?" with one word that is in the text and one that is not.
         if (p.questions.isEmpty() && p.statements.isEmpty()) {
