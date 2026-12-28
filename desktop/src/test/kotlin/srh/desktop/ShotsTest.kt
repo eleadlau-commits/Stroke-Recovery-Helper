@@ -69,6 +69,8 @@ class ShotsTest {
         val wfill = app.bank.words.flatMap { srh.desk.NamingSession.shownWord(it).toList() }.filter { it.code in 0x4E00..0x9FFF }.distinct()
         for (lv in listOf(1, 4)) shot("20-wordsearch-$lv") { WordSearchBoard(app, srh.desk.WordSearch.make(lv, mpool.values.flatten(), wfill, Rng(4)), {}, {}) { _, _, _ -> } }
         shot("20-home") { Home(app, exit = {}) {} }
+        shot("21-gapring-hold") { GapRingTrial(app, srh.desk.GapRing.trial(3, Rng(2)), {}, first = false, next = {}, startPhase = "hold") { _, _, _ -> } }
+        shot("21-gapring-pick") { GapRingTrial(app, srh.desk.GapRing.trial(4, Rng(2)), {}, first = false, next = {}, startPhase = "pick") { _, _, _ -> } }
         shot("19-memory-pairs-5") { PairsBoard(app, srh.desk.Memory.pairs(5, mpool, Rng(4)), {}, {}) { _, _ -> } }
         shot("19-memory-pairs") { PairsBoard(app, srh.desk.Memory.pairs(3, mpool, Rng(4)), {}, {}) { _, _ -> } }
         // Listening (聽新聞和經文): menu, listening at the shortest and the longest passage, each question kind, sentence building, speaking.
