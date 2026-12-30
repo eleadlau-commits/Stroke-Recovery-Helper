@@ -120,14 +120,15 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
     val speech = app.speechReady()
     val modelShown = hint?.model == true
 
-    // The answer in a whole sentence (2026-12-24: "說出，呢個係乜乜，呢個表示乜乜"): an action, a look or a feeling is "表示".
-    val answerLine = if (item.category in setOf("action", "adjective", "feeling", "social", "time")) "呢個表示${item.spoken}。" else "呢個係${item.spoken}。"
+    val answerLine = answerLine(item)
+    // One voice for the whole question: the carer's only when everything this question can say is recorded (2026-12-30).
+    DisposableEffect(item) { app.sound.beginGroup(namingSays(item)); onDispose { app.sound.endGroup() } }
     /** [v] null: nothing could be judged (unclear, or no speech check); the answer is said and shown without right or wrong. */
     fun feedback(v: Verdict?, src: String) {
         verdict = v; source = src; phase = Phase.FEEDBACK
         when (v) {
             Verdict.RIGHT -> { app.sound.chime(); app.sound.say(item.spoken) }
-            Verdict.CLOSE -> { app.sound.chime(near = true); app.sound.say("差唔多。$answerLine") }
+            Verdict.CLOSE -> { app.sound.chime(near = true); app.sound.say("差唔多。", then = { app.sound.say(answerLine) }) }
             else -> app.sound.say(answerLine)
         }
     }
@@ -153,7 +154,9 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
         val h = s.nextHint() ?: return false
         if (h.model) { hint = h; feedback(Verdict.NOT_YET, "asr"); return true }
         hint = h; phase = Phase.ASK
-        app.sound.sayAwait(lead + h.spoken, app.store.voiceRate)
+        // Two parts, each said whole, so each can be one recording ("再諗吓。" once for every word).
+        if (lead.isNotEmpty()) app.sound.sayAwait(lead, app.store.voiceRate)
+        app.sound.sayAwait(h.spoken, app.store.voiceRate)
         delay(800)
         return true
     }
@@ -183,13 +186,14 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
                 v == Verdict.CLOSE && !closeUsed -> {
                     closeUsed = true
                     message = "接近了！再想一想。"
-                    if (hintThenListen("接近喇，再諗吓。")) { if (phase != Phase.FEEDBACK) listen() } else feedback(Verdict.CLOSE, "asr")
+                    if (hintThenListen(NEAR)) { if (phase != Phase.FEEDBACK) listen() } else feedback(Verdict.CLOSE, "asr")
                 }
                 v == Verdict.CLOSE -> feedback(v, "asr")
                 broader != null -> {
                     broaderUsed = true
                     message = "接近了！是一種${broader.written}。是甚麼${broader.written}？"
-                    val lead = "接近喇，係一種${broader.spoken}。係乜嘢${broader.spoken}呢？"
+                    // in the carer's voice, only what was recorded: the general "near" line
+                    val lead = if (app.sound.inOwnGroup) NEAR else "接近喇，係一種${broader.spoken}。係乜嘢${broader.spoken}呢？"
                     if (hintThenListen(lead)) { if (phase != Phase.FEEDBACK) listen() } else feedback(Verdict.NOT_YET, "asr")
                 }
                 out.route == Route.NO_SPEECH || out.route == Route.RETRY -> {
@@ -205,7 +209,7 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
                     wrongUsed = true
                     val same = sameGroup(app, item.id, out.transcript)
                     message = if (same != null) "接近了，都是${same.first}。再想一想。" else "再想一想。"
-                    val lead = if (same != null) "接近喇，都係${same.second}。再諗吓。" else "再諗吓。"
+                    val lead = if (same != null) (if (app.sound.inOwnGroup) NEAR else "接近喇，都係${same.second}。再諗吓。") else THINK
                     if (hintThenListen(lead)) { if (phase != Phase.FEEDBACK) listen() } else feedback(Verdict.NOT_YET, "asr")
                 }
                 else -> feedback(Verdict.NOT_YET, "asr")
@@ -320,3 +324,17 @@ internal fun sameGroup(app: App, id: String, transcript: String): Pair<String, S
     val said = app.bank.words.filter { it.id != id && srh.desk.Sort.groupOf(it) == g && (it.yue == t || (it.yue.length >= 2 && t.contains(it.yue))) }
     return if (said.isEmpty()) null else srh.desk.Sort.groups[g]
 }
+
+private const val NEAR = "接近喇，再諗吓。"
+private const val THINK = "再諗吓。"
+
+/** The answer in a whole sentence (2026-12-24: "說出，呢個係乜乜，呢個表示乜乜"): an action, a look or a feeling is "表示". */
+fun answerLine(item: NamingItem) =
+    if (item.category in setOf("action", "adjective", "feeling", "social", "time")) "呢個表示${item.spoken}。" else "呢個係${item.spoken}。"
+
+/** Said in every naming question that needs it, whatever the word. */
+val NAMING_SHARED = listOf("差唔多。", NEAR, THINK)
+
+/** Everything one naming question can say: its question, the word, the answer line, its hints, and the shared lines. */
+fun namingSays(item: NamingItem): List<String> =
+    (listOf(item.question.second, item.spoken, answerLine(item)) + item.hints.filter { !it.model }.map { it.spoken } + NAMING_SHARED).distinct()

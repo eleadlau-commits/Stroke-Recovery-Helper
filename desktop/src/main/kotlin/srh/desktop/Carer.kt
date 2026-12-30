@@ -79,7 +79,7 @@ import srh.core.Lang
             else Box(Modifier.width(360.dp)) { Btn("試聽 Windows 聲音", height = 56.dp, size = 20.sp) { app.sound.say("你好，今日我哋一齊練習講嘢。") } }
 
             Section("照顧者錄音（用你自己的聲音讀詞語）")
-            T("已錄：${app.sound.ownCount()} 個。在錄音頁開啟「練習中使用我的錄音」後，單獨讀出一個詞語時（例如答對後讀出名稱、按「再聽一次」）會播放你的錄音；整句說話仍然用同一把系統聲音讀出，不會把錄音夾在句子中間。", 18.sp, color = Pal.muted)
+            T("已錄：${app.sound.ownCount()} 個。在錄音頁開啟「練習中使用我的錄音」後，「說出名稱」裏錄齊的題目（問題、提示、答案都錄好）全題用你的聲音；未錄齊的題目全題用系統聲音，一題之內不會轉聲。", 18.sp, color = Pal.muted)
             Box(Modifier.width(360.dp)) { Btn("錄製詞語", height = 56.dp, size = 20.sp) { recording = true } }
 
             Section("圖片（換上你自己的相片）")
