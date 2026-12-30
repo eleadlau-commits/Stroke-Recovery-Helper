@@ -70,6 +70,9 @@ class ShotsTest {
         for (lv in listOf(1, 4)) shot("20-wordsearch-$lv") { WordSearchBoard(app, srh.desk.WordSearch.make(lv, mpool.values.flatten(), wfill, Rng(4)), {}, {}) { _, _, _ -> } }
         shot("20-home") { Home(app, exit = {}) {} }
         shot("21-gapring-hold") { GapRingTrial(app, srh.desk.GapRing.trial(3, Rng(2)), {}, first = false, next = {}, startPhase = "hold") { _, _, _ -> } }
+        shot("21-gapring-hold-1") { GapRingTrial(app, srh.desk.GapRing.trial(1, Rng(2)), {}, first = false, next = {}, startPhase = "hold") { _, _, _ -> } }
+        shot("21-gapring-pick-1") { GapRingTrial(app, srh.desk.GapRing.trial(1, Rng(2)), {}, first = false, next = {}, startPhase = "pick") { _, _, _ -> } }
+        shot("21-gapring-levels") { GapRingScreen(app) {} }
         shot("21-gapring-pick") { GapRingTrial(app, srh.desk.GapRing.trial(4, Rng(2)), {}, first = false, next = {}, startPhase = "pick") { _, _, _ -> } }
         shot("19-memory-pairs-5") { PairsBoard(app, srh.desk.Memory.pairs(5, mpool, Rng(4)), {}, {}) { _, _ -> } }
         shot("19-memory-pairs") { PairsBoard(app, srh.desk.Memory.pairs(3, mpool, Rng(4)), {}, {}) { _, _ -> } }
@@ -88,7 +91,8 @@ class ShotsTest {
         shot("12-listen-build") { BuildView(app, b, {}, { _, _, _, _ -> }) {} }
         shot("13-listen-say-word") { SayView(app, L.say(n04, 1, Rng(1)), {}, { _, _, _, _, _, _ -> }) {} }
         shot("13-listen-say-sentence") { SayView(app, L.say(longest, 5, Rng(1)), {}, { _, _, _, _, _, _ -> }) {} }
-        shot("14-listen-relax") { ListenRelax(app) {} }
+        shot("14-listen-relax") { ListenRelax(app, setOf(srh.desk.Genre.BIBLE)) {} }
+        shot("14-listen-relax-play") { PlayView(app, n04, "慢慢聽", {}, primary = "聽完了", done = 1 to RELAX_PASSAGES) {} }
         shot("14-homework") { HomeworkScreen(app, {}) {} }
         shot("15-own-recordings") { OwnRecordings(app) {} }
         shot("07-carer") { CarerScreen(app, {}, {}, {}) }

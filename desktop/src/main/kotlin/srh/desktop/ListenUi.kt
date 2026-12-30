@@ -79,16 +79,16 @@ private fun logListen(app: App, p: Passage, session: String, level: Int, kind: S
 
 @Composable fun ListenScreen(app: App, back: () -> Unit) {
     var genres by remember { mutableStateOf<Set<Genre>?>(null) }
-    var relax by remember { mutableStateOf(false) }
-    val g = genres
+    var relax by remember { mutableStateOf<Set<Genre>?>(null) }
+    val g = genres; val r = relax
     when {
-        relax -> ListenRelax(app) { app.sound.stop(); relax = false }
-        g == null -> ListenMenu(app, back, { genres = it }) { relax = true }
+        r != null -> ListenRelax(app, r) { app.sound.stop(); relax = null }
+        g == null -> ListenMenu(app, back, { genres = it }) { relax = it }
         else -> ListenPractice(app, g) { app.sound.stop(); genres = null }
     }
 }
 
-@Composable fun ListenMenu(app: App, back: () -> Unit, pick: (Set<Genre>) -> Unit, relax: () -> Unit) {
+@Composable fun ListenMenu(app: App, back: () -> Unit, pick: (Set<Genre>) -> Unit, relax: (Set<Genre>) -> Unit) {
     val hasOwn = remember { app.store.carerTexts(emptyList()).isNotEmpty() }
     Frame(app.store, "聽新聞和經文", back) {
         val lv = app.store.listenLevel
@@ -96,14 +96,17 @@ private fun logListen(app: App, p: Passage, session: String, level: Int, kind: S
         Spacer(Modifier.height(16.dp))
         val items = listOfNotNull<Pair<String, () -> Unit>>(
             "新聞" to { pick(setOf(Genre.NEWS)) },
-            "經文和講道" to { pick(setOf(Genre.BIBLE, Genre.SERMON)) },
+            // Scripture on its own, never mixed with other teaching (2026-12-30).
+            "經文" to { pick(setOf(Genre.BIBLE)) },
             if (hasOwn) "照顧者加的文章" to { pick(setOf(Genre.CARER)) } else null,
-            "慢慢聽（不用答題）" to relax,
+            "慢慢聽新聞" to { relax(setOf(Genre.NEWS)) },
+            "慢慢聽經文" to { relax(setOf(Genre.BIBLE)) },
+            if (hasOwn) "慢慢聽照顧者的文章" to { relax(setOf(Genre.CARER)) } else null,
         )
         items.forEachIndexed { i, (label, go) ->
-            Btn(label, height = 80.dp, size = 30.sp) { go() }
+            Btn(label, height = 66.dp, size = 28.sp) { go() }
             KeyAction(Keys.numbers[i]) { go() }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(10.dp))
         }
     }
 }
@@ -158,7 +161,7 @@ private enum class LStep { PLAY, ASK, BUILD, SAY, DONE }
  * Listening: the passage is read sentence by sentence at the listening speed, with a pause after each. The sentence being read is
  * shown large on its own card at the left, the one before it small above (so the eye never has to search to the right).
  */
-@Composable fun PlayView(app: App, p: Passage, header: String, back: () -> Unit, primary: String = "回答問題", onDone: () -> Unit) {
+@Composable fun PlayView(app: App, p: Passage, header: String, back: () -> Unit, primary: String = "回答問題", done: Pair<Int, Int>? = null, onDone: () -> Unit) {
     var cur by remember { mutableStateOf(0) }
     var finished by remember { mutableStateOf(false) }
     var playing by remember { mutableStateOf(false) }
@@ -184,7 +187,18 @@ private enum class LStep { PLAY, ASK, BUILD, SAY, DONE }
     }
     Frame(app.store, header, back) {
         T(p.title + if (p.genre == Genre.BIBLE) "　" + p.source else "", 26.sp, FontWeight.Bold)
-        T("第 ${cur + 1} 句，共 ${p.lines.size} 句" + if (finished && !playing) "　（聽完了）" else "", 22.sp, FontWeight.SemiBold, Pal.muted)
+        // How much is left, in blocks as well as in words (2026-12-30): one block per sentence, then, in 慢慢聽, one per passage.
+        val left = p.lines.size - cur - 1
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            T(if (finished && !playing) "這段聽完了" else if (left == 0) "最後一句" else "這段還有 $left 句", 22.sp, FontWeight.SemiBold, Pal.muted)
+            Spacer(Modifier.width(16.dp)); Blocks(if (finished) p.lines.size else cur + 1, p.lines.size)
+        }
+        done?.let { (k, of) ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                T(if (of - k - 1 == 0) "這是最後一段" else "之後還有 ${of - k - 1} 段", 22.sp, FontWeight.SemiBold, Pal.muted)
+                Spacer(Modifier.width(16.dp)); Blocks(k + if (finished) 1 else 0, of)
+            }
+        }
         Spacer(Modifier.height(14.dp))
         if (mode == "show" || (mode == "after" && finished)) {
             if (cur > 0) { T(p.lines[cur - 1], 24.sp, color = Pal.muted); Spacer(Modifier.height(10.dp)) }
@@ -290,10 +304,10 @@ private enum class LStep { PLAY, ASK, BUILD, SAY, DONE }
     LaunchedEffect(Unit) { app.sound.say("請將啲詞語砌成一句句子。", rate = rate) }
     fun tap(t: Int) {
         if (done || t in placed) return
-        if (t == placed.size) {
+        if (b.accepts(placed, t)) {
             placed = placed + t; slotMisses = 0; wrong = null
             if (placed.size == b.chunks.size) {
-                app.sound.chime(); app.sound.say(b.sentence, rate = rate)
+                app.sound.chime(); app.sound.say(b.text(placed), rate = rate)
                 log(misses == 0, hinted, misses, System.currentTimeMillis() - started)
             } else app.sound.say(b.label(t), rate = rate)
         } else {
@@ -305,10 +319,10 @@ private enum class LStep { PLAY, ASK, BUILD, SAY, DONE }
     Frame(app.store, "砌句", back) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             T(if (done) "砌好了！" else "把詞語砌成句子：按次序按下面的詞語。", 30.sp, FontWeight.Bold, modifier = Modifier.weight(1f))
-            if (done) { Spacer(Modifier.width(12.dp)); Replay { app.sound.say(b.sentence, rate = rate) } }
+            if (done) { Spacer(Modifier.width(12.dp)); Replay { app.sound.say(b.text(placed), rate = rate) } }
         }
         Spacer(Modifier.height(12.dp))
-        val built = buildString { placed.forEach { append(b.chunks[it]) }; repeat(b.chunks.size - placed.size) { append(" ＿＿") } }
+        val built = b.text(placed) + " ＿＿".repeat(b.chunks.size - placed.size)
         val good = done && Pal.colours
         Box(Modifier.fillMaxWidth().heightIn(min = 72.dp).clip(RoundedCornerShape(14.dp)).background(if (good) Pal.good else Pal.card)
             .border(2.dp, Pal.ink, RoundedCornerShape(14.dp)).padding(horizontal = 18.dp, vertical = 12.dp), contentAlignment = Alignment.CenterStart) {
@@ -317,14 +331,14 @@ private enum class LStep { PLAY, ASK, BUILD, SAY, DONE }
         Spacer(Modifier.height(12.dp))
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pal.soft).padding(12.dp)) {
             b.tiles.forEachIndexed { k, t ->
-                val look = when { t in placed -> Look.DIM; hinted && t == placed.size -> Look.PRIMARY; t == wrong -> Look.CHOSEN; else -> Look.NORMAL }
+                val look = when { t in placed -> Look.DIM; hinted && t == b.next(placed) -> Look.PRIMARY; t == wrong -> Look.CHOSEN; else -> Look.NORMAL }
                 Btn(b.label(t), look = look, enabled = !done && t !in placed, height = 64.dp, size = 30.sp) { tap(t) }
                 KeyAction(Keys.numbers[k], !done && t !in placed) { tap(t) }
                 if (k < b.tiles.lastIndex) Spacer(Modifier.height(8.dp))
             }
         }
         Actions {
-            if (done) Act("聽這句") { app.sound.say(b.sentence, rate = rate) }
+            if (done) Act("聽這句") { app.sound.say(b.text(placed), rate = rate) }
             if (done) { Act("下一步", primary = true) { app.sound.stop(); next() }; KeyAction(Key.Spacebar) { app.sound.stop(); next() } }
         }
     }
@@ -436,32 +450,45 @@ private enum class SPhase { READY, LISTEN, CHECK, RATE, RESULT }
     }
 }
 
+/** Passages in one 慢慢聽 sitting: a set length, so he can see how many are left (2026-12-30: he kept asking "完未？"). */
+const val RELAX_PASSAGES = 4
+
 /**
- * "慢慢聽": passages one after another, read slowly with the text, as he used to listen to the news and sermons; after each one only
- * "did you follow it?" (his own rating, logged), then the next.
+ * "慢慢聽": [RELAX_PASSAGES] passages of one kind (news, or scripture, never mixed) read slowly with the text, as he used to listen.
+ * After each one a single easy question about what was said (2 choices): asking "did you understand?" told us nothing, since he
+ * answers 明白 when he has not (2026-12-30). How far through he is shows as 第 n 段／共 N 段 and as a row of blocks.
  */
-@Composable fun ListenRelax(app: App, back: () -> Unit) {
+@Composable fun ListenRelax(app: App, genres: Set<Genre>, back: () -> Unit) {
     var round by remember { mutableStateOf(0) }
+    var sitting by remember { mutableStateOf(0) }
     var asked by remember(round) { mutableStateOf(false) }
     val vocab = remember { listenVocab(app) }
     val level = remember { minOf(app.store.listenLevel + 1, LISTEN_MAX_LEVEL) }
     val p = remember(round) {
-        Listening.pick(setOf(Genre.NEWS, Genre.BIBLE, Genre.SERMON, Genre.CARER), level, app.store.listenRecent, Rng(System.nanoTime()), app.store.carerTexts(vocab))!!
-            .also { app.store.listenRecent = app.store.listenRecent + it.id }
+        Listening.pick(genres, level, app.store.listenRecent, Rng(System.nanoTime()), if (Genre.CARER in genres) app.store.carerTexts(vocab) else emptyList())
+            ?.also { app.store.listenRecent = app.store.listenRecent + it.id }
+    }
+    if (p == null) { Done(app.store, "慢慢聽", "還沒有文章。", again = back, back = back); return }
+    val q = remember(round) {
+        val all = Listening.questions(p, 1, vocab, Rng(System.nanoTime()))
+        all.firstOrNull { it.kind == "wh" } ?: all.firstOrNull { it.kind == "pic" } ?: all.firstOrNull()
     }
     val session = remember { app.session() }
-    val started = remember(round) { System.currentTimeMillis() }
-    key(round, asked) {
-        if (!asked) PlayView(app, p, "慢慢聽", back, primary = "聽完了") { asked = true }
-        else Frame(app.store, "慢慢聽", back) {
-            LaunchedEffect(Unit) { app.sound.say("呢段你明唔明白？") }
-            Question("這段你明白嗎？", sub = p.title) { app.sound.say("呢段你明唔明白？") }
-            Spacer(Modifier.height(12.dp))
-            Options(listOf("明白", "明白一點", "不太明白"), null, null) { i ->
-                logListen(app, p, session, level, "self", i == 0, false, System.currentTimeMillis() - started, "rating" to listOf("yes", "some", "no")[i])
-                round++
+    val n = round - sitting * RELAX_PASSAGES
+    if (n >= RELAX_PASSAGES) {
+        Done(app.store, "慢慢聽", "聽完了 $RELAX_PASSAGES 段！", again = { sitting++ }, back = back)
+        return
+    }
+    CompositionLocalProvider(LocalProgress provides "第 ${n + 1} 段／共 $RELAX_PASSAGES 段") {
+        key(round, asked) {
+            Column {
+                if (!asked) PlayView(app, p, "慢慢聽", back, primary = if (q != null) "聽完了" else "下一段", done = n to RELAX_PASSAGES) {
+                    if (q != null) asked = true else round++
+                }
+                else AskView(app, p, q!!, 0, 1, back, { qq, i, looked, replays, ms ->
+                    logListen(app, p, session, level, "relax_" + qq.kind, qq.options[i].correct, looked, ms, "chosen" to qq.options[i].shown, "replays" to replays)
+                }) { round++ }
             }
-            Actions { Act("再聽一次") { asked = false } }
         }
     }
 }

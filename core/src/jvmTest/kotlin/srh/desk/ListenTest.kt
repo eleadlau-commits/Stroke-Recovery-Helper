@@ -11,11 +11,14 @@ class ListenTest {
         val all = Listening.all
         assertTrue(all.size >= 40, "passages: ${all.size}")
         assertEquals(all.size, all.map { it.id }.toSet().size)
-        for (g in listOf(Genre.NEWS, Genre.BIBLE, Genre.SERMON)) for (lv in 1..5) if (g != Genre.SERMON || lv > 1)
+        assertTrue(all.none { it.genre == Genre.SERMON }, "no self-written sermons: scripture is not mixed with other teaching")
+        for (g in listOf(Genre.NEWS, Genre.BIBLE)) for (lv in 1..5)
             assertTrue(all.any { it.genre == g && it.level == lv }, "$g level $lv")
         for (p in all) {
             assertTrue(p.sentences.isNotEmpty(), p.id)
-            assertTrue(p.questions.isNotEmpty() && p.statements.isNotEmpty(), p.id)
+            assertTrue(p.questions.isNotEmpty(), p.id)
+            // Scripture: no true/false statements, which would mean changed verses.
+            if (p.genre == Genre.BIBLE) assertTrue(p.statements.isEmpty(), p.id) else assertTrue(p.statements.isNotEmpty(), p.id)
             for ((w, pic) in p.keys) {
                 assertTrue(p.text.contains(w), "${p.id}: key $w not in text")
                 assertTrue(File("../content/img/$pic.jpg").exists(), "${p.id}: no picture $pic")

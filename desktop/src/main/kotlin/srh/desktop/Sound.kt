@@ -62,17 +62,29 @@ class Sound(private val store: Store) {
     private fun ownFile(word: String) = File(ownDir, word.toByteArray(Charsets.UTF_8).joinToString("") { "%02x".format(it) } + ".wav")
     @Volatile private var ownWords: Set<String> = ownDir.listFiles().orEmpty().mapNotNull { f ->
         runCatching { f.nameWithoutExtension.chunked(2).map { it.toInt(16).toByte() }.toByteArray().toString(Charsets.UTF_8) }.getOrNull() }.toSet()
-    fun hasOwn(word: String) = word in ownWords
+    fun hasOwn(word: String) = ownKey(word) in ownWords
     fun ownCount() = ownWords.size
-    fun saveOwn(word: String, pcm: ShortArray) { ownFile(word).writeBytes(wavOf(pcm, 16000)); ownWords = ownWords + word }
-    fun deleteOwn(word: String) { ownFile(word).delete(); ownWords = ownWords - word }
+    fun saveOwn(word: String, pcm: ShortArray) { val k = ownKey(word); ownFile(k).writeBytes(wavOf(pcm, 16000)); ownWords = ownWords + k }
+    fun deleteOwn(word: String) { val k = ownKey(word); ownFile(k).delete(); ownWords = ownWords - k }
 
     /**
-     * The carer's recording is used only once the carer turns it on (after recording the words), and only for a word said on its
-     * own, never spliced into a sentence: a sentence half in one voice and half in another is hard to follow (2026-12-24).
+     * The carer's recording is used only once the carer turns it on, and only for a whole thing said, never spliced into a
+     * sentence: a sentence half in one voice and half in another is hard to follow (2026-12-24).
      */
+    /**
+     * One voice for a whole question (2026-12-30: 「要完整，千萬不要一忽照顧者聲音，一忽系統聲音」). A screen names everything
+     * its question says with [beginGroup]; only when every one of them is recorded is the carer's voice used, for all of it.
+     * Otherwise, and everywhere no group is open, the system voice says everything.
+     */
+    @Volatile private var groupOwn = false
+    fun beginGroup(says: Collection<String>) { groupOwn = store.useOwn && complete(says) }
+    fun endGroup() { groupOwn = false }
+    /** True while the open group is in the carer's voice: then say only what the group named. */
+    val inOwnGroup get() = groupOwn
+    /** Whether every one of [says] is recorded (the recording page shows what a question still lacks). */
+    fun complete(says: Collection<String>) = says.isNotEmpty() && says.all { ownKey(it) in ownWords }
     private fun segments(text: String): List<Pair<String, Boolean>> =
-        listOf(text to (store.useOwn && text.trim().trimEnd('。', '？', '！') in ownWords))
+        listOf(text to (groupOwn && ownKey(text) in ownWords))
     private fun ownKey(text: String) = text.trim().trimEnd('。', '？', '！')
 
     /** Play the carer's recording of [word] (the recording page's own play button), whatever the setting. */
@@ -81,7 +93,7 @@ class Sound(private val store: Store) {
         worker.execute {
             if (my != seq.get()) return@execute
             playing = true
-            try { playWav(ownFile(word).readBytes(), my) } catch (_: Throwable) {} finally { if (my == seq.get()) playing = false }
+            try { playWav(ownFile(ownKey(word)).readBytes(), my) } catch (_: Throwable) {} finally { if (my == seq.get()) playing = false }
         }
     }
 
@@ -119,10 +131,10 @@ class Sound(private val store: Store) {
     /** Download the voices for [texts] in the background (a session's words), so they play at once. */
     fun prefetch(texts: List<String>) {
         if (!hasAzure()) return
-        Thread { texts.distinct().forEach { t -> runCatching { if (cached(t) == null) fetch(t) } } }.apply { isDaemon = true }.start()
+        Thread { texts.map { srh.desk.Respell.forVoice(it) }.distinct().forEach { t -> runCatching { if (cached(t) == null) fetch(t) } } }.apply { isDaemon = true }.start()
     }
 
-    private fun voiceWav(text: String, rate: Int): ByteArray? = cached(text, rate) ?: fetch(text, rate) ?: windowsWav(text, rate) ?: offlineWav(text, rate)
+    private fun voiceWav(said: String, rate: Int): ByteArray? = srh.desk.Respell.forVoice(said).let { text -> cached(text, rate) ?: fetch(text, rate) ?: windowsWav(text, rate) ?: offlineWav(text, rate) }
 
     /** Offline voice, saved like the natural ones so a replay is instant. */
     private fun offlineWav(text: String, rate: Int = store.voiceRate): ByteArray? {

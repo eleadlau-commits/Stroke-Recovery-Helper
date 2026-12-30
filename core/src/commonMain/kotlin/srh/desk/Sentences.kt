@@ -42,7 +42,22 @@ object Sentences {
         val chunks = s.split('|')
         var order = rng.shuffle(chunks.indices.toList()); var tries = 0
         while (order == chunks.indices.toList() && tries++ < 10) order = rng.shuffle(chunks.indices.toList())
-        return Build(chunks.joinToString(""), chunks, order)
+        return Build(chunks.joinToString(""), chunks, order, orders(chunks))
+    }
+
+    private val people = setOf("我", "我們", "他", "她", "媽媽", "爸爸", "姐姐", "醫生", "牧師", "孫子")
+    private val timeWord = Regex("今天|明天|昨天|早上|晚上|下午|中午|星期|每天|點")
+
+    /**
+     * The right orders of [chunks]: as written, and with a time and a person at the start swapped. In Chinese the time may come
+     * before or after the person (「我今天很累」 = 「今天我很累」), so both are right (2026-12-30).
+     */
+    fun orders(chunks: List<String>): List<List<Int>> {
+        val asWritten = chunks.indices.toList()
+        if (chunks.size < 3) return listOf(asWritten)
+        val a = chunks[0].trimEnd { it in PUNCT }; val b = chunks[1].trimEnd { it in PUNCT }
+        val swap = (a in people && timeWord.containsMatchIn(b) && b !in people) || (b in people && timeWord.containsMatchIn(a) && a !in people)
+        return if (swap) listOf(asWritten, listOf(1, 0) + asWritten.drop(2)) else listOf(asWritten)
     }
 
     /** Carriers that fit any word of a group and so test nothing ("呢個係＿＿"). */
