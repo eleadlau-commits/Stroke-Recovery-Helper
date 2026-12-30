@@ -3,7 +3,7 @@ package srh.desk
 /**
  * 缺口向哪邊 (2026-12-28). The hospital suggested a phone app ("Eye-Search") in which a ring with a gap turns, stops, and the patient
  * picks the ring whose gap points the same way. For his right homonymous field loss the version here makes him look to the right:
- * the ring turns where he can see it (left or middle), then slides and jumps to the right (the "ramp-step" movement of hemianopia
+ * the ring turns on the right at first (2026-12-30), and from level 3 slides and jumps to the right (the "ramp-step" movement of hemianopia
  * search training) and its gap is shown only there; the rings to pick from are spread further right as the level rises, and grow
  * fainter. It is practice in looking right, not a treatment of the field loss or of the double vision.
  */
@@ -27,10 +27,18 @@ object GapRing {
 
     fun options(level: Int) = when (level.coerceIn(1, MAX_LEVEL)) { 1 -> 2; 2, 3 -> 3; else -> 4 }
     fun contrast(level: Int) = when (level.coerceIn(1, MAX_LEVEL)) { 1, 2 -> 1f; 3 -> 0.75f; 4 -> 0.55f; else -> 0.4f }
-    /** How far right the ring ends: the middle at level 1, then further into the right half. */
-    fun endX(level: Int) = when (level.coerceIn(1, MAX_LEVEL)) { 1 -> 0.45f; 2 -> 0.65f; 3 -> 0.78f; else -> 0.88f }
-    /** The right-most place a ring to pick may stand. */
-    private fun spread(level: Int) = when (level.coerceIn(1, MAX_LEVEL)) { 1 -> 0.45f; 2 -> 0.65f; 3 -> 0.8f; else -> 0.9f }
+    /**
+     * Where the ring turns (2026-12-30: turning in the middle did little; the lead asked for the right side from the start): on the
+     * right at levels 1 and 2, where it stays; from level 3 it starts further left and jumps right, so he has to follow it there.
+     */
+    fun startX(level: Int) = when (level.coerceIn(1, MAX_LEVEL)) { 1 -> 0.65f; 2 -> 0.75f; 3 -> 0.5f; 4 -> 0.35f; else -> 0.2f }
+    /** How far right the ring ends. */
+    fun endX(level: Int) = when (level.coerceIn(1, MAX_LEVEL)) { 1 -> 0.65f; 2 -> 0.75f; 3 -> 0.82f; 4 -> 0.88f; else -> 0.9f }
+    /** Where the rings to pick may stand, left to right: the right half at first, then the whole width. */
+    private fun spread(level: Int) = when (level.coerceIn(1, MAX_LEVEL)) { 1 -> 0.5f to 0.85f; 2 -> 0.45f to 0.88f; 3 -> 0.3f to 0.88f; 4 -> 0.15f to 0.9f; else -> 0.12f to 0.9f }
+
+    /** The levels in words, for the level picker. */
+    val levelNames = listOf("在右邊轉，揀兩個", "更右邊轉，揀三個", "由中間跳去右邊", "由左邊跳去右邊，淡一點", "斜的缺口，更淡")
 
     fun trial(level: Int, rng: Rng): Trial {
         val lv = level.coerceIn(1, MAX_LEVEL)
@@ -42,10 +50,10 @@ object GapRing {
         if (lv >= 5) { val mirror = (12 - gap) % 8; if (mirror != gap) { others.remove(mirror); others.add(0, mirror) } }
         val gapsShown = rng.shuffle(listOf(gap) + others.take(n - 1))
         // spread the options in a row from the left towards the right limit, the target anywhere among them
-        val right = spread(lv)
-        val xs = List(n) { i -> if (n == 1) 0.2f else 0.12f + (right - 0.12f) * i / (n - 1) }
+        val (left, right) = spread(lv)
+        val xs = List(n) { i -> if (n == 1) right else left + (right - left) * i / (n - 1) }
         val ys = List(n) { if (lv >= 4) 0.45f + 0.25f * rng.int(2) else 0.55f }
-        val start = if (lv <= 1) 0.45f else 0.2f + 0.1f * rng.int(2)
+        val start = startX(lv) + if (lv >= 5) 0.1f * rng.int(2) else 0f
         val end = endX(lv)
         return Trial(lv, gap, start, start + (end - start) * 0.45f, end, 0.3f, gapsShown.mapIndexed { i, g -> Ring(xs[i], ys[i], g) }, contrast(lv))
     }

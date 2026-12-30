@@ -28,9 +28,18 @@ class LQuestion(val kind: String, val prompt: String, val options: List<Option>,
 }
 
 /** The sentence-building task: [chunks] in the right order, [tiles] the order they are shown in (indexes into chunks). */
-class Build(val sentence: String, val chunks: List<String>, val tiles: List<Int>) {
+class Build(val sentence: String, val chunks: List<String>, val tiles: List<Int>,
+            /** Every order that is right (2026-12-30: 「晚上我們一起看電視」 and 「我們晚上一起看電視」 are both right). First = as written. */
+            val orders: List<List<Int>> = listOf(chunks.indices.toList())) {
     /** Tile label: the chunk without its trailing punctuation. */
     fun label(i: Int) = chunks[i].trimEnd { it in PUNCT }
+    private fun fits(o: List<Int>, placed: List<Int>) = o.size > placed.size && o.subList(0, placed.size) == placed
+    /** Whether tile [t] may come next after [placed]. */
+    fun accepts(placed: List<Int>, t: Int) = orders.any { fits(it, placed) && it[placed.size] == t }
+    /** The tile to show as the hint: next in the first right order that fits what he has placed. */
+    fun next(placed: List<Int>): Int? = orders.firstOrNull { fits(it, placed) }?.get(placed.size)
+    /** The text of [placed] as built: a chunk out of its written place loses its comma (「我今天下午兩點要去覆診。」). */
+    fun text(placed: List<Int>) = placed.mapIndexed { k, i -> if (i == k) chunks[i] else label(i) }.joinToString("")
 }
 
 /** What to say: a key word with its picture (levels 1-2) or a sentence to read aloud. */
@@ -107,13 +116,14 @@ object Listening {
             }
         }
         // Hand-written questions: one at levels 1-2, two at 3, three at 4-5.
-        val handN = when (level) { 1, 2 -> 1; 3 -> 2; else -> 3 }
+        val handN = when (level) { 1, 2 -> 1; 3 -> 2; else -> 3 } + if (p.genre == Genre.BIBLE) 1 else 0   // scripture has no true/false question
         for (q in rng.shuffle(p.questions).take(handN)) {
             val opts = rng.shuffle(listOf(q.right) + q.wrong.take(n - 1))
             out += LQuestion("wh", q.prompt, opts.map { Option(it, it, it == q.right, if (it == q.right) "target" else "other") })
         }
         // True or false.
-        if (p.statements.isNotEmpty()) {
+        // Never for scripture: a "not right" statement would be a changed verse (2026-12-30: 唔想改寫聖經).
+        if (p.statements.isNotEmpty() && p.genre != Genre.BIBLE) {
             val (s, t) = rng.pick(p.statements)
             out += LQuestion("tf", "以下說的，對不對？", listOf(Option("對", "對", t, "true"), Option("不對", "不對", !t, "false")), lead = s)
         }

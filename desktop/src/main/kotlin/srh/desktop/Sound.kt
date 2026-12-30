@@ -119,10 +119,10 @@ class Sound(private val store: Store) {
     /** Download the voices for [texts] in the background (a session's words), so they play at once. */
     fun prefetch(texts: List<String>) {
         if (!hasAzure()) return
-        Thread { texts.distinct().forEach { t -> runCatching { if (cached(t) == null) fetch(t) } } }.apply { isDaemon = true }.start()
+        Thread { texts.map { srh.desk.Respell.forVoice(it) }.distinct().forEach { t -> runCatching { if (cached(t) == null) fetch(t) } } }.apply { isDaemon = true }.start()
     }
 
-    private fun voiceWav(text: String, rate: Int): ByteArray? = cached(text, rate) ?: fetch(text, rate) ?: windowsWav(text, rate) ?: offlineWav(text, rate)
+    private fun voiceWav(said: String, rate: Int): ByteArray? = srh.desk.Respell.forVoice(said).let { text -> cached(text, rate) ?: fetch(text, rate) ?: windowsWav(text, rate) ?: offlineWav(text, rate) }
 
     /** Offline voice, saved like the natural ones so a replay is instant. */
     private fun offlineWav(text: String, rate: Int = store.voiceRate): ByteArray? {

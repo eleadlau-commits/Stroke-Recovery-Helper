@@ -248,6 +248,15 @@ enum class Look { PRIMARY, NORMAL, RIGHT, CHOSEN, DIM }
  * "在右上角列出做題數目，讓使用者知道還有多少題要做"). Provided by the screen that runs the set.
  */
 val LocalProgress = androidx.compose.runtime.compositionLocalOf<String?> { null }
+/** [done] of [total] as a row of blocks, filled ones first: how much is left without reading a number. */
+@Composable fun Blocks(done: Int, total: Int) {
+    Row {
+        repeat(total) { i ->
+            Box(Modifier.size(if (total > 12) 18.dp else 26.dp).clip(RoundedCornerShape(5.dp)).background(if (i < done) Pal.ink else Pal.hairline))
+            if (i < total - 1) Spacer(Modifier.width(6.dp))
+        }
+    }
+}
 fun progressText(n: Int, of: Int) = "第 ${minOf(n, of)} 題／共 $of 題"
 
 @Composable fun Frame(store: Store, title: String, onBack: (() -> Unit)?, emphasis: Boolean = false, width: Float? = null, content: @Composable ColumnScope.() -> Unit) {

@@ -30,14 +30,32 @@ import srh.desk.Rng
     val times = remember(round) { mutableListOf<Long>() }
     val session = remember(round) { app.session() }
     val level = remember(round) { app.store.level("gapring", 1) }
+    // He or the carer picks the level before each set (2026-12-30); the stored level is chosen to begin with.
+    var picking by remember(round) { mutableStateOf(true) }
+    if (picking) {
+        Frame(app.store, "缺口向哪邊", back) {
+            Question("選擇程度", sub = "現在是第 $level 級。")
+            Spacer(Modifier.height(8.dp))
+            GapRing.levelNames.forEachIndexed { i, name ->
+                val lv = i + 1
+                Btn("$lv　$name", look = if (lv == level) Look.PRIMARY else Look.NORMAL, height = 64.dp, size = 26.sp) {
+                    app.store.setLevel("gapring", lv); picking = false
+                }
+                KeyAction(Keys.numbers[i]) { app.store.setLevel("gapring", lv); picking = false }
+                Spacer(Modifier.height(8.dp))
+            }
+        }
+        return
+    }
+    val playing = remember(round, picking) { app.store.level("gapring", 1) }
     if (n >= GapRing.TRIALS) {
-        LaunchedEffect(round) { app.store.setLevel("gapring", GapRing.nextLevel(level, right, n, times.sorted().getOrElse(times.size / 2) { 0L })) }
+        LaunchedEffect(round) { app.store.setLevel("gapring", GapRing.nextLevel(playing, right, n, times.sorted().getOrElse(times.size / 2) { 0L })) }
         Done(app.store, "缺口向哪邊", "完成了，做得好！", again = { round++ }, back = back,
-            harder = if (level < GapRing.MAX_LEVEL) ({ app.store.setLevel("gapring", level + 1) }) else null)
+            harder = if (playing < GapRing.MAX_LEVEL) ({ app.store.setLevel("gapring", playing + 1) }) else null)
         return
     }
     key(round, n) {
-        val t = remember { GapRing.trial(level, Rng(System.nanoTime())) }
+        val t = remember { GapRing.trial(playing, Rng(System.nanoTime())) }
         CompositionLocalProvider(LocalProgress provides progressText(n + 1, GapRing.TRIALS)) {
             GapRingTrial(app, t, back, first = n == 0, next = { n++ }) { ok, chosen, ms ->
                 if (ok) right++; times += ms
@@ -69,7 +87,7 @@ private fun DrawScope.gapRing(c: Offset, r: Float, gapDeg: Float, ink: Color) {
     val ink = Pal.ink.copy(alpha = t.contrast)
     val final = t.gap * 45f
     LaunchedEffect(phase == "ready") {
-        if (phase == "ready") { app.sound.say("個圓圈會轉，然後走去右邊。停咗之後，睇吓個缺口向邊。撳開始。"); return@LaunchedEffect }
+        if (phase == "ready") { app.sound.say(if (t.endX > t.startX) "個圓圈會轉，然後走去右邊。停咗之後，睇吓個缺口向邊。撳開始。" else "個圓圈會喺右邊轉。停咗之後，睇吓個缺口向邊。撳開始。"); return@LaunchedEffect }
         if (phase != "spin") return@LaunchedEffect
         // turn about two rounds, slowing to a stop in the last place
         val spin = 1600L; val t0 = System.currentTimeMillis()
@@ -105,7 +123,7 @@ private fun DrawScope.gapRing(c: Offset, r: Float, gapDeg: Float, ink: Color) {
     val r: Dp = minOf(areaH / 7, 80.dp)
     Frame(app.store, "缺口向哪邊", back, width = 1f) {
         Question(when (phase) {
-            "ready" -> "圓圈轉動後會走向右邊。停下來時，看缺口向哪邊。"
+            "ready" -> if (t.endX > t.startX) "圓圈轉動後會走向右邊。停下來時，看缺口向哪邊。" else "圓圈會在右邊轉動。停下來時，看缺口向哪邊。"
             "pick", "over" -> "哪一個圓圈的缺口和剛才一樣？"
             else -> "看着圓圈，跟着它走。"
         }, sub = if (picked != null) "缺口" + GapRing.names[t.gap].first else null)
