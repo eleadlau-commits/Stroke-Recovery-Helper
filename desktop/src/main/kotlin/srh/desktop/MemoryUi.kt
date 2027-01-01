@@ -37,20 +37,23 @@ import srh.desk.Zh
         "said" -> SaidGame(app) { page = "menu" }
         "wordsearch" -> WordSearchScreen(app) { page = "menu" }
         "gapring" -> GapRingScreen(app) { page = "menu" }
+        "find" -> FindItemsScreen(app) { page = "menu" }
         else -> Frame(app.store, "遊戲", back) {
             // what he forgets most (2026-12-26): numbers, new things, what was just said
-            Btn("記數字：看完再輸入", look = Look.PRIMARY, height = 76.dp, size = 28.sp) { page = "number" }
+            Btn("記數字：看完再輸入", look = Look.PRIMARY, height = 64.dp, size = 26.sp) { page = "number" }
             KeyAction(Key.Spacebar) { page = "number" }
-            Spacer(Modifier.height(12.dp))
-            Btn("剛才說了甚麼：聽完再答", height = 76.dp, size = 28.sp) { page = "said" }
-            Spacer(Modifier.height(12.dp))
-            Btn("記住圖片：看完再找出來", height = 76.dp, size = 28.sp) { page = "recall" }
-            Spacer(Modifier.height(12.dp))
-            Btn("翻牌配對：找出兩張一樣的", height = 76.dp, size = 28.sp) { page = "pairs" }
-            Spacer(Modifier.height(12.dp))
-            Btn("找字遊戲：在字格裏找詞語", height = 76.dp, size = 28.sp) { page = "wordsearch" }
-            Spacer(Modifier.height(12.dp))
-            Btn("缺口向哪邊：眼睛跟着圓圈向右看", height = 76.dp, size = 28.sp) { page = "gapring" }
+            Spacer(Modifier.height(8.dp))
+            Btn("剛才說了甚麼：聽完再答", height = 64.dp, size = 26.sp) { page = "said" }
+            Spacer(Modifier.height(8.dp))
+            Btn("記住圖片：看完再找出來", height = 64.dp, size = 26.sp) { page = "recall" }
+            Spacer(Modifier.height(8.dp))
+            Btn("翻牌配對：找出兩張一樣的", height = 64.dp, size = 26.sp) { page = "pairs" }
+            Spacer(Modifier.height(8.dp))
+            Btn("找字遊戲：在字格裏找詞語", height = 64.dp, size = 26.sp) { page = "wordsearch" }
+            Spacer(Modifier.height(8.dp))
+            Btn("缺口向哪邊：眼睛跟着圓圈向右看", height = 64.dp, size = 26.sp) { page = "gapring" }
+            Spacer(Modifier.height(8.dp))
+            Btn("找日常用品：在圖片中找出東西", height = 64.dp, size = 26.sp) { page = "find" }
         }
     }
 }

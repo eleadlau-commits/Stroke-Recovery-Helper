@@ -27,7 +27,10 @@ import srh.desk.LogLine
     val lines = remember(round) {
         val start = app.store.int("clear.next", 0)
         app.store.set("clear.next", ((start + ClearSpeech.CHAINS_PER_SESSION) % ClearSpeech.chains.size).toString())
-        ClearSpeech.session(start)
+        // a sound he has slipped on twice or more: three short words with it first (2027-01-01: practice from his own speech)
+        val weak = srh.desk.PronTrack.weak(srh.desk.PronTrack.pairs(app.store.records()), app.pron).firstOrNull()?.first
+        val drill = weak?.let { srh.desk.PronTrack.drill(it, app.bank.words.filter { w -> Pack.hasPicture(w.id) }, srh.desk.Rng(System.nanoTime())) }.orEmpty()
+        ClearSpeech.session(start, drill)
     }
     var n by remember(round) { mutableStateOf(0) }
     val session = remember(round) { app.session() }
@@ -82,6 +85,7 @@ private enum class CPhase { MODEL, PACE, CHECK, RESULT }
             val text = pcm?.let { p -> kotlinx.coroutines.withContext(Dispatchers.IO) { runCatching { app.scorer.recognise(p, Lang.YUE, listOf(line)).text }.getOrNull() } }.orEmpty()
             tries++
             heard = text.ifBlank { null }
+            if (text.isNotBlank()) app.store.append(listOf(LogLine.of("type" to "desk_pron", "at" to System.currentTimeMillis(), "target" to line, "heard" to text)))
             val v = if (text.isBlank()) null else Listening.verdictOf(Listening.readScore(line, text, app.pron))
             verdict = v
             marks = if (text.isBlank()) null else ClearSpeech.marks(line, text, app.pron)
@@ -167,7 +171,8 @@ private enum class CPhase { MODEL, PACE, CHECK, RESULT }
             val text = pcm?.let { p -> kotlinx.coroutines.withContext(Dispatchers.IO) { runCatching { app.scorer.recognise(p, Lang.YUE, emptyList()).text }.getOrNull() } }.orEmpty()
             tries++
             heard = text.ifBlank { null }
-            val ok = text.isNotBlank() && ClearSpeech.saidIt(ask, text)
+            // after the model was said (second try), saying the model counts as right
+            val ok = text.isNotBlank() && ClearSpeech.saidIt(ask, text, app.pron, model.takeIf { showModel })
             good = ok
             if (ok) { app.sound.chime(); app.sound.say("講得好清楚！"); phase = "done"; log("RIGHT", heard, System.currentTimeMillis() - started) }
             else {

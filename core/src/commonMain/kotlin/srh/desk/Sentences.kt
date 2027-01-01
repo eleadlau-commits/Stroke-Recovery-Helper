@@ -45,7 +45,7 @@ object Sentences {
         return Build(chunks.joinToString(""), chunks, order, orders(chunks))
     }
 
-    private val people = setOf("我", "我們", "他", "她", "媽媽", "爸爸", "姐姐", "醫生", "牧師", "孫子")
+    private val people = setOf("我", "我們", "他", "她", "媽媽", "爸爸", "姐姐", "醫生", "牧師", "孫子", "太太")
     private val timeWord = Regex("今天|明天|昨天|早上|晚上|下午|中午|星期|每天|點")
 
     /**
@@ -57,7 +57,17 @@ object Sentences {
         if (chunks.size < 3) return listOf(asWritten)
         val a = chunks[0].trimEnd { it in PUNCT }; val b = chunks[1].trimEnd { it in PUNCT }
         val swap = (a in people && timeWord.containsMatchIn(b) && b !in people) || (b in people && timeWord.containsMatchIn(a) && a !in people)
-        return if (swap) listOf(asWritten, listOf(1, 0) + asWritten.drop(2)) else listOf(asWritten)
+        val out = mutableListOf(asWritten)
+        if (swap) out += listOf(1, 0) + asWritten.drop(2)
+        // Two people who can change places, both right as sentences (2027-01-01: 「姐姐打電話給我」 and 「我打電話給姐姐」). The
+        // tiles give no picture of who calls whom, so either is right.
+        val labels = chunks.map { it.trimEnd { c -> c in PUNCT } }
+        for (a in labels.indices) for (b in a + 1 until labels.size) {
+            if (labels[a] !in people || labels[b] !in people) continue
+            if (b - a < 2 || labels.subList(a + 1, b).none { it in setOf("給", "和", "探望", "打電話", "陪", "幫") }) continue
+            out += asWritten.map { when (it) { a -> b; b -> a; else -> it } }
+        }
+        return out.distinct()
     }
 
     /** Carriers that fit any word of a group and so test nothing ("呢個係＿＿"). */

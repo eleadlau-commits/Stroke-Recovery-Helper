@@ -91,6 +91,16 @@ object Sort {
     fun reasonHeard(groups: List<String>, transcript: String): Boolean =
         groups.any { g -> (keywords[g].orEmpty() + listOfNotNull(Sort.groups[g]?.first, Sort.groups[g]?.second)).any { transcript.contains(it) } }
 
+    /**
+     * A hint before the reason is given (2027-01-01: he needs time, and a hint first): the group word's first character, not the word.
+     * Shown and spoken; null when the group has no word.
+     */
+    fun whyHint(t: SortTask): Pair<String, String>? {
+        val (_, sp) = groups[t.reasonGroups.firstOrNull() ?: t.category] ?: return null
+        val who = if (t.same) "它們" to "佢哋" else "其他幾樣" to "其他幾樣"
+        return "提示：${who.first}都是……第一個字是「${sp.first()}」。" to "提示：${who.second}都係……第一個字係${sp.first()}。"
+    }
+
     fun make(level: Int, pool: Map<String, List<BankItem>>, rng: Rng): SortTask {
         val lv = level.coerceIn(1, MAX_LEVEL)
         if (lv == 5) {

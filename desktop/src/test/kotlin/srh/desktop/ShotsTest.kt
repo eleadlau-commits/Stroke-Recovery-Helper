@@ -29,6 +29,7 @@ class ShotsTest {
         shot("02-today") { TodayScreen(app) {} }
         shot("03-naming") { NamingScreen(app) {} }
         shot("04-scan") { ScanScreen(app) {} }
+        for (lv in listOf(1, 3, 5)) { app.store.setLevel("finditems", lv); shot("22-find-level-$lv") { FindItemsScreen(app) {} } }
         for (lv in listOf(3, 6)) { app.store.setLevel("scan", lv); shot("04-scan-level-$lv") { ScanScreen(app) {} } }
         app.store.setLevel("scan", 1)
         for (lv in 1..srh.desk.Sort.MAX_LEVEL) { app.store.setLevel("sort", lv); shot("16-sort-level-$lv") { SortPractice(app) {} } }
