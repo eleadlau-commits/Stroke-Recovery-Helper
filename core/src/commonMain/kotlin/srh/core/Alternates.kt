@@ -42,6 +42,17 @@ object Alternates {
         // 2026-12-23: he said 眼眉毛 for 眉毛; the same kind of everyday variant for other pictures
         "eyebrow" to listOf("眼眉毛" to "ngaan5 mei4 mou4", "眼眉" to "ngaan5 mei4"),
         "knee" to listOf("膝頭" to "sat1 tau4"),
+        // 2027-01-01: he said 苦瓜 for 涼瓜
+        "bittermelon" to listOf("苦瓜" to "fu2 gwaa1"),
+        // and the same kind of everyday food names
+        "potato" to listOf("馬鈴薯" to "maa5 ling4 syu4"),
+        "cabbage" to listOf("包菜" to "baau1 coi3"),
+        "eggplant" to listOf("矮瓜" to "ai2 gwaa1"),
+        "cucumber" to listOf("黃瓜" to "wong4 gwaa1"),
+        "pomelo" to listOf("碌柚" to "luk1 jau2"),
+        "candy" to listOf("糖果" to "tong4 gwo2"),
+        "egg" to listOf("雞蛋" to "gai1 daan2"),
+        "rice" to listOf("白飯" to "baak6 faan6"),
         "toe" to listOf("腳趾頭" to "goek3 zi2 tau4"),
         "finger" to listOf("手指頭" to "sau2 zi2 tau4"),
         "nose" to listOf("鼻哥" to "bei6 go1"),

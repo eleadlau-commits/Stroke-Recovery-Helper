@@ -48,17 +48,37 @@ object ClearSpeech {
     )
     /** One thing to say: a line to copy, or (with [ask]) a question to answer, [line] being the model answer. */
     class Item(val line: String, val ask: Ask? = null)
-    fun saidIt(ask: Ask, heard: String) = ask.keys.any { heard.contains(it) }
+    /**
+     * Whether [heard] answers [ask]: a key word in it, by character or by sound (2027-01-01: he said it right and still got
+     * 「可以咁講」, because the recogniser writes homophone or Simplified characters). After the model was said, saying the model
+     * itself ([model], most of its syllables in order) counts too: repeating it is what he was asked to do.
+     */
+    fun saidIt(ask: Ask, heard: String, pron: srh.speech.CharPron? = null, model: String? = null): Boolean {
+        if (ask.keys.any { heard.contains(it) }) return true
+        if (pron == null) return false
+        fun sounds(t: String) = t.mapNotNull { c -> pron.pronounce(c.toString())?.firstOrNull()?.let { it.initial + it.nucleus + it.coda } }
+        val h = sounds(heard)
+        if (h.isEmpty()) return false
+        if (ask.keys.any { k -> val w = sounds(k); w.isNotEmpty() && h.windowed(w.size).any { it == w } }) return true
+        if (model != null) {
+            val m = sounds(model); if (m.isEmpty()) return false
+            var i = 0; for (x in h) if (i < m.size && x == m[i]) i++
+            return i * 10 >= m.size * 7
+        }
+        return false
+    }
 
     const val CHAINS_PER_SESSION = 2
     /** Milliseconds per syllable while the characters light up: slow and even. */
     const val BEAT_MS = 900L
 
     /** A session: [CHAINS_PER_SESSION] chains from [start], each word, phrase, sentence in turn, then his own answer. */
-    fun session(start: Int): List<Item> = List(CHAINS_PER_SESSION) { k ->
-        val i = (start + k).mod(chains.size)
-        chains[i].map { Item(it) } + Item(chains[i][2], asks[i])
-    }.flatten()
+    fun session(start: Int, drill: List<String> = emptyList()): List<Item> =
+        // words with a sound he slips on (srh.desk.PronTrack), then one chain, in place of the first chain (2027-01-01)
+        drill.map { Item(it) } + List(if (drill.isEmpty()) CHAINS_PER_SESSION else 1) { k ->
+            val i = (start + k).mod(chains.size)
+            chains[i].map { Item(it) } + Item(chains[i][2], asks[i])
+        }.flatten()
 
     /** The syllables to light, one per Han character, with their place in the line (punctuation is shown, not lit). */
     fun beats(line: String): List<Int> = line.indices.filter { isHan(line[it]) }

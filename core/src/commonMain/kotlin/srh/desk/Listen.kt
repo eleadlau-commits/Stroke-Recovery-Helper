@@ -39,7 +39,12 @@ class Build(val sentence: String, val chunks: List<String>, val tiles: List<Int>
     /** The tile to show as the hint: next in the first right order that fits what he has placed. */
     fun next(placed: List<Int>): Int? = orders.firstOrNull { fits(it, placed) }?.get(placed.size)
     /** The text of [placed] as built: a chunk out of its written place loses its comma (「我今天下午兩點要去覆診。」). */
-    fun text(placed: List<Int>) = placed.mapIndexed { k, i -> if (i == k) chunks[i] else label(i) }.joinToString("")
+    fun text(placed: List<Int>): String {
+        val body = placed.mapIndexed { k, i -> if (i == k) chunks[i] else label(i) }.joinToString("")
+        // a whole sentence ending on a moved chunk still ends with the sentence's full stop
+        val end = chunks.last().takeLastWhile { it in PUNCT }
+        return if (placed.size == chunks.size && placed.last() != chunks.lastIndex) body + end else body
+    }
 }
 
 /** What to say: a key word with its picture (levels 1-2) or a sentence to read aloud. */

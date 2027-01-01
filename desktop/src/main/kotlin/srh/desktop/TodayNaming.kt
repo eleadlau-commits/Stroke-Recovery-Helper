@@ -174,6 +174,8 @@ private enum class Phase { ASK, LISTEN, CHECK, RATE, FEEDBACK }
             val out = withContext(Dispatchers.IO) { runCatching { app.judge().judge(audioOfPcm16(pcm), Task(item.id, Lang.YUE)) }.getOrNull() }
             heard = out?.transcript; message = null
             if (out == null) { message = "檢查不到。"; rate(); return@launch }
+            // what he said for a known word, for his pronunciation record (srh.desk.PronTrack)
+            if (out.transcript.isNotBlank()) app.store.append(listOf(srh.desk.LogLine.of("type" to "desk_pron", "at" to System.currentTimeMillis(), "target" to item.spoken, "heard" to out.transcript)))
             val v = when {
                 out.route == Route.NO_SPEECH || out.route == Route.RETRY -> null
                 out.verdict == Verdict.RIGHT -> Verdict.RIGHT

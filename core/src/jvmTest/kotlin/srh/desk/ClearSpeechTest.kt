@@ -24,3 +24,15 @@ class ClearSpeechTest {
         assertEquals(listOf(ClearSpeech.Mark.CLEAR, ClearSpeech.Mark.CLEAR), ClearSpeech.marks("喝茶", "喝查", pron))
     }
 }
+
+class ClearSpeechSaidTest {
+    private val pron = srh.speech.CharPron.parse(java.io.File("../content/chars_jyutping.tsv").readText())
+    @Test fun soundAndModelCount() {
+        val ask = ClearSpeech.Ask("你想喝甚麼？", "你想飲乜嘢？", listOf("茶"))
+        kotlin.test.assertTrue(ClearSpeech.saidIt(ask, "我想饮茶"))
+        val tv = ClearSpeech.Ask("晚上你和太太做甚麼？", "夜晚你同太太做乜嘢？", listOf("電視"))
+        kotlin.test.assertTrue(ClearSpeech.saidIt(tv, "我哋睇电视", pron))
+        kotlin.test.assertFalse(ClearSpeech.saidIt(tv, "我哋去街", pron))
+        kotlin.test.assertTrue(ClearSpeech.saidIt(ClearSpeech.Ask("a", "a", listOf("公園")), "我朝早去公原散步", pron, "我每天早上去公園散步"))
+    }
+}

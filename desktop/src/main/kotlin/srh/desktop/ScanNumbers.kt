@@ -31,6 +31,8 @@ import srh.desk.Rng
 import srh.desk.Scan
 import srh.desk.ScanBoard
 import srh.desk.Shape
+import srh.desk.Timing
+import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -74,14 +76,25 @@ fun DrawScope.shape(s: Shape, color: Color, stroke: Float) {
     val started = remember { System.currentTimeMillis() }
     val found = board.items.count { it.target && it.index in tapped }
     LaunchedEffect(Unit) { app.sound.say("搵晒所有嘅${board.target.label}，由左邊睇到右邊，睇到橙色條線為止。") }
+    // A clock, and his time compared with his earlier complete boards at this level (2027-01-01: to make finishing quickly fun).
+    val before = remember { Timing.earlier(app.store.records().filter { it.right }, "desk_scan", "scan", board.level) }
+    var elapsed by remember { mutableStateOf(0L) }
+    var result by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(finished) { while (!finished) { elapsed = System.currentTimeMillis() - started; delay(1000) } }
 
     fun finish() {
         finished = true
+        val ms = System.currentTimeMillis() - started; elapsed = ms
         val r = Scan.score(board, tapped.toSet(), cued)
-        app.store.append(listOf(Scan.log(board, r, System.currentTimeMillis() - started, System.currentTimeMillis(), session)))
+        app.store.append(listOf(Scan.log(board, r, ms, System.currentTimeMillis(), session)))
         app.store.setLevel("scan", Scan.nextLevel(board.level, r))
-        if (r.complete) { app.sound.chime(); app.sound.say("全部搵到喇！") } else app.sound.say("仲有${r.total - r.found}個，喺有圈嘅位置。")
+        if (r.complete) {
+            val (shown, said) = Timing.compare(ms, before); result = shown
+            app.sound.chime(); app.sound.say("全部搵到喇！完成！$said")
+        } else app.sound.say("仲有${r.total - r.found}個，喺有圈嘅位置。")
     }
+    // Every one found: finished, without his having to press 我找完了 (2027-01-01).
+    LaunchedEffect(found) { if (!finished && found == board.targets) finish() }
     fun done() {
         if (finished) { next(); return }
         if (found < board.targets && !cued) { cued = true; app.sound.say("右邊仲有，慢慢睇到橙色條線為止。"); return }
@@ -95,7 +108,10 @@ fun DrawScope.shape(s: Shape, color: Color, stroke: Float) {
             Canvas(Modifier.size(56.dp)) { shape(board.target, Pal.ink, 6f) }
             Spacer(Modifier.width(24.dp))
             T("已找到 $found 個", 26.sp, color = Pal.muted)
+            Spacer(Modifier.width(24.dp))
+            T("時間：" + Timing.say(elapsed), 26.sp, FontWeight.SemiBold, Pal.muted)
         }
+        result?.let { T("完成！$it", 26.sp, FontWeight.Bold) }
         if (cued && !finished) T("右邊還有。慢慢看，看到橙線為止。", 26.sp, FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {

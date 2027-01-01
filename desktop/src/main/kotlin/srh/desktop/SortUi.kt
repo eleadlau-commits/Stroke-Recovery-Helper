@@ -116,18 +116,32 @@ import srh.desk.SortTask
         app.store.append(listOf(LogLine.of("type" to "desk_sort_why", "at" to System.currentTimeMillis(), "category" to t.category,
             "same" to t.same, "right" to (ok == true), "heard" to heard)))
     }
+    // 2027-01-01: he needs time to think of the reason, and a hint before he is told it. So: a long wait for him to start and long
+    // pauses while he talks; if no reason is heard, a hint (the group word's first character) and a second try; then the reason.
+    var hint by remember { mutableStateOf<String?>(null) }
+    suspend fun listenWhy(): Boolean? {
+        why = "listen"
+        val pcm = withContext(Dispatchers.IO) { app.recorder.record(endSilenceMs = 4000, noSpeechMs = 20000, maxMs = 25000) } ?: return null
+        why = "check"
+        val text = withContext(Dispatchers.IO) { runCatching { app.scorer.recognise(pcm, srh.core.Lang.YUE, emptyList()).text }.getOrNull() }.orEmpty()
+        if (text.isNotBlank()) heard = text
+        return if (text.isBlank()) null else Sort.reasonHeard(t.reasonGroups, text)
+    }
     fun askWhy() {
         why = "ask"
         scope.launch {
             app.sound.sayAwait(t.whySpoken, app.store.voiceRate)
             if (!speech) return@launch
-            why = "listen"
-            val pcm = withContext(Dispatchers.IO) { app.recorder.record(endSilenceMs = 2500, noSpeechMs = 10000, maxMs = 15000) }
-            if (pcm == null) { reason(null); return@launch }
-            why = "check"
-            val text = withContext(Dispatchers.IO) { runCatching { app.scorer.recognise(pcm, srh.core.Lang.YUE, emptyList()).text }.getOrNull() }.orEmpty()
-            heard = text.ifBlank { null }
-            reason(if (text.isBlank()) null else Sort.reasonHeard(t.reasonGroups, text))
+            var ok = listenWhy()
+            if (ok != true) {
+                val h = Sort.whyHint(t)
+                if (h != null) {
+                    hint = h.first; why = "ask"
+                    app.sound.sayAwait(h.second, app.store.voiceRate)
+                    ok = listenWhy() ?: ok
+                }
+            }
+            reason(ok)
         }
     }
     LaunchedEffect(Unit) { if (t.same) askWhy() else app.sound.say(t.spoken) }
@@ -137,7 +151,8 @@ import srh.desk.SortTask
             why != "" -> Question(t.whyShown) { app.sound.say(t.whySpoken) }
             else -> Question(t.shown, if (picked != null) t.after else null) { app.sound.say(t.spoken) }
         }
-        if (why == "listen") { Spacer(Modifier.height(8.dp)); ListenBadge(app) }
+        hint?.takeIf { why != "done" }?.let { Spacer(Modifier.height(8.dp)); Note(it, 26.sp, bold = true) }
+        if (why == "listen") { Spacer(Modifier.height(8.dp)); ListenBadge(app); T("慢慢想，想好才說。", 22.sp, FontWeight.SemiBold, Pal.muted) }
         if (why == "check") { Spacer(Modifier.height(8.dp)); T("正在聽……", 28.sp, FontWeight.Bold) }
         heard?.takeIf { why == "done" }?.let { Spacer(Modifier.height(6.dp)); T("我聽到：「$it」", 22.sp, FontWeight.SemiBold, Pal.muted) }
         Spacer(Modifier.height(10.dp))

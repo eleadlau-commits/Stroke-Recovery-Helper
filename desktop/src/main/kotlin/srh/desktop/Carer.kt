@@ -45,7 +45,7 @@ import srh.core.Lang
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
             Section("進度（由練習記錄自動分析）")
             val insights = remember { srh.desk.Tracker.insights(st.records(), { st.level("num." + it.name, 1) }) { id -> app.bank.find(id)?.let { srh.desk.NamingSession.shownWord(it) } ?: id } +
-                listOfNotNull(srh.desk.Listening.insight(st.records(), st.listenLevel)) }
+                listOfNotNull(srh.desk.Listening.insight(st.records(), st.listenLevel), srh.desk.PronTrack.insight(st.records(), app.pron)) }
             if (insights.isEmpty()) T("未有練習記錄。", 18.sp, color = Pal.muted)
             insights.forEach { ins ->
                 Spacer(Modifier.height(8.dp)); T(ins.title, 20.sp, FontWeight.Bold)
