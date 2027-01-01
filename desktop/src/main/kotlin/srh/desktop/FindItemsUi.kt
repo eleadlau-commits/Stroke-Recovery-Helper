@@ -96,10 +96,14 @@ import srh.desk.Timing
         }
         result?.let { T("完成！$it", 24.sp, FontWeight.Bold) }
         Spacer(Modifier.height(6.dp))
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-            // large photos, well apart: at most a third of the cell's shorter side is space
+        // The field is sized from the window (a scrolling page gives no height to fill): large photos, well apart.
+        val screen = LocalScreen.current
+        val areaW = screen.width * b.fieldWidth - 90.dp
+        val areaH = (screen.height - 290.dp).coerceAtLeast(300.dp)
+        Box(Modifier.size(areaW, areaH)) {
+            val maxWidth = areaW; val maxHeight = areaH
             val cell = minOf(maxWidth / b.cols, maxHeight / b.rows)
-            val pic = minOf(cell * 0.78f, 150.dp)
+            val pic = minOf(cell * 0.82f, 170.dp)
             b.spots.forEach { s ->
                 val on = s.item.id in found
                 val missed = gaveUp && s.target && !on
