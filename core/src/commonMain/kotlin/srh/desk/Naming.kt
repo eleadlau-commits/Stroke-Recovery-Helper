@@ -65,7 +65,8 @@ class NamingSession(items: List<NamingItem>, val session: String, private val no
         log += LogLine.of("type" to "desk_naming", "session" to session, "at" to now(), "concept" to c.id, "lang" to "yue",
             "verdict" to v.name, "hints" to hintsUsed, "after_model" to modelShown, "unaided" to unaided, "source" to source,
             "heard" to heard, "ms" to (now() - startedAt))
-        if ((v != Verdict.RIGHT || modelShown) && c.id !in retried) { retried += c.id; queue.addLast(c) }
+        // asked again later, never straight after itself (2027-01-02: the same question twice in a row)
+        if ((v != Verdict.RIGHT || modelShown) && c.id !in retried && queue.isNotEmpty()) { retried += c.id; queue.addLast(c) }
         current = queue.removeFirstOrNull(); hintsUsed = 0; startedAt = now()
     }
 

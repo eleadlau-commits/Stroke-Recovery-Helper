@@ -94,6 +94,20 @@ val LocalKeys = staticCompositionLocalOf { Keys() }
     DisposableEffect(k, enabled) { if (enabled) keys.set(k) { cur() }; onDispose { keys.clear(k) } }
 }
 
+/**
+ * The next question of a set, never the same as one of the last few (2027-01-02: 「同一題接連出現兩次」): [make] is asked again
+ * while [keyOf] matches a recent one. One per set, kept across its questions.
+ */
+class NoRepeat(private val keep: Int = 3) {
+    private val recent = ArrayDeque<String>()
+    fun <T> next(keyOf: (T) -> String, make: () -> T): T {
+        var t = make(); var tries = 0
+        while (keyOf(t) in recent && tries++ < 40) t = make()
+        recent.addLast(keyOf(t)); while (recent.size > keep) recent.removeFirst()
+        return t
+    }
+}
+
 /** Repeated clicks within 0.4 s count once (tremor, double-click habit, a second press while the first is still being handled). */
 object Click {
     private var last = 0L

@@ -100,6 +100,7 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
     val levels = remember(round) { NumKind.values().associateWith { Tracker.nextLevel(recs, it, app.store.level("num." + it.name, 1)) }.toMutableMap() }
     val start = remember(round) { app.store.int("num.next", 0).also { app.store.set("num.next", ((it + TASKS) % ORDER.size).toString()) } }
     val wrong = remember(round) { mutableMapOf<NumKind, Int>() }
+    val fresh = remember(round) { NoRepeat(4) }
     if (n >= TASKS) {
         val weak = wrong.filter { it.value >= 2 }.maxByOrNull { it.value }?.key
         Frame(app.store, "數字和時間", back) {
@@ -121,7 +122,7 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
     key(round, n) {
         val kind = ORDER[(start + n) % ORDER.size]
         val cur = levels.getValue(kind)
-        val task = remember { Numbers.make(kind, Tracker.practiceLevel(cur, n), Rng(System.nanoTime())) }
+        val task = remember { fresh.next({ t -> t.spoken + "|" + t.options.firstOrNull { it.correct }?.shown }) { Numbers.make(kind, Tracker.practiceLevel(cur, n), Rng(System.nanoTime())) } }
         CompositionLocalProvider(LocalProgress provides progressText(n + 1, TASKS)) { NumberTaskView(app, task, back, next = { n++ }, skip = {
             val up = (levels.getValue(kind) + 1).coerceAtMost(srh.desk.NUM_MAX_LEVEL)
             levels[kind] = up; app.store.setLevel("num." + kind.name, up)
@@ -207,12 +208,13 @@ private fun log(app: App, session: String, task: NumTask, right: Boolean, hinted
     var i by remember(lesson.id) { mutableStateOf(start) }
     var q by remember(lesson.id) { mutableStateOf(-1) }   // -1: the steps; 0..2: practice questions; 3: done
     val session = remember(lesson.id) { app.session() }
+    val fresh = remember(lesson.id) { NoRepeat() }
     val kind = lesson.kind
     if (q >= 0 && lesson.clockPlay) { ClockPlay(app, back); return }
     if (q >= 3 || (q >= 0 && kind == null)) { Done(app.store, lesson.title, "完成了，做得好！", again = { i = 0; q = -1 }, back = back); return }
     if (q >= 0 && kind != null) {
         key(q) {
-            val task = remember { Numbers.make(kind, lesson.level, Rng(System.nanoTime())) }
+            val task = remember { fresh.next({ t -> t.spoken + "|" + t.options.firstOrNull { it.correct }?.shown }) { Numbers.make(kind, lesson.level, Rng(System.nanoTime())) } }
             NumberTaskView(app, task, back, next = { q++ }) { right, hinted, tag, ms -> log(app, session, task, right, hinted, tag, ms, lesson.id) }
         }
         return
