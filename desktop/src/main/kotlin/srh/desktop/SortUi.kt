@@ -81,6 +81,7 @@ import srh.desk.SortTask
     val session = remember(round) { app.session() }
     val pool = remember { Sort.pool(app.bank, Pack::hasPicture) }
     val level = remember(round) { app.store.level("sort", 1) }
+    val fresh = remember(round) { NoRepeat() }
     if (n >= Sort.PER_SESSION) {
         LaunchedEffect(round) { app.store.setLevel("sort", Sort.nextLevel(level, right, n, times.sorted().getOrElse(times.size / 2) { 0L })) }
         Done(app.store, "分類", "$n 題都完成了！", again = { round++ }, back = back,
@@ -88,7 +89,7 @@ import srh.desk.SortTask
         return
     }
     key(round, n) {
-        val task = remember { Sort.make(level, pool, Rng(System.nanoTime())) }
+        val task = remember { fresh.next({ t -> t.category + "|" + t.items.map { it.id }.sorted() }) { Sort.make(level, pool, Rng(System.nanoTime())) } }
         CompositionLocalProvider(LocalProgress provides progressText(n + 1, Sort.PER_SESSION)) { SortTaskView(app, task, back, next = { n++ }) { ok, chosen, ms ->
             if (ok) right++
             times += ms

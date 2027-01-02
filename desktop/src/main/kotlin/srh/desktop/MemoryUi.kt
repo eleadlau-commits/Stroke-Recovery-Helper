@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import srh.desk.LogLine
 import srh.desk.Memory
 import srh.desk.NamingSession
@@ -73,6 +74,7 @@ private fun memoryLog(app: App, session: String, game: String, level: Int, right
     val session = remember(round) { app.session() }
     val pool = remember { Sort.pool(app.bank, Pack::hasPicture) }
     val level = remember(round) { app.store.level("memory.recall", 1) }
+    val fresh = remember(round) { NoRepeat() }
     if (n >= Memory.RECALL_ROUNDS) {
         LaunchedEffect(round) { app.store.setLevel("memory.recall", Memory.nextLevel(level, if (tries == 0) 0.0 else hits.toDouble() / tries)) }
         Done(app.store, "記住圖片", "完成了，做得好！", again = { round++ }, back = back,
@@ -80,7 +82,7 @@ private fun memoryLog(app: App, session: String, game: String, level: Int, right
         return
     }
     key(round, n) {
-        val r = remember { Memory.recall(level, pool, Rng(System.nanoTime())) }
+        val r = remember { fresh.next({ it.targets.joinToString { t -> t.id } }) { Memory.recall(level, pool, Rng(System.nanoTime())) } }
         CompositionLocalProvider(LocalProgress provides progressText(n + 1, Memory.RECALL_ROUNDS)) {
             RecallRound(app, r, back, next = { n++ }) { h, wrong ->
                 hits += h; tries += r.targets.size + wrong
@@ -218,19 +220,32 @@ private fun memoryLog(app: App, session: String, game: String, level: Int, right
         turn()
     }
     LaunchedEffect(preview, over) { while (!preview && !over) { elapsed = System.currentTimeMillis() - started; delay(1000) } }
+    /** Two cards up: a pair stays open, two different ones turn back. */
+    fun settle() {
+        if (up.size < 2) return
+        val (a, b) = up[0] to up[1]
+        if (p.cards[a].id == p.cards[b].id) {
+            matched += a; matched += b; up.clear(); app.sound.chime()
+            if (matched.size == p.cards.size) {
+                val ms = System.currentTimeMillis() - started; elapsed = ms; over = true; done(turns, ms)
+                val (shown, said) = Timing.compare(ms, before); result = shown
+                app.sound.say("全部配對好喇！$said")
+            }
+        } else up.clear()
+    }
     LaunchedEffect(up.size) {
         if (up.size == 2) {
             turns++
-            val (a, b) = up[0] to up[1]
-            if (p.cards[a].id == p.cards[b].id) {
-                delay(700); matched += a; matched += b; up.clear(); app.sound.chime()
-                if (matched.size == p.cards.size) {
-                    val ms = System.currentTimeMillis() - started; elapsed = ms; over = true; done(turns, ms)
-                    val (shown, said) = Timing.compare(ms, before); result = shown
-                    app.sound.say("全部配對好喇！$said")
-                }
-            } else { delay(1800); up.clear() }
+            delay(if (p.cards[up[0]].id == p.cards[up[1]].id) 700 else 1800)
+            settle()
         }
+    }
+    // 2027-01-01: some clicks did nothing. A click while two cards were still showing was ignored, and so was a second card clicked
+    // within 0.4 s of the first. Now a click always acts: two cards still showing are settled at once, then the new card opens.
+    fun open(i: Int) {
+        if (over || i in matched || i in up) return
+        settle()
+        up += i
     }
     val cols = Memory.pairsColumns(p.cards.size)
     val rows = (p.cards.size + cols - 1) / cols
@@ -255,8 +270,8 @@ private fun memoryLog(app: App, session: String, game: String, level: Int, right
                                 Box(Modifier.padding(end = 12.dp, bottom = 12.dp).size(card * 1.25f, card).clip(RoundedCornerShape(14.dp))
                                     .background(if (open) Pal.card else Pal.soft)
                                     .border(if (i in matched) 4.dp else 2.dp, if (i in matched) Pal.good else Pal.ink, RoundedCornerShape(14.dp))
-                                    .clickable(enabled = preview || (!open && up.size < 2 && !over)) {
-                                        if (Click.ok()) { if (!preview) up += i; app.sound.say(b.yue) } },
+                                    .clickable(enabled = preview || (i !in matched && i !in up && !over)) {
+                                        if (!preview) open(i); app.sound.say(b.yue) },
                                     contentAlignment = Alignment.Center) {
                                     if (open) Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                         Picture(b.id, card * 0.68f)
@@ -291,6 +306,7 @@ private fun spaced(v: String) = v.toList().joinToString(" ")
     var right by remember(round) { mutableStateOf(0) }
     val session = remember(round) { app.session() }
     val level = remember(round) { app.store.level("memory.number", 1) }
+    val fresh = remember(round) { NoRepeat() }
     if (n >= Memory.NUMBER_ROUNDS) {
         LaunchedEffect(round) { app.store.setLevel("memory.number", Memory.nextLevel(level, right.toDouble() / n)) }
         Done(app.store, "記數字", "完成了，做得好！", again = { round++ }, back = back,
@@ -298,7 +314,7 @@ private fun spaced(v: String) = v.toList().joinToString(" ")
         return
     }
     key(round, n) {
-        val r = remember { Memory.number(level, Rng(System.nanoTime())) }
+        val r = remember { fresh.next({ it.value }) { Memory.number(level, Rng(System.nanoTime())) } }
         CompositionLocalProvider(LocalProgress provides progressText(n + 1, Memory.NUMBER_ROUNDS)) {
             NumberRoundView(app, r, back, next = { n++ }) { ok ->
                 if (ok) right++
@@ -400,6 +416,7 @@ private fun spaced(v: String) = v.toList().joinToString(" ")
     var asked by remember(round) { mutableStateOf(0) }
     val session = remember(round) { app.session() }
     val level = remember(round) { app.store.level("memory.said", 1) }
+    val fresh = remember(round) { NoRepeat() }
     if (n >= Memory.SAID_ROUNDS) {
         LaunchedEffect(round) { app.store.setLevel("memory.said", Memory.nextLevel(level, if (asked == 0) 0.0 else right.toDouble() / asked)) }
         Done(app.store, "剛才說了甚麼", "完成了，做得好！", again = { round++ }, back = back,
@@ -407,7 +424,7 @@ private fun spaced(v: String) = v.toList().joinToString(" ")
         return
     }
     key(round, n) {
-        val r = remember { Memory.said(level, Rng(System.nanoTime())) }
+        val r = remember { fresh.next({ it.items.joinToString { s -> s.spoken } }) { Memory.said(level, Rng(System.nanoTime())) } }
         CompositionLocalProvider(LocalProgress provides progressText(n + 1, Memory.SAID_ROUNDS)) {
             SaidRoundView(app, r, back, next = { n++ }) { ok ->
                 asked++; if (ok) right++
@@ -427,6 +444,7 @@ private fun spaced(v: String) = v.toList().joinToString(" ")
     var picked by remember { mutableStateOf<Int?>(null) }
     var hears by remember { mutableStateOf(0) }
     val spoken = r.items.joinToString("") { it.spoken }
+    val replay = rememberCoroutineScope()
     LaunchedEffect(hears) {
         if (phase != "hear") return@LaunchedEffect
         app.sound.sayAwait("聽住。", app.store.voiceRate)
@@ -470,6 +488,10 @@ private fun spaced(v: String) = v.toList().joinToString(" ")
         }
         Actions {
             when {
+                // missed it? hear the sentence again, then the question (2027-01-02)
+                phase == "ask" && picked == null -> Act("再聽一次") {
+                    replay.launch { app.sound.sayAwait(spoken, app.store.voiceRate); app.sound.say(ask.spoken) }
+                }
                 phase == "ask" && picked != null -> { val go = { q++; picked = null; app.sound.say(r.asks[q].first.spoken) }
                     Act("下一條", primary = true) { go() }; KeyAction(Key.Spacebar) { go() } }
                 phase == "over" -> { Act("再聽一次") { app.sound.say(spoken) }; Act("下一題", primary = true) { next() }; KeyAction(Key.Spacebar) { next() } }

@@ -3,7 +3,7 @@ package srh.desk
 /**
  * 缺口向哪邊 (2026-12-28). The hospital suggested a phone app ("Eye-Search") in which a ring with a gap turns, stops, and the patient
  * picks the ring whose gap points the same way. For his right homonymous field loss the version here makes him look to the right:
- * the ring turns on the right at first (2026-12-30), and from level 3 slides and jumps to the right (the "ramp-step" movement of hemianopia
+ * the ring turns while it moves right, in the right half at first and from further left as the level rises (the "ramp-step" movement of hemianopia
  * search training) and its gap is shown only there; the rings to pick from are spread further right as the level rises, and grow
  * fainter. It is practice in looking right, not a treatment of the field loss or of the double vision.
  */
@@ -15,7 +15,7 @@ object GapRing {
     class Ring(val x: Float, val y: Float, val gap: Int)
 
     /**
-     * One trial: the ring turns at [startX], moves to [endX] (a slide to [midX], then a jump), and stops with its gap at [gap];
+     * One trial: the ring turns at [startX], moves to [endX] while it turns, and stops with its gap at [gap];
      * then [options] appear, one of them the same gap. [contrast] 1 is full ink; lower is fainter.
      */
     class Trial(val level: Int, val gap: Int, val startX: Float, val midX: Float, val endX: Float, val y: Float, val options: List<Ring>, val contrast: Float) {
@@ -28,17 +28,19 @@ object GapRing {
     fun options(level: Int) = when (level.coerceIn(1, MAX_LEVEL)) { 1 -> 2; 2, 3 -> 3; else -> 4 }
     fun contrast(level: Int) = when (level.coerceIn(1, MAX_LEVEL)) { 1, 2 -> 1f; 3 -> 0.75f; 4 -> 0.55f; else -> 0.4f }
     /**
-     * Where the ring turns (2026-12-30: turning in the middle did little; the lead asked for the right side from the start): on the
-     * right at levels 1 and 2, where it stays; from level 3 it starts further left and jumps right, so he has to follow it there.
+     * Where the ring starts and stops. It turns and moves at the same time, smoothly (2027-01-02: 「可否一路轉一路移動」): in the right
+     * half at levels 1 and 2 (2026-12-30), then from further left, so he follows it across into the right.
      */
-    fun startX(level: Int) = when (level.coerceIn(1, MAX_LEVEL)) { 1 -> 0.65f; 2 -> 0.75f; 3 -> 0.5f; 4 -> 0.35f; else -> 0.2f }
+    fun startX(level: Int) = when (level.coerceIn(1, MAX_LEVEL)) { 1 -> 0.5f; 2 -> 0.55f; 3 -> 0.35f; 4 -> 0.2f; else -> 0.15f }
     /** How far right the ring ends. */
-    fun endX(level: Int) = when (level.coerceIn(1, MAX_LEVEL)) { 1 -> 0.65f; 2 -> 0.75f; 3 -> 0.82f; 4 -> 0.88f; else -> 0.9f }
+    fun endX(level: Int) = when (level.coerceIn(1, MAX_LEVEL)) { 1 -> 0.7f; 2 -> 0.8f; 3 -> 0.85f; 4 -> 0.88f; else -> 0.9f }
+    /** Half the gap, in degrees: smaller as the level rises (2027-01-02: the gap was too big), never so small that doubled images hide it. */
+    fun gapHalf(level: Int) = when (level.coerceIn(1, MAX_LEVEL)) { 1 -> 18f; 2 -> 16f; 3 -> 14f; 4 -> 12f; else -> 11f }
     /** Where the rings to pick may stand, left to right: the right half at first, then the whole width. */
     private fun spread(level: Int) = when (level.coerceIn(1, MAX_LEVEL)) { 1 -> 0.5f to 0.85f; 2 -> 0.45f to 0.88f; 3 -> 0.3f to 0.88f; 4 -> 0.15f to 0.9f; else -> 0.12f to 0.9f }
 
     /** The levels in words, for the level picker. */
-    val levelNames = listOf("在右邊轉，揀兩個", "更右邊轉，揀三個", "由中間跳去右邊", "由左邊跳去右邊，淡一點", "斜的缺口，更淡")
+    val levelNames = listOf("在右邊轉，揀兩個", "更右邊，揀三個", "由中間走去右邊", "由左邊走去右邊，淡一點", "斜的缺口，更淡")
 
     fun trial(level: Int, rng: Rng): Trial {
         val lv = level.coerceIn(1, MAX_LEVEL)

@@ -67,9 +67,8 @@ import srh.desk.Rng
 }
 
 /** A ring with a gap (a Landolt C), the gap at [gapDeg] degrees clockwise from the right; [ink] its colour. */
-private fun DrawScope.gapRing(c: Offset, r: Float, gapDeg: Float, ink: Color) {
-    val w = r * 0.42f
-    val half = 26f   // half the gap, in degrees: the gap is about as wide as the ring is thick
+private fun DrawScope.gapRing(c: Offset, r: Float, gapDeg: Float, ink: Color, half: Float = 18f) {
+    val w = r * 0.42f   // [half]: half the gap, in degrees
     drawArc(ink, gapDeg + half, 360f - 2 * half, false, Offset(c.x - r, c.y - r), Size(2 * r, 2 * r), style = Stroke(w, cap = StrokeCap.Butt))
 }
 
@@ -87,26 +86,17 @@ private fun DrawScope.gapRing(c: Offset, r: Float, gapDeg: Float, ink: Color) {
     val ink = Pal.ink.copy(alpha = t.contrast)
     val final = t.gap * 45f
     LaunchedEffect(phase == "ready") {
-        if (phase == "ready") { app.sound.say(if (t.endX > t.startX) "個圓圈會轉，然後走去右邊。停咗之後，睇吓個缺口向邊。撳開始。" else "個圓圈會喺右邊轉。停咗之後，睇吓個缺口向邊。撳開始。"); return@LaunchedEffect }
+        if (phase == "ready") { app.sound.say(if (t.endX > t.startX) "個圓圈會一路轉一路行去右邊。停咗之後，睇吓個缺口向邊。撳開始。" else "個圓圈會喺右邊轉。停咗之後，睇吓個缺口向邊。撳開始。"); return@LaunchedEffect }
         if (phase != "spin") return@LaunchedEffect
-        // turn about two rounds, slowing to a stop in the last place
-        val spin = 1600L; val t0 = System.currentTimeMillis()
+        // turn about three rounds while moving right, both smooth and together, slowing to a stop in the last place
+        val spin = 2600L; val t0 = System.currentTimeMillis()
         while (true) {
             val f = ((System.currentTimeMillis() - t0).toFloat() / spin).coerceAtMost(1f)
-            angle = final - 720f * (1 - f) * (1 - f)
+            val ease = 1 - (1 - f) * (1 - f)
+            angle = final - 1080f * (1 - ease)
+            x = t.startX + (t.endX - t.startX) * (f * (2 - f))
             if (f >= 1f) break
             delay(16)
-        }
-        if (t.endX > t.startX) {
-            phase = "move"
-            val slide = 700L; val t1 = System.currentTimeMillis()
-            while (true) {
-                val f = ((System.currentTimeMillis() - t1).toFloat() / slide).coerceAtMost(1f)
-                x = t.startX + (t.midX - t.startX) * f
-                if (f >= 1f) break
-                delay(16)
-            }
-            delay(250); x = t.endX   // the jump
         }
         phase = "hold"
         app.sound.say("個缺口向邊？")
@@ -123,7 +113,7 @@ private fun DrawScope.gapRing(c: Offset, r: Float, gapDeg: Float, ink: Color) {
     val r: Dp = minOf(areaH / 7, 80.dp)
     Frame(app.store, "缺口向哪邊", back, width = 1f) {
         Question(when (phase) {
-            "ready" -> if (t.endX > t.startX) "圓圈轉動後會走向右邊。停下來時，看缺口向哪邊。" else "圓圈會在右邊轉動。停下來時，看缺口向哪邊。"
+            "ready" -> if (t.endX > t.startX) "圓圈會一邊轉一邊走向右邊。停下來時，看缺口向哪邊。" else "圓圈會在右邊轉動。停下來時，看缺口向哪邊。"
             "pick", "over" -> "哪一個圓圈的缺口和剛才一樣？"
             else -> "看着圓圈，跟着它走。"
         }, sub = if (picked != null) "缺口" + GapRing.names[t.gap].first else null)
@@ -133,7 +123,7 @@ private fun DrawScope.gapRing(c: Offset, r: Float, gapDeg: Float, ink: Color) {
                 // the orange line: look as far as here
                 drawLine(Pal.anchor, Offset(size.width - 4f, 0f), Offset(size.width - 4f, size.height), 8f)
                 if (phase == "spin" || phase == "move" || phase == "hold")
-                    gapRing(Offset(size.width * x, size.height * t.y), r.toPx(), angle, ink)
+                    gapRing(Offset(size.width * x, size.height * t.y), r.toPx(), angle, ink, GapRing.gapHalf(t.level))
             }
             if (phase == "pick" || phase == "over") t.options.forEachIndexed { i, o ->
                 val isRight = i == t.answer
@@ -147,7 +137,7 @@ private fun DrawScope.gapRing(c: Offset, r: Float, gapDeg: Float, ink: Color) {
                         } }) {
                     Canvas(Modifier.fillMaxSize()) {
                         val c = Offset(size.width / 2, size.height / 2)
-                        gapRing(c, r.toPx(), o.gap * 45f, if (picked != null && isRight) Pal.good else ink)
+                        gapRing(c, r.toPx(), o.gap * 45f, if (picked != null && isRight) Pal.good else ink, GapRing.gapHalf(t.level))
                         if (picked == i && !isRight) drawCircle(Pal.muted, size.minDimension / 2 - 4f, c, style = Stroke(4f))
                         if (picked != null && isRight) drawCircle(Pal.good, size.minDimension / 2 - 4f, c, style = Stroke(8f))
                     }

@@ -30,6 +30,7 @@ import srh.desk.Sentences
     val session = remember(round) { app.session() }
     val level = remember(round) { app.store.level(key, app.store.level("sentence", 1)) }
     val pool = remember { Sentences.clozePool(app.bank, Pack::hasPicture) }
+    val fresh = remember(round) { NoRepeat(5) }
     fun record(kind: String, ok: Boolean, ms: Long, vararg extra: Pair<String, Any?>) {
         if (ok) right++; times += ms
         app.store.append(listOf(LogLine.of("type" to "desk_sentence", "at" to System.currentTimeMillis(), "session" to session, "level" to level,
@@ -43,10 +44,10 @@ import srh.desk.Sentences
     }
     key(round, n) { CompositionLocalProvider(LocalProgress provides progressText(n + 1, Sentences.PER_SESSION)) {
         if (!build && pool.isNotEmpty()) {
-            val c = remember { Sentences.cloze(level, pool, app.bank, Pack::hasPicture, Rng(System.nanoTime())) }
+            val c = remember { fresh.next({ it.item.id }) { Sentences.cloze(level, pool, app.bank, Pack::hasPicture, Rng(System.nanoTime())) } }
             ClozeView(app, c, back, next = { n++ }) { ok, chosen, ms -> record("cloze", ok, ms, "concept" to c.item.id, "chosen" to chosen) }
         } else {
-            val b = remember { Sentences.build(level, Rng(System.nanoTime())) }
+            val b = remember { fresh.next({ it.sentence }) { Sentences.build(level, Rng(System.nanoTime())) } }
             BuildView(app, b, back, { ok, hinted, misses, ms -> record("build", ok && !hinted, ms, "misses" to misses, "chunks" to b.chunks.size) }) { n++ }
         }
     } }
